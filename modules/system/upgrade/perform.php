@@ -29,6 +29,9 @@ $titleBlock->show();
         $system = new CSystem();
         $errorMessages = $system->upgradeSystem();
 
+        $modules = new w2p_Core_Module();
+        $modules->upgradeModules();
+
 		$updatesApplied = $system->getUpdatesApplied();
 		if (count($updatesApplied) > 0) {
 			foreach ($updatesApplied as $update) {
