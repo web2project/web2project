@@ -5,7 +5,8 @@ if (!defined('W2P_BASE_DIR')) {
 $perms = $AppUI->acl();
 
 // let's see if the user has sys access
-if (!canEdit('system')) {
+$canEdit = canEdit('system');
+if (!$canEdit) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
@@ -25,6 +26,9 @@ $continue = true;
 .update img {
     float: left;
 }
+.title {
+    padding-top: 15px;
+}
 </style>
 <table class="tbl list update">
 	<tr>
@@ -32,14 +36,13 @@ $continue = true;
 	</tr>
 	<tr>
 		<td colspan="2">
-			There is a check for (minimal) requirements appended below for
-			troubleshooting. Since your system is being upgraded, all requirements
-			should be met, but it never hurts checking anyway.
+			There is a check for (minimum) requirements appended below for
+			troubleshooting. Since this is an upgrade instead of a fresh
+            install, all requirements should be met, but it never hurts
+            checking anyway.
 		</td>
 	</tr>
-	<tr>
-		<td class="title" colspan="2">Confirm Requirements</td>
-	</tr>
+	<tr><td class="title" colspan="2">Confirm Requirements</td></tr>
 	<tr>
 		<td class="item">PHP Version &gt;= <?= MIN_PHP_VERSION; ?></td>
 		<td align="left">
@@ -79,9 +82,7 @@ $continue = true;
 		?>
 		</td>
 	</tr>
-	<tr>
-		<td class="title" colspan="2"><br />Check requirements for optional components</td>
-	</tr>
+	<tr><td class="title" colspan="2">Check requirements for optional components</td></tr>
 	<tr>
 		<td class="item">Session Save Path writable?</td>
 		<td align="left">
@@ -97,18 +98,36 @@ $continue = true;
 			?>
 		</td>
 	</tr>
-  <tr>
-    <td class="item">Server API</td>
-    <td align="left">
+    <tr>
+        <td class="item">Server API</td>
+        <td align="left">
+            <?php
+            if (strpos(strtolower(php_sapi_name()), 'cgi') !== false) {
+                echo '<b class="error">'.$failedImg.' CGI mode is likely to have problems</b>';
+            } else {
+                echo '<b class="ok">'.$okImg.'</b> <span class="item">('.php_sapi_name().')</span>';
+            }
+            ?>
+        </td>
+    </tr>
+	<tr><td class="title" colspan="2">Updating these modules</td></tr>
     <?php
-      if (strpos(strtolower(php_sapi_name()), 'cgi') !== false) {
-        echo '<b class="error">'.$failedImg.' CGI mode is likely to have problems</b>';
-      } else {
-        echo '<b class="ok">'.$okImg.'</b> <span class="item">('.php_sapi_name().')</span>';
-      }
+    $module = new w2p_Core_Module();
+    $modules = $module->getModules();
+
+    foreach ($modules as $row) {
+        $setup_exists = file_exists(W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
+        if ($setup_exists) {
+            include_once (W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
+            if (version_compare($row['mod_version'], $config['mod_version'], '<') && $canEdit) {
+                echo '<tr>';
+                echo '<td class="item">' . $row['mod_name'] . '</td>';
+                echo '<td>From v' . $row['mod_version'] . ' to v' . $config['mod_version'] . '</td>';
+                echo '</tr>';
+            }
+        }
+    }
     ?>
-    </td>
-  </tr>
 	<tr>
 		<td colspan="2">&nbsp;</td>
 	</tr>
