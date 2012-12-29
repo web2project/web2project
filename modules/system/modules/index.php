@@ -14,16 +14,10 @@ if (!$canRead) {
 $AppUI->savePlace();
 
 $module = new w2p_Core_Module();
+$modules = $module->getModules();
 
 $hidden_modules = array('public', 'install', );
-$q = new w2p_Database_Query;
-$q->addQuery('*');
-$q->addTable('modules');
-foreach ($hidden_modules as $no_show) {
-	$q->addWhere('mod_directory <> \'' . $no_show . '\'');
-}
-$q->addOrder('mod_ui_order');
-$modules = $q->loadList();
+
 // get the modules actually installed on the file system
 $modFiles = $AppUI->readDirs('modules');
 
@@ -82,9 +76,8 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         $ok = file_exists(W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
         if ($ok) {
             include_once (W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
-
             // check for upgrades
-            if ($config['mod_version'] != $row['mod_version'] && $canEdit) {
+            if (version_compare($row['mod_version'], $config['mod_version'], '<') && $canEdit) {
                 $s .= ' | <a href="' . $query_string . '&cmd=upgrade" onclick="return window.confirm(' . "'" . $AppUI->_('Are you sure?') . "'" . ');" >' . $AppUI->_('upgrade') . '</a>';
             }
             // check for configuration

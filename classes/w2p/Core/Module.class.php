@@ -27,7 +27,9 @@ class w2p_Core_Module extends w2p_Core_BaseObject {
 	public $permissions_item_field = null;
 	public $permissions_item_table = null;
 	public $mod_main_class = null;
+
     protected $modules;
+    protected $non_modules = array('public', 'install', );
 
 	public function __construct() {
         parent::__construct('modules', 'mod_id', 'system');
@@ -268,6 +270,12 @@ class w2p_Core_Module extends w2p_Core_BaseObject {
 	public function moduleUpgrade() {
 		return null;
 	}
+
+    public function getModules()
+    {
+        $filter = "'" . implode("','", $this->non_modules) . "'";
+        return $this->loadAll('mod_ui_order', "mod_directory NOT IN ($filter)");
+    }
 
 //TODO: break these out to a separate w2p_Core_ModuleConfig class
     public function getCustomizableViews($module) {
