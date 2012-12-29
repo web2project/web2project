@@ -12,8 +12,26 @@ $AppUI->savePlace();
 $titleBlock = new w2p_Theme_TitleBlock('System Administration', '48_my_computer.png', $m, $m . '.' . $a);
 $titleBlock->show();
 
+$system = new CSystem();
+
+$availableVersion = w2PgetConfig('available_version', '');
+$upgradeAvailable = version_compare($AppUI->getVersion(), $availableVersion, '<');
+$updateRequired   = $system->upgradeRequired();
 ?>
 <div class="std">
+    <?php if ($upgradeAvailable || $updateRequired) { ?>
+    <div style="padding-top: 10px; width: 100%;" class="center">
+        <?php if ($upgradeAvailable) { ?>
+            <a href="http://sourceforge.net/projects/web2project/" target="_new"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
+            <span class="error"><?php echo $AppUI->_('Your system should be upgraded to v'.$availableVersion.'.  Please upgrade at your earliest convenience.'); ?></span>
+        <?php } ?>
+        <br />
+        <?php if ($updateRequired) { ?>
+            <a href="?m=system&u=upgrade"><?php echo $AppUI->_('Apply System Updates'); ?></a> -
+            <span class="error"><?php echo $AppUI->_('Your upgrade is not complete. Please apply the updates immediately.'); ?></span>
+        <?php } ?>
+    </div>
+    <?php } ?>
     <div class="left main">
         <div class="left icon">
             <?php echo w2PshowImage('control-center.png', 42, 42, ''); ?>
@@ -22,21 +40,12 @@ $titleBlock->show();
             <span class="subtitle"><?php echo $AppUI->_('System Status'); ?></span><br />
             <a href="?m=system&a=systemconfig"><?php echo $AppUI->_('System Configuration'); ?></a>
             <?php
-            $system = new CSystem();
+            
             if ('admin@web2project.net' == w2PgetConfig('admin_email', 'admin@web2project.net')) {
                 ?>
                 <a href="?m=system&a=systemconfig#admin_email"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
                 <span class="error"><?php echo $AppUI->_('Please set an email address for your Web2project Administrator.'); ?></span>
                 <?php
-            }
-            echo '<br />';
-            if ($system->upgradeRequired()) {
-              ?>
-              <a href="?m=system&u=upgrade"><?php echo $AppUI->_('Apply System Updates'); ?></a> -
-              <span class="error"><?php echo $AppUI->_('Your upgrade is not complete. Please apply the updates immediately.'); ?></span>
-              <?php
-            } else {
-                echo $AppUI->_('All installed update scripts have been executed.');
             }
             echo '<br />';
             $tzName = w2PgetConfig('system_timezone');
@@ -54,16 +63,6 @@ $titleBlock->show();
               <a href="?m=system&a=systemconfig#system_timezone"><?php echo $AppUI->_('Select a Timezone'); ?></a> -
               <span class="error"><?php echo $AppUI->_('You do not have a default server timezone selected. Please select one immediately.'); ?></span>
               <?php
-            }
-            echo '<br />';
-            $availableVersion = w2PgetConfig('available_version', '');
-            if (version_compare($AppUI->getVersion(), $availableVersion, '<')) {
-                ?>
-                <a href="http://sourceforge.net/projects/web2project/" target="_new"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
-                <span class="error"><?php echo $AppUI->_('Your system should be upgraded to v'.$availableVersion.'.  Please upgrade at your earliest convenience.'); ?></span>
-                <?php
-            } else {
-                echo $AppUI->_('Your system is the latest version available.');
             }
             ?>
         </div>
