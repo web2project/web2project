@@ -277,6 +277,31 @@ class w2p_Core_Module extends w2p_Core_BaseObject {
         return $this->loadAll('mod_ui_order', "mod_directory NOT IN ($filter)");
     }
 
+    public function upgradeModules()
+    {
+        $modules = $this->getModules();
+        foreach ($modules as $module) {
+            $setup_file = W2P_BASE_DIR . '/modules/' . $module['mod_directory'] . '/setup.php';
+            $setup_exists = file_exists($setup_file);
+            if ($setup_exists) {
+                include_once $setup_file;
+                if (version_compare($module['mod_version'], $config['mod_version'], '<')) {
+                    $setupclass = $config['mod_setup_class'];
+                    if ($setupclass) {
+                        $setup = new $setupclass($this->_AppUI, $config);
+                        $this->load($module['mod_id']);
+//TODO: check requirements
+                        $result = $setup->upgrade($this->mod_version);
+                        if ($result) {
+                            $this->bind($config);
+                            $this->store();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 //TODO: break these out to a separate w2p_Core_ModuleConfig class
     public function getCustomizableViews($module) {
 		$q = $this->_getQuery();
