@@ -279,6 +279,8 @@ class w2p_Core_Module extends w2p_Core_BaseObject {
 
     public function upgradeModules()
     {
+        $upgraded = array();
+
         $modules = $this->getModules();
         foreach ($modules as $module) {
             $setup_file = W2P_BASE_DIR . '/modules/' . $module['mod_directory'] . '/setup.php';
@@ -295,11 +297,14 @@ class w2p_Core_Module extends w2p_Core_BaseObject {
                         if ($result) {
                             $this->bind($config);
                             $this->store();
+                            $upgraded[$module['mod_directory']] = $this->mod_version;
                         }
                     }
                 }
             }
         }
+
+        return $upgraded;
     }
 
 //TODO: break these out to a separate w2p_Core_ModuleConfig class
