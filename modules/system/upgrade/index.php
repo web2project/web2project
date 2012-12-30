@@ -124,6 +124,27 @@ $continue = true;
                 echo '<td class="item">' . $row['mod_name'] . '</td>';
                 echo '<td>From v' . $row['mod_version'] . ' to v' . $config['mod_version'] . '</td>';
                 echo '</tr>';
+
+                $requirements = $config['requirements'];
+                if (count($requirements)) {
+                    $setupclass = $config['mod_setup_class'];
+                    $setup = new $setupclass($AppUI, $config);
+                    echo '<tr>';
+                    echo '<td>Checking Requirements:</td>';
+                    echo '<td>';
+                    if ($setup->_checkRequirements()) {
+                        echo "<b class='ok'>$okImg</b> <span class='item'>(all requirements met)</span>";
+                    } else {
+                        echo '<b class="error">'.$failedImg.'&nbsp;';
+                        $errors = $setup->getErrors();
+                        foreach ($errors as $error) {
+                            echo $error . '<br />';
+                        }
+                        echo '</b>';
+                    }
+                    echo '</td>';
+                    echo '</tr>';
+                }
             }
         }
     }
