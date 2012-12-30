@@ -76,7 +76,7 @@ abstract class w2p_Core_Setup {
      *     array('require' => 'curl',        'comparator' => 'exists'));
      * @return boolean
      */
-    protected function _checkRequirements()
+    public function _checkRequirements()
     {
         $result = true;
 
