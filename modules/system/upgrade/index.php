@@ -110,7 +110,7 @@ $continue = true;
             ?>
         </td>
     </tr>
-	<tr><td class="title" colspan="2">Updating these modules</td></tr>
+    <tr><td class="title" colspan="2">Upgrading these modules</td></tr>
     <?php
     $module = new w2p_Core_Module();
     $modules = $module->getModules();
@@ -145,6 +145,11 @@ $continue = true;
                     echo '</td>';
                     echo '</tr>';
                 }
+            } else {
+                echo '<tr>';
+                echo '<td class="item">' . $row['mod_name'] . '</td>';
+                echo '<td>No upgrade required</td>';
+                echo '</tr>';
             }
         }
     }

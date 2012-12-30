@@ -2,9 +2,7 @@
 if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly.');
 }
-$perms = $AppUI->acl();
 
-// let's see if the user has sys access
 if (!canEdit('system')) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
@@ -13,61 +11,46 @@ $titleBlock = new w2p_Theme_TitleBlock($AppUI->_('Upgrade System'), 'control-cen
 $titleBlock->addCrumb('?m=system', 'system admin');
 $titleBlock->show();
 ?>
-<style>
-.update td {
-    font-size: medium;
-}
-.update img {
-    float: left;
-}
-</style>
-<table class="std list update" width="100%" border="0" cellpadding="0" cellspacing="5">
+
+<table class="std update" width="100%" border="0" cellpadding="0" cellspacing="5">
 	<tr>
-		<td class="title" colspan="2">Step 2: Update Database</td>
+		<td class="title">Step 2: Update Database</td>
 	</tr>
-	<?php
-        $system = new CSystem();
-        $errorMessages = $system->upgradeSystem();
+    <tr><td>
+        <ul>
+        <?php
+            $system = new CSystem();
+            $errorMessages = $system->upgradeSystem();
+            $updatesApplied = $system->getUpdatesApplied();
 
-        $modules = new w2p_Core_Module();
-        $modules->upgradeModules();
+            $modules = new w2p_Core_Module();
+            $upgradedModules = $modules->upgradeModules();
 
-		$updatesApplied = $system->getUpdatesApplied();
-		if (count($updatesApplied) > 0) {
-			foreach ($updatesApplied as $update) {
-				?>
-				<tr><td colspan="2">Database update - <?php echo $update; ?> - applied</td></tr>
-				<?php
-			}
-		} else {
-			?>
-			<tr><td colspan="2">No database updates applied</td></tr>
-			<?php
-		}
+            if (count($updatesApplied) > 0) {
+                foreach ($updatesApplied as $update) {
+                    echo "<li>Database update - $update - was applied</li>";
+                }
+            } else {
+                echo "<li>No core system upgrades were applied</li>";
+            }
+            if (count($upgradedModules) > 0) {
+                foreach ($upgradedModules as $module => $version) {
+                    echo "<li>The $module module was upgraded to v$version</li>";
+                }
+            } else {
+                echo "<li>No module upgrades were applied</li>";
+            }
 
-		if (count($errorMessages) > 0) {
-			?>
-			<tr>
-				<td colspan="2"><b class="error">There were <?php echo count($errorMessages); ?> errors in the system update.</b></td>
-			</tr>
-			<?php
-			foreach ($errorMessages as $message) {
-				?>
-				<tr><td colspan="2"><?php echo $message; ?></td></tr>
-				<?php
-			}
-			?>
-			<tr>
-				<td colspan="2">Note: Errors noting 'Duplicate entry', 'Table already exists', or 'Unknown table' may not be problems.</td>
-			</tr>
-			<?php
-		} else {
-			?>
-			<tr>
-				<td colspan="2">Your system update went smoothly without any errors.</td>
-			</tr>
-			<?php
-		}
-	?>
-	<tr><td colspan="2">&nbsp;</td></tr>
+            if (count($errorMessages) > 0) {
+                echo "<li class=error>There were " . count($errorMessages) . " errors in the system upgrade.</li>";
+                foreach ($errorMessages as $message) {
+                    echo "<li class=error>$message</li>";
+                }
+                echo "<li>Note: Errors noting 'Duplicate entry', 'Table already exists', or 'Unknown table' may not be problems.</li>";
+            } else {
+                echo "<li>Your system upgrade went smoothly without any errors.</li>";
+            }
+        ?>
+        </ul>
+    </td></tr>
 </table>

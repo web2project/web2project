@@ -276,3 +276,13 @@ tr.active td._date, tr.active td._datetime, tr.active td._duration, tr.active td
 .info p, .info li {
     font-size: medium;
 }
+
+.update td {
+    font-size: medium;
+}
+.update img {
+    float: left;
+}
+.update li:last-child {
+    margin-top: 1em;
+}
