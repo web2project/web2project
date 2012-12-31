@@ -110,65 +110,18 @@ $continue = true;
             ?>
         </td>
     </tr>
-    <tr><td class="title" colspan="2">Upgrading these modules</td></tr>
-    <?php
-    $module = new w2p_Core_Module();
-    $modules = $module->getModules();
-
-    foreach ($modules as $row) {
-        $setup_exists = file_exists(W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
-        if ($setup_exists) {
-            include_once (W2P_BASE_DIR . '/modules/' . $row['mod_directory'] . '/setup.php');
-            if (version_compare($row['mod_version'], $config['mod_version'], '<') && $canEdit) {
-                echo '<tr>';
-                echo '<td class="item">' . $row['mod_name'] . '</td>';
-                echo '<td>From v' . $row['mod_version'] . ' to v' . $config['mod_version'] . '</td>';
-                echo '</tr>';
-
-                $requirements = $config['requirements'];
-                if (count($requirements)) {
-                    $setupclass = $config['mod_setup_class'];
-                    $setup = new $setupclass($AppUI, $config);
-                    echo '<tr>';
-                    echo '<td>Checking Requirements:</td>';
-                    echo '<td>';
-                    if ($setup->_checkRequirements()) {
-                        echo "<b class='ok'>$okImg</b> <span class='item'>(all requirements met)</span>";
-                    } else {
-                        echo '<b class="error">'.$failedImg.'&nbsp;';
-                        $errors = $setup->getErrors();
-                        foreach ($errors as $error) {
-                            echo $error . '<br />';
-                        }
-                        echo '</b>';
-                    }
-                    echo '</td>';
-                    echo '</tr>';
-                }
-            } else {
-                echo '<tr>';
-                echo '<td class="item">' . $row['mod_name'] . '</td>';
-                echo '<td>No upgrade required</td>';
-                echo '</tr>';
-            }
-        }
-    }
-    ?>
-	<tr>
-		<td colspan="2">&nbsp;</td>
-	</tr>
 	<tr>
 		<td class="item" align="left" colspan="2" style="text-align: center;"><b class="error">Please confirm that your database has been backed up properly before running this process.  You can never have too many backups.</b></td>
 	</tr>
 	<tr>
-	  <td colspan="2" align="center">
-		  <form action="<?php echo $baseUrl; ?>/index.php?m=system&u=upgrade&a=perform" method="post" name="form" id="form" accept-charset="utf-8">
-		  	<?php if ($continue) { ?>
-		  		<input class="button" type="submit" name="next" value="Perform Upgrade &raquo;" />
-		  	<?php } else { ?>
-		  		<input class="button" type="button" value="Upgrade Stopped" onClick="alert('The above issues must be fixed before continuing.')" />
-		  	<?php } ?>
-			</form>
-		</td>
-	</tr>
+        <td colspan="2" align="center">
+            <form action="<?php echo $baseUrl; ?>/index.php?m=system&u=upgrade&a=perform" method="post" name="form" id="form" accept-charset="utf-8">
+                <?php if ($continue) { ?>
+                    <input class="button" type="submit" name="next" value="Perform Upgrade &raquo;" />
+                <?php } else { ?>
+                    <input class="button" type="button" value="Upgrade Stopped" onClick="alert('The above issues must be fixed before continuing.')" />
+                <?php } ?>
+            </form>
+        </td>
+    </tr>
 </table>

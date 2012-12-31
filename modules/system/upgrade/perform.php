@@ -23,22 +23,12 @@ $titleBlock->show();
             $errorMessages = $system->upgradeSystem();
             $updatesApplied = $system->getUpdatesApplied();
 
-            $modules = new w2p_Core_Module();
-            $upgradedModules = $modules->upgradeModules();
-
             if (count($updatesApplied) > 0) {
                 foreach ($updatesApplied as $update) {
                     echo "<li>Database update - $update - was applied</li>";
                 }
             } else {
                 echo "<li>No core system upgrades were applied</li>";
-            }
-            if (count($upgradedModules) > 0) {
-                foreach ($upgradedModules as $module => $version) {
-                    echo "<li>The $module module was upgraded to v$version</li>";
-                }
-            } else {
-                echo "<li>No module upgrades were applied</li>";
             }
 
             if (count($errorMessages) > 0) {
@@ -49,6 +39,7 @@ $titleBlock->show();
                 echo "<li>Note: Errors noting 'Duplicate entry', 'Table already exists', or 'Unknown table' may not be problems.</li>";
             } else {
                 echo "<li>Your system upgrade went smoothly without any errors.</li>";
+                echo '<li>You should <a href="./index.php?m=system&u=upgrade&a=modules">upgrade your modules</a> now.</li>';
             }
         ?>
         </ul>
