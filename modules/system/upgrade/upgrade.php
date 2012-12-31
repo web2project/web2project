@@ -15,12 +15,11 @@ $titleBlock = new w2p_Theme_TitleBlock($AppUI->_('Upgrade In Place'), 'control-c
 $titleBlock->addCrumb('?m=system', 'system admin');
 $titleBlock->show();
 
-//$filename = substr(md5(time().$AppUI->user_email.time()), 0, 10);
-$filename = '5ceea0a3b6';
+$filename = substr(md5(time().$AppUI->user_email.time()), 0, 10);
 $tempPath = W2P_BASE_DIR . '/files/temp/';
 $fullpath = $tempPath . $filename;
-//$filedata = file_get_contents('https://github.com/caseysoftware/web2project/archive/master.zip');
-//file_put_contents($fullpath, $filedata);
+$filedata = file_get_contents('https://github.com/caseysoftware/web2project/archive/master.zip');
+file_put_contents($fullpath, $filedata);
 //TODO: create an upgrade folder
 
 $zipArchive = new ZipArchive();
