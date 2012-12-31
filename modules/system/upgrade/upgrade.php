@@ -21,12 +21,14 @@ $tempPath = W2P_BASE_DIR . '/files/temp/';
 $fullpath = $tempPath . $filename;
 //$filedata = file_get_contents('https://github.com/caseysoftware/web2project/archive/master.zip');
 //file_put_contents($fullpath, $filedata);
+//TODO: create an upgrade folder
 
 $zipArchive = new ZipArchive();
 $zipArchive->open($fullpath);
 
 $files = array();
 $directories = array();
+$errors = array();
 
 $path = W2P_BASE_DIR . '/';
 
@@ -46,41 +48,53 @@ for ($i = 0; $i < $zipArchive->numFiles; $i++) {
     $isWritable = is_writable($fullpath);
 
     if (!$isWritable) {
-//TODO: the first time we find an unwritable file or directory, we have to bail out
+        $errors[$fullpath] = 'not writable';
+        continue;
     }
     if ($isDir && $isWritable) {
-        $directories[$zipfilename] = $fullpath;
+        $directories[$fullpath] = $zipfilename;
         continue;
     }
     if ($isWritable) {
-        $files[$zipfilename] = $fullpath;
+        $files[$fullpath] = $zipfilename;
     }
 }
 
-//echo '<pre>'; print_r($files); echo '</pre>';
-foreach($directories as $source => $destination) {
+if (count($errors)) {
+    foreach($errors as $file => $error) {
+        echo '<tr>';
+        echo "<td>$file</td><td>$error</td>";
+        echo '</tr>';
+    }
+} else {
+    
+//TODO: move old files to somewhere safe?
+    
+    foreach($directories as $destination => $source) {
+        echo '<tr>';
+        echo "<td>$source</td><td>$destination</td>";
+        echo '</tr>';
+
+        mkdir($destination);
+    }
+
     echo '<tr>';
-    echo "<td>$source</td><td>$destination</td>";
+    echo '<th>zip filename</th><th>local filename</th>';
     echo '</tr>';
 
-    mkdir($destination);
-}
+    foreach($files as $destination => $source) {
+        echo '<tr>';
+        echo "<td>$source</td><td>$destination</td>";
+        echo '</tr>';
 
-echo '<tr>';
-echo '<th>zip filename</th><th>local filename</th>';
-echo '</tr>';
-
-foreach($files as $source => $destination) {
-    echo '<tr>';
-    echo "<td>$source</td><td>$destination</td>";
-    echo '</tr>';
-
-    $extracted = (int) $zipArchive->extractTo($tempPath, array($source));
-    if ($extracted) {
-        $moved = copy($tempPath.$source, $destination);
+        $extracted = (int) $zipArchive->extractTo($tempPath, array($source));
+        if ($extracted) {
+            $moved = copy($tempPath.$source, $destination);
+        }
     }
 }
 
 rrmdir(W2P_BASE_DIR . '/files/temp/web2project-master/');
+
 echo '</table>';
 echo '</div>';
