@@ -72,7 +72,7 @@ class w2p_Database_Query
         $this->addJoin($table, $alias, $join, 'left');
     }
 
-    public function addUpdate($field, $value)
+    public function addUpdate($field, $value = null, $set = false, $func = false)
     {
         $this->_type = 'update';
         $this->fields[$field] = $value;
