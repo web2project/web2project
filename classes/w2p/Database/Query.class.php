@@ -13,6 +13,23 @@
   *   methods.
   */
 
+class w2p_Database_Query
+{
+
+    public function __call($name, $arguments)
+    {
+        switch ($name) {
+            case 'execXML':
+            case 'loadArrayList':
+                trigger_error("The $name method has been deprecated in v3.0 to comply with the license change.", E_USER_NOTICE );
+                break;
+            default:
+                trigger_error("The $name method was not found - " . implode(',', $arguments), E_USER_NOTICE);
+        }
+    }
+}
+
+
 /*
  * This is a list of all the methods of the original class along with how many
  *   times they appear used throughout the system. I'm using this to prioritize
