@@ -170,8 +170,8 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
-        $joins  = $this->_createJoins();
-        $order  = $this->_createOrder();
+        $joins  = $this->_processJoins();
+        $order  = $this->_processOrder();
 
         switch ($this->_type) {
             case 'delete':
@@ -207,7 +207,7 @@ error_log($sql);
 
         return $dbtables;
     }
-    protected function _createJoins()
+    protected function _processJoins()
     {
         $criteria = '';
 
@@ -221,7 +221,7 @@ error_log($sql);
 
         return $criteria;
     }
-    protected function _createOrder()
+    protected function _processOrder()
     {
         $order = '';
 
