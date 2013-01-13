@@ -1,1 +1,95 @@
-<?php
+ <?php
+ /**
+  * @package    web2project
+  * @subpackage database
+  * @license    Clear BSD
+  * @author     D. Keith Casey Jr. <keith@caseysoftware.com>
+  * @author     Pedro Azevedo <pedroa@web2project.net>
+  * @author     cyberhorse
+  *
+  * This is a clean rebuild of the original w2p_Database_Query class built by
+  *   Adam Donnison. While it currently extends the class, that is simply to
+  *   allow us to implement interface-compatible replacements for any necessary
+  *   methods.
+  */
+
+/*
+ * This is a list of all the methods of the original class along with how many
+ *   times they appear used throughout the system. I'm using this to prioritize
+ *   which methods get handled when.
+ *
+
+93:	    public function __construct($prefix = null, $query_db = null) {         *
+109:	public function clear() {                                               273
+134:	public function clearQuery() {                                          1
+147:	public function concat() {                                              1
+159:	public function ifNull($field, $nullReplacementValue) {                 1
+172:	public function addMap($varname, $name, $id) {                          1
+195:	public function addTable($name, $id = null) {                           661
+207:	public function addClause($clause, $value, $check_array = true) {       1
+228:	public function addQuery($query) {                                      516
+238:	public function addInsert($field, $value = null, $set = false,          137
+268:	public function addInsertSelect($table) {                               3
+280:	public function addReplace($field, $value, $set = false,                19
+291:	public function addUpdate($field, $value = null, $set = false,          62
+325:	public function createTable($table, $def = null) {                      9
+333:	public function createDatabase($database) {                             1
+338:	public function DDcreateTable($table, $def, $opts) {                    1
+345:	public function DDcreateIndex($name, $table, $cols, $opts) {            1
+355:	public function createTemp($table) {                                    1
+365:	public function dropTable($table) {                                     7
+373:	public function dropTemp($table) {                                      1
+381:	public function alterTable($table) {                                    1
+390:	public function addField($name, $type) {                                14
+401:	public function dropField($name) {                                      1
+411:	public function addIndex($name, $type) {                                5
+421:	public function addPrimary($name) {                                     1
+431:	public function dropIndex($name) {                                      1
+441:	public function dropPrimary() {                                         1
+452:	public function createDefinition($def) {                                6
+456:	public function setDelete($table) {                                     61
+471:	public function addWhere($query) {                                      836
+489:	public function addJoin($table, $alias, $join, $type = 'left') {        200
+503:	public function leftJoin($table, $alias, $join) {                       144
+515:	public function rightJoin($table, $alias, $join) {                      1
+527:	public function innerJoin($table, $alias, $join) {                      20
+539:	public function addOrder($order) {                                      148
+552:	public function addGroup($group) {                                      45
+568:	public function addHaving($query) {                                     1
+572:    public function dbfnNowWithTZ() {                                       25
+589:	public function dbfnNow() {                                             4
+611:	public function dbfnDateDiff($date1 = '', $date2 = '') {                2
+633:	public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
+656:	public function setLimit($limit, $start = -1) {                         11
+665:	public function includeCount() {                                        1
+673:	public function setPageLimit($page = 0, $pagesize = 0) {                1
+690:	public function prepare($clear = false) {                               14
+742:	public function prepareSelect() {                                       3
+844:	public function prepareUpdate() {                                       3
+907:	public function prepareInsert() {                                       1
+959:	public function prepareInsertSelect() {                                 1
+984:	public function prepareDelete() {                                       1
+1025:	public function prepareAlter() {                                        1
+1052:	public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
+1100:	public function fetchRow() {                                            27
+1114:	public function loadList($maxrows = -1, $index = -1) {                  112
+1144:	public function loadHashList($index = null) {                           85
+1177:	public function loadHash() {                                            21
+1189:	public function loadColumn() {                                          23
+1210:	public function bindHashToObject($hash, &$obj, $prefix = null,          12
+1238:	public function loadResult() {                                          78
+1257:	public function make_where_clause($where_clause) {                      1
+1277:	public function make_order_clause($order_clause) {                      1
+1296:	public function make_group_clause($group_clause) {                      1
+1315:	public function make_join($join_clause) {                               1
+1345:	public function make_having_clause($having_clause) {                    1
+1366:	public function make_limit_clause($limit, $offset) {                    1
+1382:	public function foundRows() {                                           1
+1399:	public function quote($string) {                                        55
+1411:	public function quote_db($string) {                                     1
+1418:	public function insertArray($table, &$hash) {                           2
+1445:	public function updateArray($table, &$hash, $keyName) {                 4
+1484:	public function insertObject($table, &$object, $keyName = null,         9
+1521:	public function updateObject($table, &$object, $keyName,                8
+1558:	public function duplicate() {                                           7
+ */
