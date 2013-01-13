@@ -216,6 +216,27 @@ error_log($sql);
 
         return $ts->format($df);
     }
+	/** Adds a given unit interval to a date
+	 *
+	 * @param	$date			This is the date we want to add to
+	 * @param	$interval		This is how much units we will be adding to the date
+	 * @param	$unit			This is the type of unit we are adding to the date
+	 */
+	public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {
+		$dbType = strtolower(trim(w2PgetConfig('dbtype')));
+
+		$date = ($date == '') ? $this->dbfnNow() : $date;
+
+		switch ($dbType) {
+			case 'oci8':
+			case 'oracle':
+				return '(' . $date . ' + interval \'' . $unit . '\' ' . $interval . ')';
+            case 'mysql':
+			default:
+				return 'DATE_ADD(' . $date . ', INTERVAL ' . $interval . ' ' . $unit . ')';
+		}
+	}
+
 }
 
 
@@ -265,7 +286,7 @@ public function addOrder($order) {                                      148
 public function dbfnNowWithTZ() {                                       25
 589:	public function dbfnNow() {                                             4
 611:	public function dbfnDateDiff($date1 = '', $date2 = '') {                2
-633:	public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
+public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
 656:	public function setLimit($limit, $start = -1) {                         11
 665:	public function includeCount() {                                        1
 673:	public function setPageLimit($page = 0, $pagesize = 0) {                1
