@@ -17,6 +17,7 @@ class w2p_Database_Query
 {
     public $query  = '';            /** The completely generated query. */
     public $tables = array();       /** A list of tables for the query. */
+    public $fields = array();       /** A list of fields for the query. */
 
     public function __call($name, $arguments)
     {
@@ -36,6 +37,16 @@ class w2p_Database_Query
         $this->tables[$alias] = $table;
     }
 
+    /**
+     * Note: This should be deprecated in favor of a better named method like addField() but that is currently used to literally add a Field to the table.
+     *
+     * @param type $field
+     */
+    public function addQuery($field)
+    {
+        $this->fields[] = $field;
+    }
+
     public function clear()
     {
         $properties = get_class_vars(get_class($this));
@@ -52,8 +63,9 @@ class w2p_Database_Query
     public function createQuery()
     {
         $tables = implode("`,`", $this->tables);
+        $fields = implode(", ",  $this->fields);
 
-        return "SELECT * FROM `$tables` WHERE x = y";
+        return "SELECT $fields FROM `$tables` WHERE x = y";
     }
 }
 
@@ -72,7 +84,7 @@ public function clear() {                                               273
 172:	public function addMap($varname, $name, $id) {                          1
 public function addTable($name, $id = null) {                           661
 207:	public function addClause($clause, $value, $check_array = true) {       1
-228:	public function addQuery($query) {                                      516
+public function addQuery($query) {                                      516
 238:	public function addInsert($field, $value = null, $set = false,          137
 268:	public function addInsertSelect($table) {                               3
 280:	public function addReplace($field, $value, $set = false,                19
