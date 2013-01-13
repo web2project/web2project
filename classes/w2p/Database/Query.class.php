@@ -168,7 +168,6 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $this->fields = is_array($this->fields) ? $this->fields : array();
         $this->where  = is_array($this->where)  ? $this->where  : array();
 
-        $tables = $this->_processTables();
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
         $joins  = $this->_createJoins();
@@ -176,17 +175,18 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
         switch ($this->_type) {
             case 'delete':
-                $sql = "DELETE FROM `$tables` WHERE $where";
+                $sql = "DELETE FROM " . array_shift($this->tables) . " WHERE $where";
                 break;
             case 'update':
                 $fields = '';
                 foreach ($this->fields as $field => $value) {
                     $fields .= "$field = " . $this->_db->escape($value);
                 }
-                $sql = "UPDATE `$tables` SET $fields WHERE $where";
+                $sql = "UPDATE " . array_shift($this->tables) . " SET $fields WHERE $where";
                 break;
             case 'select':
             default:
+                $tables = $this->_processTables();
                 $sql = "SELECT $fields FROM $tables $joins WHERE $where $order";
         }
         $sql = str_replace("\n", " ", $sql);
@@ -200,6 +200,7 @@ error_log($sql);
     protected function _processTables()
     {
         $dbtables = '';
+
         foreach ($this->tables as $alias => $table) {
             $dbtables .= "$table AS $alias";
         }
