@@ -22,6 +22,7 @@ class w2p_Database_Query
 
     protected $_db = null;          /** The actual database connection. */
     protected $_resource_id = null; /** The result of the database query */
+    protected $_type = '';          /** The type of query being built/executed */
 
     public function __construct()
     {
@@ -55,7 +56,13 @@ class w2p_Database_Query
      */
     public function addQuery($field)
     {
+        $this->_type = 'select';
         $this->fields[] = $field;
+    }
+    public function addUpdate($field, $value)
+    {
+        $this->_type = 'update';
+        $this->fields[$field] = $value;
     }
     public function addWhere($criteria)
     {
@@ -97,7 +104,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         return $hashlist;
     }
 
-    public function prepare()
+    public function prepare($clear = false)
     {
         $this->tables = is_array($this->tables) ? $this->tables : array();
         $this->fields = is_array($this->fields) ? $this->fields : array();
@@ -107,7 +114,23 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
 
-        return "SELECT $fields FROM `$tables` WHERE $where";
+        switch ($this->_type) {
+            case 'update':
+                $fields = '';
+                foreach ($this->fields as $field => $value) {
+                    $fields .= "$field = " . $this->_db->escape($value);
+                }
+                $sql = "UPDATE `$tables` SET $fields WHERE $where";
+                break;
+            case 'select':
+            default:
+                $sql = "SELECT $fields FROM `$tables` WHERE $where";
+        }
+error_log($sql);
+        if ($clear) {
+            $this->clear();
+        }
+        return $sql;
     }
 
     public function dbfnNowWithTZ() {
@@ -140,7 +163,7 @@ public function addQuery($query) {                                      516
 238:	public function addInsert($field, $value = null, $set = false,          137
 268:	public function addInsertSelect($table) {                               3
 280:	public function addReplace($field, $value, $set = false,                19
-291:	public function addUpdate($field, $value = null, $set = false,          62
+public function addUpdate($field, $value = null, $set = false,          62
 325:	public function createTable($table, $def = null) {                      9
 333:	public function createDatabase($database) {                             1
 338:	public function DDcreateTable($table, $def, $opts) {                    1
