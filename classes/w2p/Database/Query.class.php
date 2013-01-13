@@ -25,6 +25,8 @@ class w2p_Database_Query
     protected $_db = null;          /** The actual database connection. */
     protected $_resource_id = null; /** The result of the database query */
     protected $_type = '';          /** The type of query being built/executed */
+    protected $_columns = '';       /** A comma separated list of column names */
+    protected $_values = '';        /** A comma separated escaped list of values */
 
     public function __construct()
     {
@@ -80,6 +82,11 @@ class w2p_Database_Query
     public function addUpdate($field, $value = null, $set = false, $func = false)
     {
         $this->_type = 'update';
+        $this->fields[$field] = $this->_db->qstr($value);
+    }
+    public function addInsert($field, $value = null, $set = false, $func = false)
+    {
+        $this->_type = 'insert';
         $this->fields[$field] = $this->_db->qstr($value);
     }
     /**
@@ -183,6 +190,10 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 }
                 $sql = "UPDATE " . array_shift($this->tables) . " SET $fields $where";
                 break;
+            case 'insert':
+                $this->_processInserts();
+                $sql = "INSERT INTO " . array_shift($this->tables) .
+                    " ({$this->_columns}) VALUES ({$this->_values})";
                 break;
             case 'select':
             default:
@@ -241,6 +252,14 @@ error_log($sql);
 
         return $where;
     }
+    protected function _processInserts()
+    {
+        $columns = array_keys($this->fields);
+        $this->_columns = implode(',', $columns);
+
+        $values = array_values($this->fields);
+        $this->_values = implode(',', $values);
+    }
 
     public function dbfnNowWithTZ()
     {
@@ -295,7 +314,7 @@ public function clear() {                                               273
 public function addTable($name, $id = null) {                           661
 207:	public function addClause($clause, $value, $check_array = true) {       1
 public function addQuery($query) {                                      516
-238:	public function addInsert($field, $value = null, $set = false,          137
+public function addInsert($field, $value = null, $set = false,          137
 268:	public function addInsertSelect($table) {                               3
 280:	public function addReplace($field, $value, $set = false,                19
 public function addUpdate($field, $value = null, $set = false,          62
