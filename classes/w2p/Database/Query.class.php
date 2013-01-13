@@ -117,6 +117,10 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
         return $hashlist;
     }
+    public function fetchRow()
+    {
+        return $this->_resource_id->FetchRow();
+    }
 
     public function prepare($clear = false)
     {
@@ -220,7 +224,7 @@ public function dbfnNowWithTZ() {                                       25
 984:	public function prepareDelete() {                                       1
 1025:	public function prepareAlter() {                                        1
 public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
-1100:	public function fetchRow() {                                            27
+public function fetchRow() {                                            27
 1114:	public function loadList($maxrows = -1, $index = -1) {                  112
 public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
