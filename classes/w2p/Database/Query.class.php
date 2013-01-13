@@ -73,6 +73,16 @@ class w2p_Database_Query
 
         return "SELECT $fields FROM `$tables` WHERE $where";
     }
+
+    public function dbfnNowWithTZ() {
+        $df = 'Y-m-d H:i:s';
+        $defaultTZ = 'Europe/London';
+        $systemTZ = new DateTimeZone($defaultTZ);
+        $ts = new DateTime();
+        $ts->setTimezone($systemTZ);
+
+        return $ts->format($df);
+    }
 }
 
 
@@ -119,7 +129,7 @@ public function addWhere($query) {                                      836
 539:	public function addOrder($order) {                                      148
 552:	public function addGroup($group) {                                      45
 568:	public function addHaving($query) {                                     1
-572:    public function dbfnNowWithTZ() {                                       25
+public function dbfnNowWithTZ() {                                       25
 589:	public function dbfnNow() {                                             4
 611:	public function dbfnDateDiff($date1 = '', $date2 = '') {                2
 633:	public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
