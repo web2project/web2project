@@ -86,6 +86,10 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
     public function createQuery()
     {
+        $this->tables = is_array($this->tables) ? $this->tables : array();
+        $this->fields = is_array($this->fields) ? $this->fields : array();
+        $this->where  = is_array($this->where)  ? $this->where  : array();
+
         $tables = implode("`,`", $this->tables);
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
