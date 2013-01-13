@@ -80,7 +80,7 @@ class w2p_Database_Query
     public function addUpdate($field, $value = null, $set = false, $func = false)
     {
         $this->_type = 'update';
-        $this->fields[$field] = $value;
+        $this->fields[$field] = $this->_db->qstr($value);
     }
     /**
      * This uses a hard-coded id in the array because we can only ever delete from one table at a time.
@@ -180,7 +180,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
             case 'update':
                 $fields = '';
                 foreach ($this->fields as $field => $value) {
-                    $fields .= "$field = " . $this->_db->escape($value);
+                    $fields .= "$field = $value";
                 }
                 $sql = "UPDATE " . array_shift($this->tables) . " SET $fields WHERE $where";
                 break;
