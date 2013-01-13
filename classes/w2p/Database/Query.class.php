@@ -139,6 +139,13 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
         return $hashlist;
     }
+    public function loadResult()
+    {
+        $this->exec();
+        $row = $this->fetchRow();
+
+        return $row[0];
+    }
     public function fetchRow()
     {
         return $this->_resource_id->FetchRow();
@@ -314,7 +321,7 @@ public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
 1189:	public function loadColumn() {                                          23
 1210:	public function bindHashToObject($hash, &$obj, $prefix = null,          12
-1238:	public function loadResult() {                                          78
+public function loadResult() {                                          78
 1257:	public function make_where_clause($where_clause) {                      1
 1277:	public function make_order_clause($order_clause) {                      1
 1296:	public function make_group_clause($group_clause) {                      1
