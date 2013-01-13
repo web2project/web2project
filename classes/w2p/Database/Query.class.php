@@ -15,7 +15,8 @@
 
 class w2p_Database_Query
 {
-    public $tables = array();       /** A list of tables in this query. */
+    public $query  = '';            /** The completely generated query. */
+    public $tables = array();       /** A list of tables for the query. */
 
     public function __call($name, $arguments)
     {
@@ -41,6 +42,18 @@ class w2p_Database_Query
         foreach ($properties as $name => $Unused) {
             unset($this->{$name});
         }
+    }
+
+    public function exec()
+    {
+        $this->query = $this->createQuery();
+    }
+
+    public function createQuery()
+    {
+        $tables = implode("`,`", $this->tables);
+
+        return "SELECT * FROM `$tables` WHERE x = y";
     }
 }
 
