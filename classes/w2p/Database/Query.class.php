@@ -19,6 +19,7 @@ class w2p_Database_Query
     public $tables = array();       /** A list of tables for the query. */
     public $fields = array();       /** A list of fields for the query. */
     public $where  = array();       /** A list of criteria for the query. */
+    public $joins  = array();       /** A list of joins */
 
     protected $_db = null;          /** The actual database connection. */
     protected $_resource_id = null; /** The result of the database query */
@@ -59,6 +60,18 @@ class w2p_Database_Query
         $this->_type = 'select';
         $this->fields[] = $field;
     }
+    public function addJoin($table, $alias, $join, $type = 'left')
+    {
+        $alias = ('' == $alias) ? $table : $alias;
+        $this->joins[$alias] = array(
+            'table' => $table, 'join' => $join, 'type' => strtoupper($type)
+        );
+    }
+    public function leftJoin($table, $alias, $join)
+    {
+        $this->addJoin($table, $alias, $join, 'left');
+    }
+
     public function addUpdate($field, $value)
     {
         $this->_type = 'update';
@@ -131,6 +144,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $tables = implode("`,`", $this->tables);
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
+        $joins  = $this->createJoins();
 
         switch ($this->_type) {
             case 'delete':
@@ -145,13 +159,26 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 break;
             case 'select':
             default:
-                $sql = "SELECT $fields FROM `$tables` WHERE $where";
+                $sql = "SELECT $fields FROM `$tables` $joins WHERE $where";
         }
 error_log($sql);
         if ($clear) {
             $this->clear();
         }
         return $sql;
+    }
+
+    protected function createJoins()
+    {
+        $criteria = '';
+
+        foreach($this->joins as $alias => $join ) {
+            $criteria .= "{$join['type']} JOIN ";
+            $criteria .= "{$join['table']} AS $alias ";
+            $criteria .= "ON {$join['join']}";
+        }
+
+        return $criteria;
     }
 
     public function dbfnNowWithTZ() {
@@ -202,8 +229,8 @@ public function addUpdate($field, $value = null, $set = false,          62
 452:	public function createDefinition($def) {                                6
 public function setDelete($table) {                                     61
 public function addWhere($query) {                                      836
-489:	public function addJoin($table, $alias, $join, $type = 'left') {        200
-503:	public function leftJoin($table, $alias, $join) {                       144
+public function addJoin($table, $alias, $join, $type = 'left') {        200
+public function leftJoin($table, $alias, $join) {                       144
 515:	public function rightJoin($table, $alias, $join) {                      1
 527:	public function innerJoin($table, $alias, $join) {                      20
 539:	public function addOrder($order) {                                      148
