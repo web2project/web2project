@@ -72,7 +72,7 @@ class w2p_Database_Query
 
     public function exec($style = ADODB_FETCH_BOTH, $debug = false)
     {
-        $this->query = $this->createQuery();
+        $this->query = $this->prepare();
 
         $this->_resource_id = $this->_db->Execute($this->query);
 
@@ -84,7 +84,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         }
     }
 
-    public function createQuery()
+    public function prepare()
     {
         $this->tables = is_array($this->tables) ? $this->tables : array();
         $this->fields = is_array($this->fields) ? $this->fields : array();
