@@ -20,6 +20,16 @@ class w2p_Database_Query
     public $fields = array();       /** A list of fields for the query. */
     public $where  = array();       /** A list of criteria for the query. */
 
+    protected $_db = null;          /** The actual database connection. */
+    protected $_resource_id = null; /** The result of the database query */
+
+    public function __construct()
+    {
+        global $db;
+
+        $this->_db = $db;
+    }
+
     public function __call($name, $arguments)
     {
         switch ($name) {
@@ -60,9 +70,18 @@ class w2p_Database_Query
         }
     }
 
-    public function exec()
+    public function exec($style = ADODB_FETCH_BOTH, $debug = false)
     {
         $this->query = $this->createQuery();
+
+        $this->_resource_id = $this->_db->Execute($this->query);
+
+        if (!$this->_resource_id) {
+            //TODO: We should do something with this error..
+error_log("======================== ERROR IN THIS QUERY =========================");
+        } else {
+            return $this->_resource_id;
+        }
     }
 
     public function createQuery()
@@ -92,7 +111,7 @@ class w2p_Database_Query
  *   which methods get handled when.
  *
 
-93:	    public function __construct($prefix = null, $query_db = null) {         *
+public function __construct($prefix = null, $query_db = null) {         *
 public function clear() {                                               273
 134:	public function clearQuery() {                                          1
 147:	public function concat() {                                              1
@@ -143,7 +162,7 @@ public function dbfnNowWithTZ() {                                       25
 959:	public function prepareInsertSelect() {                                 1
 984:	public function prepareDelete() {                                       1
 1025:	public function prepareAlter() {                                        1
-1052:	public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
+public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
 1100:	public function fetchRow() {                                            27
 1114:	public function loadList($maxrows = -1, $index = -1) {                  112
 1144:	public function loadHashList($index = null) {                           85
