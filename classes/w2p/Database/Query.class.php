@@ -20,6 +20,7 @@ class w2p_Database_Query
     public $fields = array();       /** A list of fields for the query. */
     public $where  = array();       /** A list of criteria for the query. */
     public $joins  = array();       /** A list of joins */
+    public $order  = array();       /** How to order the query */
 
     protected $_db = null;          /** The actual database connection. */
     protected $_resource_id = null; /** The result of the database query */
@@ -91,6 +92,10 @@ class w2p_Database_Query
     {
         $this->where[] = $criteria;
     }
+    public function addOrder($order)
+    {
+        $this->order[] = $order;
+    }
 
     public function clear()
     {
@@ -144,6 +149,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
         $joins  = $this->_createJoins();
+        $order  = $this->_createOrder();
 
         switch ($this->_type) {
             case 'delete':
@@ -158,8 +164,9 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 break;
             case 'select':
             default:
-                $sql = "SELECT $fields FROM $tables $joins WHERE $where";
+                $sql = "SELECT $fields FROM $tables $joins WHERE $where $order";
         }
+        $sql = str_replace("\n", " ", $sql);
 error_log($sql);
         if ($clear) {
             $this->clear();
@@ -187,6 +194,16 @@ error_log($sql);
         }
 
         return $criteria;
+    }
+    protected function _createOrder()
+    {
+        $order = '';
+
+        if (count($this->order)) {
+            $order = ' ORDER BY ' . implode(", ", $this->order);
+        }
+
+        return $order;
     }
 
     public function dbfnNowWithTZ()
@@ -242,7 +259,7 @@ public function addJoin($table, $alias, $join, $type = 'left') {        200
 public function leftJoin($table, $alias, $join) {                       144
 515:	public function rightJoin($table, $alias, $join) {                      1
 527:	public function innerJoin($table, $alias, $join) {                      20
-539:	public function addOrder($order) {                                      148
+public function addOrder($order) {                                      148
 552:	public function addGroup($group) {                                      45
 568:	public function addHaving($query) {                                     1
 public function dbfnNowWithTZ() {                                       25
