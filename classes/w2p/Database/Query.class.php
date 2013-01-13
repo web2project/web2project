@@ -165,6 +165,16 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
         return $row[0];
     }
+    public function loadObject(&$object, $bindAll = false, $strip = true)
+    {
+        $this->exec();
+        $row = $this->fetchRow();
+
+        $properties = get_class_vars(get_class($object));
+        foreach ($properties as $name => $Unused) {
+            $object->{$name} = $row[$name];
+        }
+    }
     public function fetchRow()
     {
         return $this->_resource_id->FetchRow();
@@ -362,6 +372,7 @@ public function loadList($maxrows = -1, $index = -1) {                  112
 public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
 1189:	public function loadColumn() {                                          23
+public function loadObject(&$object, $bindAll = false, $strip = true) { 15
 1210:	public function bindHashToObject($hash, &$obj, $prefix = null,          12
 public function loadResult() {                                          78
 1257:	public function make_where_clause($where_clause) {                      1
