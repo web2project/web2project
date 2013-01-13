@@ -71,10 +71,14 @@ class w2p_Database_Query
 
     public function clear()
     {
+        $db = $this->_db;
+
         $properties = get_class_vars(get_class($this));
         foreach ($properties as $name => $Unused) {
             unset($this->{$name});
         }
+
+        $this->_db = $db;
     }
 
     public function exec($style = ADODB_FETCH_BOTH, $debug = false)
