@@ -137,11 +137,10 @@ error_log("======================== ERROR IN THIS QUERY ========================
 
     public function prepare($clear = false)
     {
-        $this->tables = is_array($this->tables) ? $this->tables : array();
         $this->fields = is_array($this->fields) ? $this->fields : array();
         $this->where  = is_array($this->where)  ? $this->where  : array();
 
-        $tables = implode("`,`", $this->tables);
+        $tables = $this->_processTables();
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
         $joins  = $this->createJoins();
@@ -169,6 +168,15 @@ error_log($sql);
     }
 
     protected function createJoins()
+    protected function _processTables()
+    {
+        $dbtables = '';
+        foreach ($this->tables as $alias => $table) {
+            $dbtables .= "$table AS $alias";
+        }
+
+        return $dbtables;
+    }
     {
         $criteria = '';
 
