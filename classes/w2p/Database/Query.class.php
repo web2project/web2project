@@ -181,7 +181,8 @@ error_log($sql);
         return $criteria;
     }
 
-    public function dbfnNowWithTZ() {
+    public function dbfnNowWithTZ()
+    {
         $df = 'Y-m-d H:i:s';
         $defaultTZ = 'Europe/London';
         $systemTZ = new DateTimeZone($defaultTZ);
