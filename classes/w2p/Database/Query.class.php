@@ -15,6 +15,7 @@
 
 class w2p_Database_Query
 {
+    public $tables = array();       /** A list of tables in this query. */
 
     public function __call($name, $arguments)
     {
@@ -27,6 +28,20 @@ class w2p_Database_Query
                 trigger_error("The $name method was not found - " . implode(',', $arguments), E_USER_NOTICE);
         }
     }
+
+    public function addTable($table, $alias = '')
+    {
+        $alias = ('' == $alias) ? $table : $alias;
+        $this->tables[$alias] = $table;
+    }
+
+    public function clear()
+    {
+        $properties = get_class_vars(get_class($this));
+        foreach ($properties as $name => $Unused) {
+            unset($this->{$name});
+        }
+    }
 }
 
 
@@ -37,12 +52,12 @@ class w2p_Database_Query
  *
 
 93:	    public function __construct($prefix = null, $query_db = null) {         *
-109:	public function clear() {                                               273
+public function clear() {                                               273
 134:	public function clearQuery() {                                          1
 147:	public function concat() {                                              1
 159:	public function ifNull($field, $nullReplacementValue) {                 1
 172:	public function addMap($varname, $name, $id) {                          1
-195:	public function addTable($name, $id = null) {                           661
+public function addTable($name, $id = null) {                           661
 207:	public function addClause($clause, $value, $check_array = true) {       1
 228:	public function addQuery($query) {                                      516
 238:	public function addInsert($field, $value = null, $set = false,          137
