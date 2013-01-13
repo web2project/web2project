@@ -166,28 +166,28 @@ error_log("======================== ERROR IN THIS QUERY ========================
     public function prepare($clear = false)
     {
         $this->fields = is_array($this->fields) ? $this->fields : array();
-        $this->where  = is_array($this->where)  ? $this->where  : array();
 
         $fields = implode(", ",  $this->fields);
-        $where  = implode(" AND ", $this->where);
+        $where  = $this->_processWhere();
         $joins  = $this->_processJoins();
         $order  = $this->_processOrder();
 
         switch ($this->_type) {
             case 'delete':
-                $sql = "DELETE FROM " . array_shift($this->tables) . " WHERE $where";
+                $sql = "DELETE FROM " . array_shift($this->tables) . " $where";
                 break;
             case 'update':
                 $fields = '';
                 foreach ($this->fields as $field => $value) {
                     $fields .= "$field = $value";
                 }
-                $sql = "UPDATE " . array_shift($this->tables) . " SET $fields WHERE $where";
+                $sql = "UPDATE " . array_shift($this->tables) . " SET $fields $where";
+                break;
                 break;
             case 'select':
             default:
                 $tables = $this->_processTables();
-                $sql = "SELECT $fields FROM $tables $joins WHERE $where $order";
+                $sql = "SELECT $fields FROM $tables $joins $where $order";
         }
         $sql = str_replace("\n", " ", $sql);
 error_log($sql);
@@ -230,6 +230,16 @@ error_log($sql);
         }
 
         return $order;
+    }
+    protected function _processWhere()
+    {
+        $where = '';
+
+        if (count($this->where)) {
+            $where = ' WHERE ' . implode(" AND ", $this->where);
+        }
+
+        return $where;
     }
 
     public function dbfnNowWithTZ()
