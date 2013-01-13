@@ -72,6 +72,10 @@ class w2p_Database_Query
     {
         $this->addJoin($table, $alias, $join, 'left');
     }
+    public function innerJoin($table, $alias, $join)
+    {
+        $this->addJoin($table, $alias, $join, 'inner');
+    }
 
     public function addUpdate($field, $value = null, $set = false, $func = false)
     {
@@ -187,10 +191,12 @@ error_log($sql);
     {
         $criteria = '';
 
-        foreach($this->joins as $alias => $join ) {
-            $criteria .= " {$join['type']} JOIN ";
-            $criteria .= "{$join['table']} AS $alias ";
-            $criteria .= "ON {$join['join']} ";
+        if (count($this->joins)) {
+            foreach($this->joins as $alias => $join ) {
+                $criteria .= " {$join['type']} JOIN ";
+                $criteria .= "{$join['table']} AS $alias ";
+                $criteria .= "ON {$join['join']} ";
+            }
         }
 
         return $criteria;
@@ -283,7 +289,7 @@ public function addWhere($query) {                                      836
 public function addJoin($table, $alias, $join, $type = 'left') {        200
 public function leftJoin($table, $alias, $join) {                       144
 515:	public function rightJoin($table, $alias, $join) {                      1
-527:	public function innerJoin($table, $alias, $join) {                      20
+public function innerJoin($table, $alias, $join) {                      20
 public function addOrder($order) {                                      148
 552:	public function addGroup($group) {                                      45
 568:	public function addHaving($query) {                                     1
