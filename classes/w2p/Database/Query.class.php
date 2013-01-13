@@ -18,6 +18,7 @@ class w2p_Database_Query
     public $query  = '';            /** The completely generated query. */
     public $tables = array();       /** A list of tables for the query. */
     public $fields = array();       /** A list of fields for the query. */
+    public $where  = array();       /** A list of criteria for the query. */
 
     public function __call($name, $arguments)
     {
@@ -46,6 +47,10 @@ class w2p_Database_Query
     {
         $this->fields[] = $field;
     }
+    public function addWhere($criteria)
+    {
+        $this->where[] = $criteria;
+    }
 
     public function clear()
     {
@@ -64,8 +69,9 @@ class w2p_Database_Query
     {
         $tables = implode("`,`", $this->tables);
         $fields = implode(", ",  $this->fields);
+        $where  = implode(" AND ", $this->where);
 
-        return "SELECT $fields FROM `$tables` WHERE x = y";
+        return "SELECT $fields FROM `$tables` WHERE $where";
     }
 }
 
@@ -105,7 +111,7 @@ public function addQuery($query) {                                      516
 441:	public function dropPrimary() {                                         1
 452:	public function createDefinition($def) {                                6
 456:	public function setDelete($table) {                                     61
-471:	public function addWhere($query) {                                      836
+public function addWhere($query) {                                      836
 489:	public function addJoin($table, $alias, $join, $type = 'left') {        200
 503:	public function leftJoin($table, $alias, $join) {                       144
 515:	public function rightJoin($table, $alias, $join) {                      1
