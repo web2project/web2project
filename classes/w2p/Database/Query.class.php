@@ -237,6 +237,10 @@ error_log($sql);
 		}
 	}
 
+    public function dbfnNow()
+    {
+        return ' NOW() ';
+    }
 }
 
 
@@ -284,7 +288,7 @@ public function addOrder($order) {                                      148
 552:	public function addGroup($group) {                                      45
 568:	public function addHaving($query) {                                     1
 public function dbfnNowWithTZ() {                                       25
-589:	public function dbfnNow() {                                             4
+public function dbfnNow() {                                             4
 611:	public function dbfnDateDiff($date1 = '', $date2 = '') {                2
 public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
 656:	public function setLimit($limit, $start = -1) {                         11
