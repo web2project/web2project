@@ -143,7 +143,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $tables = $this->_processTables();
         $fields = implode(", ",  $this->fields);
         $where  = implode(" AND ", $this->where);
-        $joins  = $this->createJoins();
+        $joins  = $this->_createJoins();
 
         switch ($this->_type) {
             case 'delete':
@@ -158,7 +158,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 break;
             case 'select':
             default:
-                $sql = "SELECT $fields FROM `$tables` $joins WHERE $where";
+                $sql = "SELECT $fields FROM $tables $joins WHERE $where";
         }
 error_log($sql);
         if ($clear) {
@@ -167,7 +167,6 @@ error_log($sql);
         return $sql;
     }
 
-    protected function createJoins()
     protected function _processTables()
     {
         $dbtables = '';
@@ -177,13 +176,14 @@ error_log($sql);
 
         return $dbtables;
     }
+    protected function _createJoins()
     {
         $criteria = '';
 
         foreach($this->joins as $alias => $join ) {
-            $criteria .= "{$join['type']} JOIN ";
+            $criteria .= " {$join['type']} JOIN ";
             $criteria .= "{$join['table']} AS $alias ";
-            $criteria .= "ON {$join['join']}";
+            $criteria .= "ON {$join['join']} ";
         }
 
         return $criteria;
