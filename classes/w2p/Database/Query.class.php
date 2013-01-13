@@ -126,6 +126,18 @@ error_log("======================== ERROR IN THIS QUERY ========================
             return $this->_resource_id;
         }
     }
+    public function loadList($maxrows = -1, $index = -1)
+    {
+        $list = array();
+
+        $result_set = $this->exec();
+        while (!$result_set->EOF) {
+            $list[] = $result_set->FetchRow();
+            $result_set->MoveNext();
+        }
+
+        return $list;
+    }
     public function loadHashList($index = null)
     {
         $hashlist = array();
@@ -316,7 +328,7 @@ public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY') {      3
 1025:	public function prepareAlter() {                                        1
 public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
 public function fetchRow() {                                            27
-1114:	public function loadList($maxrows = -1, $index = -1) {                  112
+public function loadList($maxrows = -1, $index = -1) {                  112
 public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
 1189:	public function loadColumn() {                                          23
