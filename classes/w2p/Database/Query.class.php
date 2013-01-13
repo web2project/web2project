@@ -83,6 +83,19 @@ error_log("======================== ERROR IN THIS QUERY ========================
             return $this->_resource_id;
         }
     }
+    public function loadHashList($index = null)
+    {
+        $hashlist = array();
+
+        $result_set = $this->exec();
+        while (!$result_set->EOF) {
+            $row = $result_set->FetchRow();
+            $hashlist[$row[$index]] = $row;
+            $result_set->MoveNext();
+        }
+
+        return $hashlist;
+    }
 
     public function prepare()
     {
@@ -169,7 +182,7 @@ public function dbfnNowWithTZ() {                                       25
 public function &exec($style = ADODB_FETCH_BOTH, $debug = false) {      215
 1100:	public function fetchRow() {                                            27
 1114:	public function loadList($maxrows = -1, $index = -1) {                  112
-1144:	public function loadHashList($index = null) {                           85
+public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
 1189:	public function loadColumn() {                                          23
 1210:	public function bindHashToObject($hash, &$obj, $prefix = null,          12
