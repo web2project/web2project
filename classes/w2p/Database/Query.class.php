@@ -64,6 +64,16 @@ class w2p_Database_Query
         $this->_type = 'update';
         $this->fields[$field] = $value;
     }
+    /**
+     * This uses a hard-coded id in the array because we can only ever delete from one table at a time.
+     *
+     * @param type $table
+     */
+    public function setDelete($table)
+    {
+        $this->_type = 'delete';
+        $this->tables[0] = $table;
+    }
     public function addWhere($criteria)
     {
         $this->where[] = $criteria;
@@ -119,6 +129,9 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $where  = implode(" AND ", $this->where);
 
         switch ($this->_type) {
+            case 'delete':
+                $sql = "DELETE FROM `$tables` WHERE $where";
+                break;
             case 'update':
                 $fields = '';
                 foreach ($this->fields as $field => $value) {
@@ -183,7 +196,7 @@ public function addUpdate($field, $value = null, $set = false,          62
 431:	public function dropIndex($name) {                                      1
 441:	public function dropPrimary() {                                         1
 452:	public function createDefinition($def) {                                6
-456:	public function setDelete($table) {                                     61
+public function setDelete($table) {                                     61
 public function addWhere($query) {                                      836
 489:	public function addJoin($table, $alias, $join, $type = 'left') {        200
 503:	public function leftJoin($table, $alias, $join) {                       144
