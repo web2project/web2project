@@ -156,7 +156,6 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $result_set = $this->exec(ADODB_FETCH_ASSOC);
         while (!$result_set->EOF) {
             $list[] = $result_set->FetchRow();
-            $result_set->MoveNext();
         }
 
         return $list;
