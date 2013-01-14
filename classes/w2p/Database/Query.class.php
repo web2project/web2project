@@ -253,8 +253,13 @@ error_log($sql);
     {
         $where = '';
 
-        if (count($this->where)) {
-            $where = ' WHERE ' . implode(" AND ", $this->where);
+        $deep = new RecursiveIteratorIterator(new RecursiveArrayIterator($this->where));
+        if (count($deep)) {
+            $where = ' WHERE ';
+            foreach($deep as $criteria) {
+                $where .= " $criteria AND ";
+            }
+            $where .= "1 = 1";
         }
 
         return $where;
