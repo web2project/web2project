@@ -172,7 +172,6 @@ error_log("======================== ERROR IN THIS QUERY ========================
             } else {
                 $hashlist[] = $row;
             }
-            $result_set->MoveNext();
         }
 
         return $hashlist;
@@ -202,7 +201,6 @@ error_log("======================== ERROR IN THIS QUERY ========================
         while (!$result_set->EOF) {
             $row = $result_set->FetchRow();
             $results[] = $row[0];
-            $result_set->MoveNext();
         }
 
         return $results;
