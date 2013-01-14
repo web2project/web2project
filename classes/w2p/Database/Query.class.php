@@ -137,6 +137,10 @@ class w2p_Database_Query
 
         if (!$this->_resource_id) {
             //TODO: We should do something with this error..
+error_log($this->query);
+error_log("======================== ERROR IN THIS QUERY =========================");
+error_log($this->_db->ErrorMsg());
+error_log($this->_db->ErrorNo());
 error_log("======================== ERROR IN THIS QUERY =========================");
         } else {
             return $this->_resource_id;
@@ -235,7 +239,6 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 $sql = "SELECT $fields FROM $tables $joins $where $group $order";
         }
         $sql = str_replace("\n", " ", $sql);
-error_log($sql);
         if ($clear) {
             $this->clear();
         }
