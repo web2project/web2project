@@ -194,11 +194,8 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 $sql = "DELETE FROM " . array_shift($this->tables) . " $where";
                 break;
             case 'update':
-                $fields = '';
-                foreach ($this->fields as $field => $value) {
-                    $fields .= "$field = $value";
-                }
-                $sql = "UPDATE " . array_shift($this->tables) . " SET $fields $where";
+                $updates = $this->_processUpdates();
+                $sql = "UPDATE " . array_shift($this->tables) . " SET $updates $where";
                 break;
             case 'insert':
                 $this->_processInserts();
@@ -269,6 +266,15 @@ error_log($sql);
 
         $values = array_values($this->fields);
         $this->_values = implode(',', $values);
+    }
+    protected function _processUpdates()
+    {
+        foreach ($this->fields as $field => $value) {
+            $this->fields[$field] = "$field = $value";
+        }
+        $updates = implode(',', $this->fields);
+
+        return $updates;
     }
 
     public function dbfnNowWithTZ()
