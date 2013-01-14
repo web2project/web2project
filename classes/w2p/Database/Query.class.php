@@ -121,6 +121,10 @@ class w2p_Database_Query
         foreach ($properties as $name => $Unused) {
             unset($this->{$name});
         }
+        $this->where = array();
+        $this->joins = array();
+        $this->group = array();
+        $this->order = array();
 
         $this->_db = $db;
     }
