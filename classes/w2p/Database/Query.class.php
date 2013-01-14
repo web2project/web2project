@@ -20,7 +20,8 @@ class w2p_Database_Query
     public $fields = array();       /** A list of fields for the query. */
     public $where  = array();       /** A list of criteria for the query. */
     public $joins  = array();       /** A list of joins */
-    public $order  = array();       /** How to order the query */
+    public $order  = array();       /** How to order the result set */
+    public $group  = array();       /** How to group the result set */
 
     protected $_db = null;          /** The actual database connection. */
     protected $_resource_id = null; /** The result of the database query */
@@ -107,6 +108,10 @@ class w2p_Database_Query
     {
         $this->order[] = $order;
     }
+    public function addGroup($group)
+    {
+        $this->group[] = $group;
+    }
 
     public function clear()
     {
@@ -188,6 +193,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $where  = $this->_processWhere();
         $joins  = $this->_processJoins();
         $order  = $this->_processOrder();
+        $group  = $this->_processGroup();
 
         switch ($this->_type) {
             case 'delete':
@@ -205,7 +211,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
             case 'select':
             default:
                 $tables = $this->_processTables();
-                $sql = "SELECT $fields FROM $tables $joins $where $order";
+                $sql = "SELECT $fields FROM $tables $joins $where $group $order";
         }
         $sql = str_replace("\n", " ", $sql);
 error_log($sql);
@@ -248,6 +254,16 @@ error_log($sql);
         }
 
         return $order;
+    }
+    protected function _processGroup()
+    {
+        $group = '';
+
+        if (count($this->group)) {
+            $group = ' GROUP BY ' . implode(", ", $this->group);
+        }
+
+        return $group;
     }
     protected function _processWhere()
     {
@@ -361,7 +377,7 @@ public function leftJoin($table, $alias, $join) {                       144
 515:	public function rightJoin($table, $alias, $join) {                      1
 public function innerJoin($table, $alias, $join) {                      20
 public function addOrder($order) {                                      148
-552:	public function addGroup($group) {                                      45
+public function addGroup($group) {                                      45
 568:	public function addHaving($query) {                                     1
 public function dbfnNowWithTZ() {                                       25
 public function dbfnNow() {                                             4
