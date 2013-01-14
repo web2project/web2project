@@ -161,7 +161,11 @@ error_log("======================== ERROR IN THIS QUERY ========================
         $result_set = $this->exec();
         while (!$result_set->EOF) {
             $row = $result_set->FetchRow();
-            $hashlist[$row[$index]] = $row;
+            if (!is_null($index)) {
+                $hashlist[$row[$index]] = $row;
+            } else {
+                $hashlist[] = $row;
+            }
             $result_set->MoveNext();
         }
 
