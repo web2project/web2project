@@ -226,11 +226,11 @@ error_log("======================== ERROR IN THIS QUERY ========================
                 break;
             case 'update':
                 $updates = $this->_processUpdates();
-                $sql = "UPDATE " . array_shift($this->tables) . " SET $updates $where";
+                $sql = "UPDATE " . current($this->tables) . " SET $updates $where";
                 break;
             case 'insert':
                 $this->_processInserts();
-                $sql = "INSERT INTO " . array_shift($this->tables) .
+                $sql = "INSERT INTO " . current($this->tables) .
                     " ({$this->_columns}) VALUES ({$this->_values})";
                 break;
             case 'select':
@@ -325,7 +325,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
     protected function _processInserts()
     {
         $columns = array_keys($this->fields);
-        $this->_columns = implode(',', $columns);
+        $this->_columns = '`' . implode('`,`', $columns) . '`';
 
         $values = array_values($this->fields);
         $this->_values = implode(',', $values);
