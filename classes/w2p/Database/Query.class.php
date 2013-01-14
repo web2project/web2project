@@ -236,7 +236,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
             case 'select':
             default:
                 $tables = $this->_processTables();
-                $sql = "SELECT $fields FROM $tables $joins $where $group $order";
+                $sql = "SELECT $fields FROM ($tables) $joins $where $group $order";
         }
         $sql = str_replace("\n", " ", $sql);
         if ($clear) {
@@ -253,10 +253,10 @@ error_log("======================== ERROR IN THIS QUERY ========================
         if (count($this->tables)) {
             foreach ($this->tables as $alias => $table) {
                 if ('' != trim($table)) {
-                    $tableArray[] = "$table AS $alias";
+                    $tableArray[] = "`$table` AS $alias";
                 }
             }
-            $tables = (count($tableArray)) ? implode(', ', $tableArray) : '';
+            $tables = (count($tableArray)) ? '(' . implode(',', $tableArray) . ')' : '';
         }
 
         return trim($tables);
@@ -268,7 +268,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
         if (count($this->joins)) {
             foreach($this->joins as $alias => $join ) {
                 $criteria .= " {$join['type']} JOIN ";
-                $criteria .= "{$join['table']} AS $alias ";
+                $criteria .= "`{$join['table']}` AS $alias ";
                 $criteria .= "ON {$join['join']} ";
             }
         }
