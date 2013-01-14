@@ -240,13 +240,19 @@ error_log($sql);
 
     protected function _processTables()
     {
-        $dbtables = '';
+        $tableArray = array();
+        $tables = '';
 
-        foreach ($this->tables as $alias => $table) {
-            $dbtables .= "$table AS $alias";
+        if (count($this->tables)) {
+            foreach ($this->tables as $alias => $table) {
+                if ('' != trim($table)) {
+                    $tableArray[] = "$table AS $alias";
+                }
+            }
+            $tables = (count($tableArray)) ? implode(', ', $tableArray) : '';
         }
 
-        return $dbtables;
+        return trim($tables);
     }
     protected function _processJoins()
     {
@@ -260,42 +266,54 @@ error_log($sql);
             }
         }
 
-        return $criteria;
+        return trim($criteria);
     }
     protected function _processOrder()
     {
+        $orderArray = array();
         $order = '';
 
         if (count($this->order)) {
-            $order = ' ORDER BY ' . implode(", ", $this->order);
+            foreach ($this->order as $field) {
+                if ('' != trim($field)) {
+                    $orderArray[] = $field;
+                }
+            }
+            $order = (count($orderArray)) ? " ORDER BY " . implode(', ', $orderArray) : '';
         }
 
-        return $order;
+        return trim($order);
     }
     protected function _processGroup()
     {
+        $groupArray = array();
         $group = '';
 
         if (count($this->group)) {
-            $group = ' GROUP BY ' . implode(", ", $this->group);
+            foreach ($this->group as $field) {
+                if ('' != trim($field)) {
+                    $groupArray[] = $field;
+                }
+            }
+            $group = (count($groupArray)) ? " GROUP BY " . implode(' AND ', $groupArray) : '';
         }
 
-        return $group;
+        return trim($group);
     }
     protected function _processWhere()
     {
+        $whereArray = array();
         $where = '';
 
         $deep = new RecursiveIteratorIterator(new RecursiveArrayIterator($this->where));
         if (count($deep)) {
-            $where = ' WHERE ';
             foreach($deep as $criteria) {
-                $where .= " $criteria AND ";
+                $whereArray[] = $criteria;
             }
-            $where .= "1 = 1";
+            $where = (count($whereArray)) ? " WHERE " . implode(' AND ', $whereArray) : '';
         }
 
-        return $where;
+        return trim($where);
     }
     protected function _processInserts()
     {
@@ -312,7 +330,7 @@ error_log($sql);
         }
         $updates = implode(',', $this->fields);
 
-        return $updates;
+        return trim($updates);
     }
 
     public function dbfnNowWithTZ()
