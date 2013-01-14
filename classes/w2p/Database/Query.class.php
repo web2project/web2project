@@ -131,8 +131,11 @@ class w2p_Database_Query
 
     public function exec($style = ADODB_FETCH_BOTH, $debug = false)
     {
+        global $ADODB_FETCH_MODE;
+
         $this->query = $this->prepare();
 
+        $ADODB_FETCH_MODE = $style;
         $this->_resource_id = $this->_db->Execute($this->query);
 
         if (!$this->_resource_id) {
@@ -150,7 +153,7 @@ error_log("======================== ERROR IN THIS QUERY ========================
     {
         $list = array();
 
-        $result_set = $this->exec();
+        $result_set = $this->exec(ADODB_FETCH_ASSOC);
         while (!$result_set->EOF) {
             $list[] = $result_set->FetchRow();
             $result_set->MoveNext();
