@@ -180,6 +180,19 @@ error_log("======================== ERROR IN THIS QUERY ========================
             $object->{$name} = $row[$name];
         }
     }
+    public function loadColumn()
+    {
+        $results = array();
+
+        $result_set = $this->exec();
+        while (!$result_set->EOF) {
+            $row = $result_set->FetchRow();
+            $results[] = $row[0];
+            $result_set->MoveNext();
+        }
+
+        return $results;
+    }
     public function fetchRow()
     {
         return $this->_resource_id->FetchRow();
@@ -398,7 +411,7 @@ public function fetchRow() {                                            27
 public function loadList($maxrows = -1, $index = -1) {                  112
 public function loadHashList($index = null) {                           85
 1177:	public function loadHash() {                                            21
-1189:	public function loadColumn() {                                          23
+public function loadColumn() {                                          23
 public function loadObject(&$object, $bindAll = false, $strip = true) { 15
 1210:	public function bindHashToObject($hash, &$obj, $prefix = null,          12
 public function loadResult() {                                          78
