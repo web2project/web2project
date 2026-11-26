@@ -81,6 +81,11 @@ if ($duplicate) {
 	$new_file = new CFile();
 	// The copy keeps the original's project, task and folder.
 	$new_file = $obj->duplicate();
+	// Check before copying on disk: a copy the save then refused stayed in
+	// files/<project>/ with no row pointing at it.
+	if (!$new_file->canCreate()) {
+		$AppUI->redirect(ACCESS_DENIED);
+	}
 	if (!($dup_realname = $obj->duplicateFile($obj->file_project, $obj->file_real_filename))) {
 		$AppUI->setMsg('Could not duplicate file, check file permissions', UI_MSG_ERROR);
 		$AppUI->redirect($redirect);
@@ -88,8 +93,13 @@ if ($duplicate) {
 		$new_file->file_real_filename = $dup_realname;
         $result = $new_file->store();
 
-        if (count($new_file->getError())) {
-			$AppUI->setMsg($new_file->getError(), UI_MSG_ERROR);
+        if (!$result || count($new_file->getError())) {
+			// Remove the copy on disk that no row points at.
+			$copy = w2p_FileSystem_Local::path($new_file->file_project, $dup_realname);
+			if (false !== $copy && file_exists($copy)) {
+				@unlink($copy);
+			}
+			$AppUI->setMsg(count($new_file->getError()) ? $new_file->getError() : 'Could not duplicate file', UI_MSG_ERROR);
 		} else {
 			$AppUI->setMsg('duplicated', UI_MSG_OK, true);
 		}
