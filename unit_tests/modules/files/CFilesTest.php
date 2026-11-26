@@ -110,6 +110,86 @@ class CFilesTest extends CommonSetup
     }
 
     /**
+     * GHSA-67h6-cg3r-w65f / GHSA-63pq-jm27-h4jf: load() checks canView() on
+     * the stored row. Before, it ran with only the id set, so the project
+     * check always passed. A refused load leaves nothing of the row behind.
+     */
+    public function testLoadChecksTheStoredProject()
+    {
+        $this->setPerms($this->obj, false);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0, 'file_name' => 'secret.txt'));
+
+        $this->assertFalse($this->obj->load(5));
+        $this->assertNull($this->obj->file_name);
+        $this->assertNull($this->obj->file_project);
+        $this->assertEquals(5, $this->obj->file_id);
+
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0, 'file_name' => 'secret.txt'));
+        $this->assertTrue($this->obj->load(5));
+        $this->assertEquals('secret.txt', $this->obj->file_name);
+    }
+
+    /**
+     * GHSA-63pq-jm27-h4jf: a save that takes a file out of a project the user
+     * may not see (file_project=0) is refused; the stored project counts, not
+     * the posted one.
+     */
+    public function testEditOfFileInHiddenProjectIsRefused()
+    {
+        $this->post_data['file_id'] = 5;
+        $this->post_data['file_project'] = 0;
+        $this->obj->bind($this->post_data);
+
+        $this->setPerms($this->obj, false);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0));
+        $this->assertFalse($this->obj->canEdit());
+
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0));
+        $this->mockDB->stageHash(array('file_project' => 7, 'file_task' => 0));
+        $this->assertTrue($this->obj->canEdit());
+    }
+
+    /**
+     * GHSA-63pq-jm27-h4jf: a file in a project the user may not see can't be
+     * deleted, even with the delete right.
+     */
+    public function testDeleteOfFileInHiddenProjectIsRefused()
+    {
+        $this->obj->file_id = 5;
+
+        $this->setPerms($this->obj, false);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0));
+        $this->assertFalse($this->obj->canDelete());
+
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageHash(array('file_id' => 5, 'file_project' => 7, 'file_task' => 0));
+        $this->assertTrue($this->obj->canDelete());
+    }
+
+    /**
+     * Deleting a project deletes its files even where the user could not see
+     * them alone (a file on one of its tasks, which are deleted first).
+     */
+    public function testDeleteWithProjectAcceptsTheProjectsFiles()
+    {
+        $this->setPerms($this->obj, false);
+
+        $this->mockDB->stageHash(array('file_project' => 7));
+        $method = new ReflectionMethod('CFile', 'canViewStored');
+        $method->setAccessible(true);
+        $property = new ReflectionProperty('w2p_Core_BaseObject', '_projectDelete');
+        $property->setAccessible(true);
+        $this->obj->file_id = 5;
+        $property->setValue($this->obj, 7);
+        $this->assertTrue($method->invoke($this->obj));
+
+        $this->mockDB->stageHash(array('file_project' => 8));
+        $this->assertFalse($method->invoke($this->obj));
+    }
+
+    /**
      * Gives the object permissions that allow everything, or everything but
      * the projects module.
      */
@@ -303,6 +383,8 @@ class CFilesTest extends CommonSetup
 
       $this->obj->file_name = 'Some new file name';
       $this->obj->file_description = 'A new file description';
+      // The update checks the stored file (GHSA-63pq-jm27-h4jf).
+      $this->mockDB->stageHash(array('file_id' => $original_id, 'file_project' => 0, 'file_task' => 0));
       $result = $this->obj->store();
       $this->assertTrue($result);
       $new_id = $this->obj->file_id;

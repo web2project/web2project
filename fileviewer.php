@@ -70,9 +70,9 @@ if (!$file_id) {
 }
 
 $file = new CFile;
-$file->load($file_id);
-
-if (!$file->canView()) {
+// load() checks canView() on the stored row and refuses a file the user may
+// not see (GHSA-63pq-jm27-h4jf, GHSA-g2p5-mjxx-34ff).
+if (!$file->load($file_id) || !$file->canView()) {
     $AppUI->redirect(ACCESS_DENIED);
 }
 
