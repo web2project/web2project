@@ -508,8 +508,23 @@ class CEvent extends w2p_Core_BaseObject
         $this->event_private = (int) $this->event_private;
         $this->event_type = (int) $this->event_type;
         $this->event_cwd = (int) $this->event_cwd;
-        $this->event_creator = (int) $this->event_creator ? $this->event_creator : $this->_AppUI->user_id;
-        $this->event_owner = (int) $this->event_owner ? $this->event_owner : $this->_AppUI->user_id;
+        $stored = $this->storedValues(array('event_creator', 'event_owner', 'event_private'));
+        if (is_array($stored)) {
+            // An update keeps the creator. Only the owner (or a System admin)
+            // hands the event to someone else or changes whether it is
+            // private: anyone with Events edit could reassign a public event
+            // to themselves and make it private, hiding it from its owner.
+            $this->event_creator = (int) $stored['event_creator'];
+            if ((int) $stored['event_owner'] != (int) $this->_AppUI->user_id && !$this->_perms->checkModule('system', 'edit')) {
+                $this->event_owner = (int) $stored['event_owner'];
+                $this->event_private = (int) $stored['event_private'];
+            } else {
+                $this->event_owner = (int) $this->event_owner ? $this->event_owner : (int) $stored['event_owner'];
+            }
+        } else {
+            $this->event_creator = (int) $this->event_creator ? $this->event_creator : $this->_AppUI->user_id;
+            $this->event_owner = (int) $this->event_owner ? $this->event_owner : $this->_AppUI->user_id;
+        }
 
         $q = $this->_getQuery();
         $this->event_updated = $q->dbfnNowWithTZ();

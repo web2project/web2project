@@ -29,11 +29,18 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 <?php $form->showLabel('Event Owner'); ?>
                 <?php
                 $owner = ($object->event_owner) ? $object->event_owner : $AppUI->user_id;
-                $form->showField('event_owner', $owner, array(), $users); ?>
+                // Only the owner (or a System admin) changes these; a save by
+                // anyone else keeps them (CEvent::hook_preStore()).
+                $ownerOnly = $object->event_id && (int) $owner != (int) $AppUI->user_id && !canEdit('system');
+                if ($ownerOnly) {
+                    echo arraySelect($users, 'event_owner', 'id="event_owner" size="1" class="text owner" disabled="disabled"', $owner);
+                } else {
+                    $form->showField('event_owner', $owner, array(), $users);
+                } ?>
             </p>
             <p>
                 <?php $form->showLabel('Private Entry'); ?>
-                <input type="checkbox" value="1" name="event_private" id="event_private" <?php echo ($object->event_private ? 'checked="checked"' : ''); ?> />
+                <input type="checkbox" value="1" name="event_private" id="event_private" <?php echo ($object->event_private ? 'checked="checked"' : ''); ?><?php echo ($ownerOnly ? ' disabled="disabled"' : ''); ?> />
             </p>
             <p>
                 <?php $form->showLabel('Start Date'); ?>
