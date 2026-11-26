@@ -48,16 +48,21 @@ class CEvent extends w2p_Core_BaseObject
         if ($this->event_private && ($this->event_owner != $this->_AppUI->user_id)) {
             return false;
         }
-        $perms = $this->_AppUI->acl();
-        if ($this->event_project && !$perms->checkModuleItem('projects', 'view', $event->event_project)) {
+        if ($this->event_project && !$this->_perms->checkModuleItem('projects', 'view', $this->event_project)) {
             return false;
         }
         return true;
     }
 
+    /**
+     * Edit permission, the right to see the stored event (its owner when it
+     * is private, its project), and, when the event is saved as private, being
+     * its owner. bind() fills the object from the request, so the stored
+     * event is checked separately (GHSA-67h6-cg3r-w65f).
+     */
     public function canEdit()
     {
-        if (!parent::canEdit()) {
+        if (!parent::canEdit() || !$this->canViewStored()) {
             return false;
         }
 
@@ -66,6 +71,16 @@ class CEvent extends w2p_Core_BaseObject
         }
 
         return true;
+    }
+
+    /**
+     * Delete permission and the right to see the stored event
+     * (GHSA-67h6-cg3r-w65f). Deleting a project deletes all of its events,
+     * other users' private ones included (BaseObject::deleteWithProject()).
+     */
+    public function canDelete($notUsed = '', $oid = null, $joins = null)
+    {
+        return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
     public function isValid()
@@ -504,8 +519,17 @@ class CEvent extends w2p_Core_BaseObject
         $this->event_private = (int) $this->event_private;
         $this->event_type = (int) $this->event_type;
         $this->event_cwd = (int) $this->event_cwd;
-        $this->event_creator = (int) $this->event_creator ? $this->event_creator : $this->_AppUI->user_id;
-        $this->event_owner = (int) $this->event_owner ? $this->event_owner : $this->_AppUI->user_id;
+        $stored = $this->storedValues(array('event_creator', 'event_owner'));
+        if (is_array($stored)) {
+            // An update keeps the creator, and the owner unless the request
+            // names one: before, a save without event_owner made whoever saved
+            // the event its owner (GHSA-67h6-cg3r-w65f).
+            $this->event_creator = (int) $stored['event_creator'];
+            $this->event_owner = (int) $this->event_owner ? $this->event_owner : (int) $stored['event_owner'];
+        } else {
+            $this->event_creator = (int) $this->event_creator ? $this->event_creator : $this->_AppUI->user_id;
+            $this->event_owner = (int) $this->event_owner ? $this->event_owner : $this->_AppUI->user_id;
+        }
 
         $q = $this->_getQuery();
         $this->event_updated = $q->dbfnNowWithTZ();
