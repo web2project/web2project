@@ -157,6 +157,25 @@ class CProject extends w2p_Core_BaseObject
             $event->delete();
         }
 
+        // The project's links went nowhere: their rows stayed, pointing at
+        // the deleted project. Links is optional (a converted dotProject site
+        // may not have installed it, #535), so only when it is installed.
+        if (false !== $this->_AppUI->isActiveModule('links')) {
+            $q->clear();
+            $q->addTable('links');
+            $q->addQuery('link_id');
+            $q->addWhere('link_project = ' . $this->_old_key);
+            $links_to_delete = $q->loadColumn();
+
+            $q->clear();
+            $link = new CLink();
+            $link->overrideDatabase($this->_query);
+            foreach ((array) $links_to_delete as $link_id) {
+                $link->link_id = $link_id;
+                $link->delete();
+            }
+        }
+
         $q->clear();
         // remove the project-contacts and project-departments map
         $q->setDelete('project_contacts');
