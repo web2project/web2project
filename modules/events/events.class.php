@@ -540,9 +540,13 @@ class CEvent extends w2p_Core_BaseObject
 
     protected function hook_postStore()
     {
-        $this->updateAssigned(explode(',', $_POST['event_assigned']));
+        // The attendees come from the form; a save without them (from code)
+        // keeps the current ones.
+        if (isset($_POST['event_assigned'])) {
+            $this->updateAssigned(explode(',', $_POST['event_assigned']));
+        }
 
-        if (isset($_POST['mail_invited'])) {
+        if (isset($_POST['mail_invited']) && isset($_POST['event_assigned'])) {
             $this->notify($_POST['event_assigned'], ($this->_event=='Update' ? true : false));
         }
 
