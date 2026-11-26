@@ -62,6 +62,11 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      * gone so the delete's history entry can carry it.
      */
     protected int $_old_project = 0;
+    /**
+     * The project being deleted while deleteWithProject() runs. Protected, so
+     * bind() can't set it from a request.
+     */
+    protected int $_projectDelete = 0;
     protected $_dispatcher;
     protected $_locale_char_set;
 
@@ -263,9 +268,6 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if ($oid === null) {
             return false;
         }
-        if (!$this->canView()) {
-            return false;
-        }
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
         $q->addWhere($this->_tbl_key . ' = ' . $oid);
@@ -275,7 +277,25 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->$k = null;
             return false;
         }
+        // canView() runs on the stored row. Run before it, it saw only the id,
+        // so checks on other fields (a private event's owner, a file's or
+        // link's project and task) always passed (GHSA-67h6-cg3r-w65f). When
+        // the check fails, the object is left as it was, so a caller that
+        // ignores the result shows nothing of the row.
+        $before = array();
+        foreach (array_keys($hash) as $field) {
+            if (property_exists($this, $field)) {
+                $before[$field] = $this->$field;
+            }
+        }
         $q->bindHashToObject($hash, $this, null, $strip);
+        if (!$this->canView()) {
+            foreach ($before as $field => $value) {
+                $this->$field = $value;
+            }
+            $this->$k = $oid;
+            return false;
+        }
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
 
         return true;
@@ -576,6 +596,63 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $q->clear();
 
         return (is_array($row) && count($row)) ? $row : null;
+    }
+
+    /**
+     * Deletes a record of a project that is being deleted. The project's
+     * delete was already allowed, so canViewStored() accepts the record by its
+     * <prefix>_project column, even when the user could not view it alone
+     * (another user's private event, a file on one of the project's tasks,
+     * which are deleted first). The delete right is still checked.
+     *
+     * @param int $oid
+     * @param int $project_id
+     *
+     * @return bool
+     */
+    public function deleteWithProject($oid, $project_id)
+    {
+        $this->_projectDelete = (int) $project_id;
+        $this->{$this->_tbl_key} = (int) $oid;
+        try {
+            $result = $this->delete();
+        } finally {
+            $this->_projectDelete = 0;
+        }
+
+        return (bool) $result;
+    }
+
+    /**
+     * Whether the user may view this object's stored row, by the class's own
+     * canView(). Edit and delete checks use it: bind() fills the object from
+     * the request, so checking the object itself checks what the request
+     * says, not the record it changes (GHSA-63pq-jm27-h4jf,
+     * GHSA-67h6-cg3r-w65f). True for a new object.
+     *
+     * @return bool
+     */
+    protected function canViewStored()
+    {
+        $id = (int) $this->{$this->_tbl_key};
+        if ($id <= 0) {
+            return true;
+        }
+        if ($this->_projectDelete > 0) {
+            // A record of the project being deleted (see deleteWithProject()).
+            $column = preg_replace('/_id$/', '_project', $this->_tbl_key);
+            $stored = property_exists($this, $column) ? $this->storedValues(array($column)) : null;
+
+            return is_array($stored) && (int) $stored[$column] === $this->_projectDelete;
+        }
+        $class = get_class($this);
+        $stored = new $class();
+        $stored->overrideDatabase($this->_query);
+        // The same user and permissions as this object.
+        $stored->_AppUI = $this->_AppUI;
+        $stored->_perms = $this->_perms;
+
+        return (bool) $stored->load($id);
     }
 
     /**

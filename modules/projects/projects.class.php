@@ -139,8 +139,7 @@ class CProject extends w2p_Core_BaseObject
         $file = new CFile();
         $file->overrideDatabase($this->_query);
         foreach ($files_to_delete as $file_id) {
-            $file->file_id = $file_id;
-            $file->delete();
+            $file->deleteWithProject($file_id, $this->_old_key);
         }
 
         $q->clear();
@@ -153,8 +152,7 @@ class CProject extends w2p_Core_BaseObject
         $event = new CEvent();
         $event->overrideDatabase($this->_query);
         foreach ($events_to_delete as $event_id) {
-            $event->event_id = $event_id;
-            $event->delete();
+            $event->deleteWithProject($event_id, $this->_old_key);
         }
 
         // The project's links went nowhere: their rows stayed, pointing at
@@ -171,8 +169,7 @@ class CProject extends w2p_Core_BaseObject
             $link = new CLink();
             $link->overrideDatabase($this->_query);
             foreach ((array) $links_to_delete as $link_id) {
-                $link->link_id = $link_id;
-                $link->delete();
+                $link->deleteWithProject($link_id, $this->_old_key);
             }
         }
 

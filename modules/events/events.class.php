@@ -48,16 +48,21 @@ class CEvent extends w2p_Core_BaseObject
         if ($this->event_private && ($this->event_owner != $this->_AppUI->user_id)) {
             return false;
         }
-        $perms = $this->_AppUI->acl();
-        if ($this->event_project && !$perms->checkModuleItem('projects', 'view', $event->event_project)) {
+        if ($this->event_project && !$this->_perms->checkModuleItem('projects', 'view', $this->event_project)) {
             return false;
         }
         return true;
     }
 
+    /**
+     * Edit permission, the right to see the stored event (its owner when it
+     * is private, its project), and, when the event is saved as private, being
+     * its owner. bind() fills the object from the request, so the stored
+     * event is checked separately (GHSA-67h6-cg3r-w65f).
+     */
     public function canEdit()
     {
-        if (!parent::canEdit()) {
+        if (!parent::canEdit() || !$this->canViewStored()) {
             return false;
         }
 
@@ -66,6 +71,16 @@ class CEvent extends w2p_Core_BaseObject
         }
 
         return true;
+    }
+
+    /**
+     * Delete permission and the right to see the stored event
+     * (GHSA-67h6-cg3r-w65f). Deleting a project deletes all of its events,
+     * other users' private ones included (BaseObject::deleteWithProject()).
+     */
+    public function canDelete($notUsed = '', $oid = null, $joins = null)
+    {
+        return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
     public function isValid()
