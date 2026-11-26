@@ -248,12 +248,14 @@ class CFile extends w2p_Core_BaseObject {
     }
 
     /**
-     * Edit permission on this file and, when a save moves it to another
-     * project or task, the right to add a file there (GHSA-5748-w3cw-m24j).
+     * Edit permission on this file, the right to see the file where it is now
+     * (GHSA-63pq-jm27-h4jf: the request's project is not the stored one) and,
+     * when a save moves it to another project or task, the right to add a
+     * file there (GHSA-5748-w3cw-m24j).
      */
     public function canEdit()
     {
-        if (!parent::canEdit()) {
+        if (!parent::canEdit() || !$this->canViewStored()) {
             return false;
         }
         $stored = $this->storedValues(array('file_project', 'file_task'));
@@ -319,6 +321,15 @@ class CFile extends w2p_Core_BaseObject {
      */
     public function cancelCheckout($fileId) {
         return true;
+    }
+
+    /**
+     * Delete permission on this file and the right to see it where it is
+     * (GHSA-63pq-jm27-h4jf).
+     */
+    public function canDelete($notUsed = '', $oid = null, $joins = null)
+    {
+        return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
     public function delete($unused = null)
@@ -406,7 +417,16 @@ class CFile extends w2p_Core_BaseObject {
     /** @deprecated */
     public function deleteFile()
     {
-        $this->load();
+        // delete() checked canDelete() first, and the file system checks it
+        // again. The row is read without load()'s view check, so a project's
+        // delete can remove the files on its tasks, which are already gone
+        // (BaseObject::deleteWithProject()).
+        $row = $this->storedValues(array('*'));
+        if (!is_array($row)) {
+            return false;
+        }
+        $this->_getQuery()->bindHashToObject($row, $this);
+
         return $this->getFileSystem()->delete($this);
     }
 
