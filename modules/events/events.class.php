@@ -227,16 +227,20 @@ class CEvent extends w2p_Core_BaseObject
 			$$query_set->leftJoin('projects', 'p', 'p.project_id =  e.event_project');
 			$$query_set->leftJoin('project_departments', 'project_departments', 'p.project_id = project_departments.project_id OR project_departments.project_id IS NULL');
 			$$query_set->leftJoin('departments', 'departments', 'departments.dept_id = project_departments.department_id OR dept_id IS NULL');
+			// A company's Events tab ($company_id) shows only that company's
+			// project events. The calendar's company filter (CalIdxCompany,
+			// which the day, week and year views default to the user's
+			// company) also keeps the events that have no project: personal
+			// and private events belong to no company, and were hidden.
+			$calendarCompany = (int) $AppUI->getState('CalIdxCompany');
 			if ($company_id) {
 				$$query_set->addWhere('project_company = ' . (int)$company_id);
-			} else {
-				if (($AppUI->getState('CalIdxCompany'))) {
-					$$query_set->addWhere('project_company = ' . $AppUI->getState('CalIdxCompany'));
-				}
+			} elseif ($calendarCompany) {
+				$$query_set->addWhere('(project_company = ' . $calendarCompany . ' OR e.event_project = 0)');
 			}
 
 			if (count($allowedProjects)) {
-				$$query_set->addWhere('( ( ' . implode(' AND ', $allowedProjects) . ' ) ' . (($AppUI->getState('CalIdxCompany')) ? '' : ($project_id ? '' : ' OR event_project = 0 ')) . ')');
+				$$query_set->addWhere('( ( ' . implode(' AND ', $allowedProjects) . ' ) ' . (($project_id || $company_id) ? '' : ' OR event_project = 0 ') . ')');
 			}
 
 			switch ($filter) {
