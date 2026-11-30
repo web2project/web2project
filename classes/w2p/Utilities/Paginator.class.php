@@ -1,4 +1,4 @@
-<?php /* $Id$ $URL$ */
+<?php
 
 /**
  * This class takes an array of items and allows us to paginate over them. This
