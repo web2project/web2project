@@ -43,7 +43,17 @@ class w2p_Actions_BulkTasks extends CTask
         $project_start_date = new w2p_Utilities_Date($project_start_date);
 
         $newTask = new w2p_Actions_BulkTasks();
-        $task_list = $newTask->loadAll('task_start_date', "task_represents_project = 0 AND task_project = " . $from_project_id);
+        // Only the tasks the user may see: another user's private task stays
+        // out of the copy (GHSA-fwr6-hjff-cvfp).
+        $where = 'task_represents_project = 0 AND task_project = ' . (int) $from_project_id;
+        $access = $newTask->getAccessSQL();
+        if ('' !== $access) {
+            $where .= ' AND ' . $access;
+        }
+        $task_list = $newTask->loadAll('task_start_date', $where);
+        if (!count($task_list)) {
+            return $errors;
+        }
         $first_task = array_shift($task_list);
 
         /**
@@ -100,6 +110,11 @@ class w2p_Actions_BulkTasks extends CTask
             /* This makes sure we have all the dependencies mapped out. */
             foreach($old_dependencies as $from => $to_array) {
                 foreach($to_array as $to) {
+                    // A dependency on a task that wasn't copied (one the user
+                    // may not see) is left out.
+                    if (!isset($old_new_task_mapping[$to])) {
+                        continue;
+                    }
                     $q->addTable('task_dependencies');
                     $q->addInsert('dependencies_req_task_id', $old_new_task_mapping[$from]);
                     $q->addInsert('dependencies_task_id',     $old_new_task_mapping[$to]);
@@ -110,8 +125,9 @@ class w2p_Actions_BulkTasks extends CTask
 
             /* This makes sure all the parents are connected properly. */
             foreach($old_parents as $old_child => $old_parent) {
-                if ($old_child == $old_parent) {
-                    /** Remember, this means skip the rest of the loop. */
+                if ($old_child == $old_parent || !isset($old_new_task_mapping[$old_parent])) {
+                    /** Remember, this means skip the rest of the loop. A task
+                     *  whose parent wasn't copied becomes a top-level task. */
                     continue;
                 }
                 $q->addTable('tasks');

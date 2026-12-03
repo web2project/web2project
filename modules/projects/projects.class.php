@@ -196,8 +196,37 @@ class CProject extends w2p_Core_BaseObject
     /**
      * Import tasks from another project
      * */
+    /**
+     * Whether the user may copy the tasks of that project: it must exist and
+     * be visible to them. The form offers only template projects, but the
+     * handler took any project id (GHSA-fwr6-hjff-cvfp).
+     *
+     * @param int $from_project_id
+     *
+     * @return bool
+     */
+    public function canImportTasksFrom($from_project_id)
+    {
+        $from_project_id = (int) $from_project_id;
+        if ($from_project_id <= 0) {
+            return false;
+        }
+        $q = $this->_getQuery();
+        $q->addTable('projects');
+        $q->addQuery('project_id');
+        $q->addWhere('project_id = ' . $from_project_id);
+        $exists = (int) $q->loadResult();
+        $q->clear();
+
+        return $exists === $from_project_id
+            && $this->_perms->checkModuleItem('projects', 'view', $from_project_id);
+    }
+
     public function importTasks($from_project_id, CTask $newTask = null)
     {
+        if (!$this->canImportTasksFrom($from_project_id)) {
+            return array('importTasks' => 'You may not import the tasks of that project');
+        }
         $newTask = new w2p_Actions_BulkTasks();
         $newTask->overrideDatabase($this->_query);
 
