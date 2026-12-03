@@ -17,14 +17,19 @@ if (!w2PgetParam($_POST, 'project_departments', 0)) {
 	$obj->project_departments = implode(',', w2PgetParam($_POST, 'dept_ids', array()));
 }
 
+$importTask_projectId = (int) w2PgetParam($_POST, 'import_tasks_from', '0');
+// Tasks are copied only from a project the user may see (GHSA-fwr6-hjff-cvfp).
+// Checked before the save, so a refused import creates or changes nothing.
+if (!$del && $importTask_projectId && !$obj->canImportTasksFrom($importTask_projectId)) {
+	$AppUI->redirect(ACCESS_DENIED);
+}
+
 $action   = ($del) ? 'deleted' : 'stored';
 $result   = ($del) ? $obj->delete() : $obj->store();
 $redirect = ($del) ? 'm=projects' : 'm=projects&a=view&project_id='.$obj->project_id;
 
 $notify_owner = w2PgetParam($_POST, 'email_project_owner_box', 'off');
 $notify_contacts = w2PgetParam($_POST, 'email_project_contacts_box', 'off');
-
-$importTask_projectId = (int) w2PgetParam($_POST, 'import_tasks_from', '0');
 
 if ($result) {
     if (!$del) {
