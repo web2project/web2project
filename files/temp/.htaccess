@@ -1,3 +1,13 @@
-Options -All
-Order allow,deny
-Allow from all
+# Temporary files (reports, upgrades) are used on the server only.
+# Nothing in this folder may be requested directly.
+# nginx doesn't read this file: see docs/security-notes on the docs site.
+Options -Indexes
+<IfModule mod_authz_core.c>
+    # Apache 2.4
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    # Apache 2.2
+    Order allow,deny
+    Deny from all
+</IfModule>
