@@ -17,6 +17,11 @@ if (!$canRead) {
 if ($contact_id) {
 
 	$contact = new CContact();
+	// load() checks canView() on the stored contact: another user's private
+	// contact is refused here too (GHSA-8xfc-h443-93qw).
+	if (!$contact->load($contact_id)) {
+		$AppUI->redirect(ACCESS_DENIED);
+	}
 	$contact->loadFull(null, $contact_id);
     $contactMethods = $contact->getContactMethods();
 

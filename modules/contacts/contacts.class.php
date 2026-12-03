@@ -221,42 +221,60 @@ class CContact extends w2p_Core_BaseObject
         return parent::canCreate();
     }
 
-    public function canEdit()
+    /**
+     * The Contacts view right and, for a private contact, being its owner: the
+     * rule the lists and the CSV export apply. A contact without an owner, and
+     * the user's own contact, are always visible. load() runs this on the
+     * stored row, so opening another user's private contact by id is refused
+     * (GHSA-8xfc-h443-93qw).
+     */
+    public function canView()
+    {
+        if (!parent::canView()) {
+            return false;
+        }
+        if (!(int) $this->contact_private || !(int) $this->contact_owner
+                || (int) $this->contact_owner === (int) $this->_AppUI->user_id) {
+            return true;
+        }
+
+        return (int) $this->contact_id > 0 && (int) $this->contact_id === $this->ownContactId();
+    }
+
+    /**
+     * The id of the current user's own contact.
+     *
+     * @return int
+     */
+    protected function ownContactId()
     {
         $q = $this->_getQuery();
         $q->addQuery('user_contact');
         $q->addTable('users');
-        $q->addWhere('user_id = ' . $this->_AppUI->user_id);
-        $contact_id = $q->loadResult();
+        $q->addWhere('user_id = ' . (int) $this->_AppUI->user_id);
+
+        return (int) $q->loadResult();
+    }
+
+    public function canEdit()
+    {
         /* A user can *always* edit themselves. */
-        if ($this->contact_id == $contact_id) {
+        if ((int) $this->contact_id && (int) $this->contact_id === $this->ownContactId()) {
             return true;
         }
 
-        $thisCanEdit = false;
-        $baseCanEdit = parent::canEdit();
-
-        $tmp = new CContact();
-        $tmp->overrideDatabase($this->_query);
-        $tmp->load($this->contact_id);
-        /*
-         * This check is one of the more complex ones.. it will only allow the user
-         *   to edit the contact if either:
-         *     a) the contact is not private; OR
-         *     b) the contact is private and the user is the contact owner.
-         */
-        if (!$tmp->contact_private ||
-                ($tmp->contact_private && ($tmp->contact_owner == $this->_AppUI->user_id))) {
-            $thisCanEdit = true;
-        }
-
-        return ($thisCanEdit && $baseCanEdit);
+        // The stored contact must be one the user may see: not private, or
+        // theirs. Before, a load refused by canView() left the copy's
+        // contact_private empty, which read as "not private".
+        return parent::canEdit() && $this->canViewStored();
     }
+
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         $tables[] = array('label' => 'Users', 'name' => 'users', 'idfield' => 'user_id', 'joinfield' => 'user_contact');
 
-        return parent::canDelete('', null, $tables);
+        // Another user's private contact can't be deleted either.
+        return parent::canDelete('', null, $tables) && $this->canViewStored();
     }
 
     public function isUser($oid = null)
