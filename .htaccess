@@ -16,12 +16,26 @@
 #   have to be manually added to the second FileMatch block in order to allow for external access.
 
 <FilesMatch "(\.(classes|files|includes|install|lib|locales|modules|CVS|.svn|.git)|Entries.*|Repository|Root|(php)|(sql))$"> 
-	Order deny,allow
-	Deny from all
+	<IfModule mod_authz_core.c>
+		# Apache 2.4
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		# Apache 2.2
+		Order deny,allow
+		Deny from all
+	</IfModule>
 </FilesMatch>
 <FilesMatch "(index.php|calendar.php|queuescanner.php|fileviewer.php|newuser.php|createuser.php|do_user_aed.php|CaptchaImage.php|pdf)$">
-	Order deny,allow
-	Allow from all
+	<IfModule mod_authz_core.c>
+		# Apache 2.4
+		Require all granted
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		# Apache 2.2
+		Order deny,allow
+		Allow from all
+	</IfModule>
 </FilesMatch>
 
 # Set some options.

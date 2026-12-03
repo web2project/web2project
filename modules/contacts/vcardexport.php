@@ -17,12 +17,25 @@ if (!$canRead) {
 if ($contact_id) {
 
 	$contact = new CContact();
+	// load() checks canView() on the stored contact: another user's private
+	// contact is refused here too (GHSA-8xfc-h443-93qw).
+	if (!$contact->load($contact_id)) {
+		$AppUI->redirect(ACCESS_DENIED);
+	}
 	$contact->loadFull(null, $contact_id);
     $contactMethods = $contact->getContactMethods();
 
 	// instantiate a builder object
 	// (defaults to version 3.0)
 	$vcard = new Contact_Vcard_Build();
+	// The builder's PHP 4 constructor (which sets the version) doesn't run on
+	// PHP 8, and each add*() counts a list it never created: count(null) is a
+	// TypeError, so every export failed with a 500. lib/ is left unchanged.
+	$vcard->setVersion('3.0');
+	foreach (array('TEL', 'EMAIL', 'ADR', 'LABEL') as $component) {
+		$vcard->value[$component] = array();
+	}
+	$vcard->value['ORG'] = array(array());
 
 	// set a formatted name
 	$vcard->setFormattedName($contact->contact_display_name);
@@ -41,7 +54,7 @@ if ($contact_id) {
 	$vcard->setNote($contact->contact_notes);
 
 	// add an organization
-	$vcard->addOrganization($contact->company_name);
+	$vcard->addOrganization((string) $contact->company_name);
 
 	// add dp company id
 	$vcard->setUniqueID($contact->contact_company);

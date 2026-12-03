@@ -1,2 +1,13 @@
-Options -All
-deny from all
+# Uploaded files are served only through fileviewer.php, which checks
+# permissions. Nothing in this folder may be requested directly.
+# nginx doesn't read this file: see docs/security-notes on the docs site.
+Options -Indexes
+<IfModule mod_authz_core.c>
+    # Apache 2.4
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    # Apache 2.2
+    Order allow,deny
+    Deny from all
+</IfModule>

@@ -42,7 +42,11 @@ if ($del) {
 if ($file_id) {
 	$obj->_message = 'updated';
 	$oldObj = new CFile();
-	$oldObj->load($file_id);
+	// load() refuses a file the user may not see where it is now, before
+	// anything below edits, copies, moves or deletes it (GHSA-63pq-jm27-h4jf).
+	if (!$oldObj->load($file_id)) {
+		$AppUI->redirect(ACCESS_DENIED);
+	}
 } else {
 	$obj->_message = 'added';
 }
@@ -77,7 +81,9 @@ if (strcasecmp('major', $revision_type) == 0) {
 $AppUI->setMsg('File');
 // duplicate a file
 if ($duplicate) {
-	$obj->load($file_id);
+	if (!$obj->load($file_id)) {
+		$AppUI->redirect(ACCESS_DENIED);
+	}
 	$new_file = new CFile();
 	// The copy keeps the original's project, task and folder.
 	$new_file = $obj->duplicate();
@@ -112,6 +118,13 @@ if ($del) {
 	}
 	$AppUI->setMsg('deleted', UI_MSG_ALERT, true);
 	$AppUI->redirect($redirect);
+}
+
+// Check the save before the upload is written or the file is moved on disk:
+// store() checks again, but a save it refused left the file moved to the
+// requested project's folder while its row still named the old one.
+if (!$obj->canAddEdit()) {
+	$AppUI->redirect(ACCESS_DENIED);
 }
 
 if (!ini_get('safe_mode')) {

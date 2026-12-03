@@ -109,6 +109,8 @@ class CContactsTest extends CommonSetup
 
         $this->obj->contact_first_name = 'Firstname2';
         $this->obj->contact_display_name = 'Some other name';
+        // The update checks the stored contact (GHSA-8xfc-h443-93qw).
+        $this->mockDB->stageHash(array('contact_id' => $original_id, 'contact_private' => 0, 'contact_owner' => 1));
         $result = $this->obj->store();
         $this->assertTrue($result);
         $new_id = $this->obj->contact_id;
@@ -316,5 +318,84 @@ class CContactsTest extends CommonSetup
     public function testHook_calendar()
     {
         $this->markTestIncomplete('This test has not been implemented yet.');
+    }
+
+    /**
+     * GHSA-8xfc-h443-93qw: another user's private contact doesn't load (the
+     * view page and the vCard export use load()), can't be edited or deleted,
+     * and nothing of it is left in the object.
+     */
+    public function testOthersPrivateContactIsRefused()
+    {
+        $this->setPerms($this->obj, true);
+        $row = array('contact_id' => 5, 'contact_first_name' => 'Pat', 'contact_notes' => 'secret',
+            'contact_private' => 1, 'contact_owner' => 99);
+        $this->mockDB->stageResult(12345);  // the user's own contact is another one
+
+        $this->mockDB->stageHash($row);
+        $this->assertFalse($this->obj->load(5));
+        $this->assertNull($this->obj->contact_notes);
+
+        $this->obj->bind(array('contact_id' => 5, 'contact_private' => 0));
+        $this->mockDB->stageHash($row);
+        $this->assertFalse($this->obj->canEdit());
+        $this->mockDB->stageHash($row);
+        $this->assertFalse($this->obj->canDelete());
+    }
+
+    public function testOwnAndPublicContactsLoad()
+    {
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageResult(12345);
+        $owner = (int) $this->userId();
+
+        $this->mockDB->stageHash(array('contact_id' => 5, 'contact_notes' => 'mine', 'contact_private' => 1, 'contact_owner' => $owner));
+        $this->assertTrue($this->obj->load(5));
+        $this->assertEquals('mine', $this->obj->contact_notes);
+
+        $other = new CContact();
+        $other->overrideDatabase($this->mockDB);
+        $this->setPerms($other, true);
+        $this->mockDB->stageHash(array('contact_id' => 6, 'contact_notes' => 'public', 'contact_private' => 0, 'contact_owner' => 99));
+        $this->assertTrue($other->load(6));
+    }
+
+    /**
+     * A user always sees their own contact, even when it is marked private
+     * and owned by someone else.
+     */
+    public function testOwnUserContactLoadsWhenPrivate()
+    {
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageResult(5);
+        $this->mockDB->stageHash(array('contact_id' => 5, 'contact_notes' => 'me', 'contact_private' => 1, 'contact_owner' => 99));
+        $this->assertTrue($this->obj->load(5));
+    }
+
+    protected function userId()
+    {
+        $property = new ReflectionProperty('w2p_Core_BaseObject', '_AppUI');
+        $property->setAccessible(true);
+
+        return (int) $property->getValue($this->obj)->user_id;
+    }
+
+    /**
+     * Gives the object permissions that allow everything, or everything but
+     * the projects module.
+     */
+    protected function setPerms($object, $allowProjects)
+    {
+        $perms = new class extends w2p_Mocks_Permissions {
+            public $allowProjects = true;
+            public function checkModuleItem($module, $op, $item = null, $userid = null)
+            {
+                return ('projects' == $module) ? $this->allowProjects : true;
+            }
+        };
+        $perms->allowProjects = $allowProjects;
+        $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
+        $property->setAccessible(true);
+        $property->setValue($object, $perms);
     }
 }

@@ -161,6 +161,11 @@ class CLinksTest extends CommonSetup
 
         $this->obj->link_name = 'web2project Forums';
         $this->obj->link_url = 'http://support.web2project.net';
+        // The update reads the stored owner, then checks the stored link
+        // (GHSA-63pq-jm27-h4jf) and its project and task.
+        $this->mockDB->stageHash(array('link_owner' => 1));
+        $this->mockDB->stageHash(array('link_id' => $original_id, 'link_project' => 0, 'link_task' => 0));
+        $this->mockDB->stageHash(array('link_project' => 0, 'link_task' => 0));
         $result = $this->obj->store();
         $this->assertTrue($result);
         $new_id = $this->obj->link_id;
@@ -230,5 +235,58 @@ class CLinksTest extends CommonSetup
 
         $this->assertTrue(array_key_exists('search_fields', $search));
         $this->assertEquals(count($search), 9);
+    }
+
+    /**
+     * GHSA-63pq-jm27-h4jf: a link in a project the user may not see can't be
+     * opened, edited in place, moved out of the project or deleted. Before,
+     * load() checked the project before reading it, and canEdit() checked only
+     * the posted project.
+     */
+    public function testLinkInHiddenProjectIsRefused()
+    {
+        $row = array('link_id' => 5, 'link_project' => 7, 'link_task' => 0, 'link_url' => 'https://example.com/secret');
+        $this->setPerms($this->obj, false);
+
+        $this->mockDB->stageHash($row);
+        $this->assertFalse($this->obj->load(5));
+        $this->assertNull($this->obj->link_url);
+
+        foreach (array(7, 0) as $project) {
+            $this->post_data['link_id'] = 5;
+            $this->post_data['link_project'] = $project;
+            $this->obj->bind($this->post_data);
+            $this->mockDB->stageHash($row);
+            $this->assertFalse($this->obj->canEdit(), 'link_project ' . $project);
+        }
+
+        $this->mockDB->stageHash($row);
+        $this->assertFalse($this->obj->canDelete());
+
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageHash($row);
+        $this->mockDB->stageHash(array('link_project' => 7, 'link_task' => 0));
+        $this->post_data['link_project'] = 7;
+        $this->obj->bind($this->post_data);
+        $this->assertTrue($this->obj->canEdit());
+    }
+
+    /**
+     * Gives the object permissions that allow everything, or everything but
+     * the projects module.
+     */
+    protected function setPerms($object, $allowProjects)
+    {
+        $perms = new class extends w2p_Mocks_Permissions {
+            public $allowProjects = true;
+            public function checkModuleItem($module, $op, $item = null, $userid = null)
+            {
+                return ('projects' == $module) ? $this->allowProjects : true;
+            }
+        };
+        $perms->allowProjects = $allowProjects;
+        $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
+        $property->setAccessible(true);
+        $property->setValue($object, $perms);
     }
 }

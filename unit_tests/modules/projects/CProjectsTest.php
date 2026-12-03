@@ -1183,4 +1183,52 @@ $this->obj->overrideDatabase($this->mockDB);
 
         $this->assertEquals(1, $project_index);
     }
+
+    /**
+     * GHSA-fwr6-hjff-cvfp: tasks are imported only from a project that exists
+     * and that the user may see.
+     */
+    public function testCanImportTasksFrom()
+    {
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageResult(7);
+        $this->assertTrue($this->obj->canImportTasksFrom(7));
+
+        $this->setPerms($this->obj, false);
+        $this->assertFalse($this->obj->canImportTasksFrom(7));
+
+        $this->setPerms($this->obj, true);
+        $this->mockDB->stageResult(null);
+        $this->assertFalse($this->obj->canImportTasksFrom(7));
+        $this->assertFalse($this->obj->canImportTasksFrom(0));
+    }
+
+    public function testImportTasksFromHiddenProjectIsRefused()
+    {
+        $this->setPerms($this->obj, false);
+        $this->mockDB->stageResult(7);
+        $result = $this->obj->importTasks(7);
+
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('importTasks', $result);
+    }
+
+    /**
+     * Gives the object permissions that allow everything, or everything but
+     * the projects module.
+     */
+    protected function setPerms($object, $allowProjects)
+    {
+        $perms = new class extends w2p_Mocks_Permissions {
+            public $allowProjects = true;
+            public function checkModuleItem($module, $op, $item = null, $userid = null)
+            {
+                return ('projects' == $module) ? $this->allowProjects : true;
+            }
+        };
+        $perms->allowProjects = $allowProjects;
+        $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
+        $property->setAccessible(true);
+        $property->setValue($object, $perms);
+    }
 }

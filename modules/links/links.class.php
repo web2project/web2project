@@ -92,7 +92,9 @@ class CLink extends w2p_Core_BaseObject
      */
     public function canEdit()
     {
-        if (!parent::canEdit()) {
+        // The stored link must be one the user may see: the request's project
+        // and task are not the stored ones (GHSA-63pq-jm27-h4jf).
+        if (!parent::canEdit() || !$this->canViewStored()) {
             return false;
         }
         $stored = $this->storedValues(array('link_project', 'link_task'));
@@ -103,6 +105,15 @@ class CLink extends w2p_Core_BaseObject
         }
 
         return true;
+    }
+
+    /**
+     * Delete permission on this link and the right to see it where it is
+     * (GHSA-63pq-jm27-h4jf).
+     */
+    public function canDelete($notUsed = '', $oid = null, $joins = null)
+    {
+        return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
     public function isValid()
