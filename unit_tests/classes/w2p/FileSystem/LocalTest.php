@@ -21,8 +21,25 @@ class w2p_FileSystem_LocalTest extends CommonSetup
         $this->obj = new w2p_FileSystem_Local();
     }
 
+    /**
+     * New stored names are 32 random hex characters, not uniqid(rand()),
+     * which is mostly the upload time.
+     */
+    public function testNewNameIsRandomHex()
+    {
+        $names = array();
+        for ($i = 0; $i < 50; $i++) {
+            $name = w2p_FileSystem_Local::newName();
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $name);
+            $this->assertTrue(w2p_FileSystem_Local::isPlainName($name));
+            $names[$name] = true;
+        }
+        $this->assertCount(50, $names);
+    }
+
     public function testIsPlainNameAcceptsGeneratedNames()
     {
+        $this->assertTrue(w2p_FileSystem_Local::isPlainName(w2p_FileSystem_Local::newName()));
         $this->assertTrue(w2p_FileSystem_Local::isPlainName(uniqid(rand())));
         $this->assertTrue(w2p_FileSystem_Local::isPlainName('3292470586b043c054dd57'));
         $this->assertTrue(w2p_FileSystem_Local::isPlainName('report.pdf'));

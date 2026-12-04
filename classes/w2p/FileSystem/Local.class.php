@@ -9,9 +9,23 @@
 class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
 {
     /**
+     * A new name to store a file under: 32 random hex characters. Before,
+     * names came from uniqid(rand()), which is mostly the time of the upload
+     * and can be guessed; on a server that serves files/ directly (nginx, or
+     * Apache ignoring .htaccess), a guessed name was a download.
+     *
+     * @return string
+     */
+    public static function newName()
+    {
+        return bin2hex(random_bytes(16));
+    }
+
+    /**
      * Whether a stored file name is a plain name: no directory part, so it
      * stays inside files/<project>/ when joined to it. Names this class
-     * generates are hex strings (uniqid(rand())).
+     * generates are hex strings (newName()); older ones came from
+     * uniqid(rand()).
      *
      * @param mixed $name
      *
@@ -95,7 +109,7 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
         if (false === $source) {
             return false;
         }
-        $dest_realname = uniqid(rand());
+        $dest_realname = self::newName();
         $res = copy($source, $dir . '/' . $dest_realname);
 
         if (!$res) {
@@ -109,7 +123,7 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
     {
         $file->file_project = (int) $file->file_project;
 
-        $file->file_real_filename = uniqid(rand());
+        $file->file_real_filename = self::newName();
         // check that directories are created
         if (!is_dir(W2P_BASE_DIR . '/files')) {
             $res = mkdir(W2P_BASE_DIR . '/files', 0744);
