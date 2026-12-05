@@ -264,3 +264,7 @@
 'view this project'=>'voir ce projet',
 'Help Desk'=>'Centre d\'assistance',
 'My Tasks'=>'Mes tâches',
+'noEditPermission'=>'You don\'t have permission to change this item.',
+'noCreatePermission'=>'You don\'t have permission to add this item.',
+'noDeletePermission'=>'pas d\'autorisation de suppression',
+'saveFailed'=>'The item could not be saved. Please try again or contact your administrator.',

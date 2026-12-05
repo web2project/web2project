@@ -249,3 +249,7 @@
 'timecard'=>'كارت زمان',
 'todos'=>'كارهاي اجرايي',
 'updated'=>'روزآمد شده',
+'noEditPermission'=>'You don\'t have permission to change this item.',
+'noCreatePermission'=>'You don\'t have permission to add this item.',
+'noDeletePermission'=>'اجازه حذف وجود ندارد',
+'saveFailed'=>'The item could not be saved. Please try again or contact your administrator.',

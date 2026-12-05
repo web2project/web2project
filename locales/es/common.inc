@@ -237,3 +237,7 @@
 'newAccountSignup'=>'Quiero crear una nueva cuenta de Usuario.',
 'fileIdError'=>'Se ha pasado un ID de fichero incorrecto a esta función',
 'noFileError'=>'El ID de fichero és incorrecto o lo fichero no hay en disco',
+'noEditPermission'=>'You don\'t have permission to change this item.',
+'noCreatePermission'=>'You don\'t have permission to add this item.',
+'noDeletePermission'=>'No tiene permisos para borrar',
+'saveFailed'=>'The item could not be saved. Please try again or contact your administrator.',

@@ -254,3 +254,7 @@
 'timecard'=>'',
 'todos'=>'DaFare',
 'updated'=>'aggiornato',
+'noEditPermission'=>'You don\'t have permission to change this item.',
+'noCreatePermission'=>'You don\'t have permission to add this item.',
+'noDeletePermission'=>'Non hai il Permesso di Eliminare',
+'saveFailed'=>'The item could not be saved. Please try again or contact your administrator.',
