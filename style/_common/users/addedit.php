@@ -38,7 +38,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
             <p>
                 <?php $form->showLabel('Name', 'contact_first_name'); ?>
                 <?php $form->showField('contact_first_name', $object->contact_first_name, array('maxlength' => 50)); ?>
-                <?php $form->showField('contact_last_name', $object->contact_last_name, array('maxlength' => 50)); ?>
+                <?php $form->showField('contact_last_name', $object->contact_last_name, array('maxlength' => 50, 'aria-label' => $AppUI->_('Last Name'))); ?>
             </p>
             <p>
                 <?php $form->showLabel('Company', 'contact_company'); ?>
