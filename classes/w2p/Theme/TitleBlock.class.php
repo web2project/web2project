@@ -77,7 +77,7 @@ class w2p_Theme_TitleBlock {
 
         $this->addCell('<form action="?m=' . $this->module . '" method="post" name="'.$form.'" accept-charset="utf-8">' .
             '<label>' . $this->_AppUI->_($label) . ': ' .
-            arraySelect($values, $field, 'size="1" class="text" onChange="document.'.$form.'.submit();"', $value, false) .
+            arraySelect($values, $field, 'size="1" class="text" data-w2p-autosubmit', $value, false) .
             '</label></form>');
 
         $this->count++;

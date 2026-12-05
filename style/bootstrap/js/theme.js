@@ -59,6 +59,61 @@
     });
     syncExpanded();
 
+    // Selects marked data-w2p-autosubmit apply as soon as they change, but
+    // only for a pointer choice. With the keyboard, the arrow keys change the
+    // value of a closed select (Windows, Linux), so submitting on change
+    // reloaded the page at the first key press (WCAG 3.2.2). A keyboard
+    // change is applied with Enter, or when focus leaves the select.
+    function autosubmitSelect(target) {
+        return target && target.matches && target.matches('select[data-w2p-autosubmit]') ? target : null;
+    }
+
+    function submitFilter(select) {
+        select.w2pPending = false;
+        if (select.form) {
+            select.form.submit();
+        }
+    }
+
+    document.addEventListener('pointerdown', function (event) {
+        var select = event.target.closest && event.target.closest('select[data-w2p-autosubmit]');
+        if (select) {
+            select.w2pKeyboard = false;
+        }
+    }, true);
+
+    document.addEventListener('keydown', function (event) {
+        var select = autosubmitSelect(event.target);
+        if (!select) {
+            return;
+        }
+        if ('Enter' === event.key && select.w2pPending) {
+            event.preventDefault();
+            submitFilter(select);
+        } else if ('Tab' !== event.key && 'Shift' !== event.key) {
+            select.w2pKeyboard = true;
+        }
+    }, true);
+
+    document.addEventListener('change', function (event) {
+        var select = autosubmitSelect(event.target);
+        if (!select) {
+            return;
+        }
+        if (select.w2pKeyboard) {
+            select.w2pPending = true;
+        } else {
+            submitFilter(select);
+        }
+    });
+
+    document.addEventListener('focusout', function (event) {
+        var select = autosubmitSelect(event.target);
+        if (select && select.w2pPending) {
+            submitFilter(select);
+        }
+    });
+
     if (window.bootstrap && window.bootstrap.Tooltip) {
         document.querySelectorAll('.w2p-header [data-bs-toggle="tooltip"]').forEach(function (element) {
             new window.bootstrap.Tooltip(element);
