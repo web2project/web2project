@@ -73,6 +73,21 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
         $this->assertLessThan(strpos($html, 'first-added'), strpos($html, 'second-added'));
     }
 
+    public function testCellPrefixAndSuffixStayInsideTheListItem(): void
+    {
+        global $a;
+        $a = 'index';
+        $titleBlock = new w2p_Theme_TitleBlock('Links', '', 'links');
+        $titleBlock->addCell('<select name="x"></select>', '', '<form name="f">', '</form>');
+
+        ob_start();
+        $titleBlock->show();
+        $html = ob_get_clean();
+
+        $this->assertStringContainsString('<li class="right"><form name="f"><select name="x"></select></form></li>', $html);
+        $this->assertStringNotContainsString('<ul class="crumb-right"><form', $html);
+    }
+
     public function testAddSearchCellWithNonStrings(): void
     {
         $this->assertStringContainsString('value=""', $this->searchCell(array('x')));

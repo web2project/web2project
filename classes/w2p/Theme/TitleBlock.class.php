@@ -170,11 +170,13 @@ class w2p_Theme_TitleBlock {
             if ('' == $c[1]) {
                 continue;
             }
-            $s .= $c[2] ? $c[2] : '';
+            // A cell's prefix and suffix (usually a <form>) go inside its
+            // <li>: a <ul> may only hold list items.
             $s .= '<li class="right"' . ($c[0] ? (' ' . $c[0]) : '') . '>';
+            $s .= $c[2] ? $c[2] : '';
             $s .= $c[1] ? $c[1] : '&nbsp;';
-            $s .= '</li>';
             $s .= $c[3] ? $c[3] : '';
+            $s .= '</li>';
         }
         $s .= '</ul>';
         $s .= '</div>';
@@ -193,11 +195,11 @@ class w2p_Theme_TitleBlock {
             if (count($this->cells2)) {
                 $s .= '<ul class="crumb-right">';
                 foreach ($this->cells2 as $c) {
+                    $s .= '<li' . ($c[0] ? " $c[0]" : '') . '>';
                     $s .= $c[2] ? $c[2] : '';
-                    $s .= '<li ' . ($c[0] ? " $c[0]" : '') . '>';
                     $s .= $c[1] ? $c[1] : '&nbsp;';
-                    $s .= '</li>';
                     $s .= $c[3] ? $c[3] : '';
+                    $s .= '</li>';
                 }
                 $s .= '</ul>';
             }
