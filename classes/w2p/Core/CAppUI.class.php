@@ -22,6 +22,11 @@ class w2p_Core_CAppUI
     public $user_id = null;
 
     /**
+     * @var int the user's own contact record
+     */
+    public $user_contact = null;
+
+    /**
      * @var string
      */
     public $user_first_name = null;
@@ -873,7 +878,7 @@ class w2p_Core_CAppUI
 
         $q = new w2p_Database_Query;
         $q->addTable('users');
-        $q->addQuery('user_id, contact_first_name as user_first_name, ' .
+        $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
             'contact_last_name as user_last_name, ' . 
             'contact_company as user_company, contact_department as user_department, user_type');
         $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');

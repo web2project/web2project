@@ -30,11 +30,11 @@ $theme = new style_bootstrap($AppUI);
 
                     <div class="mb-3">
                         <label for="checkusername" class="form-label"><?php echo $AppUI->_('Username'); ?></label>
-                        <input type="text" class="form-control" id="checkusername" name="checkusername" value="" autofocus />
+                        <input type="text" class="form-control" id="checkusername" name="checkusername" autocomplete="username" value="" autofocus />
                     </div>
                     <div class="mb-4">
                         <label for="checkemail" class="form-label"><?php echo $AppUI->_('Email'); ?></label>
-                        <input type="email" class="form-control" id="checkemail" name="checkemail" maxlength="255" />
+                        <input type="email" class="form-control" id="checkemail" name="checkemail" autocomplete="email" maxlength="255" />
                     </div>
                     <button type="submit" class="btn btn-primary w-100" name="sendpass" value="Send Password"><?php echo $AppUI->_('Send Password'); ?></button>
                 </form>

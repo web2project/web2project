@@ -10,6 +10,27 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
     /** @var array field names (keys) the form won't save without */
     protected $requiredFields = array();
 
+    /** @var array field name => autocomplete token */
+    protected $autocomplete = array();
+
+    /**
+     * Sets autocomplete tokens (given-name, email, ...) for fields. Only use
+     * it on forms about the logged-in user: on anyone else's record the
+     * browser would fill in the user's own details.
+     *
+     * @param array $tokens field name => token
+     *
+     * @return w2p_Output_HTML_FormHelper
+     */
+    public function setAutocomplete(array $tokens)
+    {
+        foreach ($tokens as $fieldName => $token) {
+            $this->autocomplete[(string) $fieldName] = (string) $token;
+        }
+
+        return $this;
+    }
+
     /**
      * Marks fields as required: their labels get an asterisk and the
      * controls aria-required="true". It doesn't validate anything; the
@@ -76,6 +97,11 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         if ($this->isRequired($fieldName)) {
             $options['aria-required'] = 'true';
         }
+        $autocomplete = '';
+        if (isset($this->autocomplete[$fieldName])) {
+            $options['autocomplete'] = $this->escape($this->autocomplete[$fieldName]);
+            $autocomplete = 'autocomplete="' . $options['autocomplete'] . '" ';
+        }
         $params = '';
         foreach ($options as $key => $value) {
             $params .= $key . '="' . $value .'" ';
@@ -135,7 +161,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'project':
             case 'status':
             case 'type':
-                $output  = arraySelect($values, $fieldName, $required . 'size="1" class="text '.$suffix.'"', $fieldValue);
+                $output  = arraySelect($values, $fieldName, $required . $autocomplete . 'size="1" class="text '.$suffix.'"', $fieldValue);
                 break;
             case 'url':
                 $output  = 'http://<input type="text" class="text '. $suffix . '" ' . $id;

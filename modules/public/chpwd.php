@@ -84,16 +84,16 @@ if ($user_id) {
 				<?php if (!$canAdminEdit) { ?>
 					<p>
 						<label><?php echo $AppUI->_('Current Password'); ?></label>
-						<input type="password" name="old_pwd" class="text" />
+						<input type="password" name="old_pwd" autocomplete="current-password" class="text" />
 					</p>
 				<?php } ?>
 				<p>
 					<label><?php echo $AppUI->_('New Password'); ?></label>
-					<input type="password" name="new_pwd1" class="text" onKeyUp="checkPassword(this.value);" />
+					<input type="password" name="new_pwd1" autocomplete="new-password" class="text" onKeyUp="checkPassword(this.value);" />
 				</p>
 				<p>
 					<label><?php echo $AppUI->_('Repeat New Password'); ?></label>
-					<input type="password" name="new_pwd2" class="text" />
+					<input type="password" name="new_pwd2" autocomplete="new-password" class="text" />
 				</p>
 				<p>
 					<label><?php echo $AppUI->_('Password Strength'); ?></label>

@@ -30,14 +30,14 @@ $theme = $AppUI->getTheme();
 
                     <div class="mb-3">
                         <label for="username" class="form-label"><?php echo $AppUI->_('Username'); ?></label>
-                        <input type="text" class="form-control" id="username" name="username" value="" autofocus />
+                        <input type="text" class="form-control" id="username" name="username" autocomplete="username" value="" autofocus />
                     </div>
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-baseline">
                             <label for="password" class="form-label"><?php echo $AppUI->_('Password'); ?></label>
                             <a class="w2p-auth-link" href="javascript: void(0);" onclick="f=document.loginform;f.lostpass.value=1;f.submit();"><?php echo $AppUI->_('forgotPassword'); ?></a>
                         </div>
-                        <input type="password" class="form-control" id="password" name="password" value="" />
+                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" value="" />
                     </div>
                     <button type="submit" class="btn btn-primary w-100" name="login" value="login"><?php echo $AppUI->_('login'); ?></button>
                 </form>

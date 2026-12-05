@@ -2,6 +2,10 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+// The user's own account: let the browser fill in their details (WCAG 1.3.5)
+if ($object_id && $object_id == $AppUI->user_id) {
+    $form->setAutocomplete(array('contact_first_name' => 'given-name', 'contact_last_name' => 'family-name', 'contact_email' => 'email'));
+}
 $form->setRequired(array('user_username', 'user_role', 'user_password', 'password_check', 'contact_first_name', 'contact_last_name', 'contact_email'));
 
 ?>
@@ -30,11 +34,11 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
             <?php if (!$object_id) { ?>
                 <p>
                     <?php $form->showLabel('Password', 'user_password'); ?>
-                    <input id="user_password" type="password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                    <input id="user_password" type="password" autocomplete="new-password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
                 </p>
                 <p>
                     <?php $form->showLabel('Confirm Password', 'password_check'); ?>
-                    <input id="password_check" type="password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
+                    <input id="password_check" type="password" autocomplete="new-password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
                 </p>
             <?php } ?>
             <p>

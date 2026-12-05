@@ -51,8 +51,8 @@ $uistyle = $AppUI->getPref('UISTYLE');
                     <input type="hidden" name="lostpass" value="0" />
                     <input type="hidden" name="redirect" value="<?php echo $redirect; ?>" />
 
-                    <p><input type="text" name="username" value="" placeholder="Username"></p>
-                    <p><input type="password" name="password" value="" placeholder="Password"></p>
+                    <p><input type="text" name="username" autocomplete="username" value="" placeholder="Username"></p>
+                    <p><input type="password" name="password" autocomplete="current-password" value="" placeholder="Password"></p>
                     <p class="submit"><input type="submit" name="login" value="login"></p>
                 </form>
             </div>

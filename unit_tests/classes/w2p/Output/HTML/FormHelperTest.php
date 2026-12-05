@@ -85,6 +85,16 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $this->assertGreaterThan(0, strpos($this->obj->addRequiredLegend(), 'w2p-required-legend'));
     }
 
+    public function testAutocomplete()
+    {
+        $this->assertFalse(strpos($this->obj->addField('contact_email', 'x'), 'autocomplete'));
+
+        $this->obj->setAutocomplete(array('contact_email' => 'email', 'contact_country' => 'country'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('contact_email', 'x'), 'autocomplete="email"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('contact_country', 'US', array(), array('US' => 'United States')), 'autocomplete="country"'));
+        $this->assertFalse(strpos($this->obj->addField('contact_phone', 'x'), 'autocomplete'));
+    }
+
     public function testRequiredFieldNames()
     {
         $sysval = array(

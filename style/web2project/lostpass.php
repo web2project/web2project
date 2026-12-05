@@ -49,8 +49,8 @@ $theme = new style_web2project($AppUI);
                     <input type="hidden" name="lostpass" value="1" />
                     <input type="hidden" name="redirect" value="<?php echo isset($redirect) ? $redirect : ''; ?>" />
 
-                    <p><input type="text" name="checkusername" value="" placeholder="Username"></p>
-                    <p><input type="text" name="checkemail" maxlength="255" size="25" class="text" placeholder="Email" /></p>
+                    <p><input type="text" name="checkusername" autocomplete="username" value="" placeholder="Username"></p>
+                    <p><input type="text" name="checkemail" autocomplete="email" maxlength="255" size="25" class="text" placeholder="Email" /></p>
                     <p class="submit"><input type="submit" name="sendpass" value="Send Password"></p>
                 </form>
             </div>

@@ -2,6 +2,17 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+// The user's own contact record: let the browser fill it in (WCAG 1.3.5)
+if ($object_id && $object_id == $AppUI->user_contact) {
+    $form->setAutocomplete(array(
+        'contact_first_name' => 'given-name', 'contact_last_name' => 'family-name',
+        'contact_display_name' => 'nickname', 'contact_title' => 'honorific-prefix',
+        'contact_email' => 'email', 'contact_phone' => 'tel', 'contact_job' => 'organization-title',
+        'contact_address1' => 'address-line1', 'contact_address2' => 'address-line2',
+        'contact_city' => 'address-level2', 'contact_state' => 'address-level1',
+        'contact_zip' => 'postal-code', 'contact_country' => 'country', 'contact_birthday' => 'bday',
+    ));
+}
 $form->setRequired(array('contact_first_name', 'contact_last_name'));
 
 ?>
