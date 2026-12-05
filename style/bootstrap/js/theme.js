@@ -10,6 +10,19 @@
 
     var body = document.body;
     var wide = window.matchMedia('(min-width: 1200px)');
+    var toggleButton = document.querySelector('button[data-w2p-sidebar-toggle]');
+
+    // aria-expanded follows what the toggle shows: the full sidebar on wide
+    // screens (collapsed to icons or not), the slide-in sidebar on narrow ones.
+    function syncExpanded() {
+        if (!toggleButton) {
+            return;
+        }
+        var expanded = wide.matches
+            ? !body.classList.contains('w2p-sidebar-collapsed')
+            : body.classList.contains('w2p-sidebar-open');
+        toggleButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
 
     function remember(collapsed) {
         try {
@@ -30,17 +43,21 @@
         } else {
             body.classList.toggle('w2p-sidebar-open');
         }
+        syncExpanded();
     });
 
     document.addEventListener('keydown', function (event) {
-        if ('Escape' === event.key) {
+        if ('Escape' === event.key && body.classList.contains('w2p-sidebar-open')) {
             body.classList.remove('w2p-sidebar-open');
+            syncExpanded();
         }
     });
 
     wide.addEventListener('change', function () {
         body.classList.remove('w2p-sidebar-open');
+        syncExpanded();
     });
+    syncExpanded();
 
     if (window.bootstrap && window.bootstrap.Tooltip) {
         document.querySelectorAll('.w2p-header [data-bs-toggle="tooltip"]').forEach(function (element) {
