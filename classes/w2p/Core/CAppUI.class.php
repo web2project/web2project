@@ -147,6 +147,20 @@ class w2p_Core_CAppUI
     public $__nonce = '';
 
     /**
+     * The project a module last worked with (set by modules and the theme).
+     *
+     * @var int
+     */
+    public $project_id = 0;
+
+    /**
+     * Whether the title block already drew the top of the content box.
+     *
+     * @var bool
+     */
+    public $boxTopRendered = false;
+
+    /**
      * Holds an array of additional javascript files to be loaded
      * in the footer of the page
      *

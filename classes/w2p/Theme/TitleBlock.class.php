@@ -21,6 +21,16 @@ class w2p_Theme_TitleBlock {
      * @var array An array of the table 'cells' to the right of the title block and for bread-crumbs
      */
     public $cells = null;
+    /** @var array The cells beside the title, see addCell() */
+    public $cells1 = array();
+    /** @var array The cells beside the bread-crumbs, see addCrumbRight() */
+    public $cells2 = array();
+    /** @var array The bread-crumbs, link => array(label, icon) */
+    public $crumbs = array();
+    /** @var bool Whether the help link is shown */
+    public $showhelp = false;
+    /** @var int The number of filter forms so far, for their names */
+    public $count = 0;
 
     protected $_AppUI = null;
     protected $_w2Pconfig = null;

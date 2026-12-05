@@ -139,9 +139,9 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
             }
         }
 
-        $file->_filepath = W2P_BASE_DIR . '/files/' . (int) $file->file_project . '/' . $file->file_real_filename;
+        $filepath = W2P_BASE_DIR . '/files/' . (int) $file->file_project . '/' . $file->file_real_filename;
         // move it
-        $res = move_uploaded_file($upload_info['tmp_name'], $file->_filepath);
+        $res = move_uploaded_file($upload_info['tmp_name'], $filepath);
         if (!$res) {
             return false;
         }

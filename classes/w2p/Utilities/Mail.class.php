@@ -58,6 +58,12 @@ class w2p_Utilities_Mail extends PHPMailer
     public $receipt = false;
     public $useRawAddress = true;
     public $defer;
+    /** @var bool Whether headers can be quoted-printable encoded with imap_8bit() */
+    public $canEncode = false;
+    /** @var bool Whether the mbstring functions are available */
+    public $hasMbStr = false;
+    /** @var string The body's character set (lower case) */
+    public $charset = 'utf-8';
 
     /**
      *    The recipients actually handed to PHPMailer, by kind. PHPMailer keeps

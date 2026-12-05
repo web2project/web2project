@@ -32,9 +32,9 @@ class w2p_FileSystem_Indexer
                 return false;
             }
             // buffer the file
-            $file->_filepath = w2p_FileSystem_Local::path($file->file_project, $file->file_real_filename);
-            if (false !== $file->_filepath && is_file($file->_filepath)) {
-                $x = file_get_contents($file->_filepath);
+            $filepath = w2p_FileSystem_Local::path($file->file_project, $file->file_real_filename);
+            if (false !== $filepath && is_file($filepath)) {
+                $x = file_get_contents($filepath);
                 if (false === $x) {
                     return false;
                 }
