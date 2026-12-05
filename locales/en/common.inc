@@ -302,3 +302,4 @@
 'To choose a new password, open this link:',
 'The link works once, for %d minutes.',
 'If you did not ask for this, ignore this e-mail. Your password has not been changed.',
+'Unchanged',

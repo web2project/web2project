@@ -68,8 +68,11 @@ foreach ($rs as $c) {
 			}
             if (strpos($c['config_name'], '_pass') !== false) {
                 $c['config_type'] = 'password';
-                $value = str_repeat('x', strlen($value));
-                $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
+                // The stored password never goes back to the browser, not even
+                // its length: the field starts empty, and the placeholder only
+                // says whether one is set. It is saved only when changed.
+                $placeholder = ('' != (string) $value) ? $AppUI->_('Unchanged') : '';
+                $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="" placeholder="' . w2PformSafe($placeholder) . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
                 $entry .= '<input type="hidden" name="'.$c['config_name'].'_mod" id="'.$c['config_name'].'_mod" value="" />';
             } else {
                 $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . '/>';
