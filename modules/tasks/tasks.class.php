@@ -839,8 +839,18 @@ class CTask extends w2p_Core_BaseObject
             $task->task_name = $AppUI->_('Subproject') . ': ' . $subProject->project_name;
             $task->task_duration_type = 1;
             $task->task_duration = $subProject->project_scheduled_hours;
-            $task->task_start_date = $projectDates[0]['min_task_start_date'];
-            $task->task_end_date = $projectDates[0]['max_task_end_date'];
+            // A subproject with no tasks yet has no task dates: use its own
+            // start and end dates (the start date when it has no end date).
+            $start = $projectDates[0]['min_task_start_date'] ?? null;
+            $end = $projectDates[0]['max_task_end_date'] ?? null;
+            if (empty($start)) {
+                $start = $subProject->project_start_date;
+            }
+            if (empty($end)) {
+                $end = !empty($subProject->project_end_date) ? $subProject->project_end_date : $start;
+            }
+            $task->task_start_date = $start;
+            $task->task_end_date = $end;
             $task->task_percent_complete = $subProject->project_percent_complete;
             $task->store();
             //TODO: we should do something with this store result?
