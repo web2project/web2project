@@ -119,4 +119,115 @@
             new window.bootstrap.Tooltip(element);
         });
     }
+
+    // Tooltips of span[title] (w2PtoolTip()) as Bootstrap tooltips that
+    // work for everyone (WCAG 1.4.13, 2.1.1):
+    // - they open on hover and when the keyboard focus moves into the span;
+    // - they stay open while the pointer is over the tooltip itself;
+    // - Escape closes them;
+    // - the text is also the accessible description of the span's first
+    //   link, button or field, so screen readers announce it.
+    // The text is set as text, never as markup. Pages that add rows later
+    // call w2pTooltips() (or the old name, w2pTipTip()) for the new spans.
+    var openTips = new Set();
+    var tipCount = 0;
+
+    function initTooltip(span) {
+        var text = span.getAttribute('title');
+        span.removeAttribute('title');
+        if (!text || span.w2pTooltip) {
+            return;
+        }
+
+        var description = document.createElement('span');
+        description.id = 'w2p-tip-' + (++tipCount);
+        description.hidden = true;
+        description.textContent = text;
+        span.appendChild(description);
+        // The control the tooltip describes: the link or button around the
+        // span (the usual case), else one inside it. A span with neither,
+        // such as a calendar item's details, becomes focusable itself, or
+        // keyboard users couldn't reach its text at all.
+        var target = span.closest('a[href], button') ||
+            span.querySelector('a[href], button, input, select, textarea, [tabindex]');
+        if (!target) {
+            target = span;
+            span.tabIndex = 0;
+        }
+        var describedBy = target.getAttribute('aria-describedby');
+        target.setAttribute('aria-describedby', (describedBy ? describedBy + ' ' : '') + description.id);
+
+        var tooltip = new window.bootstrap.Tooltip(span, {
+            title: text,
+            trigger: 'manual',
+            customClass: 'w2p-tip',
+            placement: 'top'
+        });
+        span.w2pTooltip = tooltip;
+
+        var timer = null;
+        function tipElement() {
+            return tooltip.tip || null;
+        }
+        function showAfter(delay) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                tooltip.show();
+            }, delay);
+        }
+        function hideSoon() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var tip = tipElement();
+                if (span.matches(':hover') || (tip && tip.matches(':hover')) || target.contains(document.activeElement)) {
+                    return;
+                }
+                tooltip.hide();
+            }, 150);
+        }
+
+        span.addEventListener('mouseenter', function () {
+            showAfter(200);
+        });
+        span.addEventListener('mouseleave', hideSoon);
+        target.addEventListener('focusin', function () {
+            showAfter(0);
+        });
+        target.addEventListener('focusout', hideSoon);
+        span.addEventListener('shown.bs.tooltip', function () {
+            openTips.add(tooltip);
+            var tip = tipElement();
+            if (tip && !tip.w2pBound) {
+                tip.w2pBound = true;
+                tip.addEventListener('mouseenter', function () {
+                    clearTimeout(timer);
+                });
+                tip.addEventListener('mouseleave', hideSoon);
+            }
+        });
+        span.addEventListener('hidden.bs.tooltip', function () {
+            openTips.delete(tooltip);
+        });
+    }
+
+    window.w2pTooltips = function (selector) {
+        if (!window.bootstrap || !window.bootstrap.Tooltip) {
+            return;
+        }
+        document.querySelectorAll(selector || 'span[title]').forEach(function (span) {
+            if (span.hasAttribute('title')) {
+                initTooltip(span);
+            }
+        });
+    };
+
+    document.addEventListener('keydown', function (event) {
+        if ('Escape' === event.key && openTips.size) {
+            openTips.forEach(function (tooltip) {
+                tooltip.hide();
+            });
+        }
+    });
+
+    window.w2pTooltips('span[title]');
 })();
