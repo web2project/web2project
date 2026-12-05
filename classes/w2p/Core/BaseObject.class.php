@@ -726,8 +726,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         // First things first.  Are we allowed to delete?
         if (!$this->_perms->checkModuleItem($this->_tbl_module, 'delete', $this->$k)) {
-            $this->_error['noDeletePermission'] = $this->_AppUI->_('noDeletePermission');
-            return false;
+            return $this->fail(self::FAILURE_FORBIDDEN, 'noDeletePermission');
         }
 
         /**
@@ -741,8 +740,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $q->addWhere($table['joinfield'] . ' = \'' . $this->$k . '\'');
                 $records = (int) $q->loadResult();
                 if ($records) {
-                    $this->_error['noDeleteRecord-' . $table['label']] = 
-                            $this->_AppUI->_('You cannot delete this item. It is currently considered a ' . $table['label']);
+                    $this->fail(self::FAILURE_CONFLICT, 'noDeleteRecord-' . $table['label'],
+                            $this->_AppUI->_('You cannot delete this item. It is currently considered a ' . $table['label']));
                 }
             }
         }
@@ -773,7 +772,20 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (!$this->canDelete()) {
             //TODO: no clue why this is required..
             unset($this->_error['store']);
-            $this->_error['delete-check'] = get_class($this) . '::delete-check failed';
+            // canDelete() said why: no right, or dependent records. An
+            // override that refused without a message or a code gets the
+            // generic permission message.
+            if (empty($this->_error)) {
+                return $this->fail(self::FAILURE_FORBIDDEN, 'noDeletePermission');
+            }
+            if (null === $this->_failure) {
+                $this->_failure = self::FAILURE_FORBIDDEN;
+                foreach (array_keys($this->_error) as $key) {
+                    if (0 === strpos((string) $key, 'noDeleteRecord-')) {
+                        $this->_failure = self::FAILURE_CONFLICT;
+                    }
+                }
+            }
             return false;
         }
 
@@ -787,7 +799,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if ($result) {
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postDeleteEvent'));
         } else {
-            $this->_error['delete'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+            $this->fail(self::FAILURE_DATABASE, 'delete', (new w2p_Database_Connection($GLOBALS['db']))->error());
         }
 
         return $result;

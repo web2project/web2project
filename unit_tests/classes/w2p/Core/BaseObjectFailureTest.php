@@ -105,4 +105,71 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertTrue($this->obj->load($id));
         $this->assertNull($this->obj->getFailure());
     }
+
+    public function testRefusedDeleteIsForbiddenWithAReadableMessage()
+    {
+        $id = $this->storedCompany()->company_id;
+
+        $deleted = $this->asUserWithNoRights(function () use ($id) {
+            $company = new CCompany();
+            $company->company_id = $id;
+            $result = $company->delete();
+
+            return array($result, $company->getFailure(), $company->getError());
+        });
+
+        $this->assertFalse($deleted[0]);
+        $this->assertSame('forbidden', $deleted[1]);
+        $this->assertSame(array('noDeletePermission'), array_keys($deleted[2]), 'no developer message');
+        $this->assertSame("You don't have permission to delete this item.", html_entity_decode($deleted[2]['noDeletePermission'], ENT_QUOTES));
+    }
+
+    public function testDeleteBlockedByDependentRecordsIsAConflict()
+    {
+        $company = $this->storedCompany();
+        $department = new CDepartment();
+        $department->bind(array('dept_name' => 'Failure Test Dept', 'dept_company' => $company->company_id));
+        $this->assertTrue((bool) $department->store());
+
+        $this->assertFalse($company->delete());
+        $this->assertSame('conflict', $company->getFailure());
+        $this->assertArrayHasKey('noDeleteRecord-Departments', $company->getError());
+        $this->assertArrayNotHasKey('delete-check', $company->getError());
+
+        $department->delete();
+        $this->assertTrue((bool) $company->delete());
+        $this->assertNull($company->getFailure());
+    }
+
+    public function testAnOverrideThatRefusesSilentlyGetsTheGenericMessage()
+    {
+        $company = new class extends CCompany {
+            public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
+            {
+                return false;
+            }
+        };
+        $company->company_id = 1;
+
+        $this->assertFalse($company->delete());
+        $this->assertSame('forbidden', $company->getFailure());
+        $this->assertSame(array('noDeletePermission'), array_keys($company->getError()));
+    }
+
+    public function testAnOverrideWithItsOwnMessageKeepsIt()
+    {
+        $company = new class extends CCompany {
+            public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
+            {
+                $this->_error['custom'] = 'Not today';
+
+                return false;
+            }
+        };
+        $company->company_id = 1;
+
+        $this->assertFalse($company->delete());
+        $this->assertSame('forbidden', $company->getFailure());
+        $this->assertSame(array('custom' => 'Not today'), $company->getError());
+    }
 }
