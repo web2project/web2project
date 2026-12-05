@@ -90,6 +90,15 @@ if (isset($user_id) && $logout) {
 $uistyle = W2P_UISTYLE;
 $theme = $AppUI->getTheme();
 
+// the link from the lost password e-mail: choose a new password
+if (w2PgetParam($_REQUEST, 'resetpass', 0)) {
+	$AppUI->setUserLocale();
+	$AppUI->loadLocale();
+	setlocale(LC_TIME, $AppUI->user_lang);
+	resetPassword();
+	exit();
+}
+
 // check is the user needs a new password
 if (w2PgetParam($_POST, 'lostpass', 0)) {
 	$AppUI->setUserLocale();

@@ -339,6 +339,29 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $object);
     }
 
+    /**
+     * The e-mail with the link to choose a new password (#443).
+     *
+     * @param string $username
+     * @param string $link
+     * @param int    $minutes how long the link works
+     *
+     * @return string
+     */
+    public function notifyPasswordResetLink($username, $link, $minutes)
+    {
+        $ui = $this->_AppUI;
+
+        return $ui->_('Someone asked to reset the password of the web2Project account', UI_OUTPUT_RAW) . ' ' . $username
+            . ' (' . W2P_BASE_URL . ").\n\n"
+            . $ui->_('To choose a new password, open this link:', UI_OUTPUT_RAW) . "\n" . $link . "\n\n"
+            . str_replace('%d', (string) (int) $minutes, $ui->_('The link works once, for %d minutes.', UI_OUTPUT_RAW)) . "\n\n"
+            . $ui->_('If you did not ask for this, ignore this e-mail. Your password has not been changed.', UI_OUTPUT_RAW) . "\n";
+    }
+
+    /**
+     * @deprecated since 5.1: lost password e-mails a link instead (notifyPasswordResetLink()).
+     */
     public function notifyPasswordReset($username, $password)
     {
         $object = new stdClass();

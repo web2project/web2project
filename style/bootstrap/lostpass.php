@@ -36,7 +36,7 @@ $theme = new style_bootstrap($AppUI);
                         <label for="checkemail" class="form-label"><?php echo $AppUI->_('Email'); ?></label>
                         <input type="email" class="form-control" id="checkemail" name="checkemail" autocomplete="email" maxlength="255" />
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" name="sendpass" value="Send Password"><?php echo $AppUI->_('Send Password'); ?></button>
+                    <button type="submit" class="btn btn-primary w-100" name="sendpass" value="Send Password"><?php echo $AppUI->_('Send me a link'); ?></button>
                 </form>
                 <div class="w2p-auth-footer">
                     <a class="w2p-auth-link" href="./index.php"><?php echo $AppUI->_('login'); ?></a>

@@ -267,4 +267,15 @@ class w2p_Output_EmailManagerTest extends CommonSetup
 
         $this->assertEquals($target_body, $actual_body);
     }
+
+    public function testNotifyPasswordResetLinkHasTheLinkAndNoPassword()
+    {
+        $link = W2P_BASE_URL . '/index.php?resetpass=1&token=' . str_repeat('c', 64);
+        $body = $this->manager->notifyPasswordResetLink('admin', $link, 60);
+
+        $this->assertStringContainsString(' admin (' . W2P_BASE_URL . ')', $body);
+        $this->assertStringContainsString("\n" . $link . "\n", $body);
+        $this->assertStringContainsString('60 minutes', $body);
+        $this->assertStringContainsString('Your password has not been changed.', $body);
+    }
 }

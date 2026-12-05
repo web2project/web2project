@@ -3369,11 +3369,14 @@ function w2PgetTimezonesForInstall()
     return $timezones;
 }
 
-//
-// New password code based oncode from Mambo Open Source Core
-// www.mamboserver.com | mosforge.net
-//
-
+/**
+ * Lost password form (#443): e-mails a link to choose a new password.
+ *
+ * The answer is the same whether or not the username and e-mail address
+ * match an account, so the form can't be used to find out which accounts
+ * exist. Nothing changes until the user opens the link and picks a password
+ * (see resetPassword()).
+ */
 function sendNewPass()
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3384,67 +3387,58 @@ function sendNewPass()
     $checkusername = trim(preg_replace("/[^A-Za-z0-9._@-]/", "", (string) w2PgetParam($_POST, 'checkusername', '')));
     $confirmEmail = strtolower(trim((string) w2PgetParam($_POST, 'checkemail', '')));
     if ('' == $checkusername || !w2p_check_email($confirmEmail)) {
-        $AppUI->setMsg('Invalid username or email.', UI_MSG_ERROR);
+        $AppUI->setMsg('Please enter your username and e-mail address.', UI_MSG_ERROR);
         $AppUI->redirect();
     }
 
-    $q = new w2p_Database_Query;
-    $q->addTable('users');
-    $q->addJoin('contacts', 'con', 'user_contact = contact_id', 'inner');
-    $q->addQuery('user_id');
-    $q->addWhere('user_username = ' . $q->quote($checkusername));
+    $reset = new w2p_Authenticators_PasswordReset();
+    $user_id = $reset->findUser($checkusername, $confirmEmail);
+    $token = $user_id ? $reset->createToken($user_id) : '';
 
-    /* Begin Hack */
-    /*
-     * This is a particularly annoying hack but I don't know of a better
-     *   way to resolve #457. In v2.0, there was a refactoring to allow for
-     *   muliple contact methods which resulted in the contact_email being
-     *   removed from the contacts table. If the user is upgrading from
-     *   v1.x and they try to log in before applying the database, crash.
-     *   Info: http://bugs.web2project.net/view.php?id=457
-     */
-    $qTest = new w2p_Database_Query();
-    $qTest->addTable('w2pversion');
-    $qTest->addQuery('max(db_version)');
-    $dbVersion = $qTest->loadResult();
-    if ($dbVersion >= 21 && $dbVersion < 26) {
-        $q->leftJoin('contacts_methods', 'cm', 'cm.contact_id = con.contact_id');
-        $q->addWhere('LOWER(cm.method_value) = ' . $q->quote($confirmEmail));
-    } else {
-        // the address lives on the user's contact; users has no email column
-        $q->addWhere('LOWER(con.contact_email) = ' . $q->quote($confirmEmail));
-    }
-    /* End Hack */
-
-    $user_id = $q->loadResult();
-    if (!$user_id) {
-        $AppUI->setMsg('Invalid username or email.', UI_MSG_ERROR);
-        $AppUI->redirect();
-    }
-
-    $auth = new w2p_Authenticators_SQL();
-    $newpass = $auth->createNewPassword();
-    $hashed  = $auth->hashPassword($newpass);
-
-    $q->addTable('users');
-    $q->addUpdate('user_password', $hashed);
-    $q->addWhere('user_id=' . $user_id);
-    $cur = $q->exec();
-
-    if ($cur) {
+    if ('' != $token) {
+        $link = W2P_BASE_URL . '/index.php?resetpass=1&token=' . $token;
         $emailManager = new w2p_Output_EmailManager($AppUI);
-        $body = $emailManager->notifyPasswordReset($checkusername, $newpass);
+        $body = $emailManager->notifyPasswordResetLink($checkusername, $link, w2p_Authenticators_PasswordReset::LIFETIME / 60);
 
-        $m = new w2p_Utilities_Mail; // create the mail
+        $m = new w2p_Utilities_Mail;
         $m->To($confirmEmail);
-        $subject = w2PgetConfig('page_title') . ' :: ' . $AppUI->_('sendpass4', UI_OUTPUT_RAW) . ' - ' . $checkusername;
-        $m->Subject($subject);
-        $m->Body($body, isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : ''); // set the body
-        $m->Send(); // send the mail
-
-        $AppUI->setMsg('New User Password created and emailed to you');
-        $AppUI->redirect();
+        $m->Subject(w2PgetConfig('page_title') . ' :: ' . $AppUI->_('Choose a new password', UI_OUTPUT_RAW));
+        $m->Body($body, isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : '');
+        $m->Send();
     }
+
+    $AppUI->setMsg('If the username and e-mail address match an account, a link to choose a new password has been sent to that address.', UI_MSG_OK);
+    $AppUI->redirect();
+}
+
+/**
+ * The page behind the lost password link: shows the form to choose a new
+ * password, and saves it.
+ */
+function resetPassword()
+{
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $AppUI, $theme, $loginFromPage, $w2Pconfig, $locale_char_set;
+
+    $token = (string) w2PgetParam($_REQUEST, 'token', '');
+    $reset = new w2p_Authenticators_PasswordReset();
+
+    if ('POST' == $_SERVER['REQUEST_METHOD']) {
+        // Read the passwords exactly as the login form does (index.php).
+        $error = $reset->resetPassword($token, (string) w2PgetParam($_POST, 'new_pwd1', ''),
+            (string) w2PgetParam($_POST, 'new_pwd2', ''));
+        if ('' == $error) {
+            $AppUI->setMsg('Your password has been changed. Please log in with your new password.', UI_MSG_OK);
+            $AppUI->redirect();
+        }
+        $AppUI->setMsg($error, UI_MSG_ERROR);
+    }
+
+    $tokenValid = $reset->userForToken($token) > 0;
+    if (!$tokenValid) {
+        $AppUI->setMsg('This link is invalid or has expired. Please ask for a new one.', UI_MSG_ERROR);
+    }
+    include $theme->resolveTemplate('resetpass');
 }
 
 // from modules/reports/overall.php
