@@ -2242,18 +2242,50 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
 ##
 function bestColor($bg, $lt = '#ffffff', $dk = '#000000')
 {
-    // cross-over color = x
-    $x = 128;
-    $r = hexdec(substr($bg, 0, 2));
-    $g = hexdec(substr($bg, 2, 2));
-    $b = hexdec(substr($bg, 4, 2));
-
-    $y = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
-    if ($y < $x) {
+    // The text colour, light or dark, with the higher WCAG contrast ratio
+    // against the background. The old test (weighted sum of the gamma
+    // encoded values against 128) put white on mid tones such as #CC6633,
+    // 3.8:1 where black gives 5.5:1.
+    $background = w2PrelativeLuminance($bg);
+    if (null === $background) {
         return $lt;
-    } else {
-        return $dk;
     }
+    $light = w2PrelativeLuminance($lt);
+    $dark = w2PrelativeLuminance($dk);
+    $light = (null === $light) ? 1.0 : $light;
+    $dark = (null === $dark) ? 0.0 : $dark;
+
+    $contrast = function ($a, $b) {
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+    };
+
+    return ($contrast($background, $light) > $contrast($background, $dark)) ? $lt : $dk;
+}
+
+/**
+ * WCAG relative luminance (0 black to 1 white) of a hex colour such as
+ *   'CC6633', '#cc6633' or '#c63'. Null when it isn't one.
+ *
+ * @param mixed $color
+ *
+ * @return float|null
+ */
+function w2PrelativeLuminance($color)
+{
+    $hex = ltrim(trim((string) $color), '#');
+    if (3 == strlen($hex)) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+        return null;
+    }
+    $channels = array();
+    foreach (array(0, 2, 4) as $offset) {
+        $c = hexdec(substr($hex, $offset, 2)) / 255;
+        $channels[] = ($c <= 0.03928) ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4);
+    }
+
+    return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
 }
 
 ##
