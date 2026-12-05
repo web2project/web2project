@@ -34,6 +34,8 @@
     --w2p-border: #dbe3ff;
     --w2p-border-light: #ebefff;
     --w2p-border-dark: #c7d3ff;
+    /* edges of form fields: 3:1 or better against the surfaces they sit on */
+    --w2p-input-border: #7d869f;
     --w2p-table-head: #eff3ff;
     /* non-working days on the calendars: neutral grey, so it doesn't read as the blue task tint */
     --w2p-nonworking: #e9ebef;
@@ -236,7 +238,7 @@ a:hover {
     padding: .5rem .875rem;
     font-size: .9375rem;
     color: var(--w2p-text);
-    border-color: var(--w2p-border);
+    border-color: var(--w2p-input-border);
 }
 .form-select {
     padding-right: 2.375rem;
@@ -267,7 +269,7 @@ a:hover {
     color: var(--w2p-muted);
 }
 .form-check-input {
-    border-color: var(--w2p-border-dark);
+    border-color: var(--w2p-input-border);
 }
 .form-check-input:checked {
     background-color: var(--w2p-accent);
@@ -281,6 +283,30 @@ a:hover {
     color: var(--w2p-muted);
     background-color: var(--w2p-background);
     border-color: var(--w2p-border);
+}
+
+/* Keyboard focus on links and buttons: a solid accent ring (5:1 or better
+ * on the page backgrounds) instead of Bootstrap's 25% glow, which was about
+ * 1.4:1. Form fields keep their accent border on focus. */
+a:focus-visible,
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+[tabindex]:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.page-link:focus-visible,
+.form-check-input:focus-visible {
+    outline: 2px solid var(--w2p-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.dropdown-item:focus-visible {
+    outline: 2px solid var(--w2p-accent);
+    outline-offset: -2px;
+    box-shadow: none;
 }
 
 .alert {
@@ -481,7 +507,7 @@ a:hover {
     padding: 0 .875rem 0 2.125rem;
     font-size: .8125rem;
     background-color: #fdfdff;
-    border-color: var(--w2p-border);
+    border-color: var(--w2p-input-border);
 }
 .w2p-header-right {
     display: flex;
@@ -868,7 +894,7 @@ textarea:not(.form-control) {
     line-height: 1.5;
     color: var(--w2p-text);
     background-color: var(--w2p-surface);
-    border: 1px solid var(--w2p-border);
+    border: 1px solid var(--w2p-input-border);
     border-radius: .25rem;
     vertical-align: middle;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
