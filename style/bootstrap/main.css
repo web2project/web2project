@@ -1090,6 +1090,7 @@ div.std.addedit .w2p-datetime > a {
 /* The button that opens it: an outline button with a calendar icon in
    place of the old calendar.gif, wherever the trigger is used. */
 a:has(> img[src$="calendar.gif"]) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1106,6 +1107,7 @@ a:has(> img[src$="calendar.gif"]) {
 a:has(> img[src$="calendar.gif"])::before {
     font-family: "bootstrap-icons";
     content: "\f214"; /* bi-calendar3 */
+    content: "\f214" / ""; /* decorative: the image's alt text names the link */
     font-size: 1rem;
     line-height: 1;
 }
@@ -1114,8 +1116,19 @@ a:has(> img[src$="calendar.gif"]):focus-visible {
     color: var(--w2p-accent);
     border-color: var(--w2p-accent);
 }
+/* The icon above replaces the image, but the image stays in the
+ * accessibility tree (visually hidden, not display:none): its alt text is
+ * the link's only name. */
 a:has(> img[src$="calendar.gif"]) > img {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 /* full size next to the full-size fields of add/edit forms */
 div.std.addedit .w2p-datetime > a:has(> img[src$="calendar.gif"]) {
