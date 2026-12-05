@@ -31,7 +31,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         $header = parent::buildHeader($fields, $sortable, $m);
 
         if ('projectdesigner' == $m) {
-            $checkAll = '<th width="1"><input type="checkbox" onclick="select_all_rows(this, \'selected_task[]\')" name="multi_check"/></th></tr>';
+            $checkAll = '<th width="1"><input type="checkbox" onclick="select_all_rows(this, \'selected_task[]\')" name="multi_check" aria-label="' . $this->_AppUI->_('Select all') . '"/></th></tr>';
             $header = str_replace('</tr>', $checkAll, $header);
         }
 
@@ -159,7 +159,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             $row .= $this->createCell($column, $rowData[$column] ?? '', $customLookups);
         }
         if ('projectdesigner' == $this->module) {
-            $row .= '<td class="data"><input type="checkbox" name="selected_task[]" value="' . $rowData['task_id'] . '"/></td>';
+            $row .= '<td class="data"><input type="checkbox" name="selected_task[]" value="' . $rowData['task_id'] . '" aria-label="' . $this->_AppUI->_('Select') . ' ' . $this->escape($rowData['task_name']) . '"/></td>';
         }
         $row .= '</tr>';
 

@@ -282,3 +282,7 @@
 'noCreatePermission'=>'You don\'t have permission to add this item.',
 'noDeletePermission'=>'You don\'t have permission to delete this item.',
 'saveFailed'=>'The item could not be saved. Please try again or contact your administrator.',
+'Duration Type',
+'Order',
+'Percentage assignment',
+'Select all',

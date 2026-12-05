@@ -198,7 +198,7 @@ $items = $paginator->getItemsOnPage($page);
                         }
                     }
 
-                    $s .= '<td class="center"><input type="checkbox" name="project_ids[]" value="' . $row['project_id'] . '" /></td>';
+                    $s .= '<td class="center"><input type="checkbox" name="project_ids[]" value="' . $row['project_id'] . '" aria-label="' . $AppUI->_('Select') . ' ' . htmlspecialchars((string) $row['project_name'], ENT_QUOTES, 'UTF-8') . '" /></td>';
 
                     if ($level) {
                         $s .= '</div>';

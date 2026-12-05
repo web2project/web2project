@@ -45,7 +45,7 @@ foreach ($rs as $c) {
                 $timezones = w2PgetSysVal('Timezones');
                 $entry = arraySelect($timezones, 'w2Pcfg[system_timezone]', 'class=text size=1', w2PgetConfig('system_timezone'), true);
             } else {
-                $entry = '<select class="text" name="w2Pcfg[' . $c['config_name'] . ']">';
+                $entry = '<select class="text" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']">';
                 // Find the detail relating to this entry.
                 $children = $w2Pcfg->getChildren($c['config_id']);
                 foreach ($children as $child) {
@@ -69,7 +69,7 @@ foreach ($rs as $c) {
             if (strpos($c['config_name'], '_pass') !== false) {
                 $c['config_type'] = 'password';
                 $value = str_repeat('x', strlen($value));
-                $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
+                $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
                 $entry .= '<input type="hidden" name="'.$c['config_name'].'_mod" id="'.$c['config_name'].'_mod" value="" />';
             } else {
                 $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . '/>';
@@ -82,7 +82,7 @@ foreach ($rs as $c) {
 		$last_group = $c['config_group'];
 	}
 	$output .= '<p>
-                    <label><a name="'.$c['config_name'].'"> </a>' . $AppUI->_($c['config_name'] . '_title') . '</label>' .
+                    <label for="w2Pcfg[' . $c['config_name'] . ']"><a name="'.$c['config_name'].'"> </a>' . $AppUI->_($c['config_name'] . '_title') . '</label>' .
                     $entry .
                     '<input class="button" type="hidden"  name="w2PcfgId[' . $c['config_name'] . ']" value="' . $c['config_id'] . '" />' .
                     w2PtoolTip($AppUI->_($c['config_name'] . '_title'), $tooltip, true) . w2PshowImage('log-info.gif') . w2PendTip() .

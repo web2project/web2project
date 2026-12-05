@@ -90,7 +90,7 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
 ?>
     <div id="tbl_bulk" class="row g-2 align-items-center mb-2 well">
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Start Date'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_start_date"><?php echo $AppUI->_('Start Date'); ?></label>
             <input type='hidden' id='add_task_bulk_start_date' name='add_task_bulk_start_date' value='' />
             <input type='text' onchange="setDate('frm_bulk', 'bulk_start_date');" class='text' id='bulk_start_date' name='bulk_start_date' value='' />
             <a onclick="return showCalendar('bulk_start_date', '<?php echo $cf ?>', 'frm_bulk', '<?php echo (strpos($cf, '%p') !== false ? '12' : '24') ?>', true)" href="javascript: void(0);">
@@ -98,7 +98,7 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
             </a>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('End Date'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_end_date"><?php echo $AppUI->_('End Date'); ?></label>
             <input type='hidden' id='add_task_bulk_end_date' name='add_task_bulk_end_date' value='' />
             <input type='text' onchange="setDate('frm_bulk', 'bulk_end_date');" class='text' id='bulk_end_date' name='bulk_end_date' value='' />
             <a onclick="return showCalendar('bulk_end_date', '<?php echo $cf ?>', 'frm_bulk', '<?php echo (strpos($cf, '%p') !== false ? '12' : '24') ?>', true)" href="javascript: void(0);">
@@ -106,13 +106,13 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
             </a>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Keep daytimes'); ?></span>
+            <label class="fw-semibold me-1" for="add_task_bulk_time_keep"><?php echo $AppUI->_('Keep daytimes'); ?></label>
             <input type='checkbox' id='add_task_bulk_time_keep' name='add_task_bulk_time_keep' value='1' checked />
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Duration'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_duration"><?php echo $AppUI->_('Duration'); ?></label>
             <input type='text' class='text' id='bulk_task_duration' name='bulk_task_duration' value='' />
-            <?php echo arraySelect($sdurntype, 'bulk_task_durntype', 'size="1" class="text"', '', true); ?>
+            <?php echo arraySelect($sdurntype, 'bulk_task_durntype', 'size="1" class="text" aria-label="' . $AppUI->_('Duration Type') . '"', '', true); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
             <span class="fw-semibold me-1"><?php echo $AppUI->_('Assign'); ?></span>
@@ -121,8 +121,8 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
                 <a href="javascript: void(0);" onclick="addUser(document.frm_bulk)">
                     <img src="<?php echo w2PfindImage('add.png', $m); ?>" title="<?php echo $AppUI->_('Add Assignment'); ?>" alt="<?php echo $AppUI->_('Add Assignment'); ?>" />
                 </a>
-                <?php echo arraySelect($sassign, 'bulk_task_user', 'class="text"', ''); ?>
-                <select name="bulk_task_assign_perc" class="text">
+                <?php echo arraySelect($sassign, 'bulk_task_user', 'class="text" aria-label="' . $AppUI->_('Assign') . '"', ''); ?>
+                <select name="bulk_task_assign_perc" class="text" aria-label="<?php echo $AppUI->_('Percentage assignment'); ?>">
                     <?php
                     for ($i = 5; $i <= 100; $i += 5) {
                         echo '<option ' . (($i == 100) ? 'selected="true"' : '') . ' value="' . $i . '">' . $i . '%</option>';
@@ -132,65 +132,65 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
                 <a href="javascript: void(0);" onclick="removeUser(document.frm_bulk)">
                     <img src="<?php echo w2PfindImage('remove.png', $m); ?>" title="<?php echo $AppUI->_('Remove Assignment'); ?>" alt="<?php echo $AppUI->_('Remove Assignment'); ?>" />
                 </a>
-                <select name="bulk_task_assign[]" id="bulk_task_assign" size="6" class="text" multiple="multiple">
+                <select name="bulk_task_assign[]" id="bulk_task_assign" size="6" class="text" multiple="multiple" aria-label="<?php echo $AppUI->_('Assigned to Task'); ?>">
                 </select>
             </div>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Unassign'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_unassign"><?php echo $AppUI->_('Unassign'); ?></label>
             <?php echo arraySelect($sunassign, 'bulk_task_unassign', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Owner'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_owner"><?php echo $AppUI->_('Owner'); ?></label>
             <?php echo arraySelect($sowners, 'bulk_task_owner', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Priority'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_priority"><?php echo $AppUI->_('Priority'); ?></label>
             <?php echo arraySelect($spriority, 'bulk_task_priority', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('User Priority for')." '".$AppUI->user_display_name."' (".$AppUI->_('if assigned').")"; ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_user_priority"><?php echo $AppUI->_('User Priority for')." '".$AppUI->user_display_name."' (".$AppUI->_('if assigned').")"; ?></label>
             <?php echo arraySelect($spriority, 'bulk_task_user_priority', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Access'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_access"><?php echo $AppUI->_('Access'); ?></label>
             <?php echo arraySelect($stask_access, 'bulk_task_access', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Progress'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_percent_complete"><?php echo $AppUI->_('Progress'); ?></label>
             <?php echo arraySelect($spercent, 'bulk_task_percent_complete', 'class="text"', ''); ?> %
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Dependency'); ?></span>
-            <select name='bulk_task_dependency' class='text'>
+            <label class="fw-semibold me-1" for="bulk_task_dependency"><?php echo $AppUI->_('Dependency'); ?></label>
+            <select name='bulk_task_dependency' id='bulk_task_dependency' class='text'>
                 <option value=''>(<?php echo $AppUI->_('Task Depend on Completion of...'); ?>)</option>
                 <option value='0'>(<?php echo $AppUI->_('Remove Dependencies'); ?>)</option>
                 <?php echo $task_parent_options; ?>
             </select>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Date Move (Working Days)'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_move_date"><?php echo $AppUI->_('Date Move (Working Days)'); ?></label>
             <input type='text' class='text' id='bulk_move_date' name='bulk_move_date' value='' />
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Other'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_other"><?php echo $AppUI->_('Other'); ?></label>
             <?php echo arraySelect($sother, 'bulk_task_other', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Project'); ?></span>
+            <label class="fw-semibold me-1" for="bulk_task_project"><?php echo $AppUI->_('Project'); ?></label>
             <?php echo arraySelect($sprojects, 'bulk_task_project', 'class="text bulk"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Allow users to add task logs for others'); ?></span>
-            <select name="bulk_task_allow_other_user_tasklogs" class="text">
+            <label class="fw-semibold me-1" for="bulk_task_allow_other_user_tasklogs"><?php echo $AppUI->_('Allow users to add task logs for others'); ?></label>
+            <select name="bulk_task_allow_other_user_tasklogs" id="bulk_task_allow_other_user_tasklogs" class="text">
                 <option value=""></option>
                 <option value="1"><?php echo $AppUI->_('Yes'); ?></option>
                 <option value="0"><?php echo $AppUI->_('No'); ?></option>
             </select>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <span class="fw-semibold me-1"><?php echo $AppUI->_('Parent'); ?></span>
-            <select name='bulk_task_parent' class='text'>
+            <label class="fw-semibold me-1" for="bulk_task_parent"><?php echo $AppUI->_('Parent'); ?></label>
+            <select name='bulk_task_parent' id='bulk_task_parent' class='text'>
                 <option value=''>(<?php echo $AppUI->_('Task Parent'); ?>)</option>
                 <option value='-1'>(<?php echo $AppUI->_('Reset to Self Task'); ?>)</option>
                 <?php echo $task_parent_options; ?>
