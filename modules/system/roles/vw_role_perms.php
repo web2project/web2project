@@ -187,7 +187,7 @@ foreach ($role_acls as $acl) {
 
                 <div class="std addedit">
                     <div class="column left w2p-wide">
-                    <h3 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Permissions'); ?></h3>
+                    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Permissions'); ?></h2>
                     <p>
                         <label for="permission_module"><?php echo $AppUI->_('Module'); ?>:</label>
                         <?php echo arraySelect($modules, 'permission_module', 'size="1" class="text"', 'grp,all', true); ?>

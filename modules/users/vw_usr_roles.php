@@ -81,7 +81,7 @@ function clearIt(){
 	<input type="hidden" name="role_id" value="" />
 	<div class="std addedit">
 		<div class="column left w2p-wide">
-			<h3 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Role'); ?></h3>
+			<h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Role'); ?></h2>
 			<p><?php echo arraySelect($roles_arr, 'user_role', 'size="1" class="text"', '', true); ?></p>
 		</div>
 		<div class="w2p-form-actions align-items-center">

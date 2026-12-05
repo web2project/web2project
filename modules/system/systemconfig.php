@@ -78,7 +78,7 @@ foreach ($rs as $c) {
 	}
 
 	if ($c['config_group'] != $last_group) {
-		$output .= '<h3 class="h6 border-bottom pb-1 mt-3">' . $AppUI->_($c['config_group'] . '_group_title') . '</h3>';
+		$output .= '<h2 class="h6 border-bottom pb-1 mt-3">' . $AppUI->_($c['config_group'] . '_group_title') . '</h2>';
 		$last_group = $c['config_group'];
 	}
 	$output .= '<p>
