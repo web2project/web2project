@@ -27,7 +27,9 @@
     --w2p-accent-rgb: 65, 84, 241;
     --w2p-accent-hover: #3445d6;
     --w2p-surface: #ffffff;
-    --w2p-muted: #667085;
+    /* text colours: 4.5:1 or better on every background they are used on */
+    --w2p-muted: #5b6478;
+    /* decoration only (icons, separators); not dark enough for text */
     --w2p-light: #98a2b3;
     --w2p-border: #dbe3ff;
     --w2p-border-light: #ebefff;
@@ -37,13 +39,13 @@
     --w2p-nonworking: #e9ebef;
     --w2p-table-hover: #e7eeff;
     --w2p-table-stripe: #f8faff;
-    --w2p-success: #21a66c;
+    --w2p-success: #177a4f;
     --w2p-success-light: #dcf8ea;
     --w2p-warning: #ec9f05;
     --w2p-warning-light: #fff3d8;
-    --w2p-danger: #e74c63;
+    --w2p-danger: #c8243d;
     --w2p-danger-light: #ffe3e8;
-    --w2p-info: #2f80ed;
+    --w2p-info: #1f66c9;
     --w2p-info-light: #e4efff;
 
     --w2p-shadow-sm: 0 1px 4px -3px rgb(1 41 112 / .14), 0 1px 2px -1px rgb(65 84 241 / .1);
@@ -88,7 +90,7 @@
     --bs-secondary: var(--w2p-muted);
     --bs-secondary-rgb: 102, 112, 133;
     --bs-success: var(--w2p-success);
-    --bs-success-rgb: 33, 166, 108;
+    --bs-success-rgb: 23, 122, 79;
     --bs-success-text-emphasis: #17744c;
     --bs-success-bg-subtle: var(--w2p-success-light);
     --bs-success-border-subtle: var(--w2p-success);
@@ -98,12 +100,12 @@
     --bs-warning-bg-subtle: var(--w2p-warning-light);
     --bs-warning-border-subtle: var(--w2p-warning);
     --bs-danger: var(--w2p-danger);
-    --bs-danger-rgb: 231, 76, 99;
+    --bs-danger-rgb: 200, 36, 61;
     --bs-danger-text-emphasis: #a23545;
     --bs-danger-bg-subtle: var(--w2p-danger-light);
     --bs-danger-border-subtle: var(--w2p-danger);
     --bs-info: var(--w2p-info);
-    --bs-info-rgb: 47, 128, 237;
+    --bs-info-rgb: 31, 102, 201;
     --bs-info-text-emphasis: #215aa6;
     --bs-info-bg-subtle: var(--w2p-info-light);
     --bs-info-border-subtle: var(--w2p-info);
@@ -186,16 +188,16 @@ a:hover {
 .btn-success {
     --bs-btn-bg: var(--w2p-success);
     --bs-btn-border-color: var(--w2p-success);
-    --bs-btn-hover-bg: #1b8a5a;
-    --bs-btn-hover-border-color: #1b8a5a;
+    --bs-btn-hover-bg: #12623f;
+    --bs-btn-hover-border-color: #12623f;
 }
 .btn-danger {
     --bs-btn-bg: var(--w2p-danger);
     --bs-btn-border-color: var(--w2p-danger);
-    --bs-btn-hover-bg: #d33a51;
-    --bs-btn-hover-border-color: #d33a51;
-    --bs-btn-active-bg: #c2344a;
-    --bs-btn-active-border-color: #c2344a;
+    --bs-btn-hover-bg: #b01f35;
+    --bs-btn-hover-border-color: #b01f35;
+    --bs-btn-active-bg: #9e1c30;
+    --bs-btn-active-border-color: #9e1c30;
 }
 .btn-outline-danger {
     --bs-btn-color: var(--w2p-danger);
@@ -1571,7 +1573,7 @@ table.minical td.empty {
     background-color: transparent;
 }
 table.minical td.empty a {
-    color: var(--w2p-light);
+    color: var(--w2p-muted);
 }
 table.minical td.today {
     outline: 1px dotted var(--bs-danger);
