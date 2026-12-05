@@ -86,6 +86,7 @@ $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:r
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Project' : 'New Project';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->project_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('project', $object_id);
 $titleBlock->show();

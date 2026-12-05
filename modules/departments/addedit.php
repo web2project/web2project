@@ -56,6 +56,7 @@ if ($company_id) {
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Department' : 'Add Department';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->dept_name ?? ''));
 $titleBlock->addCrumb('?m=companies', 'companies list');
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('company', $company_id);

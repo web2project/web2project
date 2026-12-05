@@ -54,6 +54,7 @@ $df .= ' ' . $AppUI->getPref('TIMEFORMAT');
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Contact' : 'Add Contact';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('contact', $object_id);
 

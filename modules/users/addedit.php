@@ -61,6 +61,7 @@ $companies = arrayMerge(array('0' => ''), $companies);
 // setup the title block
 $ttl = $object_id ? 'Edit User' : 'Add User';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('user', $object_id);
 $titleBlock->addViewLink('contact', $object->contact_id);

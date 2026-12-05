@@ -72,6 +72,7 @@ if ($object->event_project && !$perms->checkModuleItem('projects', 'view', $obje
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock(($object_id ? 'Edit Event' : 'Add Event'), 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->event_name ?? ''));
 $titleBlock->addCrumb('?m=events&a=year_view&date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'year view');
 $titleBlock->addCrumb('?m=events&amp;date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'week view');

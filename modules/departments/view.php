@@ -20,6 +20,7 @@ $canEdit   = $department->canEdit();
 $canDelete = $department->canDelete();
 
 $titleBlock = new w2p_Theme_TitleBlock('View Department', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($department->dept_name ?? ''));
 $titleBlock->addCrumb('?m=companies', 'company list');
 $titleBlock->addCrumb('?m=companies&a=view&company_id=' . $department->dept_company, 'view this company');
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');

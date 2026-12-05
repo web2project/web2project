@@ -295,6 +295,8 @@ if (isset($_POST['dosql']) && $_POST['dosql'] == 'do_file_co') {
 ob_start('w2p_add_form_tokens');
 
 if (!$suppressHeaders) {
+	// puts the title block's heading, object and tab into the <title>
+	ob_start(array('w2p_Output_PageTitle', 'filter'));
 	include $theme->resolveTemplate('header');
 }
 
@@ -329,6 +331,7 @@ if (!$suppressHeaders) {
 	//close the body and html here, instead of on the theme footer.
 	echo '</body>
           </html>';
+	ob_end_flush();
 }
 ob_end_flush();
 ob_end_flush();

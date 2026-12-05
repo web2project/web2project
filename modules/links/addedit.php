@@ -61,6 +61,7 @@ if ((int) $object->link_task) {
 // setup the title block
 $ttl = $object_id ? 'Edit Link' : 'Add Link';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->link_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 
 if ($canDelete && $object_id) {

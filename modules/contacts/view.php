@@ -30,6 +30,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
 // setup the title block
 $ttl = 'View Contact';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($contact->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=contacts', 'contacts list');
 if ($canEdit) {
 	$titleBlock->addCrumb('?m=contacts&a=addedit&contact_id='.$contact_id, 'edit this contact');

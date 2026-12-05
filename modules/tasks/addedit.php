@@ -117,6 +117,7 @@ foreach ($root_tasks as $root_task) {
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Task' : 'Add Task';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->task_name ?? ''));
 $titleBlock->addViewLink('project', $task_project);
 $titleBlock->addViewLink('task', $object_id);
 $titleBlock->show();

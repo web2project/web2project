@@ -53,6 +53,7 @@ $users = $perms->getPermittedUsers('forums');
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Forum' : 'Add Forum';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->forum_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('forum', $object_id, 'view');
 $titleBlock->show();

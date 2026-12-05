@@ -131,9 +131,24 @@ class w2p_Theme_TitleBlock {
     /**
      * The drawing function
      */
+    /**
+     * Names the record the page shows or edits, for the page's <title>.
+     *
+     * @param string $name plain text
+     *
+     * @return w2p_Theme_TitleBlock
+     */
+    public function setObjectName($name)
+    {
+        w2p_Output_PageTitle::setObjectName($name);
+
+        return $this;
+    }
+
     public function show() {
         global $a;
         $m = $this->module;
+        w2p_Output_PageTitle::setHeading($this->_AppUI->_($this->title, UI_OUTPUT_RAW));
         $this->loadExtraCrumbs($m, $a);
 
         $s = '';

@@ -23,6 +23,7 @@ $canCreateContacts = $contact->canCreate();
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Company', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($company->company_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 
 if ($canCreateContacts) {

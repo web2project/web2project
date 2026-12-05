@@ -49,6 +49,7 @@ $project->load($forum->forum_project);
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('Forum', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($forum->forum_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 if ($message_id) {
     $titleBlock->addCrumb('?m=forums&a=view&forum_id=' . $forum_id, 'topics for this forum');

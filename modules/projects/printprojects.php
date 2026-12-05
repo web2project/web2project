@@ -36,7 +36,18 @@ $projects = projects_list_data();
 
 $project_types = w2PgetSysVal('ProjectType');
 $project_statuses = w2PgetSysVal('ProjectStatus');
+// A print view (suppressHeaders) gets no theme header, so it is a whole
+// document of its own: title, language and the theme's styles.
+if ($suppressHeaders) {
 ?>
+<!DOCTYPE html>
+<html lang="<?php echo htmlspecialchars(substr($AppUI->user_locale ?: 'en', 0, 2), ENT_QUOTES, 'UTF-8'); ?>">
+<head>
+<meta charset="UTF-8" />
+<title><?php echo htmlspecialchars($AppUI->_('Project List', UI_OUTPUT_RAW) . ' - ' . w2PgetConfig('page_title'), ENT_QUOTES, 'UTF-8'); ?></title>
+<link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
+<link rel="stylesheet" type="text/css" href="./style/bootstrap/main.css" media="all" />
+<?php } ?>
 <style type="text/css">
 /* Standard table 'spreadsheet' style */
 .prjprint {
@@ -59,6 +70,10 @@ $project_statuses = w2PgetSysVal('ProjectStatus');
     text-align: center;
 }
 </style>
+<?php if ($suppressHeaders) { ?>
+</head>
+<body class="p-3">
+<?php } ?>
 <div class="text-center fw-bold mb-2 prjprint-header">
 	<h1 class="h5"><?php echo $AppUI->_('Project List'); ?></h1>
 	<div>
@@ -128,3 +143,6 @@ $project_statuses = w2PgetSysVal('ProjectStatus');
 <?php
 
 require (W2P_BASE_DIR . '/modules/projects/vw_projects.php');
+if ($suppressHeaders) {
+    echo '</body></html>';
+}
