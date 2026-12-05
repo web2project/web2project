@@ -91,10 +91,10 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                                 echo '<a href="" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
                             }
                             ?>
-                            <a href="?m=contacts&amp;a=addedit&amp;contact_id=<?php echo $contactid; ?>"><?php
+                            <a href="?m=contacts&amp;a=addedit&amp;contact_id=<?php echo $contactid; ?>" aria-label="<?php echo $AppUI->_('Edit'); ?>"><?php
                                 echo w2PtoolTip($m, 'edit this contact') . w2PshowImage('icons/pencil.gif') . w2PendTip();
                             ?></a>
-                            <a href="?m=contacts&amp;a=vcardexport&amp;suppressHeaders=true&amp;contact_id=<?php echo $contactid; ?>"><?php
+                            <a href="?m=contacts&amp;a=vcardexport&amp;suppressHeaders=true&amp;contact_id=<?php echo $contactid; ?>" aria-label="<?php echo $AppUI->_('export vCard of this contact'); ?>"><?php
                                 echo w2PtoolTip($m, 'export vCard of this contact') . w2PshowImage('vcard.png') . w2PendTip();
                             ?></a>
                             <?php

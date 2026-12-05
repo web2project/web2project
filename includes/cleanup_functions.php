@@ -1023,10 +1023,10 @@ function showRoleRow($role = null)
     } else {
         $s .= '<tr><td width="50" valign="top">';
         if ($canEdit) {
-            $s .= '<a href="?m=system&u=roles&role_id=' . $id . '">' . w2PshowImage('icons/stock_edit-16.png') . '</a><a href="?m=system&u=roles&a=viewrole&role_id=' . $id . '" title="">' . w2PshowImage('obj/lock.gif') . '</a>';
+            $s .= '<a href="?m=system&u=roles&role_id=' . $id . '" aria-label="' . $AppUI->_('Edit') . '">' . w2PshowImage('icons/stock_edit-16.png') . '</a><a href="?m=system&u=roles&a=viewrole&role_id=' . $id . '" aria-label="' . $AppUI->_('Permissions') . '">' . w2PshowImage('obj/lock.gif') . '</a>';
         }
         if ($canDelete && strpos($name, 'admin') === false) {
-            $s .= '<a href=\'javascript:delIt(' . $id . ')\'>' . w2PshowImage('icons/stock_delete-16.png') . '</a>';
+            $s .= '<a href=\'javascript:delIt(' . $id . ')\' aria-label="' . $AppUI->_('Delete') . '">' . w2PshowImage('icons/stock_delete-16.png') . '</a>';
         }
         $s .= '</td><td valign="top">' . $name . '</td><td valign="top">' . $AppUI->_($description) . '</td>';
     }
