@@ -155,6 +155,8 @@ abstract class w2p_Theme_Base
 
     public function loadFooterJS()
     {
+        global $a;
+
         $s = '<script type="text/javascript">';
         // Tooltips: tipTip puts the title into the bubble with .html(), and
         // the browser has already decoded the attribute, so a name holding
@@ -174,8 +176,14 @@ abstract class w2p_Theme_Base
         $s .= '}';
         $s .= '$(document).ready(function() {';
         $s .= '    w2pTipTip("span[title]");';
-        // Move the focus to the first textbox available, skipping the header's "Global Search..." box (#keyword)
-        $s .= '    $("input[type=\'text\']:not(#keyword):first").focus();';
+        // Add/edit pages put the cursor in their first field, skipping the
+        // header's "Global Search..." box (#keyword): typing is what those
+        // pages are for. Other pages leave the focus alone. Moving it to a
+        // list's filter or a log form on every page skipped the page title
+        // and scrolled the page.
+        if (0 === strpos((string) $a, 'addedit')) {
+            $s .= '    $("input[type=\'text\']:not(#keyword):visible:first").focus();';
+        }
         $s .= '});';
         $s .= '</script>';
 
