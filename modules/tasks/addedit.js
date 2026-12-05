@@ -377,9 +377,10 @@ function calcFinish(f) {
 	if ( (e.getMonth()+1) < 10 ) tz2 = '0';
 
 	f.task_end_date.value = e.getUTCFullYear()+tz2+(e.getMonth()+1)+tz1+e.getDate();
-	var url = 'index.php?m=public&a=date_format&dialog=1&field='+f.name+'.end_date&date=' + f.task_end_date.value;
-	thread = window.frames['thread']; //document.getElementById('thread');
-	thread.location = url;
+	// Show it in the user's date format: setDate_new() reads yyyyMMdd and
+	// writes both the visible field and task_end_date.
+	f.end_date.value = f.task_end_date.value;
+	setDate_new(f.name, 'end_date');
 }
 
 /**
