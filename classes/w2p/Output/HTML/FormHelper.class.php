@@ -16,6 +16,9 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         foreach ($options as $key => $value) {
             $params .= $key . '="' . $value .'" ';
         }
+        // Every control gets an id (its name) so addLabel() can point at it,
+        // unless the caller gave one.
+        $id = isset($options['id']) ? '' : 'id="' . $this->escape($fieldName) . '" ';
 
         switch ($suffix) {
             case 'company':
@@ -31,12 +34,12 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'notes':           // @todo This is a special case because contact->contact_notes should be renamed contact->contact_description
             case 'signature':       // @todo This is a special case because user->user_signature should be renamed to something else..?
             case 'description':
-                $output  = '<textarea name="' . $fieldName . '" class="'.$suffix.'">' . w2PformSafe($fieldValue) . '</textarea>';
+                $output  = '<textarea ' . $id . 'name="' . $fieldName . '" class="'.$suffix.'">' . w2PformSafe($fieldValue) . '</textarea>';
                 break;
             case 'birthday':        // @todo This is a special case because contact->contact_birthday should be renamed contact->contact_birth_date
                 $myDate = intval($fieldValue) ? new w2p_Utilities_Date($fieldValue) : null;
                 $date = $myDate ? $myDate->format('%Y-%m-%d') : '';
-                $output  = '<input type="text" class="text '. $suffix . '" ';
+                $output  = '<input type="text" class="text '. $suffix . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($date) . '" ' .$params .' />';
                 break;
             case 'date':
@@ -51,7 +54,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 $output .= '</a>';
                 break;
             case 'private':
-                $output  = '<input type="checkbox" value="1" class="text '. $suffix . '" ';
+                $output  = '<input type="checkbox" value="1" class="text '. $suffix . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" ' .$params .' />';
                 break;
             case 'parent':          // @note This drops through on purpose
@@ -67,7 +70,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 $output  = arraySelect($values, $fieldName, 'size="1" class="text '.$suffix.'"', $fieldValue);
                 break;
             case 'url':
-                $output  = 'http://<input type="text" class="text '. $suffix . '" ';
+                $output  = 'http://<input type="text" class="text '. $suffix . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($fieldValue) . '" ' .$params .' />';
                 $output .= '<a href="javascript: void(0);" onclick="testURL()">[' . $this->AppUI->_('test') . ']</a>';
                 break;
@@ -76,11 +79,33 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
              *   all names, email, phone1, phone2, url, address1, address2, city, state, zip, fax, title, job
              */
             default:
-                $output  = '<input type="text" class="text '. $suffix . '" ';
+                $output  = '<input type="text" class="text '. $suffix . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($fieldValue) . '" ' .$params .' />';
         }
 
         return $output;
+    }
+
+    /**
+     * Date fields are a hidden <name> plus a visible text field named after
+     * it without its first part (task_start_date -> start_date); the label
+     * belongs to the visible one. Selects get their name as id from
+     * arraySelect(), the rest from addField().
+     *
+     * @param string $fieldName
+     *
+     * @return string
+     */
+    protected function fieldId($fieldName)
+    {
+        $pieces = explode('_', (string) $fieldName);
+        if (count($pieces) > 1 && 'date' === end($pieces)) {
+            array_shift($pieces);
+
+            return implode('_', $pieces);
+        }
+
+        return (string) $fieldName;
     }
 
     public function showField($fieldName, $fieldValue, $options = array(), $values = array())

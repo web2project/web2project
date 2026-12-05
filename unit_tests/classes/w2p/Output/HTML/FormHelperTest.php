@@ -58,6 +58,27 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $this->assertEquals('<label>Project:</label>', $this->obj->addLabel('Project'));
     }
 
+    public function testAddLabelFor()
+    {
+        $this->assertEquals('<label for="project_name">Name:</label>', $this->obj->addLabel('Name', 'project_name'));
+        // a date field's label points at the visible text field, not the hidden one
+        $this->assertEquals('<label for="start_date">Start Date:</label>', $this->obj->addLabel('Start Date', 'project_start_date'));
+    }
+
+    public function testAddFieldIds()
+    {
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_name', 'x'), 'id="project_name"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('company_email', 'x'), 'id="company_email"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_url', 'x'), 'id="project_url"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('event_private', '1'), 'id="event_private"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_status', 0, array(), array(0 => 'a')), 'id="project_status"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('task_end_date', '2014-02-01'), 'id="end_date"'));
+        // a caller's own id wins
+        $output = $this->obj->addField('project_name', 'x', array('id' => 'mine'));
+        $this->assertSame(1, substr_count($output, 'id='));
+        $this->assertGreaterThan(0, strpos($output, 'id="mine"'));
+    }
+
     public function testAddCancelButton()
     {
         $this->assertEquals('<input type="button" value="back" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />', $this->obj->addCancelButton());
@@ -79,7 +100,7 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $values  = array();
 
         $output = $this->obj->addField('description', 'test');
-        $this->assertEquals('<textarea name="description" class="description">test</textarea>', $output);
+        $this->assertEquals('<textarea id="description" name="description" class="description">test</textarea>', $output);
 
         $output = $this->obj->addField('birthday', '2014-02-01');
         // @todo $this->assertEquals('<input type="text" class="text birthday" name="birthday" value="2014-02-01" />', $output);
