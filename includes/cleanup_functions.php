@@ -2535,7 +2535,8 @@ function w2PfindImage($name, $module = null)
  */
 function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '', $module = null)
 {
-    global $m;
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $m, $AppUI;
 
     if ($src == '') {
         return '';
@@ -2554,7 +2555,16 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
     } elseif (!$alt && $title) {
         $result = w2PtoolTip($m, $title);
     }
-    $result .= '<img src="' . $src . '" alt="' . $alt . '" />';
+    // The text alternative is the alt text, or the title when only that is
+    // given: inside an icon-only link it is the link's only name. With
+    // neither the image is decorative (alt="").
+    // Callers pass plain or already escaped text, so it is decoded, then
+    // translated and escaped once.
+    $altText = html_entity_decode((string) (('' != $alt) ? $alt : $title), ENT_QUOTES | ENT_HTML401, 'UTF-8');
+    if ('' != $altText && is_object($AppUI)) {
+        $altText = $AppUI->_($altText, UI_OUTPUT_RAW);
+    }
+    $result .= '<img src="' . $src . '" alt="' . htmlspecialchars($altText, ENT_QUOTES, 'UTF-8') . '" />';
     if ($alt || $title) {
         $result .= w2PendTip();
     }

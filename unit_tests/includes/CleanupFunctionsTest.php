@@ -158,6 +158,17 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
      * Forum titles and bodies are escaped on output, whether the row holds
      * plain text or entity-encoded text (#533).
      */
+    public function testShowImageAltText()
+    {
+        // alt given: used, and escaped once
+        $this->assertStringContainsString('alt="Previous &amp; next"', w2PshowImage('prev.gif', 16, 16, 'Previous &amp; next'));
+        $this->assertStringContainsString('alt="O&#039;Brien &lt;x&gt;"', w2PshowImage('prev.gif', 16, 16, "O'Brien <x>"));
+        // only a title: it is the text alternative too
+        $this->assertStringContainsString('alt="edit"', w2PshowImage('icons/pencil.gif', 16, 16, '', 'edit'));
+        // neither: decorative
+        $this->assertStringContainsString('alt=""', w2PshowImage('icons/pencil.gif', 16, 16));
+    }
+
     public function testForumTextAndBodyAreEscaped()
     {
         $bbparser = new HTML_BBCodeParser();
