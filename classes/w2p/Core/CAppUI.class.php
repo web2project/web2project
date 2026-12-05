@@ -911,7 +911,7 @@ class w2p_Core_CAppUI
 
         /* End Hack */
 
-        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = \'' . $username . '\'');
+        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = ' . $q->quote((string) $username));
         $q->loadObject($this);
 
         if (!$this) {

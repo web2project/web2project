@@ -30,7 +30,7 @@ class w2p_System_Session
         $q->addQuery('session_data');
         $q->addQuery('UNIX_TIMESTAMP() - UNIX_TIMESTAMP(session_created) as session_lifespan');
         $q->addQuery('UNIX_TIMESTAMP() - UNIX_TIMESTAMP(session_updated) as session_idle');
-        $q->addWhere('session_id = \'' . $id . '\'');
+        $q->addWhere('session_id = ' . $q->quote((string) $id));
         $qid = &$q->exec();
         if (!$qid || $qid->EOF) {
             dprint(__file__, __line__, 11, 'Failed to retrieve session ' . $id);
@@ -61,13 +61,13 @@ class w2p_System_Session
         $q = new w2p_Database_Query;
         $q->addQuery('count(session_id) as row_count');
         $q->addTable('sessions');
-        $q->addWhere('session_id = \'' . $id . '\'');
+        $q->addWhere('session_id = ' . $q->quote((string) $id));
         $row_count = (int) $q->loadResult();
         $q->clear();
 
         if ($row_count) {
             $q->addTable('sessions');
-            $q->addWhere('session_id = \'' . $id . '\'');
+            $q->addWhere('session_id = ' . $q->quote((string) $id));
             $q->addUpdate('session_data', $data);
             // idle time and the idle expiry in read()/gc() are measured from here
             $q->addUpdate('session_updated', $q->dbfnNowWithTZ());
@@ -103,7 +103,7 @@ class w2p_System_Session
 
         $q2->addTable('sessions');
         $q2->addQuery('session_user');
-        $q2->addWhere("session_id = '$id'");
+        $q2->addWhere('session_id = ' . $q2->quote((string) $id));
 
         $q->addWhere('user_access_log_id = ( ' . $q2->prepare() . ' )');
         $q->exec();
@@ -111,7 +111,7 @@ class w2p_System_Session
         $q2->clear();
 
         $q->setDelete('sessions');
-        $q->addWhere('session_id = \'' . $id . '\'');
+        $q->addWhere('session_id = ' . $q->quote((string) $id));
         $q->exec();
         $q->clear();
 

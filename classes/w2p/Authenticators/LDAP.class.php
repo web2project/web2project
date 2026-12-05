@@ -56,8 +56,11 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             $ldap_bind_dn = $this->ldap_search_user;
 
             if (ldap_bind($rs, $ldap_bind_dn, $ldap_bind_pw)) {
-                $filter_r = html_entity_decode(str_replace('%USERNAME%', $username,
-                                                $this->filter), ENT_COMPAT, 'UTF-8');
+                // The configured filter is stored HTML-encoded; decode it first,
+                // then put in the username escaped for an LDAP filter, so
+                // characters such as * ( ) \ can't change the filter.
+                $filter_r = str_replace('%USERNAME%', ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER),
+                    html_entity_decode((string) $this->filter, ENT_COMPAT, 'UTF-8'));
                 $result = ldap_search($rs, $this->base_dn, $filter_r);
 
                 if ($result) {
