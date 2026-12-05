@@ -299,5 +299,7 @@ $q->clear();
     </div>
 </form>
 <script language="javascript" type="text/javascript">
-    document.getElementById('task_log_costcode').value = <?php echo $log->task_log_costcode; ?>;
+    // The stored code is data: written as a JSON string, never as code. A
+    // new log has none, which used to print "value = ;", a syntax error.
+    document.getElementById('task_log_costcode').value = <?php echo json_encode((string) $log->task_log_costcode, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 </script>
