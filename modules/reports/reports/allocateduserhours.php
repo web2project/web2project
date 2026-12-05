@@ -14,7 +14,7 @@ $hideNonWd = w2PgetParam($_POST, 'hideNonWd', 0);
 $log_start_date = w2PgetParam($_POST, 'log_start_date', 0);
 $log_end_date = w2PgetParam($_POST, 'log_end_date', 0);
 $use_assigned_percentage = w2PgetParam($_POST, 'use_assigned_percentage', 0);
-$user_id = w2PgetParam($_POST, 'user_id', $AppUI->user_id);
+$user_id = (int) w2PgetParam($_POST, 'user_id', $AppUI->user_id);
 // carried through the form; both were echoed without ever being set
 $report_category = w2PgetParam($_POST, 'report_category', '');
 $log_all_projects = (int) w2PgetParam($_POST, 'log_all_projects', 0);
@@ -120,6 +120,16 @@ if ($do_report) {
 
 	$proj = new CProject();
     $q = $proj->setAllowedSQL($AppUI->user_id, $q, null, 'pr');
+	// Only the tasks the user may see under their ACLs and Access settings.
+	$task = new CTask();
+	$allowedTasks = $task->getAllowedSQL($AppUI->user_id, 't.task_id');
+	if (count($allowedTasks)) {
+		$q->addWhere(implode(' AND ', $allowedTasks));
+	}
+	$accessSQL = $task->getAccessSQL(0, 't');
+	if ('' != $accessSQL) {
+		$q->addWhere($accessSQL);
+	}
 
 
 	$task_list_hash = $q->loadHashList('task_id');

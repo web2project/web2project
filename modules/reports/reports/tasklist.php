@@ -145,7 +145,13 @@ if ($do_report) {
 
     foreach ($project_ids as $project_id) {
         $taskTree = $obj->getTaskTree($project_id, 0);
+        // The same rule as the Tasks tab: leave out the tasks the user may not
+        // see under their Access setting (Private, Participant, Protected).
+        $hidden = array_flip($obj->getInaccessibleTaskIds($project_id));
         foreach($taskTree as $task) {
+            if (isset($hidden[$task['task_id']])) {
+                continue;
+            }
             $str = '<tr>';
             if (count($project_ids) > 1) {
                 $str .= '<td>' . $task['project_name'] . '</td>';

@@ -90,6 +90,19 @@ if ($do_report) {
 	$q->addWhere('task_end_date >= \'' . $start_date->format(FMT_DATETIME_MYSQL) . '\'');
 	$q->addWhere('task_end_date <= \'' . $end_date->format(FMT_DATETIME_MYSQL) . '\'');
 
+	// Only projects the user may see, and only tasks they may see there.
+	$proj = new CProject();
+	$q = $proj->setAllowedSQL($AppUI->user_id, $q, null, 'p');
+	$task = new CTask();
+	$allowedTasks = $task->getAllowedSQL($AppUI->user_id, 't.task_id');
+	if (count($allowedTasks)) {
+		$q->addWhere(implode(' AND ', $allowedTasks));
+	}
+	$accessSQL = $task->getAccessSQL(0, 't');
+	if ('' != $accessSQL) {
+		$q->addWhere($accessSQL);
+	}
+
 	$q->addOrder('project_name ASC');
 	$q->addOrder('task_end_date ASC');
 
@@ -122,7 +135,7 @@ if ($do_report) {
 		$q->clear();
 
 		$done_img = $task['task_percent_complete'] == 100 ? 'Yes' : 'No';
-		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . $task['task_name'] . '</td><td>' . $task['user_username'] . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . $task_log['task_log_date'] . '</td><td align="center">' . $done_img . '</td></tr>';
+		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . $task['task_name'] . '</td><td>' . $task['user_username'] . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . ($task_log ? $task_log['task_log_date'] : '') . '</td><td align="center">' . $done_img . '</td></tr>';
 	}
 	echo '</table>';
 	echo '</div>';

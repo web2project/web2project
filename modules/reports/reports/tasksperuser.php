@@ -143,6 +143,11 @@ if ($do_report) {
 	if (count($allowedTasks)) {
 		$q->addWhere(implode(' AND ', $allowedTasks));
 	}
+	// The Access setting (Private, Participant, Protected) as well.
+	$accessSQL = $obj->getAccessSQL(0, 't');
+	if ('' != $accessSQL) {
+		$q->addWhere($accessSQL);
+	}
 
 	$q->addOrder('task_end_date');
 
