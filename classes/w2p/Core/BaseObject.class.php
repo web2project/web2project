@@ -32,6 +32,23 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected $_error = array();
 
     /**
+     * Why the last load(), store() or delete() failed (#478), so callers
+     * can tell "no such record" from "not allowed" without parsing
+     * messages. The 6.0 *OrFail() methods (#488) turn it into an exception
+     * and the API into an HTTP status.
+     */
+    const FAILURE_NOT_FOUND = 'not_found';   // load: no such row
+    const FAILURE_FORBIDDEN = 'forbidden';   // no view, edit, add or delete right
+    const FAILURE_INVALID   = 'invalid';     // isValid()/check() failed
+    const FAILURE_CONFLICT  = 'conflict';    // canDelete(): dependent records
+    const FAILURE_DATABASE  = 'database';    // the query failed
+
+    /**
+     * @var string|null one of the FAILURE_* codes, or null
+     */
+    protected $_failure = null;
+
+    /**
      * @var object Query Handler
      */
     protected $_query;
@@ -192,6 +209,37 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Why the last load(), store() or delete() failed: one of the FAILURE_*
+     * codes, or null when nothing has failed since the errors were cleared.
+     *
+     * @return string|null
+     */
+    public function getFailure()
+    {
+        return $this->_failure;
+    }
+
+    /**
+     * Records why an operation failed and, when a key is given, its
+     * message for getError(): the given message, or the key translated.
+     *
+     * @param string      $failure one of the FAILURE_* codes
+     * @param string|null $key     the getError() key
+     * @param string|null $message
+     *
+     * @return false so callers can return $this->fail(...)
+     */
+    protected function fail($failure, $key = null, $message = null)
+    {
+        $this->_failure = $failure;
+        if (null !== $key) {
+            $this->_error[$key] = (null === $message) ? $this->_AppUI->_($key) : $message;
+        }
+
+        return false;
+    }
+
+    /**
      * Sets the custom field values the next store() saves, by field name,
      * instead of taking them from $_POST (for imports, cron jobs, the API).
      * Fields not given keep their values.
@@ -210,6 +258,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     public function clearErrors()
     {
         $this->_error = array();
+        $this->_failure = null;
     }
 
     /**
