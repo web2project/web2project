@@ -47,11 +47,14 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 unset($pieces[0]);
                 $datename = implode('_', $pieces);
 
-                $output = '<input type="hidden" name="'.$fieldName.'" id="'.$fieldName.'" value="' . ($date ? $date->format(FMT_TIMESTAMP_DATE) : '') .'" />';
+                // One .w2p-datetime group, so the calendar button stays on the
+                // field's line, as on the task and event forms.
+                $output = '<span class="w2p-datetime">';
+                $output .= '<input type="hidden" name="'.$fieldName.'" id="'.$fieldName.'" value="' . ($date ? $date->format(FMT_TIMESTAMP_DATE) : '') .'" />';
                 $output .= '<input type="text" name="'.$datename.'" id="'.$datename.'" onchange="setDate_new(\'editFrm\', \''.$datename.'\');" value="' . ($date ? $date->format($this->df) : '') . '" class="text" />';
                 $output .= '<a href="javascript: void(0);" onclick="return showCalendar(\''.$datename.'\', \'' . $this->df . '\', \'editFrm\', null, true, true)">';
                 $output .= '<img src="' . w2PfindImage('calendar.gif') . '" alt="' . $this->AppUI->_('Calendar') . '" />';
-                $output .= '</a>';
+                $output .= '</a></span>';
                 break;
             case 'private':
                 $output  = '<input type="checkbox" value="1" class="text '. $suffix . '" ' . $id;
