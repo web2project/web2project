@@ -147,15 +147,15 @@ $ontime = $taskCount ? round(100 * (1 - ($tasks['overdue'] / $taskCount) - ($tas
 
 <h3 class="h6"><?php echo $AppUI->_('Progress Chart (completed/in progress/pending)'); ?></h3>
 <div class="progress-stacked mb-3" style="height: 1.5rem;">
-    <div class="progress" role="progressbar" style="width: <?php echo $percentOfTasks($tasks['completed']); ?>%; height: 1.5rem;"><div class="progress-bar bg-success"><?php echo $AppUI->_('completed'); ?></div></div>
-    <div class="progress" role="progressbar" style="width: <?php echo $percentOfTasks($tasks['inprogress']); ?>%; height: 1.5rem;"><div class="progress-bar bg-info"><?php echo $AppUI->_('in progress'); ?></div></div>
-    <div class="progress" role="progressbar" style="width: <?php echo $percentOfTasks($tasks['pending']); ?>%; height: 1.5rem;"><div class="progress-bar bg-warning text-dark"><?php echo $AppUI->_('pending'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('completed'); ?>" aria-valuenow="<?php echo (int) $percentOfTasks($tasks['completed']); ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $percentOfTasks($tasks['completed']); ?>%; height: 1.5rem;"><div class="progress-bar bg-success"><?php echo $AppUI->_('completed'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('in progress'); ?>" aria-valuenow="<?php echo (int) $percentOfTasks($tasks['inprogress']); ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $percentOfTasks($tasks['inprogress']); ?>%; height: 1.5rem;"><div class="progress-bar bg-info"><?php echo $AppUI->_('in progress'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('pending'); ?>" aria-valuenow="<?php echo (int) $percentOfTasks($tasks['pending']); ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $percentOfTasks($tasks['pending']); ?>%; height: 1.5rem;"><div class="progress-bar bg-warning text-dark"><?php echo $AppUI->_('pending'); ?></div></div>
 </div>
 <h3 class="h6"><?php echo $AppUI->_('Time Chart (completed/on time/overdue)'); ?></h3>
 <div class="progress-stacked mb-3" style="height: 1.5rem;">
-    <div class="progress" role="progressbar" style="width: <?php echo $percentOfTasks($tasks['completed']); ?>%; height: 1.5rem;"><div class="progress-bar bg-success"><?php echo $AppUI->_('completed'); ?></div></div>
-    <div class="progress" role="progressbar" style="width: <?php echo $ontime; ?>%; height: 1.5rem;"><div class="progress-bar bg-info"><?php echo $AppUI->_('on time'); ?></div></div>
-    <div class="progress" role="progressbar" style="width: <?php echo $percentOfTasks($tasks['overdue']); ?>%; height: 1.5rem;"><div class="progress-bar bg-danger"><?php echo $AppUI->_('overdue'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('completed'); ?>" aria-valuenow="<?php echo (int) $percentOfTasks($tasks['completed']); ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $percentOfTasks($tasks['completed']); ?>%; height: 1.5rem;"><div class="progress-bar bg-success"><?php echo $AppUI->_('completed'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('on time'); ?>" aria-valuenow="<?php echo (int) $ontime; ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $ontime; ?>%; height: 1.5rem;"><div class="progress-bar bg-info"><?php echo $AppUI->_('on time'); ?></div></div>
+    <div class="progress" role="progressbar" aria-label="<?php echo $AppUI->_('overdue'); ?>" aria-valuenow="<?php echo (int) $percentOfTasks($tasks['overdue']); ?>" aria-valuemin="0" aria-valuemax="100" style="width: <?php echo $percentOfTasks($tasks['overdue']); ?>%; height: 1.5rem;"><div class="progress-bar bg-danger"><?php echo $AppUI->_('overdue'); ?></div></div>
 </div>
 <div class="row g-3">
         <div class="col-lg-4">
