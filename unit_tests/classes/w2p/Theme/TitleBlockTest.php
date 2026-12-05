@@ -54,6 +54,25 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
         $this->assertMatchesRegularExpression('#<label>Owner: <select id="owner_filter_id" .*</select></label>#s', $titleBlock->cells1[1][1]);
     }
 
+    /**
+     * Cells are drawn right to left, and written in the order they are seen
+     *   (left to right), so the reading and Tab order matches the screen.
+     */
+    public function testCellsAreWrittenInScreenOrder(): void
+    {
+        global $a;
+        $a = 'index';
+        $titleBlock = new w2p_Theme_TitleBlock('Links', '', 'links');
+        $titleBlock->addCell('first-added');
+        $titleBlock->addCell('second-added');
+
+        ob_start();
+        $titleBlock->show();
+        $html = ob_get_clean();
+
+        $this->assertLessThan(strpos($html, 'first-added'), strpos($html, 'second-added'));
+    }
+
     public function testAddSearchCellWithNonStrings(): void
     {
         $this->assertStringContainsString('value=""', $this->searchCell(array('x')));

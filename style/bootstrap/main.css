@@ -798,7 +798,7 @@ em {
 .crumb-right {
     display: flex;
     flex-wrap: wrap;
-    flex-direction: row-reverse;
+    justify-content: flex-end;
     align-items: center;
     gap: .25rem .5rem;
     list-style: none;
@@ -830,7 +830,7 @@ em {
     margin-top: 1rem;
 }
 .module-nav .crumb-right {
-    flex-direction: row;
+    justify-content: flex-start;
 }
 .crumb ul {
     display: flex;

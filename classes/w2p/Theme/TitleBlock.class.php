@@ -50,7 +50,8 @@ class w2p_Theme_TitleBlock {
     /**
      * Adds a table 'cell' beside the Title string
      *
-     * Cells are added from left to right.
+     * Cells are drawn from the right edge leftwards: the first cell added is
+     * the rightmost one.
      */
     public function addCell($data = '', $attribs = '', $prefix = '', $suffix = '') {
         $this->cells1[] = array($attribs, $data, $prefix, $suffix);
@@ -145,8 +146,12 @@ class w2p_Theme_TitleBlock {
         }
         $s .= '<h1>' . $this->_AppUI->_($this->title) . '</h1>';
 
+        // Cells are added right to left (the first one added is drawn at the
+        // right edge, so a label added after its field shows before it).
+        // Write them in the order they are seen, left to right, so the
+        // reading and Tab order matches the screen.
         $s .= '<ul class="crumb-right">';
-        foreach ($this->cells1 as $c) {
+        foreach (array_reverse($this->cells1) as $c) {
             if ('' == $c[1]) {
                 continue;
             }
