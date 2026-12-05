@@ -14,9 +14,14 @@ class w2p_Controllers_Permissions extends w2p_Controllers_Base
         }
 
         $action = ($this->delete) ? 'deleted' : 'stored';
-        $this->success = ($this->delete) ?
-            $this->object->del_acl((int) $myArray['permission_id']) :
-            $this->object->addUserPermission();
+        if ($this->delete) {
+            // Only one of this user's own permissions, on modules this user
+            // may grant; never a role's.
+            $this->success = $this->object->canDeleteUserPermission((int) $myArray['permission_id'], (int) $myArray['permission_user'])
+                && $this->object->del_acl((int) $myArray['permission_id']);
+        } else {
+            $this->success = $this->object->addUserPermission();
+        }
 
         if ($this->success) {
             $AppUI->setMsg($this->prefix.' '.$action, UI_MSG_OK, true);
