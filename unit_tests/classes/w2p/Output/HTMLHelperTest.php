@@ -173,9 +173,9 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $cell = $this->obj->createCell('x_priority', '0');
         $this->assertEquals('<td class="_priority"></td>', $cell);
         $cell = $this->obj->createCell('x_priority', 1);
-        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority+1.gif" width="13" height="16" alt=""></td>', $cell);
+        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority+1.gif" width="13" height="16" alt="Priority: high" /></td>', $cell);
         $cell = $this->obj->createCell('x_priority', -2);
-        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority-2.gif" width="13" height="16" alt=""></td>', $cell);
+        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority-2.gif" width="13" height="16" alt="Priority: low" /></td>', $cell);
 
         $cell = $this->obj->createCell('x_description', 'This is a simple test');
         $this->assertEquals('<td class="_description">This is a simple test</td>', $cell);

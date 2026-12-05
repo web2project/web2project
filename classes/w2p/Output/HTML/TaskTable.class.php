@@ -68,6 +68,31 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         return false;
     }
 
+    /**
+     * The row colour's meaning as text, so it doesn't rest on colour alone.
+     * The states that need attention are shown; the rest are for screen
+     * readers only, since the dates and % complete already show them.
+     *
+     * @param string $class the row class from w2pFindTaskComplete()
+     *
+     * @return string
+     */
+    protected function statusText($class)
+    {
+        $states = array(
+            ''           => array('Future Task', false),
+            'active'     => array('Started and on time', false),
+            'done'       => array('Done', false),
+            'notstarted' => array('Should have started', true),
+            'late'       => array('Overdue', true),
+            'inactive'   => array('Inactive', true),
+        );
+        list($label, $visible) = $states[(string) $class] ?? $states[''];
+        $cssClass = $visible ? 'badge rounded-pill text-bg-light border ms-1 w2p-task-status' : 'visually-hidden';
+
+        return ' <span class="' . $cssClass . '">' . $this->_AppUI->_($label) . '</span>';
+    }
+
     public function buildRow($rowData, $customLookups = array())
     {
         if (!$this->showRow($rowData)) {
@@ -119,7 +144,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                     $name = '<b>' . $name . '</b>';
                 }
 
-                $row .= '<td class="_name"><a href="?m=tasks&a=view&task_id=' . (int) $rowData['task_id'] . '">' . $prefix . $name . $suffix . '</a></td>';
+                $row .= '<td class="_name"><a href="?m=tasks&a=view&task_id=' . (int) $rowData['task_id'] . '">' . $prefix . $name . $suffix . '</a>' . $this->statusText($class) . '</td>';
                 continue;
             }
             if ('task_assignees' == $column) {

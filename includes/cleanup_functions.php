@@ -645,10 +645,8 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     if ($task->task_milestone == true) {
         $tmp .= '</b>';
     }
-    if ($task->task_priority < 0) {
-        $tmp .= '&nbsp;(<img src="' . w2PfindImage('icons/priority-' . -$task->task_priority . '.gif') . '" width="13" height="16" alt="" />)';
-    } elseif ($task->task_priority > 0) {
-        $tmp .= '&nbsp;(<img src="' . w2PfindImage('icons/priority+' . $task->task_priority . '.gif') . '" width="13" height="16" alt="" />)';
+    if (0 != $task->task_priority) {
+        $tmp .= '&nbsp;(' . w2PpriorityIcon($task->task_priority) . ')';
     }
     $tmp .= '</td>';
     $tmp .= '<td align="left">';
@@ -2712,6 +2710,34 @@ function addHistory($table, $id, $action = 'modify', $description = '', $project
     $q->addInsert('history_project', (int) $project_id);
     $q->addInsert('history_table', $table);
     $q->exec();
+}
+
+/**
+ * The priority arrow for a task or project, with its level as its text
+ * alternative ("Priority: high"), or '' for normal priority.
+ *
+ * @param int    $priority
+ * @param string $sysval   TaskPriority or ProjectPriority, for the level names
+ *
+ * @return string
+ */
+function w2PpriorityIcon($priority, $sysval = 'TaskPriority')
+{
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $AppUI;
+    static $levels = array();
+
+    $priority = (int) $priority;
+    if (0 == $priority) {
+        return '';
+    }
+    if (!isset($levels[$sysval])) {
+        $levels[$sysval] = w2PgetSysVal($sysval);
+    }
+    $level = isset($levels[$sysval][$priority]) ? $levels[$sysval][$priority] : (($priority > 0) ? 'high' : 'low');
+    $alt = $AppUI->_('Priority') . ': ' . $AppUI->_($level);
+
+    return '<img src="' . w2PfindImage('icons/priority' . (($priority > 0) ? '+' : '-') . abs($priority) . '.gif') . '" width="13" height="16" alt="' . $alt . '" />';
 }
 
 function w2PgetSysVal($title)

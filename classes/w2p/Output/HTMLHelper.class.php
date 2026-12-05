@@ -280,9 +280,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $cell = w2p_textarea($value);
                 break;
             case '_priority':
-                $mod = ($value > 0) ? '+' : '-';
-                $image = '<img src="' . w2PfindImage('icons/priority' . $mod . abs($value) . '.gif') . '" width="13" height="16" alt="">';
-                $cell = ($value != 0) ? $image : '';
+                $cell = w2PpriorityIcon($value, ('project' == $prefix) ? 'ProjectPriority' : 'TaskPriority');
                 break;
             case '_complete':
             case '_assignment':
