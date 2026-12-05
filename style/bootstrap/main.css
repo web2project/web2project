@@ -809,11 +809,15 @@ em {
 .crumb-right li {
     list-style: none;
 }
-.crumb-right li form {
+.crumb-right li form,
+.crumb-right li form > label {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
     margin: 0;
+}
+.crumb-right li form > label {
+    white-space: nowrap;
 }
 .module-nav {
     display: flex;

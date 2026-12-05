@@ -64,9 +64,11 @@ class w2p_Theme_TitleBlock {
     public function addSearchCell($search)
     {
         $search = is_scalar($search) ? htmlspecialchars((string) $search, ENT_QUOTES) : '';
-        $this->addCell('<form name="searchform" action="?m=' . $this->module . '" method="post" accept-charset="utf-8">
-                <input type="text" class="text" name="search_string" value="' . $search . '" /></form>');
-        $this->addCell($this->_AppUI->_('Search') . ':');
+        // The label wraps the field: one cell, so the row can't wrap between
+        // them, and the field is named by its label.
+        $this->addCell('<form name="searchform" action="?m=' . $this->module . '" method="post" accept-charset="utf-8">' .
+            '<label>' . $this->_AppUI->_('Search') . ': ' .
+            '<input type="text" class="text" name="search_string" value="' . $search . '" /></label></form>');
     }
 
     public function addFilterCell($label, $field, $values, $value)
@@ -74,9 +76,9 @@ class w2p_Theme_TitleBlock {
         $form = 'filter' . $this->count;
 
         $this->addCell('<form action="?m=' . $this->module . '" method="post" name="'.$form.'" accept-charset="utf-8">' .
+            '<label>' . $this->_AppUI->_($label) . ': ' .
             arraySelect($values, $field, 'size="1" class="text" onChange="document.'.$form.'.submit();"', $value, false) .
-            '</form>');
-        $this->addCell($this->_AppUI->_($label) . ':');
+            '</label></form>');
 
         $this->count++;
     }

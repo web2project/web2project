@@ -39,6 +39,21 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
         $this->assertStringContainsString('value="O&#039;Brien &amp; Sons"', $html);
     }
 
+    /**
+     * Label and field are one cell, the label wrapping the field, so the row
+     *   can't wrap between them (#552) and the field is named by the label.
+     */
+    public function testSearchAndFilterCellsWrapTheirFieldsInTheLabel(): void
+    {
+        $titleBlock = new w2p_Theme_TitleBlock('Departments', 'icon.png', 'departments');
+        $titleBlock->addSearchCell('x');
+        $titleBlock->addFilterCell('Owner', 'owner_filter_id', array(1 => 'Admin'), 1);
+
+        $this->assertCount(2, $titleBlock->cells1);
+        $this->assertMatchesRegularExpression('#<label>Search: <input [^>]*name="search_string"[^>]*/></label>#', $titleBlock->cells1[0][1]);
+        $this->assertMatchesRegularExpression('#<label>Owner: <select id="owner_filter_id" .*</select></label>#s', $titleBlock->cells1[1][1]);
+    }
+
     public function testAddSearchCellWithNonStrings(): void
     {
         $this->assertStringContainsString('value=""', $this->searchCell(array('x')));
