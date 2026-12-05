@@ -611,6 +611,20 @@ input[type="radio"]:focus-visible,
     display: none;
 }
 
+/* "Skip to content": the first stop for keyboard users, shown only when it
+ * has focus (Bootstrap's .visually-hidden-focusable hides it otherwise). */
+.w2p-skip-link:focus {
+    position: fixed;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1100;
+    padding: .5rem 1rem;
+    color: var(--w2p-surface);
+    background-color: var(--w2p-accent);
+    border-radius: var(--bs-border-radius);
+    box-shadow: var(--w2p-shadow-md);
+}
+
 /* Wide screens: the toggle collapses the sidebar to its icons */
 @media (min-width: 1200px) {
     .w2p-sidebar-collapsed .w2p-sidebar {

@@ -32,6 +32,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
 
     <body class="<?php echo $w2pDialog ? 'w2p-dialog' : ($AppUI->user_id > 0 ? 'w2p-has-sidebar' : 'w2p-no-sidebar'); ?>">
         <?php if (!$w2pDialog) { ?>
+        <a class="w2p-skip-link visually-hidden-focusable" href="#w2p-main"><?php echo $AppUI->_('Skip to content'); ?></a>
         <script>try { if ('collapsed' === localStorage.getItem('w2p.sidebar')) { document.body.classList.add('w2p-sidebar-collapsed'); } } catch (e) {}</script>
         <header class="w2p-header">
             <div class="w2p-header-left">
