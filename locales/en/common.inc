@@ -303,3 +303,5 @@
 'The link works once, for %d minutes.',
 'If you did not ask for this, ignore this e-mail. Your password has not been changed.',
 'Unchanged',
+'Uploaded files can be downloaded directly from the files folder, without logging in. Block the files folder in your web server configuration.',
+'How to do this',

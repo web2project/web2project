@@ -123,6 +123,31 @@
 	    <div class="col-sm-5 item">./files writable?</div>
 	    <div class="col-sm-7"><?php echo is_writable( $manager->getUploadDir() ) ? '<b class="ok">'.$okImg.'</b>'.$okMessage : '<b class="error">'.$failedImg.'</b><span class="warning"> File upload functionality will be disabled</span>';?></div>
 	</div>
+	<div class="row py-1 border-bottom">
+	    <div class="col-sm-5 item">./files blocked from direct download?</div>
+	    <div class="col-sm-7" id="w2p-files-check"><span class="item">Checking...</span></div>
+	</div>
+	<script type="text/javascript">
+	// Uploaded files are stored in ./files inside the web root. The web server
+	// must refuse every direct request to it (the .htaccess files do this on
+	// Apache; nginx needs its own rule). Checked from the browser, so it sees
+	// what visitors see.
+	(function () {
+		var cell = document.getElementById('w2p-files-check');
+		var ok = '<b class="ok"><?php echo str_replace("'", "\\'", $okImg); ?></b>';
+		var bad = '<b class="error"><?php echo str_replace("'", "\\'", $failedImg); ?></b> <span class="warning">Anyone can download uploaded files from ./files without logging in. Block ./files in your web server configuration: see <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener">Server and Database Configuration</a>.</span>';
+		if (!window.fetch) { cell.innerHTML = '<span class="item">Not checked (old browser).</span>'; return; }
+		var urls = ['../files/index.html', '../files/temp/index.html'], done = 0, exposed = false;
+		urls.forEach(function (url) {
+			fetch(url, {cache: 'no-store', credentials: 'omit', redirect: 'manual'}).then(function (r) {
+				exposed = exposed || r.ok;
+			}).catch(function () {}).then(function () {
+				done++;
+				if (done == urls.length) { cell.innerHTML = exposed ? bad : ok; }
+			});
+		});
+	})();
+	</script>
 	<?php
 		$okMessage = "";
 		if (!is_writable( $manager->getLanguageDir() )) {

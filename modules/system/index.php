@@ -66,6 +66,23 @@ $titleBlock->show();
                 echo $AppUI->_('Your system is the latest version available.');
             }
             ?>
+            <div id="w2p-files-exposed" class="error" style="display: none;">
+                <br /><?php echo $AppUI->_('Uploaded files can be downloaded directly from the files folder, without logging in. Block the files folder in your web server configuration.'); ?>
+                <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener"><?php echo $AppUI->_('How to do this'); ?></a>
+            </div>
+            <script type="text/javascript">
+            // The web server must refuse every direct request to files/ (the
+            // .htaccess files do this on Apache; nginx needs its own rule).
+            // The check runs from the browser, so it sees what visitors see.
+            (function () {
+                if (!window.fetch) { return; }
+                ['./files/index.html', './files/temp/index.html'].forEach(function (url) {
+                    fetch(url, {cache: 'no-store', credentials: 'omit', redirect: 'manual'}).then(function (r) {
+                        if (r.ok) { document.getElementById('w2p-files-exposed').style.display = ''; }
+                    }).catch(function () {});
+                });
+            })();
+            </script>
         </div>
     </div>
     <div class="right main">
