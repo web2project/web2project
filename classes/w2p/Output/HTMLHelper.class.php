@@ -158,7 +158,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $obj = new CFile_Folder();
                 $obj->load($value);
                 $foldername = ($value) ? $obj->file_folder_name : 'Root';
-                $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" />';
+                $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" alt="" />';
                 $link = '?m=files&tab=4&folder=' . (int) $value;
                 $cell = '<a href="'.$link.'">' . $image . ' ' . $this->escape($foldername) . '</a>';
                 $suffix .= ' _name';
@@ -187,7 +187,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $link  .= $prefix.'_id='.$this->tableRowData[$prefix.'_id'];
                 $link  .= ($prefix == 'task_log') ? '&tab=1&task_id='.$this->tableRowData['task_id'] : '';
                 $icon   = ($fieldName == 'file_name') ? '<img src="' . 
-                    w2PfindImage(getIcon($this->tableRowData['file_type']), 'files') . '" />&nbsp;' : '';
+                    w2PfindImage(getIcon($this->tableRowData['file_type']), 'files') . '" alt="" />&nbsp;' : '';
                 $cell   = '<a href="'.$link.'">'.$icon.$this->escape($value).'</a>';
 //TODO: task_logs are another oddball..
                 $cell = ($prefix == 'task_log') ? str_replace('task_logs', 'tasks', $cell) : $cell;

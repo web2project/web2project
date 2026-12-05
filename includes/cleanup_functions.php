@@ -326,9 +326,9 @@ function __extract_from_showtask2($arr, $level, $today_view, $s, $m, $jsTaskId, 
         $is_parent = false;
     }
     if ($arr['task_milestone'] > 0) {
-        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b>' . $arr['task_name'] . '</b></a>&nbsp;<img src="' . w2PfindImage('icons/milestone.gif') . '" />';
+        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b>' . $arr['task_name'] . '</b></a>&nbsp;<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $AppUI->_('Milestone') . '" />';
     } elseif ($arr['task_dynamic'] == '1' || $is_parent) {
-        $open_link = '<a href="javascript: void(0);"><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_collapse" src="' . w2PfindImage('icons/collapse.gif') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_expand" src="' . w2PfindImage('icons/expand.gif') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>';
+        $open_link = '<a href="javascript: void(0);"><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_collapse" src="' . w2PfindImage('icons/collapse.gif') . '" alt="' . $AppUI->_('Collapse') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_expand" src="' . w2PfindImage('icons/expand.gif') . '" alt="' . $AppUI->_('Expand') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>';
         $s .= $open_link;
 
         if ($arr['task_dynamic'] == '1') {
@@ -520,7 +520,7 @@ function sort_by_item_title($title, $item_name, $item_type, $a = '')
     }
     $s .= '" class="hdr">' . $AppUI->_($title);
     if ($show_icon) {
-        $s .= '&nbsp;<img src="' . w2PfindImage('arrow-' . (($item_order == SORT_ASC) ? 'up' : 'down') . '.gif') . '" />';
+        $s .= '&nbsp;<img src="' . w2PfindImage('arrow-' . (($item_order == SORT_ASC) ? 'up' : 'down') . '.gif') . '" alt="' . $AppUI->_(($item_order == SORT_ASC) ? 'Ascending' : 'Descending') . '" />';
     }
 
     return $s.'</a>';
@@ -3600,7 +3600,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                 $row['short_name'] = $row['task_name'];
             }
 
-            $link['text'] = '<span style="color:' . bestColor($row['color']) . ';background-color:#' . htmlspecialchars((string) $row['color'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $row['short_name'], ENT_QUOTES, 'UTF-8') . ($row['task_milestone'] ? '&nbsp;' . w2PshowImage('icons/milestone.gif') : '') . '</span>';
+            $link['text'] = '<span style="color:' . bestColor($row['color']) . ';background-color:#' . htmlspecialchars((string) $row['color'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $row['short_name'], ENT_QUOTES, 'UTF-8') . ($row['task_milestone'] ? '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $AppUI->_('Milestone') . '" />' : '') . '</span>';
         }
 
         // determine which day(s) to display the task
@@ -3615,7 +3615,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                 $temp = $link;
                 if ($a != 'day_view') {
                     $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . w2PshowImage('block-start-16.png') . $start->format($tf) . ' ' . $temp['text'] . ' ' . $end->format($tf) . w2PshowImage('block-end-16.png') . w2PendTip();
-                    $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                    $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                 }
             }
             $links[$end->format(FMT_TIMESTAMP_DATE)][] = $temp;
@@ -3628,7 +3628,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                     $temp = $link;
                     if ($a != 'day_view') {
                         $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . w2PshowImage('block-start-16.png') . $start->format($tf) . ' ' . $temp['text'] . w2PendTip();
-                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_start_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_start_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                     }
                 }
                 $links[$start->format(FMT_TIMESTAMP_DATE)][] = $temp;
@@ -3641,7 +3641,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                     $temp = $link;
                     if ($a != 'day_view') {
                         $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . ' ' . $temp['text'] . ' ' . $end->format($tf) . w2PshowImage('block-end-16.png') . w2PendTip();
-                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                     }
                 }
                 $links[$end->format(FMT_TIMESTAMP_DATE)][] = $temp;

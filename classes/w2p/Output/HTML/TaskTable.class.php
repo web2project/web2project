@@ -98,10 +98,10 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                 $_children = isset($rowData['children']) ? $rowData['children'] : 0;
 
                 if ($_depth > 1) {
-                    $prefix .= str_repeat('&nbsp;', ($_depth - 1) * 4) . '<img src="' . w2PfindImage('corner-dots.gif') . '" />';
+                    $prefix .= str_repeat('&nbsp;', ($_depth - 1) * 4) . '<img src="' . w2PfindImage('corner-dots.gif') . '" alt="" />';
                 }
                 if ($_children > 0) {
-                    $prefix .= '<img src="' . w2PfindImage('icons/collapse.gif') . '" />&nbsp;';
+                    $prefix .= '<img src="' . w2PfindImage('icons/collapse.gif') . '" alt="" />&nbsp;';
                 }
                 if ('' != $rowData['task_description'] ) {
                     // raw: keep the description's own capitalisation
@@ -109,7 +109,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                     $suffix .= w2PendTip();
                 }
                 if ($rowData['task_milestone']) {
-                    $suffix .= '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" />';
+                    $suffix .= '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $this->_AppUI->_('Milestone') . '" />';
                 }
                 // The name is escaped here and the cell built here, because
                 // createCell() escapes _name values (#546) and this one

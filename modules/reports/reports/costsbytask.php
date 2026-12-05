@@ -92,7 +92,7 @@ $billingCategory = w2PgetSysVal('BudgetCategory');
                 <td align="center"><?php echo sprintf('%.0f%%', $task->task_percent_complete); ?></td>
                 <td>
                     <?php if ($task->task_id != $task->task_parent) { ?>
-                        <img src="<?php echo w2PfindImage('corner-dots.gif'); ?>" />
+                        <img src="<?php echo w2PfindImage('corner-dots.gif'); ?>" alt="" />
                     <?php } ?>
                     <a href="?m=tasks&amp;a=view&amp;task_id=<?php echo $task->task_id; ?>">
                         <?php

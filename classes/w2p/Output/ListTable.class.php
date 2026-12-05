@@ -152,7 +152,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_('Edit') . '">' .
                         w2PshowImage('icons/stock_edit-16.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -165,7 +165,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_('Add Log') . '">' .
                         w2PshowImage('icons/edit_add.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -176,7 +176,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_($pinned ? 'Unpin' : 'Pin') . '">' .
                         w2PshowImage('icons/' . $image, '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -184,7 +184,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $contents  = '<td class="_'.$type.'">';
                     $url = w2p_safe_url($this->tableRowData[$value]);
                     if ('' != $url) {
-                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank">' .
+                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
                             w2PshowImage('forward.png', '16', '16') . '</a>';
                     }
                     $contents .= '</td>';

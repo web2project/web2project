@@ -85,7 +85,7 @@ $theme = $AppUI->getTheme();
                     <div class="left" style="margin-top: -3px;">
                     <?php if (canAccess('smartsearch')) { ?>
                         <form name="frm_search" action="?m=smartsearch" method="post" accept-charset="utf-8">
-                            <img src="<?php echo w2PfindImage('search.png'); ?>" />&nbsp;<input class="text" size="20" type="text" id="keyword" name="keyword" value="<?php echo $AppUI->_('Global Search') . '...'; ?>" onclick="document.frm_search.keyword.value=''" onblur="document.frm_search.keyword.value='<?php echo $AppUI->_('Global Search') . '...'; ?>'" />
+                            <img src="<?php echo w2PfindImage('search.png'); ?>" alt="" />&nbsp;<input class="text" size="20" type="text" id="keyword" name="keyword" value="<?php echo $AppUI->_('Global Search') . '...'; ?>" onclick="document.frm_search.keyword.value=''" onblur="document.frm_search.keyword.value='<?php echo $AppUI->_('Global Search') . '...'; ?>'" />
                         </form>
                         <?php } ?>
                     </div>

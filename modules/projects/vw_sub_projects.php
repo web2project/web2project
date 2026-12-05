@@ -58,7 +58,7 @@ if (is_array($st_projects_arr)) {
             $listTable->stageRowData($row);
 
             $s  = '<tr>';
-            $s .= '<td><a href="./index.php?m=projects&a=addedit&project_id=' . $s_project->project_id . '"><img src="' . w2PfindImage('icons/' . ($project_id == $s_project->project_id ? 'pin' : 'pencil') . '.gif') . '" /></a></td>';
+            $s .= '<td><a href="./index.php?m=projects&a=addedit&project_id=' . $s_project->project_id . '"><img src="' . w2PfindImage('icons/' . ($project_id == $s_project->project_id ? 'pin' : 'pencil') . '.gif') . '" alt="' . $AppUI->_('Edit') . '" /></a></td>';
             foreach ($fieldList as $field) {
                 if ('project_name' == $field) {
                     $s .= '<td class="_name">';
@@ -84,6 +84,6 @@ if (is_array($st_projects_arr)) {
 <div class="text-center p-1">
 <?php
 $src = "?m=projects&a=vw_sub_projects_gantt&suppressHeaders=1&showLabels=1&proFilter=&showInactive=1showAllGantt=1&original_project_id=$original_project_id&width=' + ((navigator.appName=='Netscape'?window.innerWidth:document.body.offsetWidth)*0.90) + '";
-echo "<script>document.write('<img src=\"$src\">')</script>";
+echo "<script>document.write('<img src=\"$src\" alt=\"" . htmlspecialchars($AppUI->_('Gantt Chart', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8') . "\">')</script>";
 ?>
 </div>

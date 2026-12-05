@@ -160,19 +160,19 @@ if (!$project_id) {
 
 	$titleBlock->addCell();
 	$titleBlock->addCell(w2PtoolTip($m, 'print project') . '<a href="javascript: void(0);" onclick ="window.open(\'index.php?m=projectdesigner&a=printproject&dialog=1&suppressHeaders=1&project_id=' . $project_id . '\', \'printproject\',\'width=1200, height=600, menubar=1, scrollbars=1\')">
-      		<img src="' . w2PfindImage('printer.png') . '" />
+      		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'expand all panels') . '<a href="javascript: void(0);" onclick ="expandAll()">
-      		<img src="' . w2PfindImage('down.png', $m) . '" />
+      		<img src="' . w2PfindImage('down.png', $m) . '" alt="' . $AppUI->_('expand all panels') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'collapse all panels') . '<a href="javascript: void(0);" onclick ="collapseAll()">
-      		<img src="' . w2PfindImage('up.png', $m) . '" />
+      		<img src="' . w2PfindImage('up.png', $m) . '" alt="' . $AppUI->_('collapse all panels') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'save your workspace') . '<a href="javascript: void(0);" onclick ="document.frmWorkspace.submit()">
-      		<img src="' . w2PfindImage('filesave.png', $m) . '" />
+      		<img src="' . w2PfindImage('filesave.png', $m) . '" alt="' . $AppUI->_('save your workspace') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell();
@@ -256,14 +256,14 @@ function addComponent() {
 	oCell.setAttribute ('align','left');
 	oCell.setAttribute ('width','5');
 	htmltxt = '';
-	htmltxt +='<a href="javascript: void(0);" onclick="removeComponent(\'component'+line_nr+'_\')"><img src="<?php echo w2PfindImage('remove.png', $m); ?>" /></a>';
+	htmltxt +='<a href="javascript: void(0);" onclick="removeComponent(\'component'+line_nr+'_\')"><img src="<?php echo w2PfindImage('remove.png', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Remove', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" /></a>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
 	oCell = document.createElement('td');
 	htmltxt = '';
 	htmltxt +='<input type="hidden" id="add_task_line_'+line_nr+'" name="add_task_line_'+line_nr+'" value="'+line_nr+'" />';
 	htmltxt +='<input type="text" class="text" style="width:200px;" name="add_task_name_'+line_nr+'" value="" />';
-	htmltxt +='&nbsp;<?php echo w2PtoolTip('add tasks panel', 'click here to add a description to this task and/or edit other available options.<br />click again to collapse it.'); ?><a href="javascript: void(0);" onclick="expand_collapse(\'component'+li+'_desc\', \'tblProjects\')"><img id="component'+li+'_desc_expand" src="<?php echo w2PfindImage('icons/expand.gif', $m); ?>" /><img id="component'+li+'_desc_collapse" src="<?php echo w2PfindImage('icons/collapse.gif', $m); ?>" style="display:none" /></a><?php echo w2PendTip(); ?>';
+	htmltxt +='&nbsp;<?php echo w2PtoolTip('add tasks panel', 'click here to add a description to this task and/or edit other available options.<br />click again to collapse it.'); ?><a href="javascript: void(0);" onclick="expand_collapse(\'component'+li+'_desc\', \'tblProjects\')"><img id="component'+li+'_desc_expand" src="<?php echo w2PfindImage('icons/expand.gif', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Expand', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" /><img id="component'+li+'_desc_collapse" src="<?php echo w2PfindImage('icons/collapse.gif', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Collapse', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" style="display:none" /></a><?php echo w2PendTip(); ?>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
 	oCell = document.createElement('td');

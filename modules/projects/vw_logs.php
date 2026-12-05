@@ -146,7 +146,7 @@ if (count($logs)) {
         
         $s .= '<tr bgcolor="white" valign="top"><td class="data _edit">';
         if ($canEdit) {
-            $s .= '<a href="?m=tasks&a=view&task_id=' . $row['task_id'] . '&tab=1&task_log_id=' . $row['task_log_id'] . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . "\n\t\t</a>";
+            $s .= '<a href="?m=tasks&a=view&task_id=' . $row['task_id'] . '&tab=1&task_log_id=' . $row['task_log_id'] . '" aria-label="' . $AppUI->_('Edit') . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . "\n\t\t</a>";
         }
         $s .= '</td>';
         $htmlHelper->stageRowData($row);

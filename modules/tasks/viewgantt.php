@@ -337,7 +337,7 @@ if (!$min_view) {
 						 . '&monospacefont=' . $monospacefont . '&showWork_days=' . $showWork_days);
 
                 ?>
-                <script language="javascript" type="text/javascript"> document.write('<img alt="Please wait while the Gantt chart is generated... (this might take a minute or two)" src="<?php echo htmlspecialchars($src); ?>" />') </script>
+                <script language="javascript" type="text/javascript"> document.write('<img alt="<?php echo htmlspecialchars($AppUI->_('Gantt Chart', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" src="<?php echo htmlspecialchars($src); ?>" />') </script>
                 <?php
 
 				 //If we have a problem displaying this we need to display a warning.

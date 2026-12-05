@@ -37,7 +37,7 @@ if ($canCreate) {
 }
 $titleBlock->addCell('<span title="' . $AppUI->_('Projects') . '::' . $AppUI->_('Print projects list') . '.">' .
         '<a href="javascript: void(0);" onclick ="window.open(\'index.php?m=projects&a=printprojects&dialog=1&suppressHeaders=1&company_id='.$company_id.'&project_type='.$project_type.'&project_owner='.$owner.'\', \'printprojects\',\'width=1200, height=600, menubar=1, scrollbars=1\')">
-		<img src="' . w2PfindImage('printer.png') . '" />
+		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print projects list') . '" />
 		</a></span>');
 
 $titleBlock->show();

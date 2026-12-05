@@ -36,7 +36,7 @@ $theme = new style_web2project($AppUI);
             <tbody>
                 <tr>
                     <td width="100%" valign="top" align="left" style="background: transparent url(./style/<?php echo $uistyle; ?>/images/nav_shadow.jpg) repeat-x scroll 0%;">
-                        <img src="./style/<?php echo $uistyle; ?>/images/nav_shadow.jpg" />
+                        <img src="./style/<?php echo $uistyle; ?>/images/nav_shadow.jpg" alt="" />
                     </td>
                 </tr>
             </tbody>
