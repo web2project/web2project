@@ -103,6 +103,31 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * Runs a callback as a user with no permissions at all (an id with no
+     *   user and no ACL entries), with the real permission checks (some
+     *   tests leave the allow-all w2p_Mocks_Permissions in place), then
+     *   switches both back.
+     *
+     * @param callable $callback
+     *
+     * @return mixed what the callback returns
+     */
+    protected function asUserWithNoRights(callable $callback)
+    {
+        global $AppUI;
+        $userId = $AppUI->user_id;
+        $acl = isset($GLOBALS['acl']) ? $GLOBALS['acl'] : null;
+        $AppUI->user_id = 999999;
+        $GLOBALS['acl'] = new w2p_Extensions_Permissions();
+        try {
+            return $callback();
+        } finally {
+            $AppUI->user_id = $userId;
+            $GLOBALS['acl'] = $acl;
+        }
+    }
+
+    /**
      * Tests the Attributes of a new object.
      *
      * This method is not prefixed with 'test' because it is a helper and should not be tested on its own.

@@ -307,6 +307,10 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      */
     public function load($oid = null, $strip = true)
     {
+        // A failed load records not_found or forbidden (getFailure()) but no
+        // message: pages treat both alike, so they don't reveal whether a
+        // record they won't show exists.
+        $this->_failure = null;
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
 
         $k = $this->_tbl_key;
@@ -315,7 +319,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         }
         $oid = $this->$k;
         if ($oid === null) {
-            return false;
+            return $this->fail(self::FAILURE_NOT_FOUND);
         }
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
@@ -324,7 +328,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         //If no record was found send false because there is no data
         if (!$hash) {
             $this->$k = null;
-            return false;
+            return $this->fail(self::FAILURE_NOT_FOUND);
         }
         // canView() runs on the stored row. Run before it, it saw only the id,
         // so checks on other fields (a private event's owner, a file's or
@@ -343,7 +347,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $this->$field = $value;
             }
             $this->$k = $oid;
-            return false;
+            return $this->fail(self::FAILURE_FORBIDDEN);
         }
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
 
