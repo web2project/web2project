@@ -662,7 +662,10 @@ class w2p_Extensions_Permissions extends gacl_api
         $q->addTable($this->_db_acl_prefix . 'groups_aro_map', 'g');
         $q->addQuery('DISTINCT(g.aro_id)');
 
-        $result = $q->loadHashList();
+        // aro_id => aro_id. loadHashList() needs two columns; with one it
+        // logged "Undefined array key" on every recalculation (#548).
+        $ids = $q->loadColumn();
+        $result = $ids ? array_combine($ids, $ids) : array();
         $q->clear();
         if (count($result)) {
             return $result;
@@ -1671,16 +1674,21 @@ class w2p_Extensions_Permissions extends gacl_api
         return true;
     }
 
+    /**
+     * Called by w2p_System_Setup::remove(). The module's permission object is
+     * removed afterwards by w2p_System_Module::remove() (deleteModule(), which
+     * also takes it out of its module group), so this no longer deletes it:
+     * deleting it here as well made deleteModule() fail with "Failed to
+     * remove module permission object" (#548), and the old query removed every
+     * permission object with that value, in any section.
+     *
+     * @param string $module_value
+     *
+     * @return bool
+     */
     public function unregisterModule($module_value)
     {
-        if ($module_value != '') {
-            $q = new w2p_Database_Query;
-            $q->setDelete('gacl_axo');
-            $q->addWhere("value = '$module_value'");
-            $q->exec();
-            return true;
-        }
-        return false;
+        return '' != $module_value;
     }
 
 }

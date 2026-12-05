@@ -23,7 +23,7 @@ $config['mod_config'] = true;
 class CSetupProjectDesigner extends w2p_System_Setup
 {
 	public function install() {
-		$result = $this->_checkRequirements();
+		$result = $this->_meetsRequirements();
 
         if (!$result) {
         }

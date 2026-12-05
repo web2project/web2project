@@ -305,3 +305,6 @@
 'Unchanged',
 'Uploaded files can be downloaded directly from the files folder, without logging in. Block the files folder in your web server configuration.',
 'How to do this',
+'Module install failed',
+'Module remove failed',
+'Module upgrade failed',
