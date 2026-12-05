@@ -273,3 +273,4 @@
 'save your workspace',
 'Unpin',
 'Open link in a new window',
+'Required field',

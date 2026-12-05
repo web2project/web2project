@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('contact_first_name', 'contact_last_name'));
 
 ?>
 <form name="changecontact" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="contacts addedit">
@@ -14,6 +15,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit contacts">
         <div class="column left well">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('First Name', 'contact_first_name'); ?>
                 <?php $form->showField('contact_first_name', $object->contact_first_name, array('maxlength' => 50)); ?>

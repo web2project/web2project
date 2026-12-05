@@ -7,15 +7,80 @@
  */
 class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
 {
+    /** @var array field names (keys) the form won't save without */
+    protected $requiredFields = array();
+
+    /**
+     * Marks fields as required: their labels get an asterisk and the
+     * controls aria-required="true". It doesn't validate anything; the
+     * form's own checks and the object's isValid() still do that.
+     *
+     * @param array $fieldNames
+     *
+     * @return w2p_Output_HTML_FormHelper
+     */
+    public function setRequired(array $fieldNames)
+    {
+        foreach ($fieldNames as $fieldName) {
+            $this->requiredFields[(string) $fieldName] = true;
+        }
+
+        return $this;
+    }
+
+    /**
+     * @param string $fieldName
+     *
+     * @return bool
+     */
+    public function isRequired($fieldName)
+    {
+        return isset($this->requiredFields[(string) $fieldName]);
+    }
+
+    public function addLabel($label, $fieldName = '')
+    {
+        $output = parent::addLabel($label, $fieldName);
+        if ('' !== (string) $fieldName && $this->isRequired($fieldName)) {
+            // The asterisk is for the eye; screen readers hear aria-required.
+            $output = substr($output, 0, -strlen(':</label>')) . ' <span class="w2p-required" aria-hidden="true">*</span>:</label>';
+        }
+
+        return $output;
+    }
+
+    /**
+     * The line explaining the asterisk, if the form has required fields.
+     *
+     * @return string
+     */
+    public function addRequiredLegend()
+    {
+        if (empty($this->requiredFields)) {
+            return '';
+        }
+
+        return '<p class="w2p-required-legend"><span class="w2p-required">*</span> ' . $this->AppUI->_('Required field') . '</p>';
+    }
+
+    public function showRequiredLegend()
+    {
+        echo $this->addRequiredLegend();
+    }
+
     public function addField($fieldName, $fieldValue, $options = array(), $values = array())
     {
         $pieces = explode('_', $fieldName);
         $suffix = end($pieces);
 
+        if ($this->isRequired($fieldName)) {
+            $options['aria-required'] = 'true';
+        }
         $params = '';
         foreach ($options as $key => $value) {
             $params .= $key . '="' . $value .'" ';
         }
+        $required = $this->isRequired($fieldName) ? 'aria-required="true" ' : '';
         // Every control gets an id (its name) so addLabel() can point at it,
         // unless the caller gave one.
         $id = isset($options['id']) ? '' : 'id="' . $this->escape($fieldName) . '" ';
@@ -34,7 +99,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'notes':           // @todo This is a special case because contact->contact_notes should be renamed contact->contact_description
             case 'signature':       // @todo This is a special case because user->user_signature should be renamed to something else..?
             case 'description':
-                $output  = '<textarea ' . $id . 'name="' . $fieldName . '" class="'.$suffix.'">' . w2PformSafe($fieldValue) . '</textarea>';
+                $output  = '<textarea ' . $id . $required . 'name="' . $fieldName . '" class="'.$suffix.'">' . w2PformSafe($fieldValue) . '</textarea>';
                 break;
             case 'birthday':        // @todo This is a special case because contact->contact_birthday should be renamed contact->contact_birth_date
                 $myDate = intval($fieldValue) ? new w2p_Utilities_Date($fieldValue) : null;
@@ -51,7 +116,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 // field's line, as on the task and event forms.
                 $output = '<span class="w2p-datetime">';
                 $output .= '<input type="hidden" name="'.$fieldName.'" id="'.$fieldName.'" value="' . ($date ? $date->format(FMT_TIMESTAMP_DATE) : '') .'" />';
-                $output .= '<input type="text" name="'.$datename.'" id="'.$datename.'" onchange="setDate_new(\'editFrm\', \''.$datename.'\');" value="' . ($date ? $date->format($this->df) : '') . '" class="text" />';
+                $output .= '<input type="text" name="'.$datename.'" id="'.$datename.'" ' . $required . 'onchange="setDate_new(\'editFrm\', \''.$datename.'\');" value="' . ($date ? $date->format($this->df) : '') . '" class="text" />';
                 $output .= '<a href="javascript: void(0);" onclick="return showCalendar(\''.$datename.'\', \'' . $this->df . '\', \'editFrm\', null, true, true)">';
                 $output .= '<img src="' . w2PfindImage('calendar.gif') . '" alt="' . $this->AppUI->_('Calendar') . '" />';
                 $output .= '</a></span>';
@@ -70,7 +135,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'project':
             case 'status':
             case 'type':
-                $output  = arraySelect($values, $fieldName, 'size="1" class="text '.$suffix.'"', $fieldValue);
+                $output  = arraySelect($values, $fieldName, $required . 'size="1" class="text '.$suffix.'"', $fieldValue);
                 break;
             case 'url':
                 $output  = 'http://<input type="text" class="text '. $suffix . '" ' . $id;

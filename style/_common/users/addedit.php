@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('user_username', 'user_role', 'user_password', 'password_check', 'contact_first_name', 'contact_last_name', 'contact_email'));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="admin addedit">
@@ -14,6 +15,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit users">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Login Name', 'user_username'); ?>
                 <?php

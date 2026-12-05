@@ -1,6 +1,7 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('dept_name'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit departments">
     <input type="hidden" name="dosql" value="do_dept_aed" />
@@ -10,6 +11,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit departments">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Company Name'); ?>
                 <?php echo $companyName; ?>

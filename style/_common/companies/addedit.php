@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('company_name'));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="form-horizontal addedit companies">
@@ -11,6 +12,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit companies">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Name', 'company_name'); ?>
                 <?php $form->showField('company_name', $object->company_name, array('maxlength' => 255)); ?>

@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('task_name'));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>&project_id=<?php echo $task_project; ?>" method="post" onSubmit="return submitIt(document.editFrm);" accept-charset="utf-8" class="addedit tasks">
@@ -14,6 +15,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit tasks">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <label>&nbsp;</label>
                 <span style="padding: 5px; border: outset #eeeeee 1px;background-color:#<?php echo $project->project_color_identifier; ?>; color: <?php echo bestColor($project->project_color_identifier); ?>;">

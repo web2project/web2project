@@ -3058,6 +3058,26 @@ function formatHours($hours)
  *
  * @param array $requiredFields required field array from SysVals
  */
+/**
+ * The field names in a *RequiredFields sysval, whose keys are JavaScript
+ * tests such as f.project_name.value.length, for marking them required.
+ *
+ * @param array $requiredFields
+ *
+ * @return array
+ */
+function w2PrequiredFieldNames($requiredFields)
+{
+    $names = array();
+    foreach ((array) $requiredFields as $test => $notUsed) {
+        if (preg_match('/^f\.([A-Za-z0-9_]+)/', trim((string) $test), $match)) {
+            $names[] = $match[1];
+        }
+    }
+
+    return $names;
+}
+
 function w2PrequiredFields($requiredFields)
 {
     /** @var w2p_Core_CAppUI $AppUI */

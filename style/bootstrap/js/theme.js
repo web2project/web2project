@@ -114,6 +114,15 @@
         }
     });
 
+    // A label marked required (FormHelper::setRequired()) passes it on to
+    // its control, for the controls the helper didn't write itself.
+    document.querySelectorAll('label[for] .w2p-required').forEach(function (marker) {
+        var field = document.getElementById(marker.parentNode.htmlFor);
+        if (field && !field.hasAttribute('aria-required')) {
+            field.setAttribute('aria-required', 'true');
+        }
+    });
+
     if (window.bootstrap && window.bootstrap.Tooltip) {
         document.querySelectorAll('.w2p-header [data-bs-toggle="tooltip"]').forEach(function (element) {
             new window.bootstrap.Tooltip(element);

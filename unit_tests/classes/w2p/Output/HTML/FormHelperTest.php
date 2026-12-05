@@ -65,6 +65,36 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $this->assertEquals('<label for="start_date">Start Date:</label>', $this->obj->addLabel('Start Date', 'project_start_date'));
     }
 
+    public function testRequiredFields()
+    {
+        $this->assertSame('', $this->obj->addRequiredLegend());
+
+        $this->obj->setRequired(array('project_name', 'project_status', 'project_start_date', 'project_description'));
+        $this->assertTrue($this->obj->isRequired('project_name'));
+        $this->assertFalse($this->obj->isRequired('project_owner'));
+
+        $this->assertEquals('<label for="project_name">Name <span class="w2p-required" aria-hidden="true">*</span>:</label>', $this->obj->addLabel('Name', 'project_name'));
+        $this->assertEquals('<label for="project_owner">Owner:</label>', $this->obj->addLabel('Owner', 'project_owner'));
+
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_name', 'x'), 'aria-required="true"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_status', 0, array(), array(0 => 'a')), 'aria-required="true"'));
+        $this->assertGreaterThan(0, strpos($this->obj->addField('project_description', 'x'), 'aria-required="true"'));
+        $this->assertMatchesRegularExpression('/id="start_date" aria-required="true"/', $this->obj->addField('project_start_date', '2014-02-01'));
+        $this->assertFalse(strpos($this->obj->addField('project_owner_name', 'x'), 'aria-required'));
+
+        $this->assertGreaterThan(0, strpos($this->obj->addRequiredLegend(), 'w2p-required-legend'));
+    }
+
+    public function testRequiredFieldNames()
+    {
+        $sysval = array(
+            'f.project_color_identifier.value.length' => '<3',
+            'f.project_company.options[f.project_company.selectedIndex].value' => '<1',
+            'not a test' => '<1',
+        );
+        $this->assertSame(array('project_color_identifier', 'project_company'), w2PrequiredFieldNames($sysval));
+    }
+
     public function testAddFieldIds()
     {
         $this->assertGreaterThan(0, strpos($this->obj->addField('project_name', 'x'), 'id="project_name"'));

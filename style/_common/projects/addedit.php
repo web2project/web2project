@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit projects">
@@ -14,6 +15,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit projects">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Name', 'project_name'); ?>
                 <?php
@@ -139,7 +141,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
             </p>
             <p>
                 <?php $form->showLabel('Color Identifier', 'project_color_identifier'); ?>
-                <input id="project_color_identifier" type="text" name="project_color_identifier" value="<?php echo htmlspecialchars(($object->project_color_identifier) ? (string) $object->project_color_identifier : 'FFFFFF', ENT_QUOTES, 'UTF-8'); ?>" size="10" maxlength="6" onblur="setColor();" class="text" /> *
+                <input id="project_color_identifier" type="text" name="project_color_identifier" value="<?php echo htmlspecialchars(($object->project_color_identifier) ? (string) $object->project_color_identifier : 'FFFFFF', ENT_QUOTES, 'UTF-8'); ?>" size="10" maxlength="6" onblur="setColor();" class="text" />
                 <a href="javascript: void(0);" onclick="newwin=window.open('./index.php?m=public&a=color_selector&dialog=1&callback=setColor', 'calwin', 'width=320, height=300, scrollbars=no');"><?php echo $AppUI->_('change color'); ?></a>
                 <a href="javascript: void(0);" aria-hidden="true" tabindex="-1" onclick="newwin=window.open('./index.php?m=public&a=color_selector&dialog=1&callback=setColor', 'calwin', 'width=320, height=300, scrollbars=no');"><span id="test" style="border:solid;border-width:1;border-right-width:0;background:#<?php echo htmlspecialchars(($object->project_color_identifier) ? (string) $object->project_color_identifier : 'FFFFFF', ENT_QUOTES, 'UTF-8'); ?>;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="border:solid;border-width:1;border-left-width:0;background:#FFFFFF">&nbsp;&nbsp;</span></a>
             </p>
@@ -148,7 +150,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 <?php $form->showField('project_type', (int) $object->project_type, array(), $ptype); ?>
             </p>
             <p>
-                <label for="project_status"><?php echo $AppUI->_('Status'); ?> *:</label>
+                <?php $form->showLabel('Status', 'project_status'); ?>
                 <?php $form->showField('project_status', $object->project_status, array(), $pstatus); ?>
             </p>
             <p>

@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('event_name', 'start_datetime', 'end_datetime'));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit events">
@@ -13,6 +14,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit events">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Name', 'event_name'); ?>
                 <?php $form->showField('event_name', $object->event_name, array('maxlength' => 255)); ?>

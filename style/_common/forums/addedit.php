@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('forum_name', 'forum_owner'));
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit forums">
@@ -12,6 +13,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit departments">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
                 <?php $form->showLabel('Name', 'forum_name'); ?>
                 <?php $form->showField('forum_name', $object->forum_name, array('maxlength' => 50)); ?>
