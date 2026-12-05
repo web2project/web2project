@@ -141,8 +141,11 @@ class w2p_Extensions_Permissions extends gacl_api
         if (!$id) {
             return $this->addLogin($login, $username);
         }
-        // Check if the details have changed.
-        list($notUsed, $notUsed2, $notUsed3, $oname, $notUsed4) = $this->get_object_data($id, 'aro');
+        // Check if the details have changed. get_object_data() returns a list
+        // of rows: (section_value, value, order_value, name, hidden).
+        $data = $this->get_object_data($id, 'aro');
+        $oname = isset($data[0][3]) ? $data[0][3] : null;
+        $res = true;
         if ($oname != $username) {
             $res = $this->edit_object($id, 'user', $username, $login, 1, 0, 'aro');
             if (!$res) {
