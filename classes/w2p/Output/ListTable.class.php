@@ -52,8 +52,30 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
 
         $this->cellCount = count($this->_before) + count($fields) + count($this->_after);
 
-        return '<thead><tr>' . str_repeat('<th></th>', count($this->_before)) .
-                $cells . str_repeat('<th></th>', count($this->_after)) . '</tr></thead>';
+        return '<thead><tr>' . $this->_buildIconHeaders($this->_before) .
+                $cells . $this->_buildIconHeaders($this->_after) . '</tr></thead>';
+    }
+
+    /**
+     * Headers for the icon columns (edit, pin, add log...): their name is
+     * visually hidden, so the column isn't an empty header for screen
+     * readers.
+     *
+     * @param array $columns type => field, as given to addBefore()/addAfter()
+     *
+     * @return string
+     */
+    protected function _buildIconHeaders($columns)
+    {
+        $names = array('edit' => 'Edit', 'pin' => 'Pin', 'log' => 'Add Log', 'select' => 'Select',
+            'url' => 'Link', 'watch' => 'Watch');
+        $headers = '';
+        foreach (array_keys($columns) as $type) {
+            $name = isset($names[$type]) ? $names[$type] : 'Actions';
+            $headers .= '<th><span class="visually-hidden">' . $this->_AppUI->_($name) . '</span></th>';
+        }
+
+        return $headers;
     }
 
     public function buildRows($allRows, $customLookups = array())

@@ -277,7 +277,7 @@ class w2p_Output_MonthCalendar {
         $wk = Date_Calc::getCalendarWeek(null, null, null, '%a', LOCALE_FIRST_DAY);
         setlocale(LC_ALL, $this->_AppUI->user_lang);
 
-        $s = (($this->showWeek) ? ('<th>&nbsp;</th>') : '');
+        $s = (($this->showWeek) ? ('<th><span class="visually-hidden">' . $this->_AppUI->_('Week') . '</span></th>') : '');
         foreach ($wk as $day) {
             $s .= ('<th width="14%">' . $this->_AppUI->_($day) . '</th>');
         }

@@ -66,11 +66,11 @@ function delIt(input) {
     ?>
     <table class="std list">
         <tr>
-            <th></th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
             <?php foreach ($fieldNames as $index => $name) { ?>
                 <th><?php echo $AppUI->_($fieldNames[$index]); ?></th>
             <?php } ?>
-            <th></th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
         </tr>
 
         <?php

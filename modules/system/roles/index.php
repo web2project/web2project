@@ -52,7 +52,7 @@ function delIt(id) {
 
 <table class="tbl list">
 <tr>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 	<th><?php echo $AppUI->_('Role ID'); ?></th>
 	<th><?php echo $AppUI->_('Description'); ?></th>
 </tr>

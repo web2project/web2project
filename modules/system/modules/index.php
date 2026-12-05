@@ -36,7 +36,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
 
 <table class="tbl list modules">
     <?php
-    echo '<tr><th></th>';
+    echo '<tr><th><span class="visually-hidden">' . $AppUI->_('Actions') . '</span></th>';
     foreach ($fieldNames as $index => $name) {
         echo '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
     }

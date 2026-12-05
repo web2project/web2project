@@ -39,10 +39,10 @@ function delIt(id) {
 
 <table class="tbl list syskeys">
 <tr>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 	<th><?php echo $AppUI->_('Name'); ?></th>
 	<th colspan="2"><?php echo $AppUI->_('Label'); ?></th>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 </tr>
 
 <?php

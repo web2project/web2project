@@ -55,11 +55,11 @@ function delIt(field_id) {
 
     $s = '';
 	if (count($rows)) {
-		$s .= '<tr><th width="10"></th>';
+		$s .= '<tr><th width="10"><span class="visually-hidden">' . $AppUI->_('Edit') . '</span></th>';
         foreach ($fieldNames as $index => $name) {
             $s .= '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
         }
-        $s .= '<th width="10"></th></tr>';
+        $s .= '<th width="10"><span class="visually-hidden">' . $AppUI->_('Delete') . '</span></th></tr>';
 
         foreach ($rows as $row) {
             $s .= '<tr><td class="hilite">';

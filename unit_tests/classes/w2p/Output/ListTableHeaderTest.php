@@ -1,0 +1,23 @@
+<?php
+/**
+ * The icon columns of a list table (edit, pin, add log...) get a header
+ * with a visually hidden name, not an empty <th>.
+ *
+ * @package    web2project
+ * @subpackage unit_tests
+ */
+class w2p_Output_ListTableHeaderTest extends CommonSetup
+{
+    public function testIconColumnsAreNamed()
+    {
+        $table = new w2p_Output_ListTable($this->_AppUI);
+        $table->addBefore('edit', 'task_id');
+        $table->addBefore('pin', 'task_id');
+        $table->addAfter('other', 'task_id');
+        $header = $table->buildHeader(array('task_name' => 'Name'));
+
+        $this->assertStringNotContainsString('<th></th>', $header);
+        $this->assertStringContainsString('<th><span class="visually-hidden">Edit</span></th><th><span class="visually-hidden">Pin</span></th><th>Name</th>', $header);
+        $this->assertStringContainsString('<th><span class="visually-hidden">Actions</span></th></tr>', $header);
+    }
+}

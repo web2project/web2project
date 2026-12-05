@@ -67,11 +67,11 @@ function delIt(id) {
     <input type="hidden" name="dosql" value="do_sysval_aed" />
     <table class="tbl list sysvals">
         <tr>
-            <th>&nbsp;</th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
             <th><?php echo $AppUI->_('Key Type'); ?></th>
             <th><?php echo $AppUI->_('Title'); ?></th>
             <th colspan="2"><?php echo $AppUI->_('Values'); ?></th>
-            <th>&nbsp;</th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
         </tr>
         <?php
         foreach ($values as $row) {

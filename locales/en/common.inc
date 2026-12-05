@@ -274,3 +274,7 @@
 'Unpin',
 'Open link in a new window',
 'Required field',
+'Actions',
+'Link',
+'Watch',
+'Week',

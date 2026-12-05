@@ -98,7 +98,7 @@ $hours_index = 0;
 <a name="task_logs-projects_view"> </a>
 <table class="tbl list">
     <tr>
-        <th></th>
+        <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
         <?php
         foreach ($fieldNames as $index => $name) {
             ?><th><?php echo $AppUI->_($fieldNames[$index]); ?></th><?php
@@ -108,7 +108,7 @@ $hours_index = 0;
             $i++;
         }
         ?>
-        <th></th>
+        <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
     </tr>
 <?php
 // Winnow out the tasks we are not allowed to view.

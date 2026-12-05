@@ -53,7 +53,7 @@ function clearIt(){
             <table class="tbl list">
                 <tr>
                     <th width="100%"><?php echo $AppUI->_('Role'); ?></th>
-                    <th>&nbsp;</th>
+                    <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
                 </tr>
                 <?php
                 foreach ($user_roles as $row) {

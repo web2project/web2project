@@ -106,7 +106,7 @@ function setPermItem( key, val ) {
                     <th width="100%"><?php echo $AppUI->_('Item'); ?></th>
                     <th nowrap="nowrap"><?php echo $AppUI->_('Type'); ?></th>
                     <th nowrap="nowrap"><?php echo $AppUI->_('Status'); ?></th>
-                    <th>&nbsp;</th>
+                    <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
                 </tr>
 
 <?php
