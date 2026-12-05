@@ -56,8 +56,7 @@ if (w2PgetParam($_GET, 'inactive', '') == 'toggle') {
 $shown = $AppUI->getState('inactive') == -1 ? 'active' : 'all';
 
 $titleBlock->showhelp = false;
-$titleBlock->addCell('<form action="?m=tasks" method="post" name="taskFilter" accept-charset="utf-8">' . arraySelect($filters, 'f', 'size="1" class="text" onChange="document.taskFilter.submit();"', $f, true) . '</form>');
-$titleBlock->addCell($AppUI->_('Task Filter') . ':');
+$titleBlock->addCell('<form action="?m=tasks" method="post" name="taskFilter" accept-charset="utf-8"><label>' . $AppUI->_('Task Filter') . ': ' . arraySelect($filters, 'f', 'size="1" class="text" onChange="document.taskFilter.submit();"', $f, true) . '</label></form>');
 
 $titleBlock->addCrumb('?m=tasks&amp;a=todo&amp;user_id=' . $user_id, 'my todo');
 if (w2PgetParam($_GET, 'pinned') == 1) {

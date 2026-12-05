@@ -68,7 +68,7 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
         <span class="text-nowrap"><input type="checkbox" name="show_empty_date" id="show_empty_date" onclick="document.form_buttons.submit()" <?php echo $showEmptyDate ? 'checked="checked"' : ''; ?> /><label for="show_empty_date"><?php echo $AppUI->_('Empty Dates'); ?></label></span>
         <?php
             $types = array('' => '(Task Type Filter)') + w2PgetSysVal('TaskType');
-            echo arraySelect($types, 'task_type', 'class="text" onchange="document.form_buttons.submit()"', $task_type, true);
+            echo arraySelect($types, 'task_type', 'class="text" aria-label="' . $AppUI->_('Task Type') . '" onchange="document.form_buttons.submit()"', $task_type, true);
         ?>
     </div>
 </form>

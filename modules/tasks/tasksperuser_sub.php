@@ -181,7 +181,7 @@ function chPriority(user_id) {
     <input type="hidden" name="datePicker" value="log" />
 	
 	<div class="d-flex flex-wrap align-items-center gap-2 mb-3 std tasksperuser">
-			<span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+			<label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
 			<span class="text-nowrap">
 				<input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
 				<input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
@@ -192,7 +192,7 @@ function chPriority(user_id) {
 			<span class="text-nowrap">
 				<?php
                     $active_users = $perms->getPermittedUsers('tasks');
-                    echo arraySelect($active_users, 'log_userfilter', 'class="text" style="width: 200px"', $log_userfilter);
+                    echo arraySelect($active_users, 'log_userfilter', 'class="text" style="width: 200px" aria-label="' . $AppUI->_('User') . '"', $log_userfilter);
                 ?>
 			</span>
 			<span class="text-nowrap">
@@ -211,7 +211,7 @@ function chPriority(user_id) {
 				<input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
 			</span>
 		<div class="w-100"></div>
-			<span class="text-nowrap"><?php echo $AppUI->_('to'); ?>:</span>
+			<label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to'); ?>:</label>
 			<span class="text-nowrap">
 				<input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
 				<input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
@@ -219,17 +219,17 @@ function chPriority(user_id) {
 					<img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
 				</a>
 			</span>
-			<span class="text-nowrap"><?php echo $AppUI->_('Projects'); ?>:
+			<label class="text-nowrap"><?php echo $AppUI->_('Projects'); ?>:
 				<?php echo arraySelect($projFilter, 'project_id', 'size=1 class=text', $project_id, false); ?>
-			</span>
+			</label>
 		    <span class="text-nowrap">
 				<input type="checkbox" name="show_orphaned" id="show_orphaned" <?php if ($show_orphaned == 'on') { echo 'checked="checked"'; } ?> />
 				<label for="show_orphaned"><?php echo $AppUI->_('Show orphaned tasks'); ?></label>
 			</span>
-			<span class="text-nowrap">
+			<label class="text-nowrap">
 				<?php echo $AppUI->_('Levels to display'); ?>
 				<input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo $max_levels; ?>" />
-			</span>
+			</label>
 		<div class="w-100"></div>
 			<span class="text-nowrap"><?php echo $AppUI->_('UP') . "&nbsp;=&nbsp;" . $AppUI->_('User specific Task Priority'); ?></span>
 	</div>
