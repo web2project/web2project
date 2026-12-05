@@ -21,26 +21,26 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 </span>
             </p>
             <p>
-                <?php $form->showLabel('Name'); ?>
+                <?php $form->showLabel('Name', 'task_name'); ?>
                 <?php $form->showField('task_name', $object->task_name, array('maxlength' => 255)); ?>
             </p>
             <p>
-                <?php $form->showLabel('Priority'); ?>
+                <?php $form->showLabel('Priority', 'task_priority'); ?>
                 <?php $form->showField('task_priority', (int) $object->task_priority, array(), $priority); ?>
             </p>
             <?php $form->showCancelButton(); ?>
         </div>
         <div class="column right">
             <p>
-                <?php $form->showLabel('Status'); ?>
+                <?php $form->showLabel('Status', 'task_status'); ?>
                 <?php $form->showField('task_status', (int) $object->task_status, array(), $status); ?>
             </p>
             <p>
-                <?php $form->showLabel('Progress'); ?>
+                <?php $form->showLabel('Progress', 'task_percent_complete'); ?>
                 <?php echo arraySelect($percent, 'task_percent_complete', 'size="1" class="text"', $object->task_percent_complete) . '%'; ?>
             </p>
             <p>
-                <?php $form->showLabel('Milestone'); ?>
+                <?php $form->showLabel('Milestone', 'task_milestone'); ?>
                 <input type="checkbox" value="1" name="task_milestone" id="task_milestone" <?php if ($object->task_milestone) { ?>checked="checked"<?php } ?> onClick="toggleMilestone()" />
             </p>
             <p><input class="button btn btn-primary save" type="button" name="btnFuseAction" value="<?php echo $AppUI->_('save'); ?>" onclick="submitIt(document.editFrm);" /></p>

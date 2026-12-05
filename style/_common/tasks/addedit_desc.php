@@ -11,28 +11,28 @@ global $m, $a;
     <div class="std addedit task-description">
         <div class="column left">
             <p>
-                <?php $form->showLabel('Task Owner'); ?>
+                <?php $form->showLabel('Task Owner', 'task_owner'); ?>
                 <?php
                 $owner = ($object->task_owner) ? $object->task_owner : $AppUI->user_id;
                 $form->showField('task_owner', $owner, array(), $users); ?>
             </p>
             <p>
-                <?php $form->showLabel('Access'); ?>
+                <?php $form->showLabel('Access', 'task_access'); ?>
                 <?php echo arraySelect($task_access, 'task_access', 'class="text"', (int) $object->task_access, true); ?>
             </p>
             <p>
-                <?php $form->showLabel('Task Parent'); ?>
-                <select name='task_parent' class='text'>
+                <?php $form->showLabel('Task Parent', 'task_parent'); ?>
+                <select id="task_parent" name='task_parent' class='text'>
                     <option value='<?php echo $object->task_id; ?>'><?php echo $AppUI->_('None'); ?></option>
                     <?php echo $task_parent_options; ?>
                 </select>
             </p>
             <p>
-                <?php $form->showLabel('Move to project'); ?>
+                <?php $form->showLabel('Move to project', 'new_task_project'); ?>
                 <?php echo arraySelect($projects, 'new_task_project', 'size="1" class="text" id="medium" onchange="submitIt(document.editFrm)"', $task_project); ?> (<?php echo $AppUI->_('and its children'); ?>)
             </p>
             <p>
-                <?php $form->showLabel('URL'); ?>
+                <?php $form->showLabel('URL', 'task_related_url'); ?>
                 <?php $form->showField('task_related_url', $object->task_related_url, array('maxlength' => 255)); ?>
             </p>
             <?php if (w2PgetConfig('budget_info_display', false)) { ?>
@@ -60,7 +60,7 @@ global $m, $a;
         </div>
         <div class="column right">
             <p>
-                <?php $form->showLabel('Task Type'); ?>
+                <?php $form->showLabel('Task Type', 'task_type'); ?>
                 <?php
                 $task_types = w2PgetSysVal('TaskType');
                 $form->showField('task_type', $object->task_type, array(), $task_types); ?>
@@ -73,12 +73,12 @@ global $m, $a;
             <?php } ?>
             <?php if (count($department_selection_list) > 1) { ?>
                 <p>
-                    <?php $form->showLabel('Department'); ?>
+                    <?php $form->showLabel('Department', 'dept_ids[]'); ?>
                     <?php echo arraySelect($department_selection_list, 'dept_ids[]', 'class="text" size="1"', $object->task_departments); ?>
                 </p>
             <?php } ?>
             <p>
-                <?php $form->showLabel('Description'); ?>
+                <?php $form->showLabel('Description', 'task_description'); ?>
                 <?php $form->showField('task_description', $object->task_description); ?>
             </p>
             <p>

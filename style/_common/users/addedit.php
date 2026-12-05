@@ -15,41 +15,41 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <div class="std addedit users">
         <div class="column left">
             <p>
-                <?php $form->showLabel('Login Name'); ?>
+                <?php $form->showLabel('Login Name', 'user_username'); ?>
                 <?php
                 if ($object->user_username) {
                     echo '<input type="hidden" class="text" name="user_username" value="' . $object->user_username . '" />';
                     echo '<strong>' . $object->user_username . '</strong>';
                 } else {
-                    echo '<input type="text" class="text" name="user_username" value="' . $object->user_username . '" maxlength="255" size="40" />';
+                    echo '<input type="text" class="text" id="user_username" name="user_username" value="' . $object->user_username . '" maxlength="255" size="40" />';
                 }
                 ?>
             </p>
             <?php if (!$object_id) { ?>
                 <p>
-                    <?php $form->showLabel('Password'); ?>
-                    <input type="password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                    <?php $form->showLabel('Password', 'user_password'); ?>
+                    <input id="user_password" type="password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
                 </p>
                 <p>
-                    <?php $form->showLabel('Confirm Password'); ?>
-                    <input type="password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
+                    <?php $form->showLabel('Confirm Password', 'password_check'); ?>
+                    <input id="password_check" type="password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
                 </p>
             <?php } ?>
             <p>
-                <?php $form->showLabel('Name'); ?>
+                <?php $form->showLabel('Name', 'contact_first_name'); ?>
                 <?php $form->showField('contact_first_name', $object->contact_first_name, array('maxlength' => 50)); ?>
                 <?php $form->showField('contact_last_name', $object->contact_last_name, array('maxlength' => 50)); ?>
             </p>
             <p>
-                <?php $form->showLabel('Company'); ?>
+                <?php $form->showLabel('Company', 'contact_company'); ?>
                 <?php
                 echo arraySelect($companies, 'contact_company', 'class=text size=1', $object->contact_company);
                 ?>
             </p>
             <p>
-                <?php $form->showLabel('Department'); ?>
+                <?php $form->showLabel('Department', 'dept_name'); ?>
                 <input type="hidden" name="contact_department" value="<?php echo $object->contact_department; ?>" />
-                <input type="text" class="text" name="dept_name" value="<?php echo htmlspecialchars((string) $object->dept_name, ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
+                <input id="dept_name" type="text" class="text" name="dept_name" value="<?php echo htmlspecialchars((string) $object->dept_name, ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
                 <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select dept'); ?>..." onclick="popDept()" />
             </p>
             <?php
@@ -61,7 +61,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
         <div class="column right">
             <?php if ($canEdit && !$object_id) { ?>
                 <p>
-                    <?php $form->showLabel('User Role'); ?>
+                    <?php $form->showLabel('User Role', 'user_role'); ?>
                     <?php echo arraySelect($roles_arr, 'user_role', 'size="1" class="text"', $object->_role, true); ?>
                 </p>
             <?php } ?>
@@ -74,15 +74,15 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 </p>
             <?php } ?>
             <p>
-                <?php $form->showLabel('Email'); ?>
+                <?php $form->showLabel('Email', 'contact_email'); ?>
                 <?php $form->showField('contact_email', $object->contact_email, array('maxlength' => 255)); ?>
             </p>
             <p>
-                <?php $form->showLabel('Email Signature'); ?>
+                <?php $form->showLabel('Email Signature', 'user_signature'); ?>
                 <?php $form->showField('user_signature', $object->user_signature); ?>
             </p>
             <p>
-                <?php $form->showLabel('Inform new user of account details?'); ?>
+                <?php $form->showLabel('Inform new user of account details?', 'send_user_mail'); ?>
                 <input type="checkbox" value="1" name="send_user_mail" id="send_user_mail" />
             </p>
             <?php $form->showSaveButton(); ?>

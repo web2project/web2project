@@ -13,19 +13,19 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <div class="std addedit departments">
         <div class="column left">
             <p>
-                <?php $form->showLabel('Name'); ?>
+                <?php $form->showLabel('Name', 'forum_name'); ?>
                 <?php $form->showField('forum_name', $object->forum_name, array('maxlength' => 50)); ?>
             </p>
             <p>
-                <?php $form->showLabel('Related Project'); ?>
+                <?php $form->showLabel('Related Project', 'forum_project'); ?>
                 <?php $form->showField('forum_project', $object->forum_project, array(), $projects); ?>
             </p>
             <p>
-                <?php $form->showLabel('Owner'); ?>
+                <?php $form->showLabel('Owner', 'forum_owner'); ?>
                 <?php $form->showField('forum_owner', $object->forum_owner, array(), $users); ?>
             </p>
             <p>
-                <?php $form->showLabel('Moderator'); ?>
+                <?php $form->showLabel('Moderator', 'forum_moderated'); ?>
                 <?php echo arraySelect($users, 'forum_moderated', 'size="1" class="text"', $object->forum_moderated); ?>
             </p>
             <?php if ($object_id) { ?>
@@ -40,7 +40,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
         </div>
         <div class="column right">
             <p>
-                <?php $form->showLabel('Description'); ?>
+                <?php $form->showLabel('Description', 'forum_description'); ?>
                 <?php $form->showField('forum_description', $object->forum_description); ?>
             </p>
             <?php if ($object_id) { ?>

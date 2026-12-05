@@ -13,36 +13,36 @@ $viewHelper = new w2p_Output_HTML_ViewHelper($AppUI);
     <div class="std addedit links">
         <div class="column left">
             <p>
-                <?php $form->showLabel('Link Name'); ?>
+                <?php $form->showLabel('Link Name', 'link_name'); ?>
                 <?php $form->showField('link_name', $object->link_name, array('maxlength' => 255)); ?>
                 <?php if ($object_id) { ?>
                     <a href="<?php echo htmlspecialchars(w2p_safe_url($object->link_url), ENT_QUOTES, 'UTF-8', false); ?>" target="_blank"><?php echo $AppUI->_('go'); ?></a>
                 <?php } ?>
             </p>
             <p>
-                <?php $form->showLabel('Created By'); ?>
+                <?php $form->showLabel('Created By', 'link_owner'); ?>
                 <?php $viewHelper->showField('link_owner', $object->link_owner); ?>
             </p>
             <p>
-                <?php $form->showLabel('Category'); ?>
+                <?php $form->showLabel('Category', 'link_category'); ?>
                 <?php $form->showField('link_category', $object->link_category, array(), $types); ?>
             </p>
             <p>
-                <?php $form->showLabel('Project'); ?>
+                <?php $form->showLabel('Project', 'link_project'); ?>
                 <?php $form->showField('link_project', $object->link_project, array(), $projects); ?>
             </p>
             <p>
-                <?php $form->showLabel('Task'); ?>
+                <?php $form->showLabel('Task', 'task_name'); ?>
                 <input type="hidden" name="link_task" value="<?php echo (int) $object->link_task; ?>" />
-                <input type="text" class="text" name="task_name" value="<?php echo htmlspecialchars(isset($task_name) ? (string) $task_name : '', ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
+                <input id="task_name" type="text" class="text" name="task_name" value="<?php echo htmlspecialchars(isset($task_name) ? (string) $task_name : '', ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
                 <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select task'); ?>..." onclick="popTask()" />
             </p>
             <p>
-                <?php $form->showLabel('Description'); ?>
+                <?php $form->showLabel('Description', 'link_description'); ?>
                 <?php $form->showField('link_description', $object->link_description); ?>
             </p>
             <p>
-                <?php $form->showLabel('URL'); ?>
+                <?php $form->showLabel('URL', 'link_url'); ?>
                 <?php $form->showField('link_url', $object->link_url, array()); ?>
             </p>
             <?php $form->showCancelButton(); ?>

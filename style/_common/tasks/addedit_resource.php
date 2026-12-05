@@ -31,16 +31,16 @@
         </div>
         <div class="column right well">
             <p>
-                <?php $form->showLabel('Additional Email Comments'); ?>
-                <textarea name="email_comment" class="textarea" cols="60" rows="10"></textarea>
+                <?php $form->showLabel('Additional Email Comments', 'email_comment'); ?>
+                <textarea id="email_comment" name="email_comment" class="textarea" cols="60" rows="10"></textarea>
             </p>
             <p>
-                <?php $form->showLabel('notifyChange'); ?>
+                <?php $form->showLabel('notifyChange', 'task_notify'); ?>
                 <input type="checkbox" name="task_notify" id="task_notify" value="1" <?php if ($object->task_notify != '0') echo 'checked="checked"' ?> />
             </p>
             <p>
-                <?php $form->showLabel('Allow users to add task logs for others'); ?>
-                <input type="checkbox" value="1" name="task_allow_other_user_tasklogs" <?php echo $object->task_allow_other_user_tasklogs ? 'checked="checked"' : ''; ?> />
+                <?php $form->showLabel('Allow users to add task logs for others', 'task_allow_other_user_tasklogs'); ?>
+                <input id="task_allow_other_user_tasklogs" type="checkbox" value="1" name="task_allow_other_user_tasklogs" <?php echo $object->task_allow_other_user_tasklogs ? 'checked="checked"' : ''; ?> />
             </p>
         </div>
     </div>

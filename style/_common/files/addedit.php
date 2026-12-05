@@ -31,18 +31,18 @@ $view = new w2p_Output_HTML_ViewHelper($AppUI);
                     <?php echo (int) $object->file_size; ?> <?php echo $AppUI->_('bytes'); ?>
                 </p>
                 <p>
-                    <?php $form->showLabel('Uploaded By'); ?>
+                    <?php $form->showLabel('Uploaded By', 'file_owner'); ?>
                     <?php $view->showField('file_owner', $object->file_owner); ?>
                 </p>
             <?php } ?>
             <?php echo file_show_attr($AppUI, $form); ?>
             <p>
-                <?php $form->showLabel('Description'); ?>
+                <?php $form->showLabel('Description', 'file_description'); ?>
                 <?php $form->showField('file_description', $object->file_description); ?>
             </p>
             <p>
-                <?php $form->showLabel('Upload File'); ?>
-                <input type="File" name="formfile" style="width:270px" />
+                <?php $form->showLabel('Upload File', 'formfile'); ?>
+                <input id="formfile" type="File" name="formfile" style="width:270px" />
             </p>
             <p>
                 <?php $form->showCancelButton(); ?>
