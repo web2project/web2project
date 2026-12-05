@@ -50,7 +50,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                     <a href="javascript: void(0);" onclick="return showCalendar('start_datetime', '<?php echo $df ?>', 'editFrm', null, true, true)">
                         <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
                     </a>
-                    <?php echo arraySelect($times, 'start_time', 'size="1" class="text"', $AppUI->formatTZAwareTime($object->event_start_datetime, '%H%M%S')); ?>
+                    <?php echo arraySelect($times, 'start_time', 'size="1" class="text" aria-label="' . $AppUI->_('Start Time') . '"', $AppUI->formatTZAwareTime($object->event_start_datetime, '%H%M%S')); ?>
                 </span>
             </p>
             <p>
@@ -61,14 +61,14 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                     <a href="javascript: void(0);" onclick="return showCalendar('end_datetime', '<?php echo $df ?>', 'editFrm', null, true, true)">
                         <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
                     </a>
-                    <?php echo arraySelect($times, 'end_time', 'size="1" class="text"', $AppUI->formatTZAwareTime($object->event_end_datetime, '%H%M%S')); ?>
+                    <?php echo arraySelect($times, 'end_time', 'size="1" class="text" aria-label="' . $AppUI->_('End Time') . '"', $AppUI->formatTZAwareTime($object->event_end_datetime, '%H%M%S')); ?>
                 </span>
             </p>
             <p>
                 <?php $form->showLabel('Recurs', 'event_recurs'); ?>
                 <span class="w2p-inline-fields">
                     <?php echo arraySelect($recurs, 'event_recurs', 'size="1" class="text"', $object->event_recurs, true); ?>
-                    <input type="text" class="text" name="event_times_recuring" value="<?php echo ((isset($object->event_times_recuring)) ? ($object->event_times_recuring) : '1'); ?>" maxlength="2" size="3" />
+                    <input type="text" class="text" name="event_times_recuring" aria-label="<?php echo $AppUI->_('Number of times'); ?>" value="<?php echo ((isset($object->event_times_recuring)) ? ($object->event_times_recuring) : '1'); ?>" maxlength="2" size="3" />
                     <span><?php echo $AppUI->_('times'); ?></span>
                 </span>
             </p>
@@ -90,14 +90,14 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     </div>
     <div class="std addedit events">
         <div class="column left text-md-end">
-            <div class="mb-1"><?php echo $AppUI->_('People'); ?>:</div>
+            <label for="resources" class="d-block mb-1"><?php echo $AppUI->_('People'); ?>:</label>
             <?php echo arraySelect($users, 'resources', 'style="width:220px" size="10" class="text" multiple="multiple" ', null); ?>
             <div class="mt-2">
                 <input type="button" class="button btn btn-primary" value="&gt;" onclick="addUser()" />
             </div>
         </div>
         <div class="column right">
-            <div class="mb-1"><?php echo $AppUI->_('Invited to Event'); ?>:</div>
+            <label for="assigned" class="d-block mb-1"><?php echo $AppUI->_('Invited to Event'); ?>:</label>
             <?php echo arraySelect($assigned, 'assigned', 'style="width:220px" size="10" class="text" multiple="multiple" ', null); ?>
             <div class="mt-2">
                 <input type="button" class="button btn btn-primary" value="&lt;" onclick="removeUser()" />

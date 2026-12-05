@@ -148,7 +148,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 <?php $form->showField('project_type', (int) $object->project_type, array(), $ptype); ?>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Status'); ?> *:</label>
+                <label for="project_status"><?php echo $AppUI->_('Status'); ?> *:</label>
                 <?php $form->showField('project_status', $object->project_status, array(), $pstatus); ?>
             </p>
             <p>
@@ -156,8 +156,8 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 <strong><?php echo sprintf("%.1f%%", $object->project_percent_complete); ?></strong>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Active'); ?>?</label>
-                <input type="checkbox" value="1" name="project_active" <?php echo $object->project_active || $object_id == 0 ? 'checked="checked"' : ''; ?> />
+                <label for="project_active"><?php echo $AppUI->_('Active'); ?>?</label>
+                <input type="checkbox" value="1" name="project_active" id="project_active" <?php echo $object->project_active || $object_id == 0 ? 'checked="checked"' : ''; ?> />
             </p>
             <p>
                 <?php $form->showLabel('Import tasks from', 'import_tasks_from'); ?>
@@ -179,8 +179,8 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 <input type="checkbox" name="email_project_owner_box" id="email_project_owner_box" <?php echo ($tl_task ? 'checked="checked"' : '');?> />
                 <?php echo $AppUI->_('Project Owner'); ?>
                 <input type="hidden" name="email_project_owner" id="email_project_owner" value="<?php echo ($object->project_owner ? $object->project_owner : '0');?>" />
-                <input type='checkbox' name='email_project_contacts_box' id='email_project_contacts_box' <?php echo ($tl_proj ? 'checked="checked"' : ''); ?> />
-                <?php echo $AppUI->_('Project Contacts'); ?>
+                <label class="form-check-label"><input type='checkbox' name='email_project_contacts_box' id='email_project_contacts_box' <?php echo ($tl_proj ? 'checked="checked"' : ''); ?> />
+                <?php echo $AppUI->_('Project Contacts'); ?></label>
             </p>
             <p>
                 <?php $form->showLabel('URL', 'project_url'); ?>

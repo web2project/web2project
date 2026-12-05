@@ -31,7 +31,7 @@ $view = new w2p_Output_HTML_ViewHelper($AppUI);
                     <?php echo (int) $object->file_size; ?> <?php echo $AppUI->_('bytes'); ?>
                 </p>
                 <p>
-                    <?php $form->showLabel('Uploaded By', 'file_owner'); ?>
+                    <?php $form->showLabel('Uploaded By'); ?>
                     <?php $view->showField('file_owner', $object->file_owner); ?>
                 </p>
             <?php } ?>

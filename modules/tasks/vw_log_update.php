@@ -172,7 +172,7 @@ $q->clear();
     <div class="addedit tasks-tasklog">
         <div class="column left">
             <p>
-                <label><?php echo $AppUI->_('Date'); ?>:</label>
+                <label for="log_date"><?php echo $AppUI->_('Date'); ?>:</label>
                 <input type="hidden" name="task_log_date" id="task_log_date" value="<?php echo $log_date ? $log_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="log_date" id="log_date" onchange="setDate_new('editFrm', 'log_date');" value="<?php echo $log_date ? $log_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('log_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
@@ -180,21 +180,21 @@ $q->clear();
                 </a>
             </p>
             <p>
-                <label><?php echo ($canEditTask ? $AppUI->_('Progress') : ''); ?>:</label>
+                <label<?php echo ($canEditTask ? ' for="task_percent_complete"' : ''); ?>><?php echo ($canEditTask ? $AppUI->_('Progress') : ''); ?>:</label>
                 <?php
                 echo ($canEditTask ? arraySelect($percent, 'task_percent_complete', 'size="1" class="text"', $obj->task_percent_complete) . '%' : '<input type="hidden" name="task_percent_complete" value="0" />');
                 ?>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Hours Worked'); ?>:</label>
-                <input type="text" style="text-align:right;" class="text" name="task_log_hours" value="<?php echo $log->task_log_hours; ?>" maxlength="8" size="4" />
+                <label for="task_log_hours"><?php echo $AppUI->_('Hours Worked'); ?>:</label>
+                <input type="text" style="text-align:right;" class="text" name="task_log_hours" id="task_log_hours" value="<?php echo $log->task_log_hours; ?>" maxlength="8" size="4" />
                 <a class="button" href="#" onclick="javascript:timerStart()"><span id="timerStartStopButton"><?php echo $AppUI->_('Start'); ?></span></a>
                 <a class="button" href="#" onclick="javascript:timerReset()"><span id="timerResetButton"><?php echo $AppUI->_('Reset'); ?></span></a>
                 <span id='timerStatus'></span>
             </p>
             <?php if ($obj->task_owner != $AppUI->user_id) { ?>
             <p>
-                <label><?php echo $AppUI->_('Notify creator'); ?>:</label>
+                <label for="task_log_notify_owner"><?php echo $AppUI->_('Notify creator'); ?>:</label>
                 <input type="checkbox" name="task_log_notify_owner" id="task_log_notify_owner" />
             </p>
             <?php } ?>
@@ -216,7 +216,7 @@ $q->clear();
             </p>
             <?php } ?>
             <p>
-                <label><?php echo $AppUI->_('Billing Code'); ?>:</label>
+                <label for="task_log_costcode"><?php echo $AppUI->_('Billing Code'); ?>:</label>
                 <select name="task_log_costcode" id="task_log_costcode" size="1" class="text">
                     <option value="0"></option>
                     <?php
@@ -245,7 +245,7 @@ $q->clear();
                 $end_date = intval($obj->task_end_date) ? new w2p_Utilities_Date($obj->task_end_date) : null;
             ?>
             <p>
-                <label><?php echo $AppUI->_('Task end date'); ?>:</label>
+                <label for="end_date"><?php echo $AppUI->_('Task end date'); ?>:</label>
                 <input type="hidden" name="task_end_date" id="task_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date', 'task');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
@@ -254,45 +254,45 @@ $q->clear();
             </p>
             <?php } ?>
             <p>
-                <label><?php echo $AppUI->_('User Assigned to Log'); ?>:</label>
+                <label for="email_log_user"><?php echo $AppUI->_('User Assigned to Log'); ?>:</label>
                 <input type="checkbox" name="email_log_user" id="email_log_user" />
                 <input type='hidden' name='email_others' id='email_others' value='' />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Task Assignees'); ?>:</label>
+                <label for="email_assignees"><?php echo $AppUI->_('Task Assignees'); ?>:</label>
                 <input type="checkbox" name="email_assignees" id="email_assignees" <?php echo ($ta ? 'checked="checked"' : '');?> />
                 <input type="hidden" name="email_task_list" id="email_task_list" value="<?php echo implode(',', $cidtc);?>" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Task Contacts'); ?>:</label>
+                <label for="email_task_contacts"><?php echo $AppUI->_('Task Contacts'); ?>:</label>
                 <input type="checkbox" onmouseover="window.status = '<?php echo addslashes(implode(',', $task_email_title)); ?>';" onmouseout="window.status = '';" name="email_task_contacts" id="email_task_contacts" <?php echo ($tt ? 'checked="checked"' : ''); ?> />
             </p>
         </div>
         <div class="column right">
             <p>
-                <label><?php echo $AppUI->_('Summary'); ?>:</label>
-                <input type="text" class="text" name="task_log_name" value="<?php echo htmlentities($log->task_log_name, ENT_COMPAT, 'UTF-8'); ?>" maxlength="255" size="30" />
+                <label for="task_log_summary"><?php echo $AppUI->_('Summary'); ?>:</label>
+                <input type="text" class="text" name="task_log_name" id="task_log_summary" value="<?php echo htmlentities($log->task_log_name, ENT_COMPAT, 'UTF-8'); ?>" maxlength="255" size="30" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Reference'); ?>:</label>
+                <label for="task_log_reference"><?php echo $AppUI->_('Reference'); ?>:</label>
                 <?php echo arraySelect($taskLogReference, 'task_log_reference', 'size="1" class="text"', $log->task_log_reference, true); ?>
             </p>
             <p>
-                <label><?php echo $AppUI->_('URL'); ?>:</label>
-                <input type="text" class="text" name="task_log_related_url" value="<?php echo ($log->task_log_related_url); ?>" size="50" maxlength="255" title="<?php echo $AppUI->_('Must in general be entered with protocol name, e.g. http://...'); ?>"/>
+                <label for="task_log_related_url"><?php echo $AppUI->_('URL'); ?>:</label>
+                <input type="text" class="text" name="task_log_related_url" id="task_log_related_url" value="<?php echo ($log->task_log_related_url); ?>" size="50" maxlength="255" title="<?php echo $AppUI->_('Must in general be entered with protocol name, e.g. http://...'); ?>"/>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Description'); ?>:</label>
-                <textarea name="task_log_description" class="textarea"><?php echo $log->task_log_description; ?></textarea>
+                <label for="task_log_description"><?php echo $AppUI->_('Description'); ?>:</label>
+                <textarea name="task_log_description" id="task_log_description" class="textarea"><?php echo $log->task_log_description; ?></textarea>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Project Contacts'); ?>:</label>
+                <label for="email_project_contacts"><?php echo $AppUI->_('Project Contacts'); ?>:</label>
                 <input type="checkbox" onmouseover="window.status = '<?php echo addslashes(implode(',', $proj_email_title)); ?>';" onmouseout="window.status = '';" name="email_project_contacts" id="email_project_contacts" <?php echo ($tp ? 'checked="checked"' : ''); ?> />
                 <input type="hidden" name="email_project_list" id="email_project_list" value="<?php echo implode(',', $cidpc); ?>" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Extra Recipients'); ?>:</label>
-                <input type="text" class="text" name="email_extras" maxlength="255" size="30" />
+                <label for="email_extras"><?php echo $AppUI->_('Extra Recipients'); ?>:</label>
+                <input type="text" class="text" name="email_extras" id="email_extras" maxlength="255" size="30" />
             </p>
             <p><input type="button" class="button btn btn-primary" value="<?php echo $AppUI->_('update task'); ?>" onclick="updateTask()" style="float: right;" /></p>
         </div>

@@ -9,11 +9,11 @@
         <div class="column left">
             <div class="d-flex flex-wrap gap-3 well">
                 <div>
-                    <div class="mb-1"><?php echo $AppUI->_('Human Resources'); ?>:</div>
+                    <label for="resources" class="d-block mb-1"><?php echo $AppUI->_('Human Resources'); ?>:</label>
                     <?php echo arraySelect($users, 'resources', 'style="width:220px" size="10" class="text" multiple="multiple" ', null); ?>
                 </div>
                 <div>
-                    <div class="mb-1"><?php echo $AppUI->_('Assigned to Task'); ?>:</div>
+                    <label for="assigned" class="d-block mb-1"><?php echo $AppUI->_('Assigned to Task'); ?>:</label>
                     <?php echo arraySelect($assigned, 'assigned', 'style="width:220px" size="10" class="text" multiple="multiple" ', null); ?>
                 </div>
             </div>

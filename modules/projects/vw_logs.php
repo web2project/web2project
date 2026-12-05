@@ -60,7 +60,7 @@ function delIt2(id) {
         <span class="text-nowrap"><input type="checkbox" name="hide_inactive" id="hide_inactive" <?php echo $hide_inactive ? 'checked="checked"' : '' ?> onchange="document.frmFilter.submit()" /><label for="hide_inactive"><?php echo $AppUI->_('Hide Inactive') ?></label></span>
         <span class="text-nowrap"><input type="checkbox" name="hide_complete" id="hide_complete" <?php echo $hide_complete ? 'checked="checked"' : '' ?> onchange="document.frmFilter.submit()" /><label for="hide_complete"><?php echo $AppUI->_('Hide 100% Complete') ?></label></span>
         <?php /* TODO: a User Filter (arraySelect on $users / user_id) used to sit here; it was disabled because the userId part did not work. */ ?>
-        <span class="text-nowrap"><?php echo $AppUI->_('Cost Code Filter') ?></span>
+        <label for="cost_code" class="text-nowrap"><?php echo $AppUI->_('Cost Code Filter') ?></label>
         <?php /* TODO: add in optgroups to display company groupings for cost codes */ ?>
         <?php echo arraySelect($task_log_costcodes, 'cost_code', 'size="1" class="text" onchange="document.frmFilter.submit()"', $cost_code) ?>
     </div>

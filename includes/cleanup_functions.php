@@ -1649,26 +1649,26 @@ function file_show_attr($AppUI, $form)
     }
 
     // Category
-    $str_out .= '<p>' . $form->addLabel('Category');
+    $str_out .= '<p>' . $form->addLabel('Category', 'file_category');
     $fileTypes = w2PgetSysVal('FileType');
     $str_out .= arraySelect($fileTypes, 'file_category', 'class="text"' . $select_disabled, $object->file_category, true) . '</p>';
 
     // ---------------------------------------------------------------------------------
 
-    $str_out .= '<p>' . $form->addLabel('Project');
-    $str_out .= projectSelectWithOptGroup($AppUI->user_id, 'file_project', 'size="1" class="text"' . $select_disabled, $file_project) . '</p>';
+    $str_out .= '<p>' . $form->addLabel('Project', 'file_project');
+    $str_out .= projectSelectWithOptGroup($AppUI->user_id, 'file_project', 'id="file_project" size="1" class="text"' . $select_disabled, $file_project) . '</p>';
 
     // Folder
     if (is_array($folders)) {
-        $str_out .= '<p>' . $form->addLabel('Folder');
+        $str_out .= '<p>' . $form->addLabel('Folder', 'file_folder');
         $str_out .= arraySelect($folders, 'file_folder', 'size="1" class="text"', (int) $file_folder) . '</p>';
     }
 
     // ---------------------------------------------------------------------------------
 
     // Task
-    $str_out .= '<p>' . $form->addLabel('Task');
-    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" value="' . $task_name . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
+    $str_out .= '<p>' . $form->addLabel('Task', 'task_name');
+    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" id="task_name" value="' . $task_name . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
 
     return ($str_out);
 }
