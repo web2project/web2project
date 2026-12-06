@@ -63,11 +63,11 @@ class w2p_System_Preferences {
         $q = $this->_getQuery();
 
         if (($msg = $this->delete())) {
-            return 'CPreference::store-delete failed ' . $msg;
+            return $msg;
         }
         $q = new w2p_Database_Query;
         if (!$q->insertObject('user_preferences', $this)) {
-            return 'CPreference::store failed ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
+            return $this->databaseFailure('store', 'saveFailed');
         } else {
             return null;
         }
@@ -84,10 +84,29 @@ class w2p_System_Preferences {
         $q->addWhere('pref_user = ' . (int)$this->pref_user);
         $q->addWhere('pref_name = ' . $q->quote((string) $this->pref_name));
         if (!$q->exec()) {
-            return (new w2p_Database_Connection($GLOBALS['db']))->error();
+            return $this->databaseFailure('delete', 'saveFailed');
         } else {
             return null;
         }
+    }
+
+    /**
+     * Logs the database's own text and returns the message for users,
+     *   which doesn't show it (#478).
+     *
+     * @param string $action
+     * @param string $messageKey
+     *
+     * @return string
+     */
+    protected function databaseFailure($action, $messageKey)
+    {
+        /** @var w2p_Core_CAppUI $AppUI */
+        global $AppUI;
+        $connection = new w2p_Database_Connection($GLOBALS['db']);
+        error_log('w2p_System_Preferences::' . $action . ' failed: [' . $connection->errno() . '] ' . $connection->error());
+
+        return $AppUI->_($messageKey);
     }
 
     /**

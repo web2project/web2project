@@ -1232,12 +1232,23 @@ class w2p_Database_Query {
 	 *
 	 * @return array<mixed> Array of associative arrays containing row field values (empty if the query fails)
 	 */
-	public function loadList($maxrows = -1, $index = -1) {
+	/**
+	 * Tells the user a query failed without showing the database's own
+	 * text (table and column names, SQL), which goes to the error log.
+	 */
+	protected function reportFailure() {
 		/** @var w2p_Core_CAppUI $AppUI */
 		global $AppUI;
 
+		error_log('w2p_Database_Query failed: [' . $this->_db->ErrorNo() . '] ' . $this->_db->ErrorMsg());
+		if (is_object($AppUI)) {
+			$AppUI->setMsg('loadFailed', UI_MSG_ERROR);
+		}
+	}
+
+	public function loadList($maxrows = -1, $index = -1) {
 		if (!$this->exec(ADODB_FETCH_ASSOC)) {
-			$AppUI->setMsg($this->_db->ErrorMsg(), UI_MSG_ERROR);
+			$this->reportFailure();
 			$this->clear();
 			return array();
 		}
@@ -1414,13 +1425,10 @@ class w2p_Database_Query {
 	 * @return mixed Value of the row column
 	 */
 	public function loadResult() {
-		/** @var w2p_Core_CAppUI $AppUI */
-		global $AppUI;
-
 		$result = false;
 
 		if (!$this->exec(ADODB_FETCH_NUM)) {
-			$AppUI->setMsg($this->_db->ErrorMsg(), UI_MSG_ERROR);
+			$this->reportFailure();
 		} elseif ($data = $this->fetchRow()) {
 			$result = $data[0];
 		}
