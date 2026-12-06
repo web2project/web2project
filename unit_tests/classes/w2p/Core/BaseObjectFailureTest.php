@@ -8,6 +8,9 @@
  */
 class w2p_Core_BaseObjectFailureTest extends CommonSetup
 {
+    /** @var w2p_Core_BaseObject the object refusedStore() built */
+    protected $lastObject;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -171,6 +174,71 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertFalse($company->delete());
         $this->assertSame('forbidden', $company->getFailure());
         $this->assertSame(array('custom' => 'Not today'), $company->getError());
+    }
+
+    /**
+     * Runs a save as the user with no rights and returns what it left. The
+     * object takes its permissions object when it is built, so it is built
+     * here, with the real one in place.
+     */
+    protected function refusedStore($class, array $values)
+    {
+        return $this->asUserWithNoRights(function () use ($class, $values) {
+            $object = new $class();
+            $object->bind($values);
+            $result = $object->store();
+            $this->lastObject = $object;
+
+            return array($result, $object->getFailure(), $object->getError());
+        });
+    }
+
+    public function testRefusedEditIsForbiddenAndChangesNothing()
+    {
+        $company = $this->storedCompany();
+        $id = $company->company_id;
+
+        list($result, $failure, $errors) = $this->refusedStore('CCompany',
+                array('company_id' => $id, 'company_name' => 'Renamed Co', 'company_owner' => 0, 'company_primary_url' => ''));
+        $edit = $this->lastObject;
+
+        $this->assertFalse($result);
+        $this->assertSame('forbidden', $failure);
+        $this->assertSame(array('noEditPermission'), array_keys($errors));
+        $this->assertSame("You don't have permission to change this item.", html_entity_decode($errors['noEditPermission'], ENT_QUOTES));
+        $this->assertEquals(0, (int) $edit->company_owner, 'hook_preStore() did not run');
+
+        $stored = new CCompany();
+        $stored->load($id);
+        $this->assertSame('Failure Test Co', $stored->company_name);
+    }
+
+    public function testRefusedCreateIsForbidden()
+    {
+        list($result, $failure, $errors) = $this->refusedStore('CCompany', array('company_name' => 'Not Allowed Co', 'company_primary_url' => ''));
+        $new = $this->lastObject;
+
+        $this->assertFalse($result);
+        $this->assertSame('forbidden', $failure);
+        $this->assertSame(array('noCreatePermission'), array_keys($errors));
+        $this->assertEmpty($new->company_id);
+    }
+
+    public function testInvalidSaveIsInvalidWithTheFieldErrors()
+    {
+        $company = new CCompany();
+        $company->bind(array('company_name' => '', 'company_primary_url' => ''));
+
+        $this->assertFalse($company->store());
+        $this->assertSame('invalid', $company->getFailure());
+        $this->assertArrayHasKey('company_name', $company->getError());
+    }
+
+    public function testASuccessfulSaveHasNoFailure()
+    {
+        $company = $this->storedCompany();
+        $this->assertNull($company->getFailure());
+        $this->assertSame(array(), $company->getError());
     }
 
     public function testDatabaseErrorIsHiddenAndNamesTheField()

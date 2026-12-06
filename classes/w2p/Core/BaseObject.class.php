@@ -473,48 +473,82 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $result = false;
         $this->clearErrors();
 
+        // The right is checked first, before any event or hook runs, so a
+        // refused save changes nothing (#478).
+        $k = $this->_tbl_key;
+        $update = (0 != (int) $this->$k);
+        if (!$this->checkStoreRight($update)) {
+            return false;
+        }
+
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preStoreEvent'));
 
         $this->w2PTrimAll();
 
         if (!$this->isValid()) {
-            return false;
+            return $this->fail(self::FAILURE_INVALID);
         }
 
-        $k = $this->_tbl_key;
         // NOTE: I don't particularly like this but it wires things properly.
-        $this->_event = ($this->$k) ? 'Update' : 'Create';
+        $this->_event = $update ? 'Update' : 'Create';
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'pre' . $this->_event . 'Event'));
 
-        $q = $this->_getQuery();
-
-        /**
-         * Note that we have to check and perform the edit *first* because the
-         *    create/add fills in the id that we're checking. Therefore, if we
-         *    did the create/add first, we'd have a valid id and then we'd
-         *    *always* immediately do an update on the object we just created.
-         */
-        if ($this->$k && $this->canEdit()) {
-            $store_type = 'update';
-            $result = $q->updateObject($this->_tbl, $this, $this->_tbl_key, $updateNulls);
+        // A pre-hook can turn an update into a create (a file's new version
+        // clears file_id) or a create into an update (Project Designer's
+        // options find the user's row). Check the right for what will
+        // actually be written.
+        if ((0 != (int) $this->$k) !== $update) {
+            $update = !$update;
+            if (!$this->checkStoreRight($update)) {
+                return false;
+            }
         }
-        if (0 == (int) $this->$k && $this->canCreate()) {
-            $store_type = 'add';
+
+        $q = $this->_getQuery();
+        if ($update) {
+            $result = $q->updateObject($this->_tbl, $this, $this->_tbl_key, $updateNulls);
+        } else {
             // A new record's key arrives as '' or 0 from forms; leave it out
             // so the database assigns it (insertObject() only skips null).
             $this->$k = null;
             $result = $q->insertObject($this->_tbl, $this, $this->_tbl_key);
         }
 
-        if ($result) {
-            // NOTE: I don't particularly like how the name is generated but it wires things properly.
-            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
-            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
-        } else {
-            $this->failDatabase('store');
+        if (!$result) {
+            return $this->failDatabase('store');
         }
 
+        // NOTE: I don't particularly like how the name is generated but it wires things properly.
+        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
+        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
+
         return $result;
+    }
+
+    /**
+     * Checks the right to save: edit for an update, add for a create. A
+     * refusal records forbidden; canEdit()/canCreate() may have said why
+     * themselves (a duplicate email is a conflict), and otherwise the
+     * generic permission message is added.
+     *
+     * @param bool $update
+     *
+     * @return bool
+     */
+    protected function checkStoreRight($update)
+    {
+        if ($update ? $this->canEdit() : $this->canCreate()) {
+            return true;
+        }
+        if (null === $this->_failure) {
+            if (empty($this->_error)) {
+                $this->fail(self::FAILURE_FORBIDDEN, $update ? 'noEditPermission' : 'noCreatePermission');
+            } else {
+                $this->_failure = self::FAILURE_FORBIDDEN;
+            }
+        }
+
+        return false;
     }
 
     /**
