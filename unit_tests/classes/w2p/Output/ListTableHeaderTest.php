@@ -20,4 +20,12 @@ class w2p_Output_ListTableHeaderTest extends CommonSetup
         $this->assertStringContainsString('<th><span class="visually-hidden">Edit</span></th><th><span class="visually-hidden">Pin</span></th><th>Name</th>', $header);
         $this->assertStringContainsString('<th><span class="visually-hidden">Actions</span></th></tr>', $header);
     }
+
+    public function testAColumnWithNoTitleGetsAHiddenName()
+    {
+        $table = new w2p_Output_ListTable($this->_AppUI);
+        $header = $table->buildHeader(array('task_percent_complete' => '', 'task_name' => 'Task Name'));
+
+        $this->assertStringContainsString('<th><span class="visually-hidden">Percent Complete</span></th><th>Task Name</th>', $header);
+    }
 }

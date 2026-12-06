@@ -45,7 +45,9 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         $cells = '';
         foreach ($this->_fieldNames as $index => $name) {
             $link = ($sortable) ? '<a href="?m=' . $this->module . '&orderby=' . $this->_fieldKeys[$index] . '" class="hdr">' : '';
-            $link .= $this->_AppUI->_($name);
+            // A column configured with no title (the to-do list's percent
+            // column) still gets a name, for screen readers only.
+            $link .= ('' === trim((string) $name)) ? $this->hiddenColumnName($this->_fieldKeys[$index]) : $this->_AppUI->_($name);
             $link .= ($sortable) ? '</a>' : '';
             $cells .= '<th>' . $link . '</th>';
         }
@@ -54,6 +56,24 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
 
         return '<thead><tr>' . $this->_buildIconHeaders($this->_before) .
                 $cells . $this->_buildIconHeaders($this->_after) . '</tr></thead>';
+    }
+
+    /**
+     * A visually hidden name for a column with no title, from its field:
+     * task_percent_complete becomes "Percent Complete".
+     *
+     * @param string $field
+     *
+     * @return string
+     */
+    protected function hiddenColumnName($field)
+    {
+        $pieces = explode('_', (string) $field);
+        if (count($pieces) > 1) {
+            array_shift($pieces);
+        }
+
+        return '<span class="visually-hidden">' . $this->_AppUI->_(ucwords(implode(' ', $pieces))) . '</span>';
     }
 
     /**

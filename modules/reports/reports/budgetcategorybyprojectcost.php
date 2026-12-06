@@ -74,7 +74,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
 
 <table width="100%" class="tbl" cellspacing="1" cellpadding="4" border="0">
     <tr>
-        <th colspan="2">&nbsp;</th>
+        <th colspan="2"><?php echo $AppUI->_('Project'); ?></th>
         <?php foreach ($billingCategory as $id => $category) { ?>
             <th colspan="2"><?php echo $AppUI->_($category); ?></th>
         <?php } ?>

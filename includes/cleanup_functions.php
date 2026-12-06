@@ -1487,12 +1487,11 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
     $file_versions = [];//$qv->loadHashList('file_id');
 
     $s  = '<thead><tr>';
-    $s .= '<th></th>';
+    $s .= '<th><span class="visually-hidden">' . $AppUI->_('Edit') . '</span></th>';
     // $s .= '<th>' . $AppUI->_('co') . '</th>';
     foreach ($fieldNames as $index => $name) {
         $s .= '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
     }
-    $s .= '<th></th>';
     $s .= '</tr></thead><tbody>';
 
     $fp = -1;
@@ -1538,8 +1537,6 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
             $s .= $htmlHelper->createCell($fieldList[$index], $row[$fieldList[$index]], $customLookups);
         }
 
-        $s .= '<td>';
-        $s .= '</td>';
         $s .= '</tr>';
     }
     if (0 == count($files)) {
