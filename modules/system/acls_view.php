@@ -73,7 +73,7 @@ foreach ($permissions as $row) {
                 '<td style="text-align:right;">' . ($row['item_id'] ? $row['item_id'] : '') . '</td>' .
                 '<td>' . ($item ? $item : 'ALL') . '</td>' .
                 $htmlHelper->createCell('action', $row['action']) .
-                '<td ' . (!$row['access'] ? 'style="text-align:right;background-color:red"' : 'style="text-align:right;background-color:green"') . '>' . $row['access'] . '</td>' . '<td ' . ($row['acl_id'] ? '' : 'style="background-color:gray"') . '>' . ($row['acl_id'] ? $row['acl_id'] : 'soft-denial') . '</td>' .
+                '<td class="text-end ' . (!$row['access'] ? 'text-bg-danger' : 'text-bg-success') . '">' . $row['access'] . '</td>' . '<td' . ($row['acl_id'] ? '' : ' class="text-bg-secondary"') . '>' . ($row['acl_id'] ? $row['acl_id'] : 'soft-denial') . '</td>' .
                 '</tr>';
 	}
 }

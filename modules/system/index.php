@@ -25,7 +25,7 @@ $titleBlock->show();
             $system = new CSystem();
             if ('admin@web2project.net' == w2PgetConfig('admin_email', 'admin@web2project.net')) {
                 ?><br />
-                <a href="?m=system&a=systemconfig#admin_email"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
+                <a href="?m=system&a=systemconfig#admin_email" class="text-decoration-underline"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
                 <span class="error"><?php echo $AppUI->_('Please set an email address for your Web2project Administrator.'); ?></span>
                 <?php
             }
