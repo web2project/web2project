@@ -2629,7 +2629,7 @@ class CTask extends w2p_Core_BaseObject
             }
         } else {
             // There are no allowed projects, so don't allow tasks.
-            if ($extra['where'] != '') {
+            if (isset($extra['where']) && $extra['where'] != '') {
                 $extra['where'] = $extra['where'] . ' AND 1 = 0 ';
             } else {
                 $extra['where'] = '1 = 0';
