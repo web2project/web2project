@@ -86,8 +86,14 @@ $billingCategory = w2PgetSysVal('BudgetCategory');
             $filterEnd = $end_date;
             $workingDaysInSpans = $filterStart->findDaysInRangeOverlap($tstart, $tend, $filterStart, $filterEnd);
             $workingDaysForTask = $tstart->workingDaysInSpan($tend);
-            $factor = $workingDaysInSpans/$workingDaysForTask;
-            $factor = ($factor > 1) ? 1 : $factor;
+            if ($workingDaysForTask > 0) {
+                // The share of the task's working days that fall in the period.
+                $factor = min(1, $workingDaysInSpans / $workingDaysForTask);
+            } else {
+                // A task with no working days (on a weekend or holiday) can't
+                // be split: its whole budget counts if it falls in the period.
+                $factor = ($tend->before($filterStart) || $tstart->after($filterEnd)) ? 0 : 1;
+            }
             ?><tr>
                 <td align="center"><?php echo sprintf('%.0f%%', $task->task_percent_complete); ?></td>
                 <td>
