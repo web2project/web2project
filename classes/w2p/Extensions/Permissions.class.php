@@ -1452,7 +1452,7 @@ class w2p_Extensions_Permissions extends gacl_api
      *
      * @return mixed
      */
-    public function w2Pacl_check($notUsed = null, $op, $notUsed2 = null, $userid, $notUsed3 = null, $module)
+    public function w2Pacl_check($notUsed, $op, $notUsed2, $userid, $notUsed3, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;
@@ -1579,7 +1579,7 @@ class w2p_Extensions_Permissions extends gacl_api
      *
      * @return mixed
      */
-    public function w2Pacl_query($notUsed = null, $op, $notUsed2 = null, $userid, $module, $item)
+    public function w2Pacl_query($notUsed, $op, $notUsed2, $userid, $module, $item)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         //Basically the view action is nuclear when it comes to cascading, therefore all the others are straight forward
@@ -1634,7 +1634,7 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
-    public function w2Psearch_acl($notUsed = null, $op, $notUsed2 = null, $userid, $module)
+    public function w2Psearch_acl($notUsed, $op, $notUsed2, $userid, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;

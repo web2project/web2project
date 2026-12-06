@@ -230,7 +230,7 @@ function canAccess($mod)
     return getPermission($mod, 'access');
 }
 
-function buildTaskTree($task_data, $depth = 0, $projTasks, $all_tasks, $parents, $task_parent, $task_id)
+function buildTaskTree($task_data, $depth, $projTasks, $all_tasks, $parents, $task_parent, $task_id)
 {
     $output = '';
 

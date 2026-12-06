@@ -16,12 +16,12 @@ class w2p_Mocks_Permissions extends w2p_Extensions_Permissions
         return array('access' => 1, 'acl_id' => 'checked');
     }
 
-    public function w2Pacl_check($application = 'application', $op, $user = 'user', $userid, $app = 'app', $module)
+    public function w2Pacl_check($application, $op, $user, $userid, $app, $module)
     {
         return true;
     }
 
-    public function w2Pacl_query($application = 'application', $op, $user = 'user', $userid, $module, $item)
+    public function w2Pacl_query($application, $op, $user, $userid, $module, $item)
     {
         return array('access' => 1, 'acl_id' => 'checked');
     }
