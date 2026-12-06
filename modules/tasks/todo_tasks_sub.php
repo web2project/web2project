@@ -55,7 +55,7 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
             <?php
                 if ($other_users) {
                     $users = $perms->getPermittedUsers('tasks');
-                    echo arraySelect($users, 'show_user_todo', 'class="text" aria-label="' . $AppUI->_('Show the to-do list of') . '" onchange="document.form_buttons.submit()"', $user_id);
+                    echo arraySelect($users, 'show_user_todo', 'class="text" aria-label="' . $AppUI->_('Show the to-do list of') . '" data-w2p-autosubmit', $user_id);
                 }
             ?>
         </div>
@@ -68,7 +68,7 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
         <span class="text-nowrap"><input type="checkbox" name="show_empty_date" id="show_empty_date" onclick="document.form_buttons.submit()" <?php echo $showEmptyDate ? 'checked="checked"' : ''; ?> /><label for="show_empty_date"><?php echo $AppUI->_('Empty Dates'); ?></label></span>
         <?php
             $types = array('' => '(Task Type Filter)') + w2PgetSysVal('TaskType');
-            echo arraySelect($types, 'task_type', 'class="text" aria-label="' . $AppUI->_('Task Type') . '" onchange="document.form_buttons.submit()"', $task_type, true);
+            echo arraySelect($types, 'task_type', 'class="text" aria-label="' . $AppUI->_('Task Type') . '" data-w2p-autosubmit', $task_type, true);
         ?>
     </div>
 </form>

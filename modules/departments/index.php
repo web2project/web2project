@@ -27,7 +27,7 @@ $titleBlock = new w2p_Theme_TitleBlock('Departments', 'icon.png', $m);
 $titleBlock->addSearchCell($search_string);
 
 $titleBlock->addCell('<form name="searchform2" action="?m=departments" method="post" accept-charset="utf-8"><label>' . $AppUI->_('Owner filter') . ': ' .
-        arraySelect($owner_list, 'owner_filter_id', 'onChange="document.searchform2.submit()" size="1" class="text"', $owner_filter_id) .
+        arraySelect($owner_list, 'owner_filter_id', 'data-w2p-autosubmit size="1" class="text"', $owner_filter_id) .
         '</label></form>');
 $titleBlock->show();
 

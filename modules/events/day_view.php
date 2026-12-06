@@ -59,7 +59,7 @@ $titleBlock->addCrumb('?m=events&a=year_view&date=' . $this_day->format(FMT_TIME
 $titleBlock->addCrumb('?m=events&date=' . $this_day->format(FMT_TIMESTAMP_DATE), 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $this_week, 'week view');
 $titleBlock->addCrumb('?m=events&a=day_view&date=' . $this_day->format(FMT_TIMESTAMP_DATE), 'day view');
-$titleBlock->addCell('<label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'onChange="document.pickCompany.submit()" class="text"', $company_id) . '</label>', '', '<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8">', '</form>');
+$titleBlock->addCell('<label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'data-w2p-autosubmit class="text"', $company_id) . '</label>', '', '<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8">', '</form>');
 $titleBlock->addButton('New event', '?m=events&a=addedit&date=' . $today);
 $titleBlock->show();
 ?>

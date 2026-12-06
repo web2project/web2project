@@ -42,8 +42,8 @@ $titleBlock->addCrumb('?m=events&a=year_view&date=' . $date, 'year view');
 $titleBlock->addCrumb('?m=events&date=' . $date, 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $date, 'week view');
 $titleBlock->addCrumb('?m=events&a=day_view&date=' . $date, 'day view');
-$titleBlock->addCell('<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8"><label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'onChange="document.pickCompany.submit()" class="text"', $company_id) . '</label></form>');
-$titleBlock->addCell('<label>' . $AppUI->_('Event Filter') . ': ' . arraySelect($event_filter_list, 'event_filter', 'onChange="document.pickFilter.submit()" class="text"', $event_filter, true) . '</label>', '', '<form action="'.$_SERVER['REQUEST_URI'].'" method="post" name="pickFilter" accept-charset="utf-8">', '</form>');
+$titleBlock->addCell('<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8"><label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'data-w2p-autosubmit class="text"', $company_id) . '</label></form>');
+$titleBlock->addCell('<label>' . $AppUI->_('Event Filter') . ': ' . arraySelect($event_filter_list, 'event_filter', 'data-w2p-autosubmit class="text"', $event_filter, true) . '</label>', '', '<form action="'.$_SERVER['REQUEST_URI'].'" method="post" name="pickFilter" accept-charset="utf-8">', '</form>');
 $titleBlock->addButton('New event', '?m=events&a=addedit&date=' . $today);
 $titleBlock->show();
 ?>

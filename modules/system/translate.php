@@ -89,8 +89,8 @@ $titleBlock = new w2p_Theme_TitleBlock('Translation Management', 'rdf2.png', $m)
 // reverse, so a form opened in one cell and closed in another came out
 // closed before it was opened, and swallowed the translation form below.
 $temp = $AppUI->setWarning(false);
-$titleBlock->addCell('<label>' . $AppUI->_('Module') . ': ' . arraySelect($modules, 'module', 'size="1" class="text" onchange="document.modlang.submit();"', $module) . '</label> ' .
-    '<label>' . $AppUI->_('Language') . ': ' . arraySelect($locales, 'lang', 'size="1" class="text" onchange="document.modlang.submit();"', $lang, true) . '</label>',
+$titleBlock->addCell('<label>' . $AppUI->_('Module') . ': ' . arraySelect($modules, 'module', 'size="1" class="text" data-w2p-autosubmit', $module) . '</label> ' .
+    '<label>' . $AppUI->_('Language') . ': ' . arraySelect($locales, 'lang', 'size="1" class="text" data-w2p-autosubmit', $lang, true) . '</label>',
     '', '<form action="?m=system&a=translate" method="post" name="modlang" accept-charset="utf-8">', '</form>');
 $AppUI->setWarning($temp);
 

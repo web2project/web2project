@@ -62,7 +62,7 @@ function delIt2(id) {
         <?php /* TODO: a User Filter (arraySelect on $users / user_id) used to sit here; it was disabled because the userId part did not work. */ ?>
         <label for="cost_code" class="text-nowrap"><?php echo $AppUI->_('Cost Code Filter') ?></label>
         <?php /* TODO: add in optgroups to display company groupings for cost codes */ ?>
-        <?php echo arraySelect($task_log_costcodes, 'cost_code', 'size="1" class="text" onchange="document.frmFilter.submit()"', $cost_code) ?>
+        <?php echo arraySelect($task_log_costcodes, 'cost_code', 'size="1" class="text" data-w2p-autosubmit', $cost_code) ?>
     </div>
 </form>
 <form name="frmDelete2" action="./index.php?m=tasks" method="post" accept-charset="utf-8">
