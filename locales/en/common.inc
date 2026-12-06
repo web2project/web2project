@@ -314,3 +314,5 @@
 'fieldInvalid'=>'%s has a value that isn\'t valid.',
 'fieldInUse'=>'%s is already in use.',
 'A user with this username already exists',
+
+'A contact with this email address already exists',

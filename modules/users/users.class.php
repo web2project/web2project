@@ -78,10 +78,7 @@ class CUser extends w2p_Core_BaseObject
     {
         $this->externally_created_user = $externally_created_user;
 
-        if (!$this->isValid()) {
-            return false;
-        }
-
+        // parent::store() checks the right first, then isValid().
         $result = parent::store();
         // users.user_username is unique (migration 077). Another request can
         // add the same username between isValid() and the insert; say so in
@@ -152,9 +149,8 @@ class CUser extends w2p_Core_BaseObject
     public function canCreate()
     {
         if ($this->user_exists($this->user_username)) {
-            $this->_error['canCreate'] = 'A user with this username already exists';
-            return false;
-         }
+            return $this->fail(self::FAILURE_CONFLICT, 'canCreate', $this->_AppUI->_('A user with this username already exists'));
+        }
 
         if (parent::canCreate() || ($this->externally_created_user && 'true' == w2PgetConfig('activate_external_user_creation', 'false'))) {
             return true;

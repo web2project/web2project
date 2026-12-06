@@ -194,6 +194,13 @@ class CForum_Message extends w2p_Core_BaseObject
     {
         $stored = false;
 
+        // Check the right before touching forum_visits, so a refused save
+        // changes nothing and says why (#478).
+        $this->clearErrors();
+        if (!$this->checkStoreRight(0 != (int) $this->{$this->_tbl_key})) {
+            return false;
+        }
+
         $q = $this->_getQuery();
 
         if ($this->{$this->_tbl_key} && $this->canEdit()) {

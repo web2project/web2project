@@ -547,31 +547,30 @@ class CTask extends w2p_Core_BaseObject
             $this->task_end_date = date('Y-m-d H:i:s');
         }
 
-        if ($this->{$this->_tbl_key} && $this->canEdit()) {
-
-            // Load and globalize the old, not yet updated task object
-            // e.g. we need some info later to calculate the shifting time for depending tasks
-            // see function update_dep_dates
-            global $oTsk;
-            $oTsk = new CTask();
-            $oTsk->overrideDatabase($this->_query);
-            $oTsk->load($this->task_id);
-
-            if (!parent::store()) {
-                $this->_error['store'] = "There was an error in storing this object.";
-                return false;
-            }
-            $stored = true;
-
-            // if task_status changed, then update subtasks (written directly,
-            // so the task itself does not need saving again)
-            if ($this->task_status != $oTsk->task_status) {
-                $this->updateSubTasksStatus($this->task_status);
-            }
+        // Creates, and edits the user may not make, go straight to
+        // parent::store(): it checks the right first and says why it refused,
+        // and its error and failure code are kept as they are (#478).
+        if (0 == (int) $this->{$this->_tbl_key} || !$this->canEdit()) {
+            return parent::store();
         }
 
-        if (0 == (int) $this->{$this->_tbl_key} && $this->canCreate()) {
-            $stored = parent::store();
+        // Load and globalize the old, not yet updated task object
+        // e.g. we need some info later to calculate the shifting time for depending tasks
+        // see function update_dep_dates
+        global $oTsk;
+        $oTsk = new CTask();
+        $oTsk->overrideDatabase($this->_query);
+        $oTsk->load($this->task_id);
+
+        if (!parent::store()) {
+            return false;
+        }
+        $stored = true;
+
+        // if task_status changed, then update subtasks (written directly,
+        // so the task itself does not need saving again)
+        if ($this->task_status != $oTsk->task_status) {
+            $this->updateSubTasksStatus($this->task_status);
         }
 
         return $stored;

@@ -254,4 +254,27 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertStringStartsWith('The item could not be saved.', $errors['saveFailed']);
         $this->assertStringNotContainsString('Data too long', implode(' ', $errors));
     }
+
+    public function testRefusedTaskSaveSaysWhy()
+    {
+        list($result, $failure, $errors) = $this->refusedStore('CTask', array('task_id' => 999999, 'task_name' => 'Not mine'));
+        $this->assertFalse($result);
+        $this->assertSame('forbidden', $failure);
+        $this->assertSame(array('noEditPermission'), array_keys($errors));
+
+        list($result, $failure, $errors) = $this->refusedStore('CTask', array('task_name' => 'Not allowed'));
+        $this->assertFalse($result);
+        $this->assertSame('forbidden', $failure);
+        $this->assertSame(array('noCreatePermission'), array_keys($errors));
+    }
+
+    public function testCanCreateSaysWhyItRefused()
+    {
+        $user = new CUser();
+        $user->bind(array('user_username' => 'admin', 'user_password' => 'x'));
+
+        $this->assertFalse($user->store());
+        $this->assertSame('conflict', $user->getFailure());
+        $this->assertSame(array('canCreate' => 'A user with this username already exists'), $user->getError());
+    }
 }

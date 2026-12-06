@@ -211,8 +211,7 @@ class CContact extends w2p_Core_BaseObject
     {
         $recordCount = $this->loadAll(null, 'contact_email = ' . $this->_query->quote((string) $this->contact_email));
         if (count($recordCount) && $this->contact_email != null) {
-            $this->_error['canCreate'] = 'A contact with this email address already exists';
-            return false;
+            return $this->fail(self::FAILURE_CONFLICT, 'canCreate', $this->_AppUI->_('A contact with this email address already exists'));
         }
         if ('true' == w2PgetConfig('activate_external_user_creation')) {
             return true;

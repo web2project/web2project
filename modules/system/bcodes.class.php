@@ -27,18 +27,19 @@ class CSystem_Bcode extends w2p_Core_BaseObject
      */
     public function delete($unused = null)
     {
-        $result = false;
+        $this->clearErrors();
+        if (!$this->canDelete()) {
+            return $this->fail(self::FAILURE_FORBIDDEN, 'noDeletePermission');
+        }
 
-        if ($this->canDelete()) {
-            $q = $this->_getQuery();
-            $q->addTable('billingcode');
-            $q->addUpdate('billingcode_status', '1');
-            $q->addWhere('billingcode_id = ' . (int) $this->billingcode_id);
+        $q = $this->_getQuery();
+        $q->addTable('billingcode');
+        $q->addUpdate('billingcode_status', '1');
+        $q->addWhere('billingcode_id = ' . (int) $this->billingcode_id);
 
-            $result = $q->exec();
-            if(!$result) {
-                $this->_errors['delete'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
-            }
+        $result = $q->exec();
+        if (!$result) {
+            return $this->failDatabase('delete');
         }
         return $result;
     }
@@ -60,13 +61,14 @@ class CSystem_Bcode extends w2p_Core_BaseObject
 
     public function store($unused = null)
     {
-        $stored = false;
-
-//TODO: Why isn't there a canCreate branch here?
-        if ($this->canEdit()) {
-            $stored = parent::store();
+        // Billing codes have always needed the system edit right, for new
+        // codes too; refuse with a message rather than an empty false.
+        $this->clearErrors();
+        if (!$this->checkStoreRight(true)) {
+            return false;
         }
-        return $stored;
+
+        return parent::store();
     }
 
     public function isValid()
