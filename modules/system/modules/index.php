@@ -150,7 +150,8 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
     <form action="./index.php?m=system&amp;u=modules" method="post" enctype="multipart/form-data" class="d-flex flex-wrap align-items-center gap-2">
         <input type="hidden" name="dosql" value="do_module_upload" />
         <input type="file" name="module_upload" size="50" maxlength="1000000" class="text" aria-label="<?php echo $AppUI->_('Module file'); ?>" />
-        <?php if (is_writable(W2P_BASE_DIR.'/files')) { ?>
+        <?php // w2p_System_Module::deploy() extracts the zip into modules/. ?>
+        <?php if (is_writable(W2P_BASE_DIR.'/modules')) { ?>
         <input type="submit" value="<?php echo $AppUI->_('Upload'); ?>" class="button btn btn-primary btn-sm" />
         <?php } else { ?>
             <span class="error">
