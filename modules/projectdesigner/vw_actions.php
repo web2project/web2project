@@ -116,7 +116,7 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
             <span class="fw-semibold me-1"><?php echo $AppUI->_('Assign'); ?></span>
-            <a href="javascript: void(0);" onclick="toggle_panel('assign')"><img src="<?php echo w2PfindImage('icons/expand.gif'); ?>" id="assign_expand" alt="" /><img src="<?php echo w2PfindImage('icons/collapse.gif'); ?>" id="assign_collapse" alt="" style="display:none" /></a>
+            <a href="javascript: void(0);" onclick="toggle_panel('assign')"><img src="<?php echo w2PfindImage('icons/expand.gif'); ?>" id="assign_expand" alt="<?php echo $AppUI->_('Expand'); ?>" /><img src="<?php echo w2PfindImage('icons/collapse.gif'); ?>" id="assign_collapse" alt="<?php echo $AppUI->_('Collapse'); ?>" style="display:none" /></a>
             <div id="assign" class="w-100" style="display:none">
                 <a href="javascript: void(0);" onclick="addUser(document.frm_bulk)">
                     <img src="<?php echo w2PfindImage('add.png', $m); ?>" title="<?php echo $AppUI->_('Add Assignment'); ?>" alt="<?php echo $AppUI->_('Add Assignment'); ?>" />

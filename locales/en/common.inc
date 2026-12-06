@@ -318,3 +318,5 @@
 'A contact with this email address already exists',
 'A contact with this email address already exists',
 'loadFailed'=>'Some information could not be loaded. Please try again or contact your administrator.',
+'View project',
+'View user',

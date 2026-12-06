@@ -222,7 +222,7 @@ if ($task_id) {
             <tr>
                 <td colspan="<?php echo count($fieldList) + 3; ?>">
                     <div style="border: outset #eeeeee 1px;background-color:#<?php echo $p['project_color_identifier']; ?>; width: <?php echo $width; ?>%">
-                        <a href="./index.php?m=projects&amp;a=view&amp;project_id=<?php echo $k; ?>">
+                        <a href="./index.php?m=projects&amp;a=view&amp;project_id=<?php echo $k; ?>" aria-label="<?php echo $AppUI->_('View project') . ' ' . htmlspecialchars((string) $p['project_name'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo w2PshowImage('pencil.gif'); ?>
                         </a>
                     <span style="color:<?php echo bestColor($p['project_color_identifier']); ?>;text-decoration:none;">
