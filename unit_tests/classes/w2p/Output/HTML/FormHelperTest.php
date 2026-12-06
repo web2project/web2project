@@ -119,6 +119,28 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $this->assertGreaterThan(0, strpos($output, 'id="mine"'));
     }
 
+    public function testSelectKeepsOptions()
+    {
+        $values = array(1 => 'Ann', 2 => 'Bob');
+
+        $output = $this->obj->addField('project_owner', 2, array('onchange' => 'changed()', 'class' => 'wide', 'disabled' => 'disabled'), $values);
+        $this->assertSame(0, strpos($output, '<select id="project_owner" name="project_owner"'));
+        $this->assertGreaterThan(0, strpos($output, 'onchange="changed()"'));
+        $this->assertGreaterThan(0, strpos($output, 'disabled="disabled"'));
+        $this->assertGreaterThan(0, strpos($output, 'size="1"'));
+        $this->assertSame(1, substr_count($output, 'class='), 'one class attribute on the select');
+        $this->assertGreaterThan(0, strpos($output, 'class="text owner wide"'));
+
+        // a caller's own id and size win
+        $output = $this->obj->addField('project_owner', 2, array('id' => 'mine', 'size' => '5'), $values);
+        $this->assertSame(0, strpos($output, '<select id="mine" name="project_owner"'));
+        $this->assertSame(1, substr_count($output, 'size='));
+        $this->assertGreaterThan(0, strpos($output, 'size="5"'));
+
+        // no options: the same select as before
+        $this->assertSame(0, strpos($this->obj->addField('project_owner', 2, array(), $values), '<select id="project_owner" name="project_owner" size="1" class="text owner">'));
+    }
+
     public function testAddCancelButton()
     {
         $this->assertEquals('<input type="button" value="back" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />', $this->obj->addCancelButton());

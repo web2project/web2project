@@ -97,10 +97,8 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         if ($this->isRequired($fieldName)) {
             $options['aria-required'] = 'true';
         }
-        $autocomplete = '';
         if (isset($this->autocomplete[$fieldName])) {
             $options['autocomplete'] = $this->escape($this->autocomplete[$fieldName]);
-            $autocomplete = 'autocomplete="' . $options['autocomplete'] . '" ';
         }
         $params = '';
         foreach ($options as $key => $value) {
@@ -161,7 +159,24 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'project':
             case 'status':
             case 'type':
-                $output  = arraySelect($values, $fieldName, $required . $autocomplete . 'size="1" class="text '.$suffix.'"', $fieldValue);
+                // Pass the caller's options on, as the other fields do: class
+                // is added to ours, and id replaces the one arraySelect()
+                // gives (the field's name).
+                $selectOptions = $options;
+                $class = trim('text ' . $suffix . ' ' . ($selectOptions['class'] ?? ''));
+                $selectId = $selectOptions['id'] ?? null;
+                unset($selectOptions['class'], $selectOptions['id']);
+                if (!isset($selectOptions['size'])) {
+                    $selectOptions['size'] = '1';
+                }
+                $attribs = '';
+                foreach ($selectOptions as $key => $value) {
+                    $attribs .= $key . '="' . $value . '" ';
+                }
+                $output  = arraySelect($values, $fieldName, $attribs . 'class="' . $class . '"', $fieldValue);
+                if (null !== $selectId) {
+                    $output = preg_replace('/^<select id="[^"]*"/', '<select id="' . $this->escape($selectId) . '"', $output, 1);
+                }
                 break;
             case 'url':
                 $output  = 'http://<input type="text" class="text '. $suffix . '" ' . $id;
