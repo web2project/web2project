@@ -511,10 +511,70 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
         } else {
-            $this->_error['store'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+            $this->failDatabase('store');
         }
 
         return $result;
+    }
+
+    /**
+     * Records a failed query. The database's own text (table and column
+     * names, SQL) goes to the error log only. The user gets "could not be
+     * saved" or "could not be deleted", plus a message for each field the
+     * database named, keyed by the field as isValid() does. A duplicate
+     * entry is a conflict, not a database failure.
+     *
+     * @param string $action store or delete
+     *
+     * @return false
+     */
+    protected function failDatabase($action)
+    {
+        $connection = new w2p_Database_Connection($GLOBALS['db']);
+        $errno = (int) $connection->errno();
+        $text = (string) $connection->error();
+        error_log(get_class($this) . '::' . $action . ' failed: [' . $errno . '] ' . $text);
+
+        foreach ($this->databaseFieldErrors($errno, $text) as $field => $message) {
+            $this->_error[$field] = $message;
+        }
+
+        return $this->fail((1062 == $errno) ? self::FAILURE_CONFLICT : self::FAILURE_DATABASE,
+                ('delete' == $action) ? 'deleteFailed' : 'saveFailed');
+    }
+
+    /**
+     * The fields a MySQL error names, as field => readable message. Only
+     *   this object's own properties are named.
+     *
+     * @param int    $errno
+     * @param string $text
+     *
+     * @return array
+     */
+    protected function databaseFieldErrors($errno, $text)
+    {
+        $messages = array(
+            1406 => 'fieldTooLong',     // Data too long for column 'x'
+            1048 => 'fieldRequired',    // Column 'x' cannot be null
+            1364 => 'fieldRequired',    // Field 'x' doesn't have a default value
+            1366 => 'fieldInvalid',     // Incorrect integer value: ... for column 'x'
+            1292 => 'fieldInvalid',     // Incorrect datetime value: ... for column 'x'
+            1265 => 'fieldInvalid',     // Data truncated for column 'x'
+            1264 => 'fieldInvalid',     // Out of range value for column 'x'
+            1062 => 'fieldInUse',       // Duplicate entry 'v' for key 'x' (or 'table.x')
+        );
+        if (!isset($messages[$errno])
+                || !preg_match("/(?:column|Field|key) '(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)'/", $text, $match)) {
+            return array();
+        }
+        $field = $match[1];
+        if ('_' == substr($field, 0, 1) || !property_exists($this, $field)) {
+            return array();
+        }
+        $label = $this->_AppUI->_(ucwords(str_replace('_', ' ', $field)));
+
+        return array($field => str_replace('%s', $label, $this->_AppUI->_($messages[$errno])));
     }
 
     /**
@@ -799,7 +859,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if ($result) {
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postDeleteEvent'));
         } else {
-            $this->fail(self::FAILURE_DATABASE, 'delete', (new w2p_Database_Connection($GLOBALS['db']))->error());
+            $this->failDatabase('delete');
         }
 
         return $result;

@@ -84,12 +84,11 @@ class CUser extends w2p_Core_BaseObject
 
         $result = parent::store();
         // users.user_username is unique (migration 077). Another request can
-        // add the same username between isValid() and the insert; report
-        // that as an existing user rather than a database error.
-        if (!$result && isset($this->_error['store'])
-                && false !== stripos((string) $this->_error['store'], 'Duplicate entry')) {
-            unset($this->_error['store']);
-            $this->_error['user_exists'] = get_class($this) . '::store-check failed - this user already exists';
+        // add the same username between isValid() and the insert; say so in
+        // the same words as canCreate() does.
+        if (!$result && self::FAILURE_CONFLICT == $this->getFailure() && isset($this->_error['user_username'])) {
+            unset($this->_error['user_username']);
+            $this->_error['user_exists'] = $this->_AppUI->_('A user with this username already exists');
         }
 
         return $result;

@@ -172,4 +172,18 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertSame('forbidden', $company->getFailure());
         $this->assertSame(array('custom' => 'Not today'), $company->getError());
     }
+
+    public function testDatabaseErrorIsHiddenAndNamesTheField()
+    {
+        $company = new CCompany();
+        $company->bind(array('company_name' => str_repeat('x', 300), 'company_owner' => 1, 'company_primary_url' => ''));
+
+        $this->assertFalse($company->store());
+        $this->assertSame('database', $company->getFailure());
+        $errors = $company->getError();
+        $this->assertSame(array('company_name', 'saveFailed'), array_keys($errors));
+        $this->assertSame('Company Name is too long.', $errors['company_name']);
+        $this->assertStringStartsWith('The item could not be saved.', $errors['saveFailed']);
+        $this->assertStringNotContainsString('Data too long', implode(' ', $errors));
+    }
 }

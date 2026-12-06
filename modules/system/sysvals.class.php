@@ -52,6 +52,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 
 	public function store($unused = null)
     {
+        $this->clearErrors();
         $this->w2PTrimAll();
 
 		$values = parseFormatSysval($this->sysval_value, $this->sysval_key_id);
@@ -62,8 +63,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addWhere('sysval_key_id = ' . (int)$this->sysval_key_id);
 			$q->addWhere('sysval_title = ' . $q->quote((string) $this->sysval_title));
 			if (!$q->exec()) {
-                $this->_error['store'] = get_class($this) . '::store failed: ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
-                return false;
+                return $this->failDatabase('store');
 			}
 		}
         $q->clear();
@@ -74,8 +74,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addInsert('sysval_value_id', $key);
 			$q->addInsert('sysval_value', $value);
 			if (!$q->exec()) {
-				$this->_error['store'] = get_class($this) . '::store failed: ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
-                return false;
+                return $this->failDatabase('store');
 			}
 			$q->clear();
 		}
