@@ -9,16 +9,7 @@ $del = (int) w2PgetParam($_POST, 'del', 0);
 $pref_user = (int) w2PgetParam($_POST, 'pref_user', 0);
 
 $perms = &$AppUI->acl();
-// The same rule as addeditpref.php: your own preferences, the defaults
-// with System edit, another user's with edit on that user.
-if ($pref_user == $AppUI->user_id && $pref_user) {
-	$canEditPrefs = true;
-} elseif (!$pref_user) {
-	$canEditPrefs = canEdit('system');
-} else {
-	$canEditPrefs = canEdit('users', $pref_user);
-}
-if (!$canEditPrefs) {
+if (!w2p_System_Preferences::canEditFor($pref_user)) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 $emails = (isset($_POST['tl_assign'])) ? 1 : 0;

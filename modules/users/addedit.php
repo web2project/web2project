@@ -67,7 +67,7 @@ $titleBlock->addViewLink('user', $object_id);
 $titleBlock->addViewLink('contact', $object->contact_id);
 
 if ($object_id) {
-    if ($canEdit || $object_id == $AppUI->user_id) {
+    if (w2p_System_Preferences::canEditFor($object_id)) {
         $titleBlock->addCrumb('?m=system&a=addeditpref&user_id=' . $object_id, 'edit preferences');
     }
 }

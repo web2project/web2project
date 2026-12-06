@@ -57,7 +57,9 @@ if ($canEdit || $user_id == $AppUI->user_id) {
     $titleBlock->addCell('<div class="crumb"><ul><li><a href="javascript: void(0);" onclick="popChgPwd();return false"><span>' . $AppUI->_('change password') . '</span></a></li></ul></div>');
     $titleBlock->addCrumb('?m=users&a=addedit&user_id='.$user_id, 'edit this user');
     $titleBlock->addCrumb('?m=contacts&a=addedit&contact_id='.$user->contact_id, 'edit this contact');
-    $titleBlock->addCrumb('?m=system&a=addeditpref&user_id='.$user_id, 'edit preferences');
+    if (w2p_System_Preferences::canEditFor($user_id)) {
+        $titleBlock->addCrumb('?m=system&a=addeditpref&user_id='.$user_id, 'edit preferences');
+    }
 }
 if ($canDelete) {
     $titleBlock->addCrumbDelete('delete User', $canDelete);

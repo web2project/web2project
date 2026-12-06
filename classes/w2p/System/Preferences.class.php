@@ -26,6 +26,31 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Whether the signed-in user may edit the preferences of $user_id (0 for
+     * the defaults). Your own: always. Anyone else's are on a System page,
+     * so they also need access to the System module; then the defaults need
+     * System edit, and another user's need edit on that user. The form, the
+     * save and the "edit preferences" links all use this.
+     *
+     * @param int $user_id
+     *
+     * @return bool
+     */
+    public static function canEditFor($user_id)
+    {
+        global $AppUI;
+        $user_id = (int) $user_id;
+        if ($user_id && $user_id === (int) $AppUI->user_id) {
+            return true;
+        }
+        if (!($AppUI->isActiveModule('system') && canAccess('system'))) {
+            return false;
+        }
+
+        return $user_id ? (bool) canEdit('users', $user_id) : (bool) canEdit('system');
+    }
+
+    /**
      * @todo refactor
      */
     public function bind($hash)
