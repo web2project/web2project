@@ -125,6 +125,14 @@ class CSystem_RoleTest extends CommonSetup
         $this->assertTrue($result);
     }
 
+    public function testRename_arrayRenamesTheKeys()
+    {
+        $roles = array('one' => 'first', 'three' => 'third');
+
+        $this->assertTrue($this->obj->rename_array($roles, array('one'), array('two')));
+        $this->assertSame(array('three' => 'third', 'two' => 'first'), $roles);
+    }
+
     public function testCopyPermissions()
     {
         // Remove the following lines when you implement this test.

@@ -113,7 +113,7 @@ class CSystem_Role extends w2p_Core_BaseObject {
         }
         foreach ($roles as $key => $val) {
             // 4.2 and before return NULL on fail, later returns false.
-            if (($k = array_search($k, $from)) !== false && $k !== null) {
+            if (($k = array_search($key, $from)) !== false && $k !== null) {
                 unset($roles[$key]);
                 $roles[$to[$k]] = $val;
             }
