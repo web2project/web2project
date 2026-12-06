@@ -145,8 +145,8 @@ class w2p_Actions_BulkTasks extends CTask
         }
 
         $_task = new CTask();
-        $task_list = $_task->loadAll('task_parent, task_id', "task_project = " . $to_project_id);
-        foreach($task_list as $key => $data) {
+        $task_list = $_task->loadAll(null, "task_project = " . (int) $to_project_id);
+        foreach($this->parentsFirst($task_list) as $key) {
             $_task->load($key);
             $_task->_updatePathEnumeration();
 
@@ -171,5 +171,45 @@ class w2p_Actions_BulkTasks extends CTask
         );
 
         return $errors;
+    }
+
+    /**
+     * The task ids with each parent before its subtasks: a task's path is
+     * built from its parent's. The copies get new ids in start-date order,
+     * so a subtask can have a lower id than its parent. (loadAll() can only
+     * order by one column, so 'task_parent, task_id' was ignored and the
+     * tasks came back in id order.)
+     *
+     * @param array $task_list task_id => row with task_parent
+     *
+     * @return int[]
+     */
+    protected function parentsFirst(array $task_list)
+    {
+        $order = array();
+        $children = array();
+        foreach ($task_list as $id => $data) {
+            $parent = (int) $data['task_parent'];
+            if (!$parent || $parent == $id || !isset($task_list[$parent])) {
+                $order[] = (int) $id;
+            } else {
+                $children[$parent][] = (int) $id;
+            }
+        }
+        for ($i = 0; $i < count($order); $i++) {
+            if (isset($children[$order[$i]])) {
+                foreach ($children[$order[$i]] as $child) {
+                    $order[] = $child;
+                }
+            }
+        }
+        // Anything left is in a loop of parents; keep it rather than lose it.
+        foreach (array_keys($task_list) as $id) {
+            if (!in_array((int) $id, $order, true)) {
+                $order[] = (int) $id;
+            }
+        }
+
+        return $order;
     }
 }
