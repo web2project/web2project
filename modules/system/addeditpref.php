@@ -11,10 +11,18 @@ if (!defined('W2P_BASE_DIR')) {
 
 $user_id = (int) w2PgetParam($_GET, 'user_id', '0');
 $perms = &$AppUI->acl();
-// check permissions for this record
+// System edit shows the System Admin crumbs.
 $canEdit = canEdit('system');
-// Check permissions
-if (!$canEdit && $user_id != $AppUI->user_id) {
+// The same rule as do_preference_aed.php: your own preferences, the
+// defaults with System edit, another user's with edit on that user.
+if ($user_id == $AppUI->user_id && $user_id) {
+	$canEditPrefs = true;
+} elseif (!$user_id) {
+	$canEditPrefs = $canEdit;
+} else {
+	$canEditPrefs = canEdit('users', $user_id);
+}
+if (!$canEditPrefs) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
