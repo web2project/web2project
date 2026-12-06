@@ -21,6 +21,9 @@ class CContactsTest extends CommonSetup
     protected function setUp(): void
     {
         parent::setUp();
+        // The records come from the mock database, which the real
+        // permission checks don't see.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
         $this->obj = new CContact();
         $this->obj->overrideDatabase($this->mockDB);

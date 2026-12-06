@@ -22,6 +22,8 @@ class CDepartmentsTest extends CommonSetup
     {
         parent::setUp();
 
+      // Set before the object is made: it keeps the permissions it starts with.
+      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
       $this->obj = new CDepartment();
       $this->obj->overrideDatabase($this->mockDB);
 

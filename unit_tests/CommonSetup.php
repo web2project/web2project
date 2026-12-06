@@ -83,10 +83,20 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     protected $post_data = array();
     protected $mockDB = null;
     protected $_AppUI = null;
+    private $_savedAcl = null;
+    private $_savedConfig = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Several tests swap in the allow-all w2p_Mocks_Permissions; put the
+        // real one back afterwards so the next test class doesn't inherit
+        // it (and pass or fail depending on the order the tests run in).
+        $this->_savedAcl = isset($GLOBALS['acl']) ? $GLOBALS['acl'] : null;
+        // The same for settings a test changes (locale_warn adds a ^ to
+        // every untranslated string in the tests after it).
+        $this->_savedConfig = $GLOBALS['w2Pconfig'];
 
         global $AppUI;
         $this->_AppUI  = $AppUI;
@@ -98,6 +108,8 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     protected function tearDown(): void
     {
         unset($this->obj, $this->post_data);
+        $GLOBALS['acl'] = $this->_savedAcl;
+        $GLOBALS['w2Pconfig'] = $this->_savedConfig;
 
         parent::tearDown();
     }
