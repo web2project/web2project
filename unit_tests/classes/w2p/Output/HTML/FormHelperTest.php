@@ -141,6 +141,18 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $this->assertSame(0, strpos($this->obj->addField('project_owner', 2, array(), $values), '<select id="project_owner" name="project_owner" size="1" class="text owner">'));
     }
 
+    public function testTextFieldsKeepOneClass()
+    {
+        foreach (array('project_name' => 'x', 'contact_birthday' => '2002-02-02', 'event_private' => '1', 'project_url' => 'example.org') as $field => $value) {
+            $output = $this->obj->addField($field, $value, array('class' => 'wide', 'maxlength' => '20'));
+            $this->assertSame(1, substr_count($output, 'class='), $field . ': one class attribute');
+            $this->assertMatchesRegularExpression('/class="text [a-z]+ wide"/', $output, $field);
+            $this->assertStringContainsString('maxlength="20"', $output, $field);
+        }
+        // no class option: as before
+        $this->assertStringContainsString('class="text name" id="project_name"', $this->obj->addField('project_name', 'x'));
+    }
+
     public function testAddCancelButton()
     {
         $this->assertEquals('<input type="button" value="back" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />', $this->obj->addCancelButton());

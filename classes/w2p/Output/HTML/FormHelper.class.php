@@ -100,8 +100,14 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         if (isset($this->autocomplete[$fieldName])) {
             $options['autocomplete'] = $this->escape($this->autocomplete[$fieldName]);
         }
+        // A caller's class is added to the field's own, so the field has
+        // one class attribute.
+        $extraClass = isset($options['class']) ? ' ' . $options['class'] : '';
         $params = '';
         foreach ($options as $key => $value) {
+            if ('class' === $key) {
+                continue;
+            }
             $params .= $key . '="' . $value .'" ';
         }
         $required = $this->isRequired($fieldName) ? 'aria-required="true" ' : '';
@@ -128,7 +134,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'birthday':        // @todo This is a special case because contact->contact_birthday should be renamed contact->contact_birth_date
                 $myDate = intval($fieldValue) ? new w2p_Utilities_Date($fieldValue) : null;
                 $date = $myDate ? $myDate->format('%Y-%m-%d') : '';
-                $output  = '<input type="text" class="text '. $suffix . '" ' . $id;
+                $output  = '<input type="text" class="text '. $suffix . $extraClass . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($date) . '" ' .$params .' />';
                 break;
             case 'date':
@@ -146,7 +152,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 $output .= '</a></span>';
                 break;
             case 'private':
-                $output  = '<input type="checkbox" value="1" class="text '. $suffix . '" ' . $id;
+                $output  = '<input type="checkbox" value="1" class="text '. $suffix . $extraClass . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" ' .$params .' />';
                 break;
             case 'parent':          // @note This drops through on purpose
@@ -179,7 +185,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
                 }
                 break;
             case 'url':
-                $output  = 'http://<input type="text" class="text '. $suffix . '" ' . $id;
+                $output  = 'http://<input type="text" class="text '. $suffix . $extraClass . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($fieldValue) . '" ' .$params .' />';
                 $output .= '<a href="javascript: void(0);" onclick="testURL()">[' . $this->AppUI->_('test') . ']</a>';
                 break;
@@ -188,7 +194,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
              *   all names, email, phone1, phone2, url, address1, address2, city, state, zip, fax, title, job
              */
             default:
-                $output  = '<input type="text" class="text '. $suffix . '" ' . $id;
+                $output  = '<input type="text" class="text '. $suffix . $extraClass . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($fieldValue) . '" ' .$params .' />';
         }
 
