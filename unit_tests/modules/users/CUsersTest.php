@@ -27,10 +27,10 @@ class CUsersTest extends CommonSetup
       global $AppUI;
       $AppUI->user_id = 1;
 
+      // Set before the object is made: it keeps the permissions it starts with.
+      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
       $this->obj    = new CUser();
       $this->obj->overrideDatabase($this->mockDB);
-
-      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
       $this->post_data = array(
           'dosql'              => 'do_user_aed',
