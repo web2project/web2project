@@ -16,7 +16,7 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
         if ($other_users) {
             $selectedUser = w2PgetParam($_POST, 'show_user_todo', $AppUI->user_id);
             $users = $perms->getPermittedUsers('tasks');
-            echo arraySelect($users, 'show_user_todo', 'class="text" onchange="document.form_buttons.submit()"', $selectedUser);
+            echo arraySelect($users, 'show_user_todo', 'class="text" aria-label="' . $AppUI->_('Show the to-do list of') . '" onchange="document.form_buttons.submit()"', $selectedUser);
         }
         ?>
     </div>

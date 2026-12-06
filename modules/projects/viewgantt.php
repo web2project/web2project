@@ -142,7 +142,7 @@ function showFullProject() {
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" /></a>
             </span>
 
-            <?php echo arraySelect($projFilter, 'proFilter', 'size="1" class="text"', $proFilter, true); ?>
+            <?php echo arraySelect($projFilter, 'proFilter', 'size="1" class="text" aria-label="' . $AppUI->_('Projects') . '"', $proFilter, true); ?>
 
             <span class="text-nowrap">
                 <input type="checkbox" name="showLabels" id="showLabels" value="1" <?php echo (($showLabels == 1) ? 'checked="checked"' : ""); ?> /><label for="showLabels"><?php echo $AppUI->_('Show captions'); ?></label>

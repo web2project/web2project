@@ -86,10 +86,10 @@ echo ('' != $AppUI->msg) ? $AppUI->getMsg() : '';
 
 $titleBlock = new w2p_Theme_TitleBlock('Translation Management', 'rdf2.png', $m);
 $titleBlock->addCell(' ', '', '<form action="?m=system&a=translate" method="post" name="modlang" accept-charset="utf-8">', '');
-$titleBlock->addCell(arraySelect($modules, 'module', 'size="1" class="text" onchange="document.modlang.submit();"', $module));
+$titleBlock->addCell(arraySelect($modules, 'module', 'size="1" class="text" aria-label="' . $AppUI->_('Module') . '" onchange="document.modlang.submit();"', $module));
 $titleBlock->addCell($AppUI->_('Module'));
 $temp = $AppUI->setWarning(false);
-$titleBlock->addCell(arraySelect($locales, 'lang', 'size="1" class="text" onchange="document.modlang.submit();"', $lang, true), '', '', '</form>');
+$titleBlock->addCell(arraySelect($locales, 'lang', 'size="1" class="text" aria-label="' . $AppUI->_('Language') . '" onchange="document.modlang.submit();"', $lang, true), '', '', '</form>');
 $titleBlock->addCell($AppUI->_('Language'));
 $AppUI->setWarning($temp);
 
@@ -111,8 +111,8 @@ $titleBlock->show();
         $index = 0;
         if ($lang == 'en') {
             $s .= '<tr>';
-            $s .= '<td><input type="text" name="trans[' . $index . '][abbrev]" value="" size="20" class="text" /></td>';
-            $s .= '<td><input type="text" name="trans[' . $index . '][english]" value="" size="40" class="text" /></td>';
+            $s .= '<td><input type="text" name="trans[' . $index . '][abbrev]" value="" size="20" class="text" aria-label="' . $AppUI->_('New string') . '" /></td>';
+            $s .= '<td><input type="text" name="trans[' . $index . '][english]" value="" size="40" class="text" aria-label="' . $AppUI->_('English') . '" /></td>';
             $s .= '<td colspan="2">' . $AppUI->_('New Entry') . '</td>';
             $s .= '</tr>';
         }

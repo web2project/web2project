@@ -49,18 +49,18 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
             </a>
         </span>
         <span class="text-nowrap">
-           <input type="radio" name="coarseness" value="1" <?php if ($coarseness == 1) echo "checked" ?> />
-           <?php echo $AppUI->_('Days'); ?>
-           <input type="radio" name="coarseness" value="7" <?php if ($coarseness == 7) echo "checked" ?> />
-           <?php echo $AppUI->_('Weeks'); ?>
+           <label><input type="radio" name="coarseness" value="1" <?php if ($coarseness == 1) echo "checked" ?> />
+           <?php echo $AppUI->_('Days'); ?></label>
+           <label><input type="radio" name="coarseness" value="7" <?php if ($coarseness == 7) echo "checked" ?> />
+           <?php echo $AppUI->_('Weeks'); ?></label>
         </span>
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <?php
             echo $AppUI->_('Tasks created by');
             echo ' ';
             echo getUsersCombo($user_id);
             ?>
-        </span>
+        </label>
         <div class="w-100"></div>
         <span class="text-nowrap">
             <input type="checkbox" name="log_all_projects" id="log_all_projects" <?php if ($log_all_projects) echo 'checked="checked"' ?> />
@@ -70,10 +70,10 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
            <input type="checkbox" name="use_assigned_percentage" id="use_assigned_percentage" <?php if ($use_assigned_percentage) echo 'checked="checked"' ?> />
            <label for="use_assigned_percentage"><?php echo $AppUI->_('Use assigned percentage'); ?></label>
         </span>
-        <span class="text-nowrap">
+        <label class="text-nowrap">
            <input type="checkbox" name="hideNonWd" id="hideNonWd" <?php if ($hideNonWd) echo 'checked="checked"' ?> />
            <?php echo $AppUI->_('Hide non-working days'); ?>
-        </span>
+        </label>
         <span class="text-nowrap">
             <input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
         </span>

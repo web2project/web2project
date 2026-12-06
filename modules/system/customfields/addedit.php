@@ -122,28 +122,28 @@ function deleteItem(id) {
         <div class="column left w2p-wide">
             <h2 class="h6 border-bottom pb-1"><?php echo $ttl; ?></h2>
             <p>
-                <label><?php echo $AppUI->_('Field Name/Identifier') ?>:&nbsp;<?php echo $AppUI->_('(No Spaces)') ?></label>
-                <input type="text" class="text" name="field_name" maxlength="100" value="<?php echo w2PformSafe($field_name); ?>" onblur="javascript:filterFieldName(this)" />
+                <label for="field_name"><?php echo $AppUI->_('Field Name/Identifier') ?>:&nbsp;<?php echo $AppUI->_('(No Spaces)') ?></label>
+                <input type="text" class="text" name="field_name" id="field_name" maxlength="100" value="<?php echo w2PformSafe($field_name); ?>" onblur="javascript:filterFieldName(this)" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Field Description') ?>:</label>
-                <input type="text" class="text" name="field_description" size="40" maxlength="250" value="<?php echo w2PformSafe($field_description); ?>" />
+                <label for="field_description"><?php echo $AppUI->_('Field Description') ?>:</label>
+                <input type="text" class="text" name="field_description" id="field_description" size="40" maxlength="250" value="<?php echo w2PformSafe($field_description); ?>" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('Field Display Type') ?>:</label>
+                <label for="field_htmltype"><?php echo $AppUI->_('Field Display Type') ?>:</label>
                 <?php echo arraySelect($html_types, 'field_htmltype', 'id="htmltype" class="text" onChange="javascript:showAttribs()"', $field_htmltype); ?>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Field Published') ?>:</label>
+                <label for="field_published"><?php echo $AppUI->_('Field Published') ?>:</label>
                 <?php $publishedOptions = w2PgetSysVal('GlobalYesNo'); echo arraySelect($publishedOptions, 'field_published', 'id="fieldpublished" class="text"', $field_published); ?>
             </p>
             <p>
-                <label><?php echo $AppUI->_('Field Display Order') ?>:</label>
-                <input type="text" class="text" name="field_order" size="4" maxlength="3" value="<?php echo (int) $field_order ?>" />
+                <label for="field_order"><?php echo $AppUI->_('Field Display Order') ?>:</label>
+                <input type="text" class="text" name="field_order" id="field_order" size="4" maxlength="3" value="<?php echo (int) $field_order ?>" />
             </p>
             <p>
-                <label><?php echo $AppUI->_('HTML Tag Options') ?>:</label>
-                <input type="text" class="text" name="field_extratags" size="80" value="<?php echo w2PformSafe($field_extratags); ?>" />
+                <label for="field_extratags"><?php echo $AppUI->_('HTML Tag Options') ?>:</label>
+                <input type="text" class="text" name="field_extratags" id="field_extratags" size="80" value="<?php echo w2PformSafe($field_extratags); ?>" />
             </p>
             <div id="datarow" class="d-flex flex-wrap gap-2">
                 <label><?php echo $AppUI->_('List of Options'); ?></label>

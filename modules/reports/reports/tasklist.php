@@ -82,7 +82,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
             <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Week'); ?>" />
             <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Month'); ?>" />
         </span>
-        <span class="text-nowrap"><input class="text" type="text" size="2" name="pvalue" value="1" /> - <?php echo $AppUI->_('value for the previous buttons'); ?></span>
+        <label class="text-nowrap"><input class="text" type="text" size="2" name="pvalue" value="1" /> - <?php echo $AppUI->_('value for the previous buttons'); ?></label>
         <div class="w-100"></div>
         <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">

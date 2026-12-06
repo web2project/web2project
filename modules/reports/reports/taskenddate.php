@@ -50,7 +50,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
         <span class="text-nowrap">
            <?php
             $users = w2PgetUsers();
-            echo arraySelect($users, 'user_id', 'class="text"', $user_id);
+            echo arraySelect($users, 'user_id', 'class="text" aria-label="' . $AppUI->_('User') . '"', $user_id);
             ?>
         </span>
 

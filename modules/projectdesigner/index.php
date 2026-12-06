@@ -97,7 +97,7 @@ if (!$project_id) {
 ?>
     <form name="prjFrm" action="?m=projectdesigner" method="post" accept-charset="utf-8">
         <div class="std border rounded p-2 projectdesigner">
-            <?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'onchange="submitIt()" class="text"', 0); ?>
+            <label><?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'onchange="submitIt()" class="text"', 0); ?></label>
         </div>
     </form>
 <?php

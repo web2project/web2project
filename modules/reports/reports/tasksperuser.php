@@ -46,7 +46,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                     <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
                 </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to:'); ?></span>
+        <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to:'); ?></label>
         <span class="text-nowrap">
                 <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
@@ -55,7 +55,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                 </a>
         </span>
         <span class="text-nowrap">
-                <select name="log_userfilter" class="text" style="width: 200px">
+                <select name="log_userfilter" class="text" style="width: 200px" aria-label="<?php echo $AppUI->_('User'); ?>">
                     <?php
                     if ($log_userfilter == 0)
                         echo '<option value="0" selected="selected">' . $AppUI->_('All users');
@@ -74,10 +74,10 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                     ?>
                  </select>
         </span>
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <?php echo $AppUI->_('Levels to display'); ?>
             <input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo htmlspecialchars((string) $max_levels, ENT_QUOTES); ?>" />
-        </span>
+        </label>
         <span class="text-nowrap">
             <input type="checkbox" name="use_period" id="use_period" <?php if ($use_period) echo 'checked="checked"' ?> />
             <label for="use_period"><?php echo $AppUI->_('Use the period'); ?></label>

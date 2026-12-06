@@ -224,7 +224,7 @@ $items = $paginator->getItemsOnPage($page);
             <input type="hidden" name="dosql" value="do_project_action" />
             <input type="hidden" name="m" value="projects" />
             <?php // Tabs 0 and 1 are All / All Active, so status N is tab N + 2 ($project_status_filter is tab - 1). ?>
-            <?php echo arraySelect($pstatus, 'project_status', 'size="1" class="text"', $project_status_filter - 1, true); ?>
+            <?php echo arraySelect($pstatus, 'project_status', 'size="1" class="text" aria-label="' . $AppUI->_('New status for the selected projects') . '"', $project_status_filter - 1, true); ?>
         </div>
 	<?php } ?>
     <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby)); ?>

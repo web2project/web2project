@@ -77,7 +77,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
             </a>
         </span>
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <?php echo $AppUI->_('User'); ?>:
             <select name="log_userfilter" class="text" style="width: 200px">
 
@@ -99,18 +99,18 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
             ?>
 
             </select>
-        </span>
+        </label>
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <input type="checkbox" name="log_all" <?php if ($log_all) echo "checked" ?> />
             <?php echo $AppUI->_('Log All'); ?>
-        </span>
+        </label>
 
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <input type="checkbox" name="log_ignore" />
             <?php echo $AppUI->_('Ignore 0 hours'); ?>
-        </span>
+        </label>
 
         <span class="text-nowrap">
             <input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />

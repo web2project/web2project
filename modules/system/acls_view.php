@@ -34,9 +34,9 @@ $permissions = getPermissions($perms, $user_id, $module, $action);
 $titleBlock = new w2p_Theme_TitleBlock('Permission Result Table', 'icon.png', $m);
 $titleBlock->addCell('
     <form action="?m=system&a=acls_view" method="post" name="pickUser" accept-charset="utf-8">' .
-        $AppUI->_('View Users Permissions') . ': ' . arraySelect($users, 'user', 'class="text" onchange="javascript:document.pickUser.submit()"', $user_id) .
-        $AppUI->_('View by Module') . ': ' . arraySelect($modules, 'module', 'class="text" onchange="javascript:document.pickUser.submit()"', $module) .
-        $AppUI->_('View by Action') . ': ' . arraySelect($actions, 'action', 'class="text" onchange="javascript:document.pickUser.submit()"', $action) .
+        '<label>' . $AppUI->_('View Users Permissions') . ': ' . arraySelect($users, 'user', 'class="text" onchange="javascript:document.pickUser.submit()"', $user_id) . '</label>' .
+        '<label>' . $AppUI->_('View by Module') . ': ' . arraySelect($modules, 'module', 'class="text" onchange="javascript:document.pickUser.submit()"', $module) . '</label>' .
+        '<label>' . $AppUI->_('View by Action') . ': ' . arraySelect($actions, 'action', 'class="text" onchange="javascript:document.pickUser.submit()"', $action) . '</label>' .
     '</form>', '', '', '');
 
 $titleBlock->addCrumb('?m=system', 'system admin');

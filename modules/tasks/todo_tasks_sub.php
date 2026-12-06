@@ -55,7 +55,7 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
             <?php
                 if ($other_users) {
                     $users = $perms->getPermittedUsers('tasks');
-                    echo arraySelect($users, 'show_user_todo', 'class="text" onchange="document.form_buttons.submit()"', $user_id);
+                    echo arraySelect($users, 'show_user_todo', 'class="text" aria-label="' . $AppUI->_('Show the to-do list of') . '" onchange="document.form_buttons.submit()"', $user_id);
                 }
             ?>
         </div>

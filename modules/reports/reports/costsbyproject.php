@@ -43,7 +43,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
     echo $AppUI->getTheme()->styleRenderBoxTop();
     ?>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For Company'); ?>:</span>
+        <label for="company_id" class="text-nowrap"><?php echo $AppUI->_('For Company'); ?>:</label>
         <span class="text-nowrap">
             <?php echo arraySelect($companies, 'company_id', 'class="text" size="1"', $company_id); ?> *
         </span>
