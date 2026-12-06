@@ -34,7 +34,7 @@ $actual_end_date = null;
 if (isset($criticalTasks) && isset($criticalTasks[0])) {
     $actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;
 }
-$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
+$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'class="w2p-late"' : '';
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Project', 'icon.png', $m);

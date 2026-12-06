@@ -212,6 +212,23 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
      *   dependent on doing a $object->load() but we don't have dependency
      *   injection so we need to figure something else out.
      */
+    /**
+     * A late project's actual end date uses the theme's danger colour, an
+     * on-time one its success colour, as classes (inline pure red was 4.0:1
+     * on white, below WCAG AA).
+     */
+    public function testCreateCell_actualEndDate()
+    {
+        $this->obj->stageRowData(array('project_end_date' => '2026-01-10 17:00:00', 'project_actual_end_date' => '2026-01-20 17:00:00', 'project_last_task' => 7));
+        $cell = $this->obj->createCell('project_actual', 'x');
+        $this->assertStringContainsString('class="w2p-late"', $cell);
+        $this->assertStringContainsString('task_id=7', $cell);
+        $this->assertStringNotContainsString('style=', $cell);
+
+        $this->obj->stageRowData(array('project_end_date' => '2026-01-30 17:00:00', 'project_actual_end_date' => '2026-01-20 17:00:00', 'project_last_task' => 7));
+        $this->assertStringContainsString('class="w2p-on-time"', $this->obj->createCell('project_actual', 'x'));
+    }
+
     public function testCreateCell_classes()
     {
         //case '_company':

@@ -666,3 +666,18 @@ table.login {
     width: 10em;
 }
 
+/* Status text (the Bootstrap theme's danger and success colours). */
+.w2p-text-danger {
+    color: #c8243d;
+}
+.w2p-text-success {
+    color: #177a4f;
+}
+.w2p-late {
+    color: #c8243d;
+    font-weight: bold;
+}
+.w2p-on-time {
+    color: #177a4f;
+    font-weight: bold;
+}

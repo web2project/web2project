@@ -170,7 +170,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
                 <td align="center">
                     <?php
                     $projectDiff = (int) ($projectBudget*$factor - $projectCost);
-                    echo ($projectDiff < 0) ? '<span style="color: red;">' : '';
+                    echo ($projectDiff < 0) ? '<span class="w2p-text-danger">' : '';
                     echo $symbol.$projectDiff;
                     echo ($projectDiff < 0) ? '</span>' : '';
                     ?>
@@ -194,7 +194,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
         echo '<td align="center">'.$symbol.round($sumConsumed).'</td>';
         echo '<td align="center">';
         $sumDiff = (int) ($sumBudget - $sumConsumed);
-        echo ($sumDiff < 0) ? '<span style="color: red;">' : '';
+        echo ($sumDiff < 0) ? '<span class="w2p-text-danger">' : '';
         echo $symbol.$sumDiff;
         echo ($sumDiff < 0) ? '</span>' : '';
         echo '</td>';

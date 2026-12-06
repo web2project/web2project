@@ -141,7 +141,6 @@ $items = $paginator->getItemsOnPage($page);
                     $none = false;
                     $end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
                     $actual_end_date = intval($row['project_actual_end_date']) ? new w2p_Utilities_Date($row['project_actual_end_date']) : null;
-                    $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
 
                     $s = '';
                     if ($level) {

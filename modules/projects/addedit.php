@@ -81,7 +81,7 @@ if (isset($criticalTasks) && isset($criticalTasks[0])) {
 	$actual_end_date = new w2p_Utilities_Date();
 }
 
-$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
+$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'class="w2p-late"' : '';
 
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Project' : 'New Project';

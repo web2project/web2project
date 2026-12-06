@@ -2200,3 +2200,20 @@ h4 {
     height: 1px;
     overflow: hidden;
 }
+
+/* Status text: the theme's danger and success colours, which keep 4.5:1
+   on white, list stripes and calendar cells. Pure red is 4.0:1 on white. */
+.w2p-text-danger {
+    color: var(--w2p-danger);
+}
+.w2p-text-success {
+    color: var(--w2p-success);
+}
+.w2p-late {
+    color: var(--w2p-danger);
+    font-weight: bold;
+}
+.w2p-on-time {
+    color: var(--w2p-success);
+    font-weight: bold;
+}

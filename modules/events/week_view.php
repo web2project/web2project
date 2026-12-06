@@ -104,7 +104,7 @@ for ($i = 0; $i < 7; $i++) {
 
 	$s .= '		<div class="mb-1"><a href="' . $href . '">';
 
-	$s .= $dayStamp == $today ? '<span style="color:red">' : '';
+	$s .= $dayStamp == $today ? '<span class="w2p-text-danger">' : '';
 	$day_string = "<strong>" . $show_day->format('%d') . '</strong>';
 	$day_name = $AppUI->_($show_day->format('%A'));
 	$s .= $day_string . ' ' . $day_name;

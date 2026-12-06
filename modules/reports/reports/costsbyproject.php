@@ -154,7 +154,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
                 <td align="center">
                     <?php
                     $diff_total = (int) ($totalBudget*$factor - $totalCost);
-                    echo ($diff_total < 0) ? '<span style="color: red;">' : '';
+                    echo ($diff_total < 0) ? '<span class="w2p-text-danger">' : '';
                     echo $w2Pconfig['currency_symbol'].$diff_total;
                     echo ($diff_total < 0) ? '</span>' : '';
                     ?>

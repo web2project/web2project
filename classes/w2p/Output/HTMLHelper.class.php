@@ -251,10 +251,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 if (!empty($end_date)) {
                     if (($actual_end_date > $end_date)) {
                         // overdue
-                        $style  ='style="color:red; font-weight:bold"' ;
+                        $style = 'class="w2p-late"';
                     } else {
                         // on time
-                        $style  ='style="color:green; font-weight:bold"';
+                        $style = 'class="w2p-on-time"';
                     }
                 }
 

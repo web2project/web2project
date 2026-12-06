@@ -62,9 +62,9 @@ foreach ($users as $row) {
 		if ($user_logs) {
 			foreach ($user_logs as $row_log) {
 				if ($row_log['online'] == '1') {
-					echo '<span style="color: green">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
+					echo '<span class="w2p-text-success">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
 				} else {
-					echo '<span style="color: red">' . $AppUI->_('Offline');
+					echo '<span class="w2p-text-danger">' . $AppUI->_('Offline');
 				}
 			}
 		} else {
