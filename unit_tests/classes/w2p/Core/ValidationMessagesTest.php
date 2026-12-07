@@ -215,7 +215,7 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $event->event_end_datetime = '2026-01-01 09:00:00';
 
         $this->assertFalse($event->isValid());
-        $this->assertSame(array('start_after_end' => 'The start date is after the end date.'), $event->getError());
+        $this->assertSame(array('event_end_datetime' => 'The start date is after the end date.'), $event->getError());
     }
 
     public function testContact()

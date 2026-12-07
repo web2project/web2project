@@ -86,7 +86,7 @@ class CEvent extends w2p_Core_BaseObject
     public function isValid()
     {
         if ($this->event_start_datetime > $this->event_end_datetime) {
-            $this->fieldError('start_after_end', 'startAfterEnd');
+            $this->fieldError('event_end_datetime', 'startAfterEnd');
         }
 
         return (count($this->_error)) ? false : true;
