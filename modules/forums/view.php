@@ -8,7 +8,6 @@ if (!defined('W2P_BASE_DIR')) {
 $forum_id = (int) w2PgetParam($_GET, 'forum_id', 0);
 $message_id = (int) w2PgetParam($_GET, 'message_id', 0);
 $post_message = (int) w2PgetParam($_GET, 'post_message', 0);
-$f = w2PgetParam($_POST, 'f', 0);
 
 // A topic belongs to its own forum: take the forum from the message, not the
 // URL. The check below then covers the forum that is actually shown, so a
@@ -62,9 +61,6 @@ if ($canEdit) {
     }
 }
 
-$filters = (isset($filters) && is_array($filters)) ? $filters : [];
-
-$titleBlock->addCell(arraySelect($filters, 'f', 'size="1" class="text" data-w2p-autosubmit', $f, true), '', '<form action="?m=forums&a=view&forum_id=' . $forum_id . '" method="post" name="filterFrm" accept-charset="utf-8">', '</form>');
 $titleBlock->show();
 
 $view = new w2p_Controllers_View($AppUI, $forum, 'Forum');

@@ -69,10 +69,14 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
 <div class="std view forums-message">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <form action="<?php echo $thispage; ?>" method="post" accept-charset="utf-8" class="me-auto">
-            <?php echo $AppUI->_('View') ?>:
-            <input type="radio" name="viewtype" value="normal" <?php echo ($viewtype == 'normal') ? 'checked' : ''; ?> onclick="this.form.submit();" /><?php echo $AppUI->_('Normal') ?>
-            <input type="radio" name="viewtype" value="short" <?php echo ($viewtype == 'short') ? 'checked' : ''; ?> onclick="this.form.submit();" /><?php echo $AppUI->_('Collapsed') ?>
-            <input type="radio" name="viewtype" value="single" <?php echo ($viewtype == 'single') ? 'checked' : ''; ?> onclick="this.form.submit();" /><?php echo $AppUI->_('Single Message at a time') ?>
+            <?php // Applied with the button: the arrow keys move between radios and click them (WCAG 3.2.2). ?>
+            <fieldset class="d-flex flex-wrap align-items-center gap-2 m-0 p-0 border-0">
+                <legend class="float-start w-auto fs-6 m-0"><?php echo $AppUI->_('View') ?>:</legend>
+                <label style="flex: none;"><input type="radio" name="viewtype" value="normal" <?php echo ($viewtype == 'normal') ? 'checked' : ''; ?> /> <?php echo $AppUI->_('Normal') ?></label>
+                <label style="flex: none;"><input type="radio" name="viewtype" value="short" <?php echo ($viewtype == 'short') ? 'checked' : ''; ?> /> <?php echo $AppUI->_('Collapsed') ?></label>
+                <label style="flex: none;"><input type="radio" name="viewtype" value="single" <?php echo ($viewtype == 'single') ? 'checked' : ''; ?> /> <?php echo $AppUI->_('Single Message at a time') ?></label>
+                <input type="submit" class="button btn btn-sm btn-outline-secondary" value="<?php echo $AppUI->_('Apply'); ?>" />
+            </fieldset>
         </form>
         <div class="d-flex flex-wrap gap-1">
             <input type="button" class="button" value="<?php echo $AppUI->_('Sort By Date') . ' (' . $AppUI->_($sort) . ')'; ?>" onclick="javascript:window.location='./index.php?m=forums&a=view&forum_id=<?php echo $forum_id; ?>&message_id=<?php echo $message_id; ?>&sort=<?php echo $sort; ?>'" />
