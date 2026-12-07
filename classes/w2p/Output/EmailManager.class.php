@@ -107,7 +107,7 @@ class w2p_Output_EmailManager
             $body .= "\n" . $this->_AppUI->_('Description') . ':' . "\n" . $file->_task->task_description;
         }
         $body .= "\n\nFile " . $file->file_name . ' was ' . $file->_message . ' by ' . $this->_AppUI->user_display_name;
-        if ($this->_message != 'deleted') {
+        if ($file->_message != 'deleted') {
             $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/fileviewer.php?file_id=' . $file->file_id;
             $body .= "\n\n" . $this->_AppUI->_('Description') . ':' . "\n" . $file->file_description;
         }

@@ -97,6 +97,30 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $this->assertEquals($target_body, $actual_body);
     }
 
+    /**
+     * The check read the manager's own (never set) _message, so a deleted
+     * file's email still linked to it and quoted its description.
+     */
+    public function testGetFileNotifyLeavesOutTheLinkForADeletedFile()
+    {
+        $this->_AppUI->user_display_name = 'Admin Person';
+        $file = new CFile();
+        $file->file_id = 1;
+        $file->file_name = 'autoexec.bat';
+        $file->file_description = "Some Description";
+        $file->_message = 'deleted';
+        $project = new CProject();
+        $project->project_name = 'My Project';
+        $project->project_id = -1;
+        $file->_project = $project;
+
+        $body = $this->manager->getFileNotify($file);
+
+        $this->assertStringEndsWith("File autoexec.bat was deleted by Admin Person", $body);
+        $this->assertStringNotContainsString('fileviewer.php', $body);
+        $this->assertStringNotContainsString('Some Description', $body);
+    }
+
     public function testGetTaskNotify()
     {
         $task = new CTask();
