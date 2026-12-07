@@ -70,4 +70,55 @@ class w2p_Database_QueryTest extends CommonSetup
         $this->assertTrue($this->likeMatches('anything', ''));
         $this->assertTrue($this->likeMatches('anything', null));
     }
+
+    /*
+     * A module install uses this so that a table that is already there (a
+     * converted dotProject database has history from migration 056) is kept
+     * with its rows instead of failing the install (#535).
+     */
+    public function testCreateTableIfNotExistsKeepsAnExistingTable(): void
+    {
+        $table = 'w2p_test_create_if_not_exists';
+        $definition = '(id int(10) NOT NULL, PRIMARY KEY (id))';
+        $q = new w2p_Database_Query();
+        $q->dropTable($table);
+        $q->exec();
+
+        try {
+            $q = new w2p_Database_Query();
+            $q->createTable($table, $definition);
+            $this->assertStringStartsWith('CREATE TABLE ' . $table, $q->prepare());
+            $this->assertNotFalse($q->exec());
+
+            $q = new w2p_Database_Query();
+            $q->addTable($table);
+            $q->addInsert('id', 7);
+            $q->exec();
+
+            $q = new w2p_Database_Query();
+            $q->createTable($table, $definition);
+            ob_start(); // the query class prints the error
+            $plain = $q->exec();
+            ob_end_clean();
+            $this->assertFalse($plain, 'a plain CREATE TABLE fails on an existing table');
+
+            $q = new w2p_Database_Query();
+            $q->createTableIfNotExists($table, $definition);
+            $this->assertStringStartsWith('CREATE TABLE IF NOT EXISTS ' . $table, $q->prepare(false));
+            $this->assertNotFalse($q->exec());
+
+            $q->clear();
+            $q->createTable($table, $definition);
+            $this->assertStringStartsWith('CREATE TABLE ' . $table, $q->prepare(), 'clear() resets it');
+
+            $q = new w2p_Database_Query();
+            $q->addTable($table);
+            $q->addQuery('COUNT(*)');
+            $this->assertEquals(1, $q->loadResult());
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->dropTable($table);
+            $q->exec();
+        }
+    }
 }

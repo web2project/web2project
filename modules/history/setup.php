@@ -23,7 +23,7 @@ class CSetupHistory extends w2p_System_Setup
 {
 	public function install() {
 		$q = $this->_getQuery();
-		$q->createTable('history');
+		$q->createTableIfNotExists('history');
 		$q->createDefinition('(
 			history_id int(10) unsigned NOT NULL auto_increment,
 			history_datetime datetime NOT NULL default CURRENT_TIMESTAMP,		  

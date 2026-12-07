@@ -57,6 +57,8 @@ class w2p_Database_Query {
 	public $create_table;
 	/**< Array containing information about the table definition */
 	public $create_definition;
+	/**< Whether a table that already exists is kept (CREATE TABLE IF NOT EXISTS) */
+	public $create_if_not_exists = false;
 	/**< Boolean to count rows in query */
 	public $include_count = false;
 	/**< Internal string, table prefix, prepended to all queries */
@@ -118,6 +120,7 @@ class w2p_Database_Query {
 		$this->update_list = null;
 		$this->create_table = null;
 		$this->create_definition = null;
+		$this->create_if_not_exists = false;
 		if ($this->_query_id) {
 			$this->_query_id->Close();
 		}
@@ -337,6 +340,16 @@ class w2p_Database_Query {
 		if ($def) {
 			$this->create_definition = $def;
 		}
+	}
+
+	/**
+	 * Like createTable(), but a table with that name that is already there is
+	 * kept as it is. For a module's install(): a converted dotProject database
+	 * already has some module tables (history from migration 056).
+	 */
+	public function createTableIfNotExists($table, $def = null) {
+		$this->createTable($table, $def);
+		$this->create_if_not_exists = true;
 	}
 
 	public function createDatabase($database) {
@@ -784,7 +797,8 @@ class w2p_Database_Query {
 				$q = $this->prepareAlter();
 				break;
 			case 'createPermanent': // Create a permanent table
-				$q = 'CREATE TABLE ' . $this->_table_prefix . $this->create_table;
+				$q = 'CREATE TABLE ' . ($this->create_if_not_exists ? 'IF NOT EXISTS ' : '') .
+					$this->_table_prefix . $this->create_table;
 				if (!empty($this->create_definition)) {
 					$q .= ' ' . $this->create_definition;
 				}

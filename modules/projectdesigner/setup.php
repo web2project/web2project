@@ -29,7 +29,7 @@ class CSetupProjectDesigner extends w2p_System_Setup
         }
 
         $q = $this->_getQuery();
-		$q->createTable('project_designer_options');
+		$q->createTableIfNotExists('project_designer_options');
 		$q->createDefinition('(
                 pd_option_id INT(11) NOT NULL auto_increment,
                 pd_option_user INT(11) NOT NULL default 0 UNIQUE,
