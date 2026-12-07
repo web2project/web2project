@@ -300,7 +300,10 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     /**
      *     Binds an array/hash to this object
      *
-     * @param int|null $oid     optional argument, if not specified then the value of current key is used
+     * @param int|string|null $oid the id to load. Leave it out (or pass null)
+     *                              to reload the object's own id; any other
+     *                              value that isn't a positive integer is not
+     *                              found.
      * @param bool $strip
      *
      * @return bool
@@ -314,13 +317,19 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
 
         $k = $this->_tbl_key;
-        if ($oid) {
-            $this->$k = (int) $oid;
-        }
-        $oid = $this->$k;
-        if ($oid === null) {
+        // No id given: reload the object's own (CProject::company() and
+        // CFile::canAdmin() set the id, then call load()). An id that was
+        // given is never swapped for the object's own: load(0) on a loaded
+        // object used to reload that row and return true (#607).
+        $fromObject = (null === $oid);
+        $id = $this->validId($fromObject ? $this->$k : $oid);
+        if (!$id) {
+            // The object is left as it was. Its own id may be '' after
+            // bind(), which used to build "WHERE x_id = " and an SQL error.
             return $this->fail(self::FAILURE_NOT_FOUND);
         }
+        $this->$k = $id;
+        $oid = $id;
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
         $q->addWhere($this->_tbl_key . ' = ' . $oid);
@@ -352,6 +361,28 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
 
         return true;
+    }
+
+    /**
+     * The id load() should look up: a positive integer, or a string or float
+     *   holding one. Anything else (0, '', '0', 'abc', '5abc', negatives,
+     *   arrays) gives 0.
+     *
+     * @param mixed $value
+     *
+     * @return int
+     */
+    private function validId($value)
+    {
+        if (is_int($value)) {
+            return ($value > 0) ? $value : 0;
+        }
+        if ((is_string($value) || is_float($value)) && is_numeric($value)
+                && (float) $value == (int) $value && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        return 0;
     }
 
     /**

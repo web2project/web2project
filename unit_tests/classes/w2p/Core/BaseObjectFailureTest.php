@@ -84,6 +84,79 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertSame('not_found', $this->obj->getFailure());
     }
 
+    /**
+     * A company on the query mock with the allow-all permissions, loaded
+     *   from a staged row (#607 tests).
+     */
+    protected function loadedMockCompany()
+    {
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+        $company = new CCompany();
+        $company->overrideDatabase($this->mockDB);
+        // The mock hands out each staged row once: one for this load, and
+        //   one for a test's reload.
+        $this->mockDB->stageHash(array('company_id' => 5, 'company_name' => 'Staged Co'));
+        $this->mockDB->stageHash(array('company_id' => 5, 'company_name' => 'Staged Co'));
+        $this->assertTrue($company->load(5));
+
+        return $company;
+    }
+
+    /**
+     * load() with an id that isn't a positive integer used to reload the
+     *   object's own row and return true (#607). The mock would return the
+     *   staged row again if load() queried it.
+     */
+    public function testLoadOfAnIdThatIsNotAPositiveIntegerIsNotFound()
+    {
+        $company = $this->loadedMockCompany();
+
+        foreach (array(0, '', '0', -1, '-1', 'abc', '5abc', 0.5, array(5)) as $id) {
+            $this->assertFalse($company->load($id), var_export($id, true));
+            $this->assertSame('not_found', $company->getFailure(), var_export($id, true));
+            $this->assertEquals(5, $company->company_id, 'the object is left as it was');
+            $this->assertSame('Staged Co', $company->company_name);
+        }
+    }
+
+    public function testLoadAcceptsAnIdAsAString()
+    {
+        $company = $this->loadedMockCompany();
+
+        $this->assertTrue($company->load('5'));
+        $this->assertEquals(5, $company->company_id);
+    }
+
+    /**
+     * CProject::company() and CFile::canAdmin() set the id and then call
+     *   load() with no argument.
+     */
+    public function testLoadWithoutAnIdReloadsTheObjectsOwnRow()
+    {
+        $company = $this->loadedMockCompany();
+        $company->company_name = 'Changed in memory';
+
+        $this->assertTrue($company->load());
+        $this->assertSame('Staged Co', $company->company_name);
+    }
+
+    /**
+     * bind() can leave the key as ''. That used to build "WHERE company_id = "
+     *   and an SQL error; now it isn't queried at all.
+     */
+    public function testLoadOfAnEmptyKeyIsNotFound()
+    {
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+        $company = new CCompany();
+        $company->overrideDatabase($this->mockDB);
+        $this->mockDB->stageHash(array('company_id' => 5, 'company_name' => 'Staged Co'));
+        $company->company_id = '';
+
+        $this->assertFalse($company->load());
+        $this->assertSame('not_found', $company->getFailure());
+        $this->assertSame('', $company->company_id);
+    }
+
     public function testLoadOfAHiddenRowIsForbidden()
     {
         $id = $this->storedCompany()->company_id;
