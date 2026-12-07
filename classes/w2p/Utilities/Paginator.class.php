@@ -49,15 +49,16 @@ class w2p_Utilities_Paginator
      * @param string              $m
      * @param int                 $tab
      * @param array               $params
+     * @param string              $position 'top' or 'bottom' (below the list)
      *
      * @return string
      */
-    public function buildNavigation($AppUI, $m, $tab, $params = array())
+    public function buildNavigation($AppUI, $m, $tab, $params = array(), $position = 'top')
     {
         $m .= count($params) ? '&amp;' . http_build_query($params, '', '&amp;') : '';
 
         return buildPaginationNav($AppUI, $m, $tab,
-                    $this->_itemCount, $this->_pagesize, $this->_currentPage);
+                    $this->_itemCount, $this->_pagesize, $this->_currentPage, $position);
     }
 
     /**

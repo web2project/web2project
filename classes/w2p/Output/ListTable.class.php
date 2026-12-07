@@ -181,6 +181,38 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         $this->_after[$type] = $value;
     }
 
+    /**
+     * The record's name for a row action's accessible name, so that "Edit"
+     * says which record (WCAG 2.4.9): the row's <object>_name, where the
+     * key field is <object>_id. Empty when the row has no such field.
+     *
+     * @param string $keyField
+     *
+     * @return string
+     */
+    protected function _rowName($keyField)
+    {
+        $pieces = explode('_', (string) $keyField);
+        $name = $this->tableRowData[$pieces[0] . '_name'] ?? '';
+
+        return is_scalar($name) ? trim((string) $name) : '';
+    }
+
+    /**
+     * An action's accessible name: the action, then the record's name.
+     *
+     * @param string $action
+     * @param string $keyField
+     *
+     * @return string
+     */
+    protected function _actionLabel($action, $keyField)
+    {
+        $label = trim($this->_AppUI->_($action) . ' ' . $this->_rowName($keyField));
+
+        return htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
+    }
+
     protected function _buildCells($array = array())
     {
         $cells = '';
@@ -196,20 +228,20 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_('Edit') . '">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel('Edit', $value) . '">' .
                         w2PshowImage('icons/stock_edit-16.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
                 case 'select':
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<input type="checkbox" value="' . $this->tableRowData[$value] . '" name="' . $value . '[]" />';
+                    $contents .= '<input type="checkbox" value="' . $this->tableRowData[$value] . '" name="' . $value . '[]" aria-label="' . $this->_actionLabel('Select', $value) . '" />';
                     $contents .= '</td>';
                     break;
                 case 'log':
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_('Add Log') . '">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel('Add Log', $value) . '">' .
                         w2PshowImage('icons/edit_add.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -220,7 +252,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_AppUI->_($pinned ? 'Unpin' : 'Pin') . '">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel($pinned ? 'Unpin' : 'Pin', $value) . '">' .
                         w2PshowImage('icons/' . $image, '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;

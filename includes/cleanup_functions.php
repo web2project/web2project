@@ -2180,14 +2180,14 @@ function showRow($id = '', $key = 0, $title = '', $value = '')
   } else {
     $s = '<tr><td width="12" valign="top">';
     if ($canEdit) {
-      $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
+      $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '" aria-label="' . $AppUI->_('Edit') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
     }
     $s .= '<td valign="top">' . $keys[$key] . '</td>';
     $s .= '<td valign="top">' . w2PformSafe($title) . '</td>';
     $s .= '<td valign="top" colspan="2">' . $value . '</td>';
     $s .= '<td valign="top" width="16">';
     if ($canEdit && !in_array($title, $fixedSysVals)) {
-      $s .= '<a href="javascript:delIt(\'' . $title . '\')" title="' . $AppUI->_('delete') . '">' . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
+      $s .= '<a href="javascript:delIt(\'' . $title . '\')" title="' . $AppUI->_('delete') . '" aria-label="' . $AppUI->_('Delete') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
     }
     $s .= '</td>';
   }
@@ -2216,14 +2216,14 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
         $s .= '<tr>';
         $s .= '<td width="12">';
         if ($canEdit) {
-            $s .= '<a href="?m=system&u=syskeys&a=keys&syskey_id=' . $id . '"><img src="' . w2PfindImage('icons/pencil.gif') . '" alt="edit" /></a>';
+            $s .= '<a href="?m=system&u=syskeys&a=keys&syskey_id=' . $id . '"><img src="' . w2PfindImage('icons/pencil.gif') . '" alt="' . $AppUI->_('Edit') . ' ' . w2PformSafe($name) . '" /></a>';
             $s .= '</td>' . $CR;
         }
         $s .= '<td>' . $name . '</td>' . $CR;
         $s .= '<td colspan="2">' . $label . '</td>' . $CR;
         $s .= '<td width="16">';
         if ($canEdit) {
-            $s .= '<a href="javascript:delIt(' . $id . ')"><img align="absmiddle" src="' . w2PfindImage('icons/trash.gif') . '" alt="' . $AppUI->_('delete') . '" /></a>';
+            $s .= '<a href="javascript:delIt(' . $id . ')"><img align="absmiddle" src="' . w2PfindImage('icons/trash.gif') . '" alt="' . $AppUI->_('Delete') . ' ' . w2PformSafe($name) . '" /></a>';
         }
         $s .= '</td>' . $CR;
     }
@@ -2618,7 +2618,12 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
 // $xpg_sqlquery    - SELECT for the SELECT LIMIT
 // $xpg_result      - pointer to results from SELECT LIMIT
 
-function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page)
+/**
+ * @param string $position 'top' or 'bottom': lists show the navigation above
+ *                         and below the table, and the two landmarks need
+ *                         different names.
+ */
+function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page, $position = 'top')
 {
     if ($xpg_totalrecs <= $xpg_pagesize) {
         return '';
@@ -2629,14 +2634,19 @@ function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $pa
     $xpg_next_page = $page + 1;
     $url = './index.php?m=' . $m . '&amp;tab=' . $tab . '&amp;page=';
 
-    $item = function ($href, $label, $state = '') {
-        if ('' != $state) {
-            return '<li class="page-item ' . $state . '"><span class="page-link">' . $label . '</span></li>';
+    $item = function ($href, $label, $state = '', $name = '') {
+        $aria = ('' == $name) ? '' : ' aria-label="' . $name . '"';
+        if ('active' == $state) {
+            $aria .= ' aria-current="page"';
         }
-        return '<li class="page-item"><a class="page-link" href="' . $href . '">' . $label . '</a></li>';
+        if ('' != $state) {
+            return '<li class="page-item ' . $state . '"><span class="page-link"' . $aria . '>' . $label . '</span></li>';
+        }
+        return '<li class="page-item"><a class="page-link" href="' . $href . '"' . $aria . '>' . $label . '</a></li>';
     };
 
-    $s = '<nav class="d-flex flex-wrap align-items-center gap-2 my-2 w2p-pagination" aria-label="' . $AppUI->_('Page(s)') . '">';
+    $navName = $AppUI->_(('bottom' == $position) ? 'Page(s), end of list' : 'Page(s)');
+    $s = '<nav class="d-flex flex-wrap align-items-center gap-2 my-2 w2p-pagination" aria-label="' . $navName . '">';
     $s .= '<ul class="pagination pagination-sm flex-wrap mb-0">';
 
     // left buttons
@@ -2645,7 +2655,7 @@ function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $pa
 
     // Page numbered list, up to 30 pages
     for ($n = $page > 16 ? $page - 16 : 1; $n <= $xpg_total_pages; $n++) {
-        $s .= $item($url . $n, $n, ($n == $page) ? 'active' : '');
+        $s .= $item($url . $n, $n, ($n == $page) ? 'active' : '', $AppUI->_('Page') . ' ' . $n);
         if ($n >= 30 + $page - 15) {
             break;
         }

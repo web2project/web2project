@@ -306,3 +306,4 @@
 'Total Cost',
 'Move this task and its subtasks to the selected project?',
 'Set Priority',
+'timer',

@@ -75,7 +75,7 @@ function delIt(field_id) {
             $s .= $htmlHelper->createCell('field_order', $row['field_order']);
             $s .= '<td>';
             $s .= w2PtoolTip('', $AppUI->_('Click this icon to Delete this Custom Field.'), true);
-            $s .= '<a href="javascript:delIt(' . $row['field_id'] . ');"><img src="' . w2PfindImage('icons/stock_delete-16.png') . '" alt="' . $AppUI->_('Delete') . '" /></a>';
+            $s .= '<a href="javascript:delIt(' . $row['field_id'] . ');"><img src="' . w2PfindImage('icons/stock_delete-16.png') . '" alt="' . $AppUI->_('Delete') . ' ' . w2PformSafe($row['field_description']) . '" /></a>';
             $s .= w2PendTip();
             $s .= '</td></tr>';
         }

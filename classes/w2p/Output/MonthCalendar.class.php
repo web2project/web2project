@@ -312,7 +312,8 @@ class w2p_Output_MonthCalendar {
             if ($this->showWeek) {
                 $html .= '<td class="week">';
                 $html .= $this->weekFunc ? "<a href=\"javascript:$this->weekFunc('$week[0]')\">" : '';
-                $html .= '<img src="' . w2PfindImage('view.week.gif') . '" alt="Week View" />';
+                $weekStart = new w2p_Utilities_Date(substr($week[0], 0, 8));
+                $html .= '<img src="' . w2PfindImage('view.week.gif') . '" alt="' . $this->_AppUI->_('Week View') . ': ' . $weekStart->format($df) . '" />';
                 $html .= $this->weekFunc ? '</a>' : '';
                 $html .= '</td>';
             }
@@ -372,8 +373,12 @@ class w2p_Output_MonthCalendar {
                 $html .= ' onclick="' . $this->dayFunc . '(\'' . $day . '\',\'' . $this_day->format($df) . '\')' . '">';
 
                 if ($this->dayFunc) {
+                    // The day number alone says nothing out of context (WCAG 2.4.9):
+                    // screen readers also hear the month and year.
+                    $dayName = ' ' . $this->_AppUI->_(date('F', mktime(0, 0, 0, (int) $this_day->format('%m'), 1))) . ' ' . $this_day->format('%Y') .
+                        (($ymd == $today) ? ' (' . $this->_AppUI->_('Today') . ')' : '');
                     $html .= "<a href=\"javascript:$this->dayFunc('$day','" . $this_day->format($df) . "')\" class=\"$class\">";
-                    $html .= $d;
+                    $html .= $d . '<span class="visually-hidden">' . htmlspecialchars($dayName, ENT_QUOTES, 'UTF-8') . '</span>';
                     $html .= '</a>';
                 } else {
                     $html .= $d;

@@ -77,7 +77,7 @@ $items = $paginator->getItemsOnPage($page);
 ?>
 
 <form action="./index.php?m=projects" method="post" accept-charset="utf-8">
-    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby)); ?>
+    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'top'); ?>
     <table id="tblProjects-list" class="tbl list">
         <thead>
             <tr>
@@ -226,7 +226,7 @@ $items = $paginator->getItemsOnPage($page);
             <?php echo arraySelect($pstatus, 'project_status', 'size="1" class="text" aria-label="' . $AppUI->_('New status for the selected projects') . '"', $project_status_filter - 1, true); ?>
         </div>
 	<?php } ?>
-    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby)); ?>
+    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'bottom'); ?>
 </form>
 <?php
 if ($is_tabbed) {

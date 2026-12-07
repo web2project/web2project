@@ -327,3 +327,8 @@
 'View project',
 'View user',
 'Apply',
+'Today\'s Calendar',
+'web2Project home',
+'website (opens in a new window)',
+'Page(s), end of list',
+'Page',

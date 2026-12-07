@@ -134,3 +134,7 @@
 'December',
 'year view',
 'Yearly Calendar',
+'previous day',
+'next day',
+'previous week',
+'next week',

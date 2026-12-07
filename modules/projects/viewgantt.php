@@ -122,7 +122,7 @@ function showFullProject() {
         <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-1 w2p-gantt-filter">
             <?php if ($display_option != "all") { ?>
                 <a href="javascript:scrollPrev()">
-                    <img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous'); ?>" />
+                    <img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('Earlier dates in the Gantt chart'); ?>" />
                 </a>
             <?php } ?>
 
@@ -161,7 +161,7 @@ function showFullProject() {
 
             <?php if ($display_option != 'all') { ?>
                 <a href="javascript:scrollNext()">
-                    <img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next'); ?>" />
+                    <img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('Later dates in the Gantt chart'); ?>" />
                 </a>
             <?php } ?>
         </div>

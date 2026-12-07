@@ -76,11 +76,11 @@ $titleBlock->addButton('New event', '?m=events&a=addedit&date=' . $today);
 $titleBlock->show();
 ?>
 <div class="d-flex align-items-center gap-2 motitle">
-	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $prev_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="pre" /></a>
+	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $prev_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous week'); ?>" /></a>
 	<div class="flex-grow-1 text-center fw-bold w2p-cal-month">
 		<?php echo $AppUI->_('Week') . ' ' . $last_time->format('%U - %Y') . ' - ' . $AppUI->_($last_time->format('%B')); ?>
 	</div>
-	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $next_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="next" /></a>
+	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $next_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next week'); ?>" /></a>
 </div>
 
 <table border="0" cellspacing="1" cellpadding="2" width="100%" class="view week">
@@ -138,5 +138,5 @@ echo $s;
 ?>
 </table>
 <div class="text-end px-2 py-1 bg-body-tertiary">
-	<a href="./index.php?m=events&amp;a=day_view"><?php echo $AppUI->_('today'); ?></a>
+	<a href="./index.php?m=events&amp;a=day_view"><?php echo $AppUI->_('today'); ?><span class="visually-hidden"> (<?php echo $AppUI->_('Day View'); ?>)</span></a>
 </div>

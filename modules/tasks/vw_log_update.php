@@ -188,8 +188,8 @@ $q->clear();
             <p>
                 <label for="task_log_hours"><?php echo $AppUI->_('Hours Worked'); ?>:</label>
                 <input type="text" style="text-align:right;" class="text" name="task_log_hours" id="task_log_hours" value="<?php echo $log->task_log_hours; ?>" maxlength="8" size="4" />
-                <a class="button" href="#" onclick="javascript:timerStart()"><span id="timerStartStopButton"><?php echo $AppUI->_('Start'); ?></span></a>
-                <a class="button" href="#" onclick="javascript:timerReset()"><span id="timerResetButton"><?php echo $AppUI->_('Reset'); ?></span></a>
+                <button type="button" class="button btn btn-sm btn-outline-secondary" onclick="timerStart()"><span id="timerStartStopButton"><?php echo $AppUI->_('Start'); ?></span><span class="visually-hidden"> <?php echo $AppUI->_('timer'); ?></span></button>
+                <button type="button" class="button btn btn-sm btn-outline-secondary" onclick="timerReset()"><span id="timerResetButton"><?php echo $AppUI->_('Reset'); ?></span><span class="visually-hidden"> <?php echo $AppUI->_('timer'); ?></span></button>
                 <span id='timerStatus'></span>
             </p>
             <?php if ($obj->task_owner != $AppUI->user_id) { ?>

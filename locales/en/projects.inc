@@ -300,3 +300,5 @@
 'Unidentified Costs',
 'Total Budget',
 'Total Cost',
+'Earlier dates in the Gantt chart',
+'Later dates in the Gantt chart',

@@ -14,7 +14,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
 ?>
             <?php if (!$w2pDialog) { ?>
                 <footer class="w2p-footer">
-                    <a href="http://www.web2project.net/" target="_blank" rel="noopener">web2Project</a> <?php echo $AppUI->getVersion(); ?>
+                    <a href="https://web2project.net/" target="_blank" rel="noopener">web2Project<span class="visually-hidden"> <?php echo $AppUI->_('website (opens in a new window)'); ?></span></a> <?php echo $AppUI->getVersion(); ?>
                 </footer>
             <?php } ?>
         </main>

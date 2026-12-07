@@ -132,9 +132,11 @@ if (0 == count($fields)) {
 if ($project_tab) {
     // keep the page links on this project's History tab
     $pageNav = buildPaginationNav($AppUI, $m . '&amp;a=view&amp;project_id=' . (int) $project_id, (int) $tab, $xpg_totalrecs, $xpg_pagesize, $page);
+    $pageNavEnd = buildPaginationNav($AppUI, $m . '&amp;a=view&amp;project_id=' . (int) $project_id, (int) $tab, $xpg_totalrecs, $xpg_pagesize, $page, 'bottom');
 } else {
     $m .= '&filter='.$filter_param; // This is a hack to get the pagination to work as expected
     $pageNav = buildPaginationNav($AppUI, $m, 0, $xpg_totalrecs, $xpg_pagesize, $page);
+    $pageNavEnd = buildPaginationNav($AppUI, $m, 0, $xpg_totalrecs, $xpg_pagesize, $page, 'bottom');
 }
 
 $listTable = new w2p_Output_ListTable($AppUI);
@@ -145,4 +147,4 @@ echo $listTable->startTable('history-list');
 echo $listTable->buildHeader($fields);
 echo $listTable->buildRows($items);
 echo $listTable->endTable();
-echo $pageNav;
+echo $pageNavEnd;

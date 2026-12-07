@@ -42,7 +42,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                     </button>
                 <?php } ?>
                 <a class="w2p-brand" href="./index.php">
-                    <img src="./style/<?php echo $theme; ?>/images/logo.png" alt="web2Project" width="123" height="28" />
+                    <img src="./style/<?php echo $theme; ?>/images/logo.png" alt="<?php echo $AppUI->_('web2Project home'); ?>" width="123" height="28" />
                 </a>
             </div>
             <?php if ($AppUI->user_id > 0) { ?>
@@ -88,7 +88,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                     <?php } ?>
                     <?php if (canAccess('events')) {
                         $now = new w2p_Utilities_Date(); ?>
-                        <a class="w2p-header-action" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>" aria-label="<?php echo $AppUI->_('Today'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Today'); ?>">
+                        <a class="w2p-header-action" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>" aria-label="<?php echo $AppUI->_('Today\'s Calendar'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Today\'s Calendar'); ?>">
                             <i class="bi bi-calendar-event" aria-hidden="true"></i>
                         </a>
                     <?php } ?>
@@ -123,7 +123,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                                 <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=tasks&amp;a=todo"><i class="bi bi-check2-square" aria-hidden="true"></i> <?php echo $AppUI->_('My Tasks'); ?></a></li>
                             <?php } ?>
                             <?php if (canAccess('events')) { ?>
-                                <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today'); ?></a></li>
+                                <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today\'s Calendar'); ?></a></li>
                             <?php } ?>
                             <li class="w2p-narrow-only"><a class="dropdown-item" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?></a></li>
                             <li><hr class="dropdown-divider" /></li>
