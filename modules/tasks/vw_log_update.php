@@ -265,7 +265,10 @@ $q->clear();
             </p>
             <p>
                 <label for="email_task_contacts"><?php echo $AppUI->_('Task Contacts'); ?>:</label>
-                <input type="checkbox" onmouseover="window.status = '<?php echo addslashes(implode(',', $task_email_title)); ?>';" onmouseout="window.status = '';" name="email_task_contacts" id="email_task_contacts" <?php echo ($tt ? 'checked="checked"' : ''); ?> />
+                <input type="checkbox" name="email_task_contacts" id="email_task_contacts" <?php echo ($tt ? 'checked="checked"' : ''); ?><?php echo (count($task_email_title) ? ' aria-describedby="email_task_contacts_hint"' : ''); ?> />
+                <?php if (count($task_email_title)) { ?>
+                    <small class="form-text d-block" id="email_task_contacts_hint"><?php echo htmlspecialchars(implode(', ', $task_email_title), ENT_QUOTES, 'UTF-8'); ?></small>
+                <?php } ?>
             </p>
         </div>
         <div class="column right">
@@ -287,7 +290,10 @@ $q->clear();
             </p>
             <p>
                 <label for="email_project_contacts"><?php echo $AppUI->_('Project Contacts'); ?>:</label>
-                <input type="checkbox" onmouseover="window.status = '<?php echo addslashes(implode(',', $proj_email_title)); ?>';" onmouseout="window.status = '';" name="email_project_contacts" id="email_project_contacts" <?php echo ($tp ? 'checked="checked"' : ''); ?> />
+                <input type="checkbox" name="email_project_contacts" id="email_project_contacts" <?php echo ($tp ? 'checked="checked"' : ''); ?><?php echo (count($proj_email_title) ? ' aria-describedby="email_project_contacts_hint"' : ''); ?> />
+                <?php if (count($proj_email_title)) { ?>
+                    <small class="form-text d-block" id="email_project_contacts_hint"><?php echo htmlspecialchars(implode(', ', $proj_email_title), ENT_QUOTES, 'UTF-8'); ?></small>
+                <?php } ?>
                 <input type="hidden" name="email_project_list" id="email_project_list" value="<?php echo implode(',', $cidpc); ?>" />
             </p>
             <p>
