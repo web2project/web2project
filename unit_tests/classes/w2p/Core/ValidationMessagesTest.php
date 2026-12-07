@@ -233,6 +233,21 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         ), $contact->getError());
     }
 
+    /**
+     * canCreate() keyed an existing email as canCreate; it is the email field.
+     */
+    public function testContactWithAnEmailInUse()
+    {
+        $contact = new CContact();
+        $contact->overrideDatabase($this->mockDB);
+        $this->mockDB->stageHashList(4, array('contact_id' => 4, 'contact_email' => 'pat@example.com'));
+        $contact->contact_email = 'pat@example.com';
+
+        $this->assertFalse($contact->canCreate());
+        $this->assertSame('conflict', $contact->getFailure());
+        $this->assertSame(array('contact_email' => 'A contact with this email address already exists'), $contact->getError());
+    }
+
     public function testDepartment()
     {
         $dept = new CDepartment();
