@@ -213,4 +213,20 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'contact_email' => "Email has a value that isn't valid.",
         ), $contact->getError());
     }
+
+    public function testDepartment()
+    {
+        $dept = new CDepartment();
+        $dept->dept_id = 3;
+        $dept->dept_parent = 3;
+        $dept->dept_company = 0;
+        $dept->dept_name = '';
+
+        $this->assertFalse($dept->isValid());
+        $this->assertSame(array(
+            'dept_company' => 'Company is required.',
+            'dept_name' => 'Department is required.',
+            'parentError' => "A department can't be its own parent.",
+        ), $dept->getError());
+    }
 }

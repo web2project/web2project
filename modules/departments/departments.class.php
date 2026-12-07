@@ -118,16 +118,14 @@ class CDepartment extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if (0 == (int) $this->dept_company) {
-            $this->_error['dept_company'] = $baseErrorMsg . 'department company is not set';
+            $this->fieldError('dept_company', 'fieldRequired', 'Company');
         }
         if ('' == trim($this->dept_name)) {
-            $this->_error['dept_name'] = $baseErrorMsg . 'department name is not set';
+            $this->fieldError('dept_name', 'fieldRequired', 'Department');
         }
         if (0 != $this->dept_id && $this->dept_id == $this->dept_parent) {
-            $this->_error['parentError'] = $baseErrorMsg . 'a department cannot be its own parent';
+            $this->fieldError('parentError', 'deptOwnParent');
         }
 
         return (count($this->_error)) ? false : true;
