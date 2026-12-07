@@ -125,7 +125,7 @@ class CDepartment extends w2p_Core_BaseObject
             $this->fieldError('dept_name', 'fieldRequired', 'Department');
         }
         if (0 != $this->dept_id && $this->dept_id == $this->dept_parent) {
-            $this->fieldError('parentError', 'deptOwnParent');
+            $this->fieldError('dept_parent', 'deptOwnParent');
         }
 
         return (count($this->_error)) ? false : true;

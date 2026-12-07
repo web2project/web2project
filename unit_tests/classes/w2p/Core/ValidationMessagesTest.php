@@ -245,7 +245,7 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertSame(array(
             'dept_company' => 'Company is required.',
             'dept_name' => 'Department is required.',
-            'parentError' => "A department can't be its own parent.",
+            'dept_parent' => "A department can't be its own parent.",
         ), $dept->getError());
     }
 
