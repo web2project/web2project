@@ -2217,3 +2217,22 @@ h4 {
     color: var(--w2p-success);
     font-weight: bold;
 }
+
+/* System Admin > PHP Info: phpinfo()'s tables inside the theme. */
+.w2p-phpinfo table {
+    max-width: 100%;
+    table-layout: fixed;
+}
+.w2p-phpinfo td,
+.w2p-phpinfo th {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.w2p-phpinfo td.e {
+    width: 30%;
+    font-weight: 600;
+}
+.w2p-phpinfo img {
+    float: right;
+    max-height: 2.5rem;
+}

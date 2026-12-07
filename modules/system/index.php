@@ -129,7 +129,7 @@ $titleBlock->show();
             <span class="subtitle"><?php echo $AppUI->_('Administration'); ?></span><br />
             <a href="?m=system&u=roles"><?php echo $AppUI->_('User Roles'); ?></a><br />
             <a href="?m=system&a=acls_view"><?php echo $AppUI->_('Users Permissions Information'); ?></a><br />
-            <a href="?m=system&a=phpinfo&suppressHeaders=1" target="_blank"><?php echo $AppUI->_('PHP Info'); ?></a>
+            <a href="?m=system&a=phpinfo"><?php echo $AppUI->_('PHP Info'); ?></a>
         </div>
     </div>
     <?php if (w2PgetConfig('budget_info_display', false)) { ?>
