@@ -240,6 +240,23 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Records why a field failed isValid(), for the user. The error is keyed
+     *   by the field's name (the column), so a form can find the field to
+     *   highlight it or show a hint; the message is translated.
+     *
+     * @param string $field   the column, e.g. 'company_name'
+     * @param string $message a locale key, with %s for the label: 'fieldRequired',
+     *                        'fieldInvalid', 'fieldInUse', ...
+     * @param string $label   a locale key for the field, usually the form's
+     *                        label, e.g. 'Name'
+     */
+    protected function fieldError($field, $message = 'fieldRequired', $label = '')
+    {
+        $label = ('' === $label) ? '' : $this->_AppUI->_($label);
+        $this->_error[$field] = str_replace('%s', $label, $this->_AppUI->_($message));
+    }
+
+    /**
      * Sets the custom field values the next store() saves, by field name,
      * instead of taking them from $_POST (for imports, cron jobs, the API).
      * Fields not given keep their values.

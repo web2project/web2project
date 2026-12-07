@@ -313,6 +313,12 @@
 'fieldRequired'=>'%s is required.',
 'fieldInvalid'=>'%s has a value that isn\'t valid.',
 'fieldInUse'=>'%s is already in use.',
+'startAfterEnd'=>'The start date is after the end date.',
+'folderIntoItself'=>'A folder can\'t be moved into itself or one of its subfolders.',
+'deptOwnParent'=>'A department can\'t be its own parent.',
+'fieldUrlScheme'=>'%s must start with http://, https://, ftp:// or mailto:.',
+'fieldHexColour'=>'%s must be a six-digit hex colour, such as 00FF00.',
+'fieldPositive'=>'%s must be greater than zero.',
 'A user with this username already exists',
 
 'A contact with this email address already exists',
