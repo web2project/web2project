@@ -72,7 +72,10 @@ $theme = $AppUI->getTheme();
                             }
                         }
 
-                        echo arraySelect($newItem, 'm', 'style="font-size:10px" onchange="f=document.frm_new;mod=f.m.options[f.m.selectedIndex].value;if (mod == \'admin\') document.frm_new.a.value=\'addedituser\';if(mod) f.submit();"', '', true);
+                        // Applied with the button, not on change: with the keyboard, the
+                        // arrow keys change a closed select's value (WCAG 3.2.2).
+                        echo arraySelect($newItem, 'm', 'style="font-size:10px" aria-label="' . $AppUI->_('New Item') . '"', '', true);
+                        echo ' <input type="submit" class="button" style="font-size:10px" value="' . $AppUI->_('Add') . '" />';
                     }
                     ?>
                 </div>

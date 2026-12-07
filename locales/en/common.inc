@@ -332,3 +332,4 @@
 'website (opens in a new window)',
 'Page(s), end of list',
 'Page',
+'New Item',
