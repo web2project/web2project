@@ -197,16 +197,14 @@ class CContact extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if(mb_strlen($this->contact_first_name) <= 1) {
-            $this->_error['contact_first_name'] = $baseErrorMsg . 'contact first name is not set';
+            $this->fieldError('contact_first_name', 'fieldRequired', 'First Name');
         }
         if(mb_strlen($this->contact_display_name) <= 1) {
-            $this->_error['contact_display_name'] = $baseErrorMsg . 'contact display name is not set';
+            $this->fieldError('contact_display_name', 'fieldRequired', 'Display Name');
         }
         if (mb_strlen($this->contact_email) && !w2p_check_email($this->contact_email)) {
-            $this->_error['contact_email'] = $baseErrorMsg . 'contact email is not valid';
+            $this->fieldError('contact_email', 'fieldInvalid', 'Email');
         }
 
         return (count($this->_error)) ? false : true;

@@ -198,4 +198,19 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertFalse($event->isValid());
         $this->assertSame(array('start_after_end' => 'The start date is after the end date.'), $event->getError());
     }
+
+    public function testContact()
+    {
+        $contact = new CContact();
+        $contact->contact_first_name = '';
+        $contact->contact_display_name = '';
+        $contact->contact_email = 'not an address';
+
+        $this->assertFalse($contact->isValid());
+        $this->assertSame(array(
+            'contact_first_name' => 'First Name is required.',
+            'contact_display_name' => 'Display Name is required.',
+            'contact_email' => "Email has a value that isn't valid.",
+        ), $contact->getError());
+    }
 }
