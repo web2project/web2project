@@ -62,7 +62,9 @@ if ($object_id == 0 && $company_id > 0) {
 
 // add in the existing company if for some reason it is dis-allowed
 if ($object_id && !array_key_exists($object->project_company, $companies)) {
-	$companies[$object->project_company] = $company->load($object->project_company)->company_name;
+	// load() returns true or false. The company is one the user isn't allowed,
+	// so when its name can't be read, show '-' as the project view does.
+	$companies[$object->project_company] = $company->load($object->project_company) ? $company->company_name : '-';
 }
 
 // get critical tasks (criteria: task_end_date)

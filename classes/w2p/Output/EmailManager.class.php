@@ -189,7 +189,7 @@ class w2p_Output_EmailManager
         if(is_null($project_name) || $project_name=="")
         {
             $project = new CProject();
-            $project_name = $project->load($task->task_project)->project_name;
+            $project_name = $project->load($task->task_project) ? $project->project_name : '';
         }
         $body = $this->_AppUI->_('Task Due', UI_OUTPUT_RAW) . ': ' . $msg . "\n";
         $body .= $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ': ' . $project_name . "\n";
@@ -212,7 +212,7 @@ class w2p_Output_EmailManager
     public function getTaskEmailLog(CTask $task, CTask_Log $log)
     {
         $project = new CProject();
-        $projname = $project->load($task->task_project)->project_name;
+        $projname = $project->load($task->task_project) ? $project->project_name : '';
 
         $contact = new CContact();
         $creatorname = $contact->findContactByUserid($log->task_log_creator)->contact_display_name;
@@ -220,7 +220,7 @@ class w2p_Output_EmailManager
         $body = $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ': ' . $projname . "\n";
         if ($task->task_parent != $task->task_id) {
             $tmpTask = new CTask();
-            $taskname = $tmpTask->load($task->task_parent)->task_name;
+            $taskname = $tmpTask->load($task->task_parent) ? $tmpTask->task_name : '';
             $body .= $this->_AppUI->_('Parent Task', UI_OUTPUT_RAW) . ': ' . $taskname . "\n";
         }
         $body .= $this->_AppUI->_('Task', UI_OUTPUT_RAW) . ': ' . $task->task_name . "\n";
@@ -234,7 +234,7 @@ class w2p_Output_EmailManager
         $body .= $log->task_log_description;
 
         $user = new CUser();
-        $body .= "\n--\n" . $user->load($this->_AppUI->user_id)->user_signature;
+        $body .= "\n--\n" . ($user->load($this->_AppUI->user_id) ? $user->user_signature : '');
 
         return $body;
     }

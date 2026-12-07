@@ -278,4 +278,54 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $this->assertStringContainsString('60 minutes', $body);
         $this->assertStringContainsString('Your password has not been changed.', $body);
     }
+
+    /**
+     * load() returns true or false, so reading a name straight off it (as
+     *   these emails did) always gave an empty name.
+     */
+    public function testTaskEmailsNameTheProjectAndTheParentTask()
+    {
+        $q = new w2p_Database_Query();
+        $project = array('project_name' => 'Email Test Project', 'project_company' => 1,
+            'project_owner' => 1, 'project_status' => 0);
+        $projectId = (int) $q->insertArray('projects', $project);
+        $q->clear();
+        $parent = array('task_name' => 'Email Test Parent', 'task_project' => $projectId,
+            'task_owner' => 1, 'task_access' => 0, 'task_path_enumeration' => '');
+        $parentId = (int) $q->insertArray('tasks', $parent);
+        $q->clear();
+
+        // The allow-all mock, so the emails' own load()s can read the rows.
+        //   CommonSetup::tearDown() puts the real permissions back.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+
+        try {
+            $this->assertGreaterThan(0, $projectId);
+            $this->assertGreaterThan(0, $parentId);
+
+            $task = new CTask();
+            $task->task_id = $parentId + 1000;
+            $task->task_parent = $parentId;
+            $task->task_project = $projectId;
+            $task->task_name = 'Task Name';
+            $task->task_type = 1;
+            $log = new CTask_Log();
+            $log->task_log_hours = 1;
+
+            $body = $this->manager->getTaskEmailLog($task, $log);
+            $this->assertStringContainsString("Project: Email Test Project\n", $body);
+            $this->assertStringContainsString("Parent Task: Email Test Parent\n", $body);
+
+            $body = $this->manager->getTaskRemind($task, 'one', '', array());
+            $this->assertStringContainsString("Project: Email Test Project\n", $body);
+        } finally {
+            $q->setDelete('tasks');
+            $q->addWhere('task_id = ' . $parentId);
+            $q->exec();
+            $q->clear();
+            $q->setDelete('projects');
+            $q->addWhere('project_id = ' . $projectId);
+            $q->exec();
+        }
+    }
 }
