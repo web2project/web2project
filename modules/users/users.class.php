@@ -36,16 +36,14 @@ class CUser extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim($this->user_username)) {
-            $this->_error['user_username'] = $baseErrorMsg . 'username is not set';
+            $this->fieldError('user_username', 'fieldRequired', 'Login Name');
         }
         if (!$this->user_id && '' == trim($this->user_password)) {
-            $this->_error['user_password'] = $baseErrorMsg . 'user password is not set';
+            $this->fieldError('user_password', 'fieldRequired', 'Password');
         }
         if (!$this->user_id && $this->user_exists($this->user_username)) {
-            $this->_error['user_exists'] = $baseErrorMsg . 'this user already exists';
+            $this->fieldError('user_exists', 'A user with this username already exists');
         }
 
         return (count($this->_error)) ? false : true;

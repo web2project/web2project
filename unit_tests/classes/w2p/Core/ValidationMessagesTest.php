@@ -70,4 +70,22 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'project_color_identifier' => 'Color Identifier must be a six-digit hex colour, such as 00FF00.',
         ), $project->getError());
     }
+
+    public function testUser()
+    {
+        $user = new CUser();
+        $user->user_username = 'admin';
+        $user->user_password = '';
+        $this->assertFalse($user->isValid());
+        $this->assertSame(array(
+            'user_password' => 'Password is required.',
+            'user_exists' => 'A user with this username already exists',
+        ), $user->getError());
+
+        $user = new CUser();
+        $user->user_username = ' ';
+        $user->user_password = 'secret';
+        $this->assertFalse($user->isValid());
+        $this->assertSame(array('user_username' => 'Login Name is required.'), $user->getError());
+    }
 }
