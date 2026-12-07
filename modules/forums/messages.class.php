@@ -23,16 +23,14 @@ class CForum_Message extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if (0 == (int) $this->message_forum) {
-            $this->_error['message_forum'] = $baseErrorMsg . 'forum is not set';
+            $this->fieldError('message_forum', 'fieldRequired', 'Forum');
         }
         if ('' == trim($this->message_title)) {
-            $this->_error['message_title'] = $baseErrorMsg . 'message title is not set';
+            $this->fieldError('message_title', 'fieldRequired', 'Subject');
         }
         if ('' == trim($this->message_body)) {
-            $this->_error['message_body'] = $baseErrorMsg . 'message body is not set';
+            $this->fieldError('message_body', 'fieldRequired', 'Message');
         }
 
         return (count($this->_error)) ? false : true;

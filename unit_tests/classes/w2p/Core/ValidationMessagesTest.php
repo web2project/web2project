@@ -127,4 +127,28 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'task_log_name' => 'Summary is required.',
         ), $log->getError());
     }
+
+    public function testForum()
+    {
+        $forum = new CForum();
+        $forum->forum_name = '';
+
+        $this->assertFalse($forum->isValid());
+        $this->assertSame(array('forum_name' => 'Name is required.'), $forum->getError());
+    }
+
+    public function testForumMessage()
+    {
+        $message = new CForum_Message();
+        $message->message_forum = 0;
+        $message->message_title = '';
+        $message->message_body = ' ';
+
+        $this->assertFalse($message->isValid());
+        $this->assertSame(array(
+            'message_forum' => 'Forum is required.',
+            'message_title' => 'Subject is required.',
+            'message_body' => 'Message is required.',
+        ), $message->getError());
+    }
 }
