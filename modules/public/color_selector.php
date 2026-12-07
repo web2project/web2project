@@ -52,9 +52,7 @@ if ($w2Pconfig['restrict_color_selection']) {
                 <button type="button" class="btn btn-primary btn-sm" onclick="var v = document.getElementById('color_preset').value; if ('0' != v) { setClose(v); }"><?php echo $AppUI->_('Apply'); ?></button>
             </span>
         </div>
-        <a href="webpal.map">
-            <img src="<?php echo w2PfindImage('colorchart.gif'); ?>" width="292" height="196" alt="color chart" usemap="#map_webpal" ismap />
-        </a>
+        <img src="<?php echo w2PfindImage('colorchart.gif'); ?>" width="292" height="196" alt="color chart" usemap="#map_webpal" />
         <p class="small mt-2 mb-0"><?php echo $AppUI->_('colorLegend'); ?></p>
     </div>
     <map name="map_webpal">
