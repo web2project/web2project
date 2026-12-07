@@ -164,7 +164,9 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
             $link = './index.php?m=projects';
             $name = $this->_AppUI->_('Not attached to a project');
         }
-        $content = '<a href="' . $link . '">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8', false) . '</a>';
+        // The link takes the cell's text colour, which bestColor() chose for the
+        // project colour; the theme's link blue can be 2.5:1 on it.
+        $content = '<a href="' . $link . '" class="w2p-divider-link">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8', false) . '</a>';
 
         return '<tr><td colspan="' . $this->cellCount . '" style="' . $style . '">' . $content . '</td></tr>';
     }

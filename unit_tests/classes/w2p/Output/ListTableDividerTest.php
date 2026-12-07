@@ -27,9 +27,9 @@ class w2p_Output_ListTableDividerTest extends CommonSetup
             $html = $table->buildRows($this->rows($key));
 
             $this->assertSame(2, substr_count($html, 'colspan="1"'), $key);
-            $this->assertStringContainsString('<a href="./index.php?m=projects">Not attached to a project</a>', $html, $key);
+            $this->assertStringContainsString('<a href="./index.php?m=projects" class="w2p-divider-link">Not attached to a project</a>', $html, $key);
             $this->assertStringContainsString('background-color:#FFCC00', $html, $key);
-            $this->assertStringContainsString('<a href="./index.php?m=projects&a=view&project_id=7">Alpha &lt;b&gt;</a>', $html, $key);
+            $this->assertStringContainsString('<a href="./index.php?m=projects&a=view&project_id=7" class="w2p-divider-link">Alpha &lt;b&gt;</a>', $html, $key);
         }
     }
 

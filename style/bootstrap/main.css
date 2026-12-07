@@ -2225,6 +2225,14 @@ h4 {
     font-weight: bold;
 }
 
+/* A project divider row in a list: the link keeps the text colour that
+   bestColor() chose for the project colour, and its underline. */
+a.w2p-divider-link,
+a.w2p-divider-link:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
 /* System Admin > PHP Info: phpinfo()'s tables inside the theme. */
 .w2p-phpinfo table {
     max-width: 100%;
