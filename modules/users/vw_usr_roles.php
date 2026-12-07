@@ -31,7 +31,7 @@ $canEdit = $canEdit && count($roles_arr) > 0;
 if ($canEdit) {
 ?>
 function delRole(id) {
-	if (confirm( 'Are you sure you want to delete this role?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('Role', UI_OUTPUT_JS) . '?'; ?>' )) {
 		var f = document.frmRoles;
 		f.del.value = 1;
 		f.role_id.value = id;

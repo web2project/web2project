@@ -429,3 +429,5 @@
 'visible',
 'zh'=>'Chinese',
 'zh_tw'=>'Chinese (Taiwan)',
+'System Lookup Value',
+'System Lookup Key',

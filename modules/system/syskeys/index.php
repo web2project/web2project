@@ -53,7 +53,7 @@ $titleBlock->show();
 if ($canEdit) {
 ?>
 function delIt(id) {
-	if (confirm( 'Are you sure you want to delete this?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('System Lookup Value', UI_OUTPUT_JS) . '?'; ?>' )) {
 		f = document.sysValFrm;
 		f.del.value = 1;
 		f.sysval_id.value = id;

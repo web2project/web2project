@@ -88,7 +88,7 @@ function clearIt(){
 }
 
 function delPerm(id) {
-	if (confirm( 'Are you sure you want to delete this permission?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('Permission', UI_OUTPUT_JS) . '?'; ?>' )) {
 		var f = document.frmPerms;
 		f.del.value = 1;
 		f.permission_id.value = id;
