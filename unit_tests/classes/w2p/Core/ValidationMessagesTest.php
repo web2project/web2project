@@ -115,6 +115,25 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertSame(array('bad_date_selection' => 'The start date is after the end date.'), $task->getError());
     }
 
+    /**
+     * The start/finish comparison checked an undefined $errorArray, so it
+     *   ran even when a date was missing and added "The start date is after
+     *   the end date." to "Finish Date is required.".
+     */
+    public function testTaskWithoutAFinishDateOnlySaysItIsRequired()
+    {
+        $GLOBALS['w2Pconfig']['check_task_dates'] = true;
+
+        $task = new CTask();
+        $task->task_name = 'T';
+        $task->task_project = 1;
+        $task->task_start_date = '2026-01-01 09:00:00';
+        $task->task_end_date = '';
+
+        $this->assertFalse($task->isValid());
+        $this->assertSame(array('task_end_date' => 'Finish Date is required.'), $task->getError());
+    }
+
     public function testTaskLog()
     {
         $log = new CTask_Log();

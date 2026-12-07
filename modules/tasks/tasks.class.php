@@ -135,7 +135,7 @@ class CTask extends w2p_Core_BaseObject
             if ($this->task_end_date == '' || $this->task_end_date == '0000-00-00 00:00:00') {
                 $this->fieldError('task_end_date', 'fieldRequired', 'Finish Date');
             }
-            if (!isset($errorArray['task_start_date']) && !isset($errorArray['task_end_date'])) {
+            if (!isset($this->_error['task_start_date']) && !isset($this->_error['task_end_date'])) {
                 $startTimestamp = strtotime($this->task_start_date);
                 $endTimestamp = strtotime($this->task_end_date);
 
