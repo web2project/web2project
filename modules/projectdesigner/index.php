@@ -436,7 +436,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('gantt');update_workspace('gantt');">
             <strong><?php echo $AppUI->_('Gantt Chart'); ?></strong>
             <span>
@@ -446,7 +446,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_gantt']) ? ($view_options[0]['pd_option_view_gantt'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="gantt" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_gantt']) && !$view_options[0]['pd_option_view_gantt']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canViewTasks) {
@@ -473,7 +473,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     <input type="hidden" name="pd_option_view_files" value="<?php echo (isset($view_options[0]['pd_option_view_files']) ? $view_options[0]['pd_option_view_files'] : 1); ?>" />
     <input type="hidden" name="bulk_task_hperc_assign" value="" />
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('tasks');update_workspace('tasks');">
             <strong><?php echo $AppUI->_('Tasks'); ?></strong>
             <span>
@@ -483,7 +483,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_tasks']) ? ($view_options[0]['pd_option_view_tasks'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="tasks" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_tasks']) && !$view_options[0]['pd_option_view_tasks']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canViewTasks) {
@@ -499,7 +499,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('actions');update_workspace('actions');">
             <strong><?php echo $AppUI->_('Actions'); ?></strong>
             <span>
@@ -509,7 +509,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_actions']) ? ($view_options[0]['pd_option_view_actions'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="actions" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_actions']) && !$view_options[0]['pd_option_view_actions']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canEditTasks) {
@@ -526,7 +526,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('addtasks');update_workspace('addtasks');">
             <strong><?php echo $AppUI->_('Add Tasks'); ?></strong>
             <span>
@@ -536,7 +536,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_addtasks']) ? ($view_options[0]['pd_option_view_addtasks'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="addtasks" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_addtasks']) && !$view_options[0]['pd_option_view_addtasks']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canAddTasks) {
@@ -552,7 +552,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('files');update_workspace('files');">
             <strong><?php echo $AppUI->_('Files'); ?></strong>
             <span>
@@ -562,7 +562,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_files']) ? ($view_options[0]['pd_option_view_files'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="files" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_files']) && !$view_options[0]['pd_option_view_files']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	//Permission check here

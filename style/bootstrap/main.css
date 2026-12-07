@@ -1410,18 +1410,29 @@ dl.w2p-details > dd {
     font-weight: 600;
     color: var(--w2p-heading);
 }
-.view-column > strong {
+.view-column > strong,
+.view-column > h3 {
     display: block;
     margin: 0 0 .5rem;
     font-family: var(--w2p-heading-font);
     font-size: .875rem;
     font-weight: 600;
+    line-height: inherit;
     color: var(--w2p-heading);
 }
 .view-column > dl + strong,
 .view-column > table + strong,
-.view-column > div + strong {
+.view-column > div + strong,
+.view-column > dl + h3,
+.view-column > table + h3,
+.view-column > div + h3 {
     margin-top: 1.25rem;
+}
+/* A card's title marked up as a heading (project and task views, the
+   Project Designer panels) keeps the look of a plain card header. */
+.card > h2.card-header {
+    margin-bottom: 0;
+    line-height: inherit;
 }
 
 /* ---------------------------------------------------------------------

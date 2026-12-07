@@ -5,11 +5,11 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
 
 ?>
 <div class="card mb-3 std view tasks">
-<div class="card-header fw-bold"><?php echo htmlspecialchars((string) $obj->task_name, ENT_QUOTES, 'UTF-8'); ?></div>
+<h2 class="card-header fw-bold"><?php echo htmlspecialchars((string) $obj->task_name, ENT_QUOTES, 'UTF-8'); ?></h2>
 <div class="card-body">
 <div class="row g-3">
 <div class="col-lg-6 view-column">
-    <strong><?php echo $AppUI->_('Details'); ?></strong>
+    <h3><?php echo $AppUI->_('Details'); ?></h3>
     <dl class="row mb-2 w2p-details well">
         <dt class="col-sm-5 text-sm-end"><?php echo $AppUI->_('Project'); ?>:</dt>
         <dd class="col-sm-7"><?php echo $htmlHelper->createValue('task_project', $obj->task_project); ?></dd>
@@ -44,7 +44,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         <dt class="col-sm-5 text-sm-end"><?php echo $AppUI->_('Time Worked'); ?>:</dt>
         <dd class="col-sm-7"><?php echo $htmlHelper->createValue('task_hours_worked', $obj->task_hours_worked . ' ' . $AppUI->_('hours')); ?></dd>
     </dl>
-    <strong><?php echo $AppUI->_('Dates and Targets'); ?></strong>
+    <h3><?php echo $AppUI->_('Dates and Targets'); ?></h3>
     <dl class="row mb-2 w2p-details well">
         <dt class="col-sm-5 text-sm-end"><?php echo $AppUI->_('Start Date'); ?>:</dt>
         <dd class="col-sm-7"><?php echo $htmlHelper->createValue('task_start_datetime', $obj->task_start_date); ?></dd>
@@ -56,7 +56,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         <dd class="col-sm-7"><?php echo $htmlHelper->createValue('task_type', $AppUI->_($task_types[$obj->task_type])); ?></dd>
     </dl>
     <?php if (w2PgetConfig('budget_info_display', false)) { ?>
-        <strong><?php echo $AppUI->_('Finances'); ?></strong>
+        <h3><?php echo $AppUI->_('Finances'); ?></h3>
         <div class="row g-2">
             <div class="col-sm-6">
                 <table class="tbl list">
@@ -162,7 +162,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
 </div>
 
 <div class="col-lg-6 view-column">
-    <strong><?php echo $AppUI->_('Assigned Users'); ?></strong>
+    <h3><?php echo $AppUI->_('Assigned Users'); ?></h3>
     <table class="tbl list well">
         <?php
         $s = count($users) == 0 ? '<tr><td>' . $AppUI->_('none') . '</td></tr>' : '';
@@ -178,7 +178,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         echo $s;
         ?>
     </table>
-    <strong><?php echo $AppUI->_('Dependencies'); ?></strong>
+    <h3><?php echo $AppUI->_('Dependencies'); ?></h3>
     <table class="tbl list well">
         <?php
         $taskDep = $obj->getDependencyList($task_id);
@@ -204,7 +204,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         echo $s;
         ?>
     </table>
-    <strong><?php echo $AppUI->_('Tasks depending on this Task'); ?></strong>
+    <h3><?php echo $AppUI->_('Tasks depending on this Task'); ?></h3>
     <table class="tbl list well">
         <?php
         $dependingTasks = $obj->getDependentTaskList($task_id);
@@ -229,12 +229,12 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         echo $s;
         ?>
     </table>
-    <strong><?php echo $AppUI->_('Description'); ?></strong>
+    <h3><?php echo $AppUI->_('Description'); ?></h3>
     <div class="mb-2 w2p-description well"><?php echo $htmlHelper->createValue('task_description', $obj->task_description); ?></div>
     <?php
     $depts = $obj->getTaskDepartments(null, $task_id);
     if (count($depts)) { ?>
-        <strong><?php echo $AppUI->_('Departments'); ?></strong>
+        <h3><?php echo $AppUI->_('Departments'); ?></h3>
         <?php
         foreach ($depts as $dept_id => $dept_info) {
             echo '<div>' . $dept_info['dept_name'];
@@ -246,7 +246,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
     }
     $contacts = $obj->getContacts(null, $task_id);
     if (count($contacts)) {
-        echo '<strong>' . $AppUI->_('Task Contacts') . '</strong>';
+        echo '<h3>' . $AppUI->_('Task Contacts') . '</h3>';
         echo $htmlHelper->renderContactTable('tasks', $contacts);
     }
 
@@ -254,7 +254,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
     $project->project_id = $obj->task_project;
     $contacts = $project->getContactList();
     if (count($contacts)) {
-        echo '<strong>' . $AppUI->_('Project Contacts') . '</strong>';
+        echo '<h3>' . $AppUI->_('Project Contacts') . '</h3>';
         echo $htmlHelper->renderContactTable('projects', $contacts);
     }
 

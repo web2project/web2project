@@ -19,7 +19,7 @@ $colors = w2PgetSysVal('ProjectColors');
 if ($w2Pconfig['restrict_color_selection']) {
     ?>
     <div class="std p-2">
-        <strong><?php echo $AppUI->_('Color Selector'); ?></strong>
+        <h1 class="fs-6 mb-0"><?php echo $AppUI->_('Color Selector'); ?></h1>
         <ul class="list-unstyled mb-0">
         <?php
         foreach ($colors as $key => $value) {
@@ -38,7 +38,7 @@ if ($w2Pconfig['restrict_color_selection']) {
     ?>
     <div class="std p-2">
         <div class="d-flex justify-content-between align-items-end gap-2 mb-2">
-            <strong><?php echo $AppUI->_('Color Selector'); ?></strong>
+            <h1 class="fs-6 mb-0"><?php echo $AppUI->_('Color Selector'); ?></h1>
             <span class="d-flex gap-1">
                 <?php // Applied with the button, not on change: with the keyboard, the arrow keys change a closed select's value (WCAG 3.2.2). ?>
                 <select id="color_preset" class="text" aria-label="<?php echo $AppUI->_('Preset'); ?>">
