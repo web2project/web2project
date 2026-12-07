@@ -229,4 +229,17 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'parentError' => "A department can't be its own parent.",
         ), $dept->getError());
     }
+
+    public function testResource()
+    {
+        $resource = new CResource();
+        $resource->resource_name = '';
+        $resource->resource_key = '';
+
+        $this->assertFalse($resource->isValid());
+        $this->assertSame(array(
+            'resource_name' => 'Resource Name is required.',
+            'resource_key' => 'Resource Identifier is required.',
+        ), $resource->getError());
+    }
 }
