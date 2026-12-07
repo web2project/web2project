@@ -29,7 +29,7 @@ global $m, $a;
             </p>
             <p>
                 <?php $form->showLabel('Move to project', 'new_task_project'); ?>
-                <?php echo arraySelect($projects, 'new_task_project', 'size="1" class="text" id="medium" onchange="submitIt(document.editFrm)"', $task_project); ?> (<?php echo $AppUI->_('and its children'); ?>)
+                <?php echo arraySelect($projects, 'new_task_project', 'size="1" class="text"', $task_project); ?> (<?php echo $AppUI->_('and its children'); ?>)
             </p>
             <p>
                 <?php $form->showLabel('URL', 'task_related_url'); ?>

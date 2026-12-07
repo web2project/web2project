@@ -10,6 +10,14 @@ function setContacts(contact_id_string) {
 }
 
 function submitIt(form){
+	// Moving the task to another project also moves its subtasks, so it is
+	// confirmed on Save rather than done when the project select changes.
+	var detail = document.detailFrm;
+	if (task_id && task_id != '0' && detail && detail.new_task_project && form.task_project
+		&& detail.new_task_project.value != form.task_project.value
+		&& !confirm(task_move_msg)) {
+		return false;
+	}
 	// Check the sub forms
 	for (var i = 0, i_cmp = subForm.length; i < i_cmp; i++) {
 		if (!subForm[i].check())

@@ -60,7 +60,7 @@ if (!$suppressHeaders) {
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3 w2p-report-project">
 	<span><?php echo $AppUI->_('Selected Project') . ': <b>' . $display_project_name . '</b>'; ?></span>
 	<form name="changeMe" action="./index.php?m=reports<?php echo $report_type_var; ?>" method="post" accept-charset="utf-8">
-	<label><?php echo $AppUI->_('Projects') . ': ' . arraySelect($project_list, 'project_id', 'size="1" class="text" onchange="changeIt();"', $project_id, false); ?></label>
+	<label><?php echo $AppUI->_('Projects') . ': ' . arraySelect($project_list, 'project_id', 'size="1" class="text" data-w2p-autosubmit', $project_id, false); ?></label>
 	</form>
 </div>
 
@@ -99,13 +99,3 @@ if ($report_type) {
 	echo $s;
 }
 
-if (!$suppressHeaders) {
-    ?>
-    <script language="javascript" type="text/javascript">
-    function changeIt() {
-        var f=document.changeMe;
-        f.submit();
-    }
-    </script>
-    <?php
-}

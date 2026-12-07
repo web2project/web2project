@@ -382,7 +382,8 @@ if ($do_report) {
                     $tmpuser .= '<option ' . (($i == 30) ? 'selected="true"' : '') . ' value="' . $i . '">' . $i . '%</option>';
                 }
                 $tmpuser .= '</select>';
-                $tmpuser .= arraySelect($taskPriority, 'user_task_priority', 'onchange="javascript:chPriority(' . $user_id . ');" size="1" class="text" title="' . $AppUI->_('Change User specific Task Priority of selected Tasks') . '"', 999, true);
+                $tmpuser .= arraySelect($taskPriority, 'user_task_priority', 'size="1" class="text" title="' . $AppUI->_('Change User specific Task Priority of selected Tasks') . '"', 999, true);
+                $tmpuser .= '<button type="button" class="button btn btn-sm btn-outline-secondary" onclick="chPriority(' . $user_id . ');">' . $AppUI->_('Set Priority') . '</button>';
                 $tmpuser .= '</div></td>';
 
                 $tmpuser .= '</tr>';
@@ -449,7 +450,8 @@ if ($show_orphaned == 'on') {
 		$tmpuser .= '<option ' . (($i == 30) ? 'selected="true"' : '') . ' value="' . $i . '">' . $i . '%</option>';
 	}
 	$tmpuser .= '</select>';
-	$tmpuser .= arraySelect($taskPriority, 'task_priority', 'onchange="javascript:chPriority(' . $user_id . ');" size="1" class="text" title="' . $AppUI->_('Change Priority of selected Tasks') . '"', 0, true);
+	$tmpuser .= arraySelect($taskPriority, 'task_priority', 'size="1" class="text" title="' . $AppUI->_('Change Priority of selected Tasks') . '"', 0, true);
+	$tmpuser .= '<button type="button" class="button btn btn-sm btn-outline-secondary" onclick="chPriority(' . $user_id . ');">' . $AppUI->_('Set Priority') . '</button>';
 	$tmpuser .= '</div></td>';
 
 	$tmpuser .= '</tr>';

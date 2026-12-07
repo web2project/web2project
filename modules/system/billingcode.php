@@ -33,13 +33,6 @@ function submitIt(){
 	form.submit();
 }
 
-function changeIt() {
-	var f=document.changeMe;
-    document.getElementById('company_filter').value = document.getElementById('company_id').value;
-	var msg = '';
-	f.submit();
-}
-
 
 function delIt2(id) {
 	document.frmDel.billingcode_id.value = id;
@@ -53,8 +46,8 @@ function delIt2(id) {
 	<input type="hidden" name="company_id" value="<?php echo $company_id; ?>" />
 	<input type="hidden" name="billingcode_id" value="" />
 </form>
-<form name="changeMe" action="./index.php?m=system&amp;a=billingcode" method="post" accept-charset="utf-8">
-    <input type="hidden" name="company_id" id="company_filter" value="" />
+<form name="changeMe" action="./index.php?m=system&amp;a=billingcode" method="post" accept-charset="utf-8" class="mb-2">
+    <label><?php echo $AppUI->_('Company'); ?>: <?php echo arraySelect($companies, 'company_id', 'size="1" class="text" data-w2p-autosubmit', $company_id, false); ?></label>
 </form>
 <?php
 
@@ -65,9 +58,6 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <input type="hidden" name="dosql" value="do_billingcode_aed" />
     <input type="hidden" name="del" value="0" />
     <input type="hidden" name="billingcode_status" value="0" />
-    <div class="mb-2">
-        <?php echo arraySelect($companies, 'billingcode_company', 'size="1" class="text" onchange="changeIt();"', $company_id, false); ?>
-    </div>
     <table class="std list">
         <tr>
             <th width="40">&nbsp;

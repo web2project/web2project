@@ -76,28 +76,12 @@ if (!$project_id) {
     }
 	$titleBlock->show();
 ?>
-	<script language="javascript" type="text/javascript">
-	function submitIt() {
-		var f = document.prjFrm;
-		var msg ='';
-		if (f.project_id.value == 0) {
-			msg += '<?php echo $AppUI->_('You must select a project first', UI_OUTPUT_JS); ?>';
-			f.project_id.focus();
-		}
-		
-		if (msg.length < 1) {
-			f.submit();
-		} else {
-			alert(msg);
-		}
-	}
-	</script>
 <?php
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
     <form name="prjFrm" action="?m=projectdesigner" method="post" accept-charset="utf-8">
         <div class="std border rounded p-2 projectdesigner">
-            <label><?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'onchange="submitIt()" class="text"', 0); ?></label>
+            <label><?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'data-w2p-autosubmit class="text"', 0); ?></label>
         </div>
     </form>
 <?php
