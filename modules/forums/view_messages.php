@@ -87,10 +87,13 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
         </div>
     </div>
 
+    <?php // Column headings for the Normal view's two columns; the other views are one line per message. ?>
+    <?php if ($viewtype == 'normal') { ?>
     <div class="row g-0 border-bottom bg-body-tertiary fw-semibold px-2 py-1 d-none d-md-flex">
         <div class="col-md-3"><?php echo $AppUI->_('Author'); ?>:</div>
         <div class="col-md-9"><?php echo $AppUI->_('Message'); ?>:</div>
     </div>
+    <?php } ?>
 
 <?php
 $x = false;

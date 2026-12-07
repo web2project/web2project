@@ -1038,6 +1038,11 @@ div.std.view {
     border-radius: .25rem;
     box-shadow: var(--w2p-shadow-md);
 }
+/* The forum viewer stacks full-width rows (toolbar, column headings,
+   messages) instead of the side-by-side columns of other views. */
+div.std.view.forums-message {
+    display: block;
+}
 div.std.addedit > .column,
 div.std.view > .column {
     flex: 1 1 22rem;
