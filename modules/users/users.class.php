@@ -19,6 +19,10 @@ class CUser extends w2p_Core_BaseObject
     public $user_signature = null;
 
     protected $externally_created_user = false;
+    /**
+     * Set only while storeFromDirectory() runs.
+     */
+    protected $directory_user = false;
     protected $authenticator = null;
 
     private $perm_func = null;    
@@ -72,6 +76,25 @@ class CUser extends w2p_Core_BaseObject
         }
 
         parent::hook_preUpdate();
+    }
+
+    /**
+     * Creates a user for someone a directory (LDAP, PostNuke) has just
+     * authenticated. Unlike public sign-up (store(null, true)), this doesn't
+     * depend on activate_external_user_creation, so turning sign-up off
+     * doesn't also turn off directory provisioning (#437). Only call it after
+     * the directory has verified the user.
+     *
+     * @return bool
+     */
+    public function storeFromDirectory()
+    {
+        $this->directory_user = true;
+        try {
+            return $this->store();
+        } finally {
+            $this->directory_user = false;
+        }
     }
 
     public function store($notUsed = null, $externally_created_user = false)
@@ -152,7 +175,8 @@ class CUser extends w2p_Core_BaseObject
             return $this->fail(self::FAILURE_CONFLICT, 'canCreate', $this->_AppUI->_('A user with this username already exists'));
         }
 
-        if (parent::canCreate() || ($this->externally_created_user && 'true' == w2PgetConfig('activate_external_user_creation', 'false'))) {
+        if (parent::canCreate() || $this->directory_user
+            || ($this->externally_created_user && 'true' == w2PgetConfig('activate_external_user_creation', 'false'))) {
             return true;
         }
 

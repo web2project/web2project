@@ -124,6 +124,52 @@ class CUsersTest extends CommonSetup
     }
 
     /**
+     * Permissions that refuse everything, as for a visitor who isn't signed in.
+     */
+    private function denyAll()
+    {
+        return new class extends w2p_Mocks_Permissions {
+            public function w2Pacl_nuclear($userid, $module, $item, $mod_class = array())
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+            public function w2Pacl_check($application, $op, $user, $userid, $app, $module)
+            {
+                return false;
+            }
+            public function w2Pacl_query($application, $op, $user, $userid, $module, $item)
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+        };
+    }
+
+    /**
+     * Public sign-up (store(null, true)) follows activate_external_user_creation;
+     * users from a directory (storeFromDirectory()) don't (#437).
+     */
+    public function testDirectoryUsersDontNeedSignup()
+    {
+        $GLOBALS['acl'] = $this->denyAll();
+
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'false';
+        $user = new CUser();
+        $user->overrideDatabase($this->mockDB);
+        $user->bind($this->post_data);
+        $this->assertFalse($user->store(null, true), 'sign-up off: public sign-up is refused');
+        $this->assertFalse($user->store(), 'no rights: a plain store is refused');
+        $user->clearErrors();
+        $this->assertTrue($user->storeFromDirectory(), 'sign-up off: a directory user is created');
+        $this->assertNotEquals(0, $user->user_id);
+
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'true';
+        $user = new CUser();
+        $user->overrideDatabase($this->mockDB);
+        $user->bind(array_merge($this->post_data, array('user_username' => 'signedup')));
+        $this->assertTrue($user->store(null, true), 'sign-up on: public sign-up works');
+    }
+
+    /**
      * Tests the proper creation of a user & contact
      */
     public function testStoreCreate()

@@ -88,7 +88,7 @@ CREATE TABLE `config` (
 -- Dumping data for table `config`
 --
 
-INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_type`) VALUES ('activate_external_user_creation', 'true', 'admin_users', 'checkbox');
+INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_type`) VALUES ('activate_external_user_creation', 'false', 'admin_users', 'checkbox');
 INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_type`) VALUES ('admin_username', 'admin', 'admin_users', 'text');
 INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_type`) VALUES ('auth_method', 'sql', 'auth', 'select');
 INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_type`) VALUES ('cal_day_end', '17', 'calendar', 'text');

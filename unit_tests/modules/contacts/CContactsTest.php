@@ -65,6 +65,45 @@ class CContactsTest extends CommonSetup
         parent::objectPropertiesTest('CContact', 24, $unset);
     }
 
+    /**
+     * Permissions that refuse everything, as for a visitor who isn't signed in.
+     */
+    private function denyAll()
+    {
+        return new class extends w2p_Mocks_Permissions {
+            public function w2Pacl_nuclear($userid, $module, $item, $mod_class = array())
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+            public function w2Pacl_check($application, $op, $user, $userid, $app, $module)
+            {
+                return false;
+            }
+            public function w2Pacl_query($application, $op, $user, $userid, $module, $item)
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+        };
+    }
+
+    /**
+     * The contact for a directory user is created whether or not public
+     * sign-up is on (#437).
+     */
+    public function testDirectoryContactsDontNeedSignup()
+    {
+        $GLOBALS['acl'] = $this->denyAll();
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'false';
+
+        $contact = new CContact();
+        $contact->overrideDatabase($this->mockDB);
+        $contact->bind($this->post_data);
+        $this->assertFalse($contact->store(), 'sign-up off, no rights: refused');
+        $contact->clearErrors();
+        $this->assertTrue($contact->storeFromDirectory(), 'sign-up off: a directory contact is created');
+        $this->assertNotEquals(0, $contact->contact_id);
+    }
+
     public function testStoreCreate()
     {
         $this->obj->bind($this->post_data);

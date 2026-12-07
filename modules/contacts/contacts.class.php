@@ -8,6 +8,11 @@
 
 class CContact extends w2p_Core_BaseObject
 {
+    /**
+     * Set only while storeFromDirectory() runs.
+     */
+    protected $directory_contact = false;
+
 
     /**
      * @public int
@@ -207,13 +212,31 @@ class CContact extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /**
+     * Creates the contact for a user a directory (LDAP, PostNuke) has just
+     * authenticated, before CUser::storeFromDirectory(). Like that method it
+     * doesn't depend on public sign-up being on (#437). Only call it after the
+     * directory has verified the user.
+     *
+     * @return bool
+     */
+    public function storeFromDirectory()
+    {
+        $this->directory_contact = true;
+        try {
+            return $this->store();
+        } finally {
+            $this->directory_contact = false;
+        }
+    }
+
     public function canCreate()
     {
         $recordCount = $this->loadAll(null, 'contact_email = ' . $this->_query->quote((string) $this->contact_email));
         if (count($recordCount) && $this->contact_email != null) {
             return $this->fail(self::FAILURE_CONFLICT, 'canCreate', $this->_AppUI->_('A contact with this email address already exists'));
         }
-        if ('true' == w2PgetConfig('activate_external_user_creation')) {
+        if ($this->directory_contact || 'true' == w2PgetConfig('activate_external_user_creation')) {
             return true;
         }
 
