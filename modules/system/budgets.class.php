@@ -36,12 +36,10 @@ class CSystem_Budget extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         // On PHP 8, 0 == '' is false, so the old `0 == trim(...)` let an empty
         // or missing amount through.
         if (0.0 === (float) trim((string) $this->budget_amount)) {
-            $this->_error['budget_amount'] = $baseErrorMsg . 'budget amount must be greater than zero';
+            $this->fieldError('budget_amount', 'fieldPositive', 'Amount');
         }
 
         return (count($this->_error)) ? false : true;

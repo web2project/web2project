@@ -73,8 +73,6 @@ class CSystem_Bcode extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         $q = $this->_getQuery();
         $q->addQuery('billingcode_id');
         $q->addTable('billingcode');
@@ -85,7 +83,7 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         $found_id = $q->loadResult();
 
         if ($found_id) {
-            $this->_error['billingcode_name'] = $baseErrorMsg . 'code already exists';
+            $this->fieldError('billingcode_name', 'fieldInUse', 'Billing Code');
         }
 
         return (count($this->_error)) ? false : true;

@@ -13,13 +13,11 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->sysval_key_id == 0) {
-            $this->_error['sysval_key_id'] = $baseErrorMsg . 'key type is not set';
+            $this->fieldError('sysval_key_id', 'fieldRequired', 'Key Type');
 		}
 		if (!$this->sysval_title) {
-			$this->_error['sysval_title'] = $baseErrorMsg . 'key title is not set';
+			$this->fieldError('sysval_title', 'fieldRequired', 'Title');
 		}
 
         return (count($this->_error)) ? false : true;

@@ -262,4 +262,38 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'link_url' => 'URL must start with http://, https://, ftp:// or mailto:.',
         ), $link->getError());
     }
+
+    public function testSystemValue()
+    {
+        $sysval = new CSystem_SysVal();
+        $sysval->sysval_key_id = 0;
+        $sysval->sysval_title = '';
+
+        $this->assertFalse($sysval->isValid());
+        $this->assertSame(array(
+            'sysval_key_id' => 'Key Type is required.',
+            'sysval_title' => 'Title is required.',
+        ), $sysval->getError());
+    }
+
+    public function testBillingCode()
+    {
+        $bcode = new CSystem_Bcode();
+        $bcode->overrideDatabase($this->mockDB);
+        $this->mockDB->stageResult(7);
+        $bcode->billingcode_name = 'Design';
+        $bcode->billingcode_company = 1;
+
+        $this->assertFalse($bcode->isValid());
+        $this->assertSame(array('billingcode_name' => 'Billing Code is already in use.'), $bcode->getError());
+    }
+
+    public function testBudget()
+    {
+        $budget = new CSystem_Budget();
+        $budget->budget_amount = '';
+
+        $this->assertFalse($budget->isValid());
+        $this->assertSame(array('budget_amount' => 'Amount must be greater than zero.'), $budget->getError());
+    }
 }
