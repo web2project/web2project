@@ -47,4 +47,27 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertFalse($company->isValid());
         $this->assertSame(array('company_name' => 'Name is required.'), $company->getError());
     }
+
+    public function testProject()
+    {
+        $project = new CProject();
+        $project->project_name = '';
+        $project->project_company = 0;
+        $project->project_color_identifier = '';
+        $this->assertFalse($project->isValid());
+        $this->assertSame(array(
+            'project_name' => 'Name is required.',
+            'project_company' => 'Company is required.',
+            'project_color_identifier' => 'Color Identifier is required.',
+        ), $project->getError());
+
+        $project = new CProject();
+        $project->project_name = 'P';
+        $project->project_company = 1;
+        $project->project_color_identifier = 'red';
+        $this->assertFalse($project->isValid());
+        $this->assertSame(array(
+            'project_color_identifier' => 'Color Identifier must be a six-digit hex colour, such as 00FF00.',
+        ), $project->getError());
+    }
 }
