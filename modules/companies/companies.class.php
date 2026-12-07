@@ -51,10 +51,8 @@ class CCompany extends w2p_Core_BaseObject {
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim((string) $this->company_name)) {
-            $this->_error['company_name'] = $baseErrorMsg . 'company name is not set';
+            $this->fieldError('company_name', 'fieldRequired', 'Name');
         }
 
         return (count($this->_error)) ? false : true;
