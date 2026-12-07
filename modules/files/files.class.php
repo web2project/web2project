@@ -285,25 +285,23 @@ class CFile extends w2p_Core_BaseObject {
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->file_id == 0 && '' == $this->file_real_filename) {
-            $this->_error['file_real_filename'] = $baseErrorMsg . 'file real name is not set';
+            $this->fieldError('file_real_filename', 'fieldRequired', 'File');
         }
         // The stored name is joined to files/<project>/ to find the file on
         // disk, so it must be a plain name (GHSA-pw38-j7w8-hvpc).
         if (!is_null($this->file_real_filename) && '' != $this->file_real_filename
             && !w2p_FileSystem_Local::isPlainName($this->file_real_filename)) {
-            $this->_error['file_real_filename'] = $baseErrorMsg . 'file real name is not a plain file name';
+            $this->fieldError('file_real_filename', 'fieldInvalid', 'File');
         }
         if ($this->file_id == 0 && '' == $this->file_name) {
-            $this->_error['file_name'] = $baseErrorMsg . 'file name is not set';
+            $this->fieldError('file_name', 'fieldRequired', 'File Name');
         }
         if ($this->file_id == 0 && !is_int($this->file_size) && '' == $this->file_size) {
-            $this->_error['file_size'] = $baseErrorMsg . 'file size is not set';
+            $this->fieldError('file_size', 'fieldRequired', 'Size');
         }
         if ($this->file_id == 0 && '' == $this->file_type) {
-            $this->_error['file_type'] = $baseErrorMsg . 'file type is not set';
+            $this->fieldError('file_type', 'fieldRequired', 'Type');
         }
 
         return (count($this->_error)) ? false : true;

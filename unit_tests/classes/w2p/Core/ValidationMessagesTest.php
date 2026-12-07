@@ -151,4 +151,41 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'message_body' => 'Message is required.',
         ), $message->getError());
     }
+
+    public function testFile()
+    {
+        $file = new CFile();
+        $file->file_id = 0;
+        $file->file_real_filename = '';
+        $file->file_name = '';
+        $file->file_size = '';
+        $file->file_type = '';
+        $this->assertFalse($file->isValid());
+        $this->assertSame(array(
+            'file_real_filename' => 'File is required.',
+            'file_name' => 'File Name is required.',
+            'file_size' => 'Size is required.',
+            'file_type' => 'Type is required.',
+        ), $file->getError());
+
+        $file = new CFile();
+        $file->file_id = 3;
+        $file->file_real_filename = '../config.php';
+        $this->assertFalse($file->isValid());
+        $this->assertSame(array('file_real_filename' => "File has a value that isn't valid."), $file->getError());
+    }
+
+    public function testFolder()
+    {
+        $folder = new CFile_Folder();
+        $folder->file_folder_id = 5;
+        $folder->file_folder_parent = 5;
+        $folder->file_folder_name = '';
+
+        $this->assertFalse($folder->isValid());
+        $this->assertSame(array(
+            'file_folder_name' => 'Folder Name is required.',
+            'file_folder_parent' => "A folder can't be moved into itself or one of its subfolders.",
+        ), $folder->getError());
+    }
 }
