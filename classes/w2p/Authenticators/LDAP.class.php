@@ -235,8 +235,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             }
             // A login for the same new user running at the same time may have
             // created it first (users.user_username is unique): use that one.
+            // CUser reports it under user_username, from canCreate(), isValid()
+            // or the unique index; userId() confirms the user is there.
             $errors = $u->getError();
-            if (is_array($errors) && isset($errors['user_exists']) && ($existing = (int) $this->userId($username))) {
+            if (is_array($errors) && isset($errors['user_username']) && ($existing = (int) $this->userId($username))) {
                 $this->user_id = $existing;
                 return true;
             }

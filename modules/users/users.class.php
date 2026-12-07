@@ -43,7 +43,7 @@ class CUser extends w2p_Core_BaseObject
             $this->fieldError('user_password', 'fieldRequired', 'Password');
         }
         if (!$this->user_id && $this->user_exists($this->user_username)) {
-            $this->fieldError('user_exists', 'A user with this username already exists');
+            $this->fieldError('user_username', 'A user with this username already exists');
         }
 
         return (count($this->_error)) ? false : true;
@@ -103,10 +103,9 @@ class CUser extends w2p_Core_BaseObject
         $result = parent::store();
         // users.user_username is unique (migration 077). Another request can
         // add the same username between isValid() and the insert; say so in
-        // the same words as canCreate() does.
+        // the same words as canCreate() and isValid() do.
         if (!$result && self::FAILURE_CONFLICT == $this->getFailure() && isset($this->_error['user_username'])) {
-            unset($this->_error['user_username']);
-            $this->_error['user_exists'] = $this->_AppUI->_('A user with this username already exists');
+            $this->_error['user_username'] = $this->_AppUI->_('A user with this username already exists');
         }
 
         return $result;
@@ -170,7 +169,7 @@ class CUser extends w2p_Core_BaseObject
     public function canCreate()
     {
         if ($this->user_exists($this->user_username)) {
-            return $this->fail(self::FAILURE_CONFLICT, 'canCreate', $this->_AppUI->_('A user with this username already exists'));
+            return $this->fail(self::FAILURE_CONFLICT, 'user_username', $this->_AppUI->_('A user with this username already exists'));
         }
 
         if (parent::canCreate() || $this->directory_user

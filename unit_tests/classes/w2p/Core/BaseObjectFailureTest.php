@@ -348,6 +348,6 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
 
         $this->assertFalse($user->store());
         $this->assertSame('conflict', $user->getFailure());
-        $this->assertSame(array('canCreate' => 'A user with this username already exists'), $user->getError());
+        $this->assertSame(array('user_username' => 'A user with this username already exists'), $user->getError());
     }
 }

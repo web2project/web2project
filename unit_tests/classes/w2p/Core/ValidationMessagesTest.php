@@ -79,7 +79,7 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertFalse($user->isValid());
         $this->assertSame(array(
             'user_password' => 'Password is required.',
-            'user_exists' => 'A user with this username already exists',
+            'user_username' => 'A user with this username already exists',
         ), $user->getError());
 
         $user = new CUser();

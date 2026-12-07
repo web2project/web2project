@@ -107,7 +107,7 @@ class CUsersTest extends CommonSetup
         $user->user_username = 'admin';
         $this->assertFalse($user->store());
         $errors = $user->getError();
-        $this->assertArrayHasKey('user_exists', $errors);
+        $this->assertSame('A user with this username already exists', $errors['user_username'] ?? null);
         $this->assertArrayNotHasKey('store', $errors);
 
         $q = new w2p_Database_Query();
