@@ -47,7 +47,7 @@ if ($canEdit) {
     $titleBlock->addButton('new file', '?m=files&a=addedit&project_id=' . $project_id);
 	$titleBlock->addCrumb('?m=projects&a=addedit&project_id=' . $project_id, 'edit this project');
 	if ($canDelete) {
-		$titleBlock->addCrumbDelete('delete project', $canDelete);
+		$titleBlock->addDeleteButton('delete project', $canDelete);
 	}
 }
 if (canAdd('tasks')) {
@@ -85,6 +85,7 @@ $pstatus = w2PgetSysVal('ProjectStatus');
 $ptype = w2PgetSysVal('ProjectType');
 
 include $AppUI->getTheme()->resolveTemplate('projects/view');
+$titleBlock->showDeleteButton();
 
 $tabBox = new CTabBox('?m=projects&a=view&project_id=' . $project_id, '', $tab);
 $query_string = '?m=projects&a=view&project_id=' . $project_id;

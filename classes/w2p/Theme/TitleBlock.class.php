@@ -31,6 +31,8 @@ class w2p_Theme_TitleBlock {
     public $showhelp = false;
     /** @var int The number of filter forms so far, for their names */
     public $count = 0;
+    /** @var string The delete button from addDeleteButton() */
+    public $deleteButton = '';
 
     protected $_AppUI = null;
     protected $_w2Pconfig = null;
@@ -133,10 +135,38 @@ class w2p_Theme_TitleBlock {
         $this->cells2[] = array($attribs, $data, $prefix, $suffix);
     }
     /**
-     * Creates a standarised, right-aligned delete bread-crumb and icon.
+     * Creates a standarised, right-aligned delete bread-crumb and icon, in
+     * the bar under the title.
+     *
+     * Core pages use addDeleteButton() and showDeleteButton() instead, which
+     * put it at the bottom right of the record. This stays for add-ons.
      */
     public function addCrumbDelete($title, $canDelete = '', $msg = '') {
-        $this->addCrumbRight('<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>');
+        $this->addCrumbRight($this->_deleteLink($title, $canDelete, $msg));
+    }
+
+    /**
+     * Adds the record's delete button. Unlike addCrumbDelete(), show() leaves
+     * it out: the page calls showDeleteButton() after the record's details,
+     * so it sits at their bottom right, away from the other buttons.
+     */
+    public function addDeleteButton($title, $canDelete = '', $msg = '') {
+        $this->deleteButton = $this->_deleteLink($title, $canDelete, $msg);
+    }
+
+    /**
+     * Writes the button from addDeleteButton(), if there is one.
+     */
+    public function showDeleteButton() {
+        if ('' == $this->deleteButton) {
+            return;
+        }
+        echo '<div class="w2p-record-actions">' . $this->deleteButton . '</div>';
+        $this->deleteButton = '';
+    }
+
+    protected function _deleteLink($title, $canDelete, $msg) {
+        return '<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>';
     }
     /**
      * The drawing function

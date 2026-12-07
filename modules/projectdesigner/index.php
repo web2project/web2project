@@ -150,7 +150,7 @@ if (!$project_id) {
         $titleBlock->addButton('New file', '?m=files&a=addedit&project_id=' . $project_id);
 		$titleBlock->addCrumb('?m=projects&a=addedit&project_id=' . $project_id, 'edit this project');
 		if ($canDeleteProject) {
-			$titleBlock->addCrumbDelete('delete project', false);
+			$titleBlock->addDeleteButton('delete project', false);
 		}
 	}
     if ($canAddTasks) {
@@ -446,6 +446,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     $ptype = w2PgetSysVal('ProjectType');
 
     include $AppUI->getTheme()->resolveTemplate('projects/view');
+    $titleBlock->showDeleteButton();
 
     echo $AppUI->getTheme()->styleRenderBoxBottom();
     echo $AppUI->getTheme()->styleRenderBoxTop();

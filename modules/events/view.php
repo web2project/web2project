@@ -43,7 +43,7 @@ if ($canEdit) {
 		</form>', '', '', '');
 	$titleBlock->addCrumb('?m=events&amp;a=addedit&amp;event_id=' . $event_id, 'edit this event');
 	if ($canDelete) {
-		$titleBlock->addCrumbDelete('delete event', $canDelete);
+		$titleBlock->addDeleteButton('delete event', $canDelete);
 	}
 }
 $titleBlock->show();
@@ -54,3 +54,4 @@ echo $view->renderDelete();
 $types = w2PgetSysVal('EventType');
 
 include $AppUI->getTheme()->resolveTemplate('events/view');
+$titleBlock->showDeleteButton();

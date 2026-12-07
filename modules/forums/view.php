@@ -58,7 +58,7 @@ if ($canEdit) {
     $titleBlock->addCrumb('?m=forums&a=addedit&forum_id=' . $forum_id, 'edit this forum');
 
     if ($canDelete) {
-        $titleBlock->addCrumbDelete('delete forum', true);
+        $titleBlock->addDeleteButton('delete forum', true);
     }
 }
 
@@ -71,6 +71,7 @@ $view = new w2p_Controllers_View($AppUI, $forum, 'Forum');
 echo $view->renderDelete();
 
 include $AppUI->getTheme()->resolveTemplate('forums/view');
+$titleBlock->showDeleteButton();
 
 echo $AppUI->getTheme()->styleRenderBoxBottom();
 if ($post_message) {

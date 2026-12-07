@@ -69,7 +69,7 @@ $canDelete = $object->canDelete();
 $msg = '';
 
 if ($canDelete && $object_id > 0 && !$ci) {
-	$titleBlock->addCrumbDelete('delete file', $canDelete, $msg);
+	$titleBlock->addDeleteButton('delete file', $canDelete, $msg);
 }
 $titleBlock->show();
 
@@ -139,3 +139,4 @@ function setTask( key, val ) {
 <?php
 
 include $AppUI->getTheme()->resolveTemplate('files/addedit');
+$titleBlock->showDeleteButton();

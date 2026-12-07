@@ -60,7 +60,7 @@ if ($obj->task_represents_project) {
     $titleBlock->addCrumb('?m=projects&a=view&project_id=' . $obj->task_represents_project, 'view subproject');
 }
 if ($canDelete) {
-	$titleBlock->addCrumbDelete('delete task', $canDelete);
+	$titleBlock->addDeleteButton('delete task', $canDelete);
 }
 $titleBlock->show();
 
@@ -80,6 +80,7 @@ $task_types = w2PgetSysVal('TaskType');
 $billingCategory = w2PgetSysVal('BudgetCategory');
 
 include $AppUI->getTheme()->resolveTemplate('tasks/view');
+$titleBlock->showDeleteButton();
 
 $query_string = '?m=tasks&a=view&task_id=' . $task_id;
 $tabBox = new CTabBox('?m=tasks&a=view&task_id=' . $task_id, '', $tab);

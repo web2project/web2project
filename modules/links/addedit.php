@@ -68,7 +68,7 @@ if ($canDelete && $object_id) {
     if (!isset($msg)) {
         $msg = '';
     }
-	$titleBlock->addCrumbDelete('delete link', $canDelete, $msg);
+	$titleBlock->addDeleteButton('delete link', $canDelete, $msg);
 }
 $titleBlock->show();
 
@@ -114,3 +114,4 @@ function setTask( key, val ) {
 <?php
 
 include $AppUI->getTheme()->resolveTemplate('links/addedit');
+$titleBlock->showDeleteButton();

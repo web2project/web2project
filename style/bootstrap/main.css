@@ -877,6 +877,12 @@ a.delete:hover,
     color: #fff;
     background-color: var(--w2p-danger);
 }
+/* The record's delete button, at the bottom right of its details (showDeleteButton()) */
+.w2p-record-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: -.5rem 0 1.25rem;
+}
 
 /* ---------------------------------------------------------------------
  * Tabs (CTabBox in overrides.php)
@@ -1979,6 +1985,7 @@ h4 {
     .module-nav,
     .crumb,
     .crumb-right,
+    .w2p-record-actions,
     .module-title .icon,
     #displayOptions,
     .w2p-gantt-filter {

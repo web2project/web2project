@@ -94,4 +94,65 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
         $this->assertStringContainsString('value=""', $this->searchCell(null));
         $this->assertStringContainsString('value="42"', $this->searchCell(42));
     }
+
+    /*
+     * The delete button sits at the bottom right of the record, not with the
+     * buttons and crumbs under the title.
+     */
+    public function testDeleteButtonIsWrittenAfterTheRecord(): void
+    {
+        global $a;
+        $a = 'index';
+        $titleBlock = new w2p_Theme_TitleBlock('View Company', '', 'companies');
+        $titleBlock->addCrumb('?m=companies', 'companies list');
+        $titleBlock->addDeleteButton('delete company', true);
+
+        ob_start();
+        $titleBlock->show();
+        $header = ob_get_clean();
+        $this->assertStringNotContainsString('class="delete"', $header);
+
+        ob_start();
+        $titleBlock->showDeleteButton();
+        $titleBlock->showDeleteButton();
+        $footer = ob_get_clean();
+        $this->assertSame(1, substr_count($footer, 'class="delete"'), 'written once');
+        $this->assertStringStartsWith('<div class="w2p-record-actions"><a class="delete" href="javascript:delIt()"', $footer);
+    }
+
+    public function testShowDeleteButtonWithoutOneWritesNothing(): void
+    {
+        $titleBlock = new w2p_Theme_TitleBlock('Links', '', 'links');
+        ob_start();
+        $titleBlock->showDeleteButton();
+        $this->assertSame('', ob_get_clean());
+    }
+
+    // Add-ons still get the delete crumb under the title.
+    public function testAddCrumbDeleteStaysUnderTheTitle(): void
+    {
+        global $a;
+        $a = 'index';
+        $titleBlock = new w2p_Theme_TitleBlock('Notebook', '', 'notebook');
+        $titleBlock->addCrumbDelete('delete note', true);
+        ob_start();
+        $titleBlock->show();
+        $this->assertStringContainsString('<ul class="crumb-right"><li><a class="delete"', ob_get_clean());
+    }
+
+    // A core page that adds the button has to write it, or it disappears.
+    public function testEveryPageThatAddsTheDeleteButtonShowsIt(): void
+    {
+        $pages = array();
+        foreach (glob(W2P_BASE_DIR . '/modules/*/*.php') as $file) {
+            $code = file_get_contents($file);
+            if (false !== strpos($code, '->addDeleteButton(')) {
+                $pages[] = basename(dirname($file)) . '/' . basename($file);
+                $this->assertStringContainsString('->showDeleteButton()', $code, $file);
+                $this->assertGreaterThan(strpos($code, '->addDeleteButton('), strpos($code, '->showDeleteButton()'), $file);
+            }
+            $this->assertStringNotContainsString('->addCrumbDelete(', $code, $file . ' should use addDeleteButton()');
+        }
+        $this->assertCount(13, $pages);
+    }
 }

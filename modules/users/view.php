@@ -62,7 +62,7 @@ if ($canEdit || $user_id == $AppUI->user_id) {
     }
 }
 if ($canDelete) {
-    $titleBlock->addCrumbDelete('delete User', $canDelete);
+    $titleBlock->addDeleteButton('delete User', $canDelete);
 }
 $titleBlock->show();
 ?>
@@ -97,6 +97,7 @@ $titleBlock->show();
 $utypes = w2PgetSysVal('UserType');
 
 include $AppUI->getTheme()->resolveTemplate('users/view');
+$titleBlock->showDeleteButton();
 
 // tabbed information boxes
 $min_view = true;
