@@ -88,4 +88,43 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $this->assertFalse($user->isValid());
         $this->assertSame(array('user_username' => 'Login Name is required.'), $user->getError());
     }
+
+    public function testTask()
+    {
+        $GLOBALS['w2Pconfig']['check_task_dates'] = true;
+
+        $task = new CTask();
+        $task->task_name = '';
+        $task->task_project = 0;
+        $task->task_start_date = '';
+        $task->task_end_date = '';
+        $this->assertFalse($task->isValid());
+        $this->assertSame(array(
+            'task_name' => 'Name is required.',
+            'task_project' => 'Project is required.',
+            'task_start_date' => 'Start Date is required.',
+            'task_end_date' => 'Finish Date is required.',
+        ), $task->getError());
+
+        $task = new CTask();
+        $task->task_name = 'T';
+        $task->task_project = 1;
+        $task->task_start_date = '2026-02-01 09:00:00';
+        $task->task_end_date = '2026-01-01 17:00:00';
+        $this->assertFalse($task->isValid());
+        $this->assertSame(array('bad_date_selection' => 'The start date is after the end date.'), $task->getError());
+    }
+
+    public function testTaskLog()
+    {
+        $log = new CTask_Log();
+        $log->task_log_task = 0;
+        $log->task_log_name = ' ';
+
+        $this->assertFalse($log->isValid());
+        $this->assertSame(array(
+            'task_log_task' => 'Task is required.',
+            'task_log_name' => 'Summary is required.',
+        ), $log->getError());
+    }
 }

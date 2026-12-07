@@ -300,13 +300,11 @@ class CTask_Log extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if (0 == (int) $this->task_log_task) {
-            $this->_error['task_log_task'] = $baseErrorMsg . 'task log task is NULL';
+            $this->fieldError('task_log_task', 'fieldRequired', 'Task');
         }
         if ('' == trim($this->task_log_name)) {
-            $this->_error['task_log_name'] = $baseErrorMsg . 'task log name is not set';
+            $this->fieldError('task_log_name', 'fieldRequired', 'Summary');
         }
 
         return (count($this->_error)) ? false : true;

@@ -121,21 +121,19 @@ class CTask extends w2p_Core_BaseObject
  */ 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->task_name == '') {
-            $this->_error['task_name'] = $baseErrorMsg . 'task name is NULL';
+            $this->fieldError('task_name', 'fieldRequired', 'Name');
         }
         if (is_null($this->task_project) || 0 == (int) $this->task_project) {
-            $this->_error['task_project'] = $baseErrorMsg . 'task project is not set';
+            $this->fieldError('task_project', 'fieldRequired', 'Project');
         }
         //Only check the task dates if the config option "check_task_dates" is on
         if (w2PgetConfig('check_task_dates')) {
             if ($this->task_start_date == '' || $this->task_start_date == '0000-00-00 00:00:00') {
-                $this->_error['task_start_date'] = $baseErrorMsg . 'task start date is NULL';
+                $this->fieldError('task_start_date', 'fieldRequired', 'Start Date');
             }
             if ($this->task_end_date == '' || $this->task_end_date == '0000-00-00 00:00:00') {
-                $this->_error['task_end_date'] = $baseErrorMsg . 'task end date is NULL';
+                $this->fieldError('task_end_date', 'fieldRequired', 'Finish Date');
             }
             if (!isset($errorArray['task_start_date']) && !isset($errorArray['task_end_date'])) {
                 $startTimestamp = strtotime($this->task_start_date);
@@ -145,7 +143,7 @@ class CTask extends w2p_Core_BaseObject
                     $endTimestamp = $startTimestamp;
                 }
                 if ($startTimestamp > $endTimestamp) {
-                    $this->_error['bad_date_selection'] = $baseErrorMsg . 'task start date is after task end date';
+                    $this->fieldError('bad_date_selection', 'startAfterEnd');
                 }
             }
         }
