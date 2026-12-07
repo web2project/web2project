@@ -112,7 +112,7 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
         $task->task_start_date = '2026-02-01 09:00:00';
         $task->task_end_date = '2026-01-01 17:00:00';
         $this->assertFalse($task->isValid());
-        $this->assertSame(array('bad_date_selection' => 'The start date is after the end date.'), $task->getError());
+        $this->assertSame(array('task_end_date' => 'The start date is after the end date.'), $task->getError());
     }
 
     /**

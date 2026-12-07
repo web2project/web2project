@@ -143,7 +143,8 @@ class CTask extends w2p_Core_BaseObject
                     $endTimestamp = $startTimestamp;
                 }
                 if ($startTimestamp > $endTimestamp) {
-                    $this->fieldError('bad_date_selection', 'startAfterEnd');
+                    // Keyed by the finish date, the field to change.
+                    $this->fieldError('task_end_date', 'startAfterEnd');
                 }
             }
         }
