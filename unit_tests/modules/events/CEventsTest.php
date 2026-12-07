@@ -53,6 +53,19 @@ class CEventsTest extends CommonSetup
     }
 
     /**
+     * loadFull() passed the id as load()'s second argument, so it loaded
+     * whatever event_id the object already had.
+     */
+    public function testLoadFullLoadsTheEventItIsGiven()
+    {
+        $this->mockDB->stageHash($this->privateRow($this->userId()));
+
+        $this->assertTrue($this->obj->loadFull(5));
+        $this->assertEquals(5, $this->obj->event_id);
+        $this->assertEquals('Doctor', $this->obj->event_name);
+    }
+
+    /**
      * Posting event_private=0 no longer passes the edit check: the stored
      * event is checked. Delete is refused the same way.
      */
