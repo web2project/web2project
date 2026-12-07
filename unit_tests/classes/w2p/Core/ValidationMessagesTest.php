@@ -188,4 +188,14 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'file_folder_parent' => "A folder can't be moved into itself or one of its subfolders.",
         ), $folder->getError());
     }
+
+    public function testEvent()
+    {
+        $event = new CEvent();
+        $event->event_start_datetime = '2026-02-01 09:00:00';
+        $event->event_end_datetime = '2026-01-01 09:00:00';
+
+        $this->assertFalse($event->isValid());
+        $this->assertSame(array('start_after_end' => 'The start date is after the end date.'), $event->getError());
+    }
 }

@@ -85,10 +85,8 @@ class CEvent extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->event_start_datetime > $this->event_end_datetime) {
-            $this->_error['start_after_end'] = $baseErrorMsg . 'start date is after end date';
+            $this->fieldError('start_after_end', 'startAfterEnd');
         }
 
         return (count($this->_error)) ? false : true;
