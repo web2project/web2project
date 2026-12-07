@@ -12,7 +12,7 @@ class w2p_Core_CustomFieldTextArea extends w2p_Core_CustomField
 
     public function getHTML($mode)
     {
-        $html = '<label>' . $this->field_description . ':</label>';
+        $html = $this->labelHTML($mode);
         switch ($mode) {
             case 'edit':
                 $html .= '<textarea name="' . $this->fieldName() . '" ' . $this->fieldExtraTags() . ' class="customfield">' . $this->charValue() . '</textarea>';

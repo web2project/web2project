@@ -233,8 +233,10 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     break;
                 case 'watch':
                     $contents  = '<td class="_'.$type.'">';
+                    $watchName = trim($this->_AppUI->_('Watch') . ' ' . ($this->tableRowData['forum_name'] ?? ''));
                     $contents .= '<input type="checkbox" name="forum_' .
                         $this->tableRowData[$value] . '"' .
+                        ' aria-label="' . htmlspecialchars($watchName, ENT_QUOTES, 'UTF-8', false) . '" ' .
                         ($this->tableRowData['watch_user'] ? 'checked="checked"' : '') . ' />';
                     $contents .= '</td>';
                     break;

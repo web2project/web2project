@@ -12,7 +12,7 @@ class w2p_Core_CustomFieldCheckbox extends w2p_Core_CustomField
     public $field_htmltype = 'checkbox';
 
     public function getHTML($mode) {
-        $html = '<label>' . $this->field_description . ':</label>';
+        $html = $this->labelHTML($mode);
         switch ($mode) {
             case 'edit':
                 $bool_tag = ($this->intValue()) ? 'checked="checked"': '';

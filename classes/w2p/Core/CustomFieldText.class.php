@@ -12,7 +12,7 @@ class w2p_Core_CustomFieldText extends w2p_Core_CustomField
 
     public function getHTML($mode)
     {
-        $html = '<label>' . $this->field_description . ':</label>';
+        $html = $this->labelHTML($mode);
         switch ($mode) {
             case 'edit':
                 $html .= '<input type="text" class="text" name="' . $this->fieldName() . '" value="' . $this->charValue() . '" ' . $this->fieldExtraTags() . ' />';

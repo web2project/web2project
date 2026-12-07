@@ -21,11 +21,11 @@ class w2p_Core_CustomFieldSelect extends w2p_Core_CustomField
     }
 
     public function getHTML($mode) {
-        $html = '<label>' . $this->field_description . ':</label>';
+        $html = $this->labelHTML($mode);
 
         switch ($mode) {
             case 'edit':
-                $html .= $this->options->getHTML($this->fieldName(), $this->intValue());
+                $html .= $this->options->getHTML($this->fieldName(), $this->intValue(), $this->controlId());
                 break;
             case 'view':
                 $html .= $this->options->itemAtIndex($this->intValue());

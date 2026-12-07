@@ -7,6 +7,10 @@
  */
 
 class w2p_Core_CustomField {
+    // An id attribute in the field's extra tags, not one inside another
+    // attribute's name (data-id=, valid=).
+    const EXTRA_TAGS_ID = '/(?<![\w-])id\s*=\s*["\']?([^"\'\s>]+)/i';
+
     public $field_id;
     public $field_order;
     public $field_name;
@@ -161,6 +165,25 @@ class w2p_Core_CustomField {
         return $this->field_extratags . $this->showId();
     }
 
+    /*
+     * The id of the field's control: the one showId() adds, or the one the
+     *   field's extra tags already set.
+     */
+    public function controlId() {
+        if (preg_match(self::EXTRA_TAGS_ID, $this->field_extratags, $match)) {
+            return $match[1];
+        }
+        return $this->field_name . '_' . $this->field_id;
+    }
+
+    /*
+     * The field's label. In edit mode it names its control (WCAG 1.3.1, 4.1.2).
+     */
+    protected function labelHTML($mode) {
+        $for = ('edit' == $mode) ? ' for="' . w2PformSafe($this->controlId()) . '"' : '';
+        return '<label' . $for . '>' . $this->field_description . ':</label>';
+    }
+
     public function fieldOrder() {
         return $this->field_order;
     }
@@ -177,8 +200,8 @@ class w2p_Core_CustomField {
      *
      */
     protected function showId() {
-        if (false === strpos($this->field_extratags, 'id=')) {
-            return ' id="'.$this->field_name.'_'.$this->field_id.'" ';
+        if (!preg_match(self::EXTRA_TAGS_ID, $this->field_extratags)) {
+            return ' id="' . w2PformSafe($this->controlId()) . '" ';
         } else {
             return '';
         }

@@ -44,7 +44,7 @@ $form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')))
                 $departments_count = 0;
                 $department_selection_list = getDepartmentSelectionList($company_id, $selected_departments);
                 if ($department_selection_list != '' || $object_id) {
-                    $department_selection_list = '<p>' . $form->addLabel('Departments') . '<select name="project_departments[]" multiple="multiple" class="text"><option value="0"></option>' . $department_selection_list . '</select></p>';
+                    $department_selection_list = '<p>' . $form->addLabel('Departments', 'project_departments') . '<select name="project_departments[]" id="project_departments" multiple="multiple" class="text"><option value="0"></option>' . $department_selection_list . '</select></p>';
                 } else {
                     $department_selection_list = '<input type="button" class="button" value="' . $AppUI->_('Select department...') . '" onclick="javascript:popDepartment();" /><input type="hidden" name="project_departments"';
                 }

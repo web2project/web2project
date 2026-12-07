@@ -74,8 +74,9 @@ class w2p_Core_CustomOptionList {
         return $this->options[$i];
     }
 
-    public function getHTML($field_name, $selected) {
-        $html = '<select name="' . $field_name . '" class="text">';
+    public function getHTML($field_name, $selected, $field_id = '') {
+        $id = ('' == $field_id) ? '' : ' id="' . w2PformSafe($field_id) . '"';
+        $html = '<select name="' . $field_name . '"' . $id . ' class="text">';
         foreach ($this->options as $i => $opt) {
             $html .= "\t" . '<option value="' . $i . '"';
             if ($i == $selected) {

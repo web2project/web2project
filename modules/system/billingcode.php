@@ -60,8 +60,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <input type="hidden" name="billingcode_status" value="0" />
     <table class="std list">
         <tr>
-            <th width="40">&nbsp;
-            </th>
+            <th width="40"><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
             <th><?php echo $AppUI->_('Company'); ?></th>
             <th><?php echo $AppUI->_('Billing Code'); ?></th>
             <th><?php echo $AppUI->_('Value'); ?></th>
@@ -95,15 +94,15 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
             <td>
                 <?php
                     unset($companies[-1]);
-                    echo arraySelect($companies, 'billingcode_company', 'size="1" class="text"', $bcode->billingcode_company, false);
+                    echo arraySelect($companies, 'billingcode_company', 'size="1" class="text" aria-label="' . $AppUI->_('Company') . '"', $bcode->billingcode_company, false);
                 ?>
             </td>
-            <td><input type="text" class="text" name="billingcode_name" value="<?php echo htmlspecialchars((string) $bcode->billingcode_name, ENT_QUOTES, 'UTF-8'); ?>" /></td>
-            <td align="center"><input type="text" class="text" name="billingcode_value" value="<?php echo $bcode->billingcode_value; ?>" size="7" /></td>
-            <td><input type="text" class="text" name="billingcode_desc" value="<?php echo htmlspecialchars((string) $bcode->billingcode_desc, ENT_QUOTES, 'UTF-8'); ?>" /></td>
+            <td><input type="text" class="text" name="billingcode_name" aria-label="<?php echo $AppUI->_('Billing Code'); ?>" value="<?php echo htmlspecialchars((string) $bcode->billingcode_name, ENT_QUOTES, 'UTF-8'); ?>" /></td>
+            <td align="center"><input type="text" class="text" name="billingcode_value" aria-label="<?php echo $AppUI->_('Value'); ?>" value="<?php echo $bcode->billingcode_value; ?>" size="7" /></td>
+            <td><input type="text" class="text" name="billingcode_desc" aria-label="<?php echo $AppUI->_('Description'); ?>" value="<?php echo htmlspecialchars((string) $bcode->billingcode_desc, ENT_QUOTES, 'UTF-8'); ?>" /></td>
             <td>
                 <?php
-                    echo arraySelect($billingCategory, 'billingcode_category', 'size="1" class="text"', $bcode->billingcode_category, false);
+                    echo arraySelect($billingCategory, 'billingcode_category', 'size="1" class="text" aria-label="' . $AppUI->_('Billing Category') . '"', $bcode->billingcode_category, false);
                 ?>
             </td>
         </tr>
