@@ -242,4 +242,24 @@ class w2p_Core_ValidationMessagesTest extends CommonSetup
             'resource_key' => 'Resource Identifier is required.',
         ), $resource->getError());
     }
+
+    public function testLink()
+    {
+        $link = new CLink();
+        $link->link_name = '';
+        $link->link_url = '';
+        $this->assertFalse($link->isValid());
+        $this->assertSame(array(
+            'link_name' => 'Link Name is required.',
+            'link_url' => 'URL is required.',
+        ), $link->getError());
+
+        $link = new CLink();
+        $link->link_name = 'L';
+        $link->link_url = 'javascript:alert(1)';
+        $this->assertFalse($link->isValid());
+        $this->assertSame(array(
+            'link_url' => 'URL must start with http://, https://, ftp:// or mailto:.',
+        ), $link->getError());
+    }
 }

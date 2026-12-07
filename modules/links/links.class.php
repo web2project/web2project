@@ -118,15 +118,13 @@ class CLink extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim($this->link_name)) {
-            $this->_error['link_name'] = $baseErrorMsg . 'link name is not set';
+            $this->fieldError('link_name', 'fieldRequired', 'Link Name');
         }
         if (7 >= strlen(trim($this->link_url))) {
-            $this->_error['link_url'] = $baseErrorMsg . 'link url is not set';
+            $this->fieldError('link_url', 'fieldRequired', 'URL');
         } elseif ('' == w2p_safe_url(html_entity_decode($this->link_url, ENT_QUOTES))) {
-            $this->_error['link_url'] = $baseErrorMsg . 'only http, https, ftp and mailto links are allowed';
+            $this->fieldError('link_url', 'fieldUrlScheme', 'URL');
         }
 
         return (count($this->_error)) ? false : true;
