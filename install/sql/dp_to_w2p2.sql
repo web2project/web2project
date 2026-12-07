@@ -116,14 +116,24 @@ UPDATE `config` SET `config_value` = "[web2Project]" WHERE `config_name` = "emai
 # Add New sysvals:
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalYesNo', 'No', '0');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalYesNo', 'Yes', '1');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Default User', '0');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Administrator', '1');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'CEO', '2');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Director', '3');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Branch Manager', '4');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Manager', '5');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Supervisor', '6');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Employee', '7');
+# dotProject has its own user types (the scrub step splits them), so each of
+# these is added only where that id isn't there already.
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Default User', '0' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '0');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Administrator', '1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '1');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'CEO', '2' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '2');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Director', '3' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '3');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Branch Manager', '4' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '4');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Manager', '5' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '5');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Supervisor', '6' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '6');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Employee', '7' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '7');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'Andorra, Principality of', 'AD');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'United Arab Emirates', 'AE');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'Afghanistan, Islamic State of', 'AF');

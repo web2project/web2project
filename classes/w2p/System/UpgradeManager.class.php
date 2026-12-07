@@ -823,7 +823,10 @@ class w2p_System_UpgradeManager {
          * really not.  With all of the dependencies, it just gets to be a huge
          * pain and ends up loading all kinds of unnecessary stuff.
          */
-        rmdir(W2P_BASE_DIR.'/db/');
+        // dotProject's db/ directory, if it is there and empty.
+        if (is_dir(W2P_BASE_DIR . '/db/')) {
+            @rmdir(W2P_BASE_DIR . '/db/');
+        }
         $recordsUpdated = 0;
 
         $sql = "SELECT * FROM sysvals WHERE sysval_value like '%|%' ORDER BY sysval_id ASC";
@@ -836,16 +839,30 @@ class w2p_System_UpgradeManager {
                 $sysvalKeyId = $fields['sysval_key_id'];
                 $sysvalTitle = $fields['sysval_title'];
                 $values = explode("\n", $fields['sysval_value']);
+                $split = true;
                 foreach ($values as $syskey) {
-                    $sysvalValId = substr($syskey, 0, strpos($syskey, '|'));
-                    $sysvalValue = substr(trim(' '.$syskey.' '), strpos($syskey, '|') + 1);
+                    /*
+                     * Each line is "id|value". The id isn't always a number
+                     * (ProjectColors and ProjectRequiredFields use names), and
+                     * values can hold quotes, so both are quoted.
+                     */
+                    $syskey = trim($syskey);
+                    $separator = strpos($syskey, '|');
+                    if (false === $separator) {
+                        continue;
+                    }
+                    $sysvalValId = trim(substr($syskey, 0, $separator));
+                    $sysvalValue = trim(substr($syskey, $separator + 1));
                     $sql = "INSERT INTO sysvals (sysval_key_id, sysval_title, sysval_value, sysval_value_id) " .
-                            "VALUES ($sysvalKeyId, '$sysvalTitle', '$sysvalValue', $sysvalValId)";
-                    $dbConn->Execute($sql);
+                            "VALUES (" . (int) $sysvalKeyId . ", " . $dbConn->qstr($sysvalTitle) . ", " .
+                            $dbConn->qstr($sysvalValue) . ", " . $dbConn->qstr($sysvalValId) . ")";
+                    $split = $dbConn->Execute($sql) && $split;
                 }
-                $recordsUpdated++;
-                $sql = "DELETE FROM sysvals WHERE sysval_id = $sysvalId";
-                $dbConn->Execute($sql);
+                // The original row goes only once every value is in its own row.
+                if ($split) {
+                    $recordsUpdated++;
+                    $dbConn->Execute("DELETE FROM sysvals WHERE sysval_id = " . (int) $sysvalId);
+                }
                 $res->MoveNext();
             }
         }
