@@ -187,7 +187,7 @@ $q->clear();
             </p>
             <p>
                 <label for="task_log_hours"><?php echo $AppUI->_('Hours Worked'); ?>:</label>
-                <input type="text" style="text-align:right;" class="text" name="task_log_hours" id="task_log_hours" value="<?php echo $log->task_log_hours; ?>" maxlength="8" size="4" />
+                <input type="text" style="text-align:right;" class="text" name="task_log_hours" id="task_log_hours" value="<?php echo htmlspecialchars((string) $log->task_log_hours, ENT_QUOTES, 'UTF-8'); ?>" maxlength="8" size="4" />
                 <button type="button" class="button btn btn-sm btn-outline-secondary" onclick="timerStart()"><span id="timerStartStopButton"><?php echo $AppUI->_('Start'); ?></span><span class="visually-hidden"> <?php echo $AppUI->_('timer'); ?></span></button>
                 <button type="button" class="button btn btn-sm btn-outline-secondary" onclick="timerReset()"><span id="timerResetButton"><?php echo $AppUI->_('Reset'); ?></span><span class="visually-hidden"> <?php echo $AppUI->_('timer'); ?></span></button>
                 <span id='timerStatus'></span>
@@ -209,7 +209,7 @@ $q->clear();
                 foreach ($task->assignees($task_id) as $task_user) {
                     $task_user['user_id'] == $user_id ? $selected = 'selected="selected"' : $selected = '';
                     ?>
-                    <option <?php echo $selected; ?> value="<?php echo $task_user['user_id']; ?>"><?php echo $task_user['contact_first_name'] . ' ' . $task_user['contact_last_name']; ?></option>
+                    <option <?php echo $selected; ?> value="<?php echo $task_user['user_id']; ?>"><?php echo htmlspecialchars((string) ($task_user['contact_first_name'] . ' ' . $task_user['contact_last_name']), ENT_QUOTES, 'UTF-8'); ?></option>
                 <?php
                 }
                 ?>
@@ -222,18 +222,18 @@ $q->clear();
                     <?php
                     if (count($companyBC)) {
                         $myKeys = array_keys($companyBC);
-                        echo '<optgroup label="'.$companyBC[$myKeys[0]]['company_name'].'" />';
+                        echo '<optgroup label="' . htmlspecialchars((string) $companyBC[$myKeys[0]]['company_name'], ENT_QUOTES, 'UTF-8') . '" />';
                         foreach($companyBC as $bcode) {
-                            echo '<option value="'.$bcode['billingcode_id'].'">'.$bcode['billingcode_name'];
-                            echo ('' != $bcode['billingcode_category']) ? ' ('.$billingCategory[$bcode['billingcode_category']].')' : '';
+                            echo '<option value="' . (int) $bcode['billingcode_id'] . '">' . htmlspecialchars((string) $bcode['billingcode_name'], ENT_QUOTES, 'UTF-8');
+                            echo ('' != $bcode['billingcode_category']) ? ' (' . htmlspecialchars((string) ($billingCategory[$bcode['billingcode_category']] ?? ''), ENT_QUOTES, 'UTF-8') . ')' : '';
                             echo '</option>';
                         }
                     }
                     if (count($neutralBC)) {
                         echo '<optgroup label="'.$AppUI->_('No company specified').'" />';
                         foreach($neutralBC as $bcode) {
-                            echo '<option value="'.$bcode['billingcode_id'].'">'.$bcode['billingcode_name'];
-                            echo ('' != $bcode['billingcode_category']) ? ' ('.$billingCategory[$bcode['billingcode_category']].')' : '';
+                            echo '<option value="' . (int) $bcode['billingcode_id'] . '">' . htmlspecialchars((string) $bcode['billingcode_name'], ENT_QUOTES, 'UTF-8');
+                            echo ('' != $bcode['billingcode_category']) ? ' (' . htmlspecialchars((string) ($billingCategory[$bcode['billingcode_category']] ?? ''), ENT_QUOTES, 'UTF-8') . ')' : '';
                             echo '</option>';
                         }
                     }
@@ -282,11 +282,11 @@ $q->clear();
             </p>
             <p>
                 <label for="task_log_related_url"><?php echo $AppUI->_('URL'); ?>:</label>
-                <input type="text" class="text" name="task_log_related_url" id="task_log_related_url" value="<?php echo ($log->task_log_related_url); ?>" size="50" maxlength="255" title="<?php echo $AppUI->_('Must in general be entered with protocol name, e.g. http://...'); ?>"/>
+                <input type="text" class="text" name="task_log_related_url" id="task_log_related_url" value="<?php echo htmlspecialchars((string) $log->task_log_related_url, ENT_QUOTES, 'UTF-8'); ?>" size="50" maxlength="255" title="<?php echo $AppUI->_('Must in general be entered with protocol name, e.g. http://...'); ?>"/>
             </p>
             <p>
                 <label for="task_log_description"><?php echo $AppUI->_('Description'); ?>:</label>
-                <textarea name="task_log_description" id="task_log_description" class="textarea"><?php echo $log->task_log_description; ?></textarea>
+                <textarea name="task_log_description" id="task_log_description" class="textarea"><?php echo htmlspecialchars((string) $log->task_log_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
             </p>
             <p>
                 <label for="email_project_contacts"><?php echo $AppUI->_('Project Contacts'); ?>:</label>

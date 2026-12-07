@@ -77,9 +77,9 @@ if ($other_users) {
 	if (($rows = w2PgetUsersList())) {
 		foreach ($rows as $row) {
 			if ($user_id == $row['user_id'])
-				$html .= '<option value="' . $row['user_id'] . '" selected="selected">' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+				$html .= '<option value="' . $row['user_id'] . '" selected="selected">' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
 			else
-				$html .= '<option value="' . $row['user_id'] . '">' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+				$html .= '<option value="' . $row['user_id'] . '">' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
 		}
 	}
 	$html .= '</select></label>';

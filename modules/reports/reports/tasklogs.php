@@ -94,7 +94,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                         if ($log_userfilter == $row['user_id']) {
                             $selected = ' selected="selected"';
                         }
-                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
                     }
                 }
                 ?>

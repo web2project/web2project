@@ -74,8 +74,8 @@ foreach ($users as $row) {
 	} ?>
 	</td>
 	<td width="20%">
-		<a href="mailto:<?php echo $row['contact_email']; ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
-        <?php echo $row['contact_display_name']; ?>
+		<a href="mailto:<?php echo htmlspecialchars((string) $row['contact_email'], ENT_QUOTES, 'UTF-8'); ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
+        <?php echo htmlspecialchars((string) $row['contact_display_name'], ENT_QUOTES, 'UTF-8'); ?>
 	</td>
     <?php
         echo $listTable->createCell('user_user', $row['user_username']);

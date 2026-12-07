@@ -86,7 +86,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                     $contactName = ' ' . htmlspecialchars(trim($carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name']), ENT_QUOTES, 'UTF-8', false);
                     ?>
                     <div class="card-header d-flex align-items-start gap-2 py-1 px-2">
-                        <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo ($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name']; ?></strong></a>
+                        <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo htmlspecialchars(($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name'], ENT_QUOTES, 'UTF-8'); ?></strong></a>
                         <span class="d-inline-flex gap-1 text-nowrap">
                             <?php
                             $projectList = CContact::getProjects($contactid);
@@ -116,22 +116,24 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                             $s = '';
                             foreach($showfields as $key => $val) {
                                 if (isset($carr[$z][$x][$key]) && mb_strlen($carr[$z][$x][$key]) > 0) {
+                                    // Contact fields are stored as typed: escape them for the page.
+                                    $text = htmlspecialchars((string) $carr[$z][$x][$key], ENT_QUOTES, 'UTF-8');
                                     if ($val == 'contact_email') {
                                         $s .= '<div class="hilite">' . w2p_email($carr[$z][$x][$key]) . '</div>';
                                     } elseif ($val == 'contact_company' && is_numeric($carr[$z][$x][$key])) {
                                         //Don't do a thing
                                     } elseif ($val == 'company_name') {
-                                        $s .= '<div>' . $AppUI->_('Company') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Company') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_job') {
-                                        $s .= '<div>' . $AppUI->_('Job Title') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Job Title') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'dept_name') {
-                                        $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_country' && $carr[$z][$x][$key]) {
-                                        $s .= '<div class="hilite">' . ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]) . '</div>';
+                                        $s .= '<div class="hilite">' . htmlspecialchars((string) ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]), ENT_QUOTES, 'UTF-8') . '</div>';
                                     } elseif ($val != 'contact_country') {
-                                        $s .= '<div class="hilite">' . $carr[$z][$x][$key] . '</div>';
+                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     } elseif ($val == 'contact_phone') {
-                                        $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $text . '</span></div>';
                                     }
                                 }
                             }
