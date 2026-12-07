@@ -70,13 +70,13 @@ function clickDay( idate, fdate ) {
 </script>
 
 <div class="d-flex flex-wrap flex-lg-nowrap gap-3 std">
-        <div class="flex-grow-1" style="min-width: 0;">
+        <div class="flex-grow-1" style="min-width: 0; overflow-x: auto;">
             <div class="d-flex align-items-center gap-2 motitle">
-                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $prev_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="pre" /></a>
+                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $prev_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous day'); ?>" /></a>
                 <div class="flex-grow-1 text-center fw-bold w2p-cal-month">
                     <?php echo $AppUI->_(htmlspecialchars($this_day->format('%A'), ENT_COMPAT, $locale_char_set)) . ', ' . $this_day->format($df); ?>
                 </div>
-                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $next_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="next" /></a>
+                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $next_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next day'); ?>" /></a>
             </div>
 
             <?php
