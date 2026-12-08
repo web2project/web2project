@@ -53,4 +53,24 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
 
         return $q->loadList();
     }
+
+    /**
+     * A deleted field takes its saved values and its select options with it.
+     */
+    protected function hook_postDelete() {
+        $field_id = (int) ($this->_old_key ?: $this->field_id);
+        if ($field_id) {
+            $q = $this->_getQuery();
+            $q->setDelete('custom_fields_values');
+            $q->addWhere('value_field_id = ' . $field_id);
+            $q->exec();
+            $q->clear();
+
+            $q->setDelete('custom_fields_lists');
+            $q->addWhere('field_id = ' . $field_id);
+            $q->exec();
+        }
+
+        parent::hook_postDelete();
+    }
 }
