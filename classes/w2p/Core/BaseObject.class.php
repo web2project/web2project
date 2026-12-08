@@ -1205,10 +1205,14 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         // The history entry is labelled with the object's <prefix>_name. Not
         // every class has one (CUser has no user_name), so only read it when
-        // the property exists or the class provides it through __get().
+        // the property exists or the class provides it through __get(): a
+        // class with __isset() says whether it does (CUser keeps loadFull()'s
+        // columns that way), one without (CContact's contact_name) is read.
         $prefix = $this->_getColumnPrefixFromTableName($this->_tbl);
         $nameProperty = $prefix . '_name';
-        $name = (property_exists($this, $nameProperty) || method_exists($this, '__get')) ? (string) $this->$nameProperty : '';
+        $hasName = property_exists($this, $nameProperty)
+            || (method_exists($this, '__isset') ? isset($this->$nameProperty) : method_exists($this, '__get'));
+        $name = $hasName ? (string) $this->$nameProperty : '';
         addHistory($this->_tbl, $this->{$this->_tbl_key}, $this->_event, $name, $this->getProjectId());
 
         return $this;

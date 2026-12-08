@@ -55,6 +55,50 @@ class CUsersTest extends CommonSetup
     }
 
     /**
+     * loadFull() binds every column it reads (contact, company, department,
+     * feed token). Those aren't users columns: CUser keeps them out of its
+     * properties, so PHP 8.2 has nothing to deprecate and store() never sees
+     * them, and they still read as $user->contact_email.
+     */
+    public function testLoadFullColumnsAreReadableButNotProperties()
+    {
+        $user = new CUser();
+        $q = new w2p_Database_Query();
+        $q->bindHashToObject(array(
+            'user_id'       => 2,
+            'user_username' => 'alice',
+            'contact_email' => 'alice@example.com',
+            'dept_name'     => 'Ops',
+            'feed_token'    => null,
+        ), $user, null, true, true);
+
+        $this->assertSame('2', $user->user_id);
+        $this->assertSame('alice', $user->user_username);
+        $this->assertSame('alice@example.com', $user->contact_email);
+        $this->assertSame('Ops', $user->dept_name);
+        $this->assertTrue(isset($user->contact_email));
+        $this->assertSame('', $user->feed_token);   // bind() decodes null to ''
+        $this->assertFalse(isset($user->contact_phone));
+
+        $properties = get_object_vars($user);
+        $this->assertArrayNotHasKey('contact_email', $properties);
+        $this->assertArrayNotHasKey('dept_name', $properties);
+        $this->assertCount(7, $properties);
+
+        // the user pages set form values the same way
+        $user->_role = 3;
+        $this->assertSame(3, $user->_role);
+        unset($user->_role);
+        $this->assertFalse(isset($user->_role));
+    }
+
+    public function testNonPublicPropertiesStayOutOfReach()
+    {
+        $this->expectException(Error::class);
+        $this->obj->authenticator = null;
+    }
+
+    /**
      * Tests that the proper error message is returned when a link is attempted
      * to be created without a name.
      */

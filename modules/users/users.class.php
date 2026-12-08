@@ -27,11 +27,55 @@ class CUser extends w2p_Core_BaseObject
 
     private $perm_func = null;    
 
+    /**
+     * Values that aren't columns of the users table: the contact, company,
+     * department and feed token columns loadFull() reads with the user, and
+     * what the user pages add for the form (the contact's fields for a new
+     * user, the first role). PHP 8.2 deprecates creating them as properties,
+     * and as properties store() would try to write them to the users table.
+     * They are kept here, and $user->contact_email and the like read them
+     * through __get().
+     *
+     * @var array
+     */
+    protected $_extra = array();
+
     public function __construct()
     {
         parent::__construct('users', 'user_id');
         
         $this->authenticator = new w2p_Authenticators_SQL();
+    }
+
+    public function __get($name)
+    {
+        if (array_key_exists($name, $this->_extra)) {
+            return $this->_extra[$name];
+        }
+        if (property_exists($this, $name)) {
+            throw new Error('Cannot access non-public property ' . static::class . '::$' . $name);
+        }
+        trigger_error('Undefined property: ' . static::class . '::$' . $name, E_USER_WARNING);
+
+        return null;
+    }
+
+    public function __set($name, $value)
+    {
+        if (property_exists($this, $name)) {
+            throw new Error('Cannot access non-public property ' . static::class . '::$' . $name);
+        }
+        $this->_extra[$name] = $value;
+    }
+
+    public function __isset($name)
+    {
+        return isset($this->_extra[$name]);
+    }
+
+    public function __unset($name)
+    {
+        unset($this->_extra[$name]);
     }
 
     public function isValid()
