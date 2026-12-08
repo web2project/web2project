@@ -409,6 +409,27 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /**
+     * What the project view shows as the actual finish: the critical task (the
+     * one that ends last), its end date, and the class that marks it late
+     * when it is after the project's planned end. The project view, Project
+     * Designer and the project report all use it.
+     *
+     * @return array{criticalTasks: array, actual_end_date: ?w2p_Utilities_Date, style: string}
+     */
+    public function getActualFinish()
+    {
+        $criticalTasks = $this->project_id ? $this->getCriticalTasks($this->project_id) : array();
+        $actual_end_date = null;
+        if (!empty($criticalTasks[0]['task_end_date']) && intval($criticalTasks[0]['task_end_date'])) {
+            $actual_end_date = new w2p_Utilities_Date($criticalTasks[0]['task_end_date']);
+        }
+        $end_date = intval($this->project_end_date) ? new w2p_Utilities_Date($this->project_end_date) : null;
+        $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'class="w2p-late"' : '';
+
+        return array('criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style);
+    }
+
     public function getBudget()
     {
         $q = $this->_getQuery();

@@ -306,4 +306,22 @@ class CDepartmentsTest extends CommonSetup
         $this->assertTrue(array_key_exists('search_fields', $search));
         $this->assertEquals(count($search), 8);
     }
+
+    /*
+     * As for companies: quotes and angle brackets go, a null URL stays null (#602).
+     */
+    public function testStoreStripsQuotesAndBracketsFromTheUrl()
+    {
+        $this->obj->bind($this->post_data);
+        $this->obj->dept_url = 'https://a.example/"x\'<y>';
+        $this->assertTrue($this->obj->store());
+        $this->assertSame('https://a.example/xy', $this->obj->dept_url);
+
+        $department = new CDepartment();
+        $department->overrideDatabase($this->mockDB);
+        $department->bind($this->post_data);
+        $department->dept_url = null;
+        $this->assertTrue($department->store());
+        $this->assertNull($department->dept_url);
+    }
 }

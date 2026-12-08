@@ -341,7 +341,11 @@ class CDepartment extends w2p_Core_BaseObject
     protected function hook_preStore()
     {
         $this->dept_owner = (int) $this->dept_owner ? $this->dept_owner : $this->_AppUI->user_id;
-        $this->dept_url = str_replace(array('"', '"', '<', '>'), '', $this->dept_url);
+        // Quotes and angle brackets would end the link's attribute; a URL left
+        // empty stays null (str_replace() on null is deprecated in PHP 8.1).
+        if (null !== $this->dept_url) {
+            $this->dept_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->dept_url);
+        }
     }
 
     public function hook_search() {

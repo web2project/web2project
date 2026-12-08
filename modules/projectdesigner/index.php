@@ -413,15 +413,9 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
 <?php
     $project = $obj;
 
-    // get critical tasks (criteria: task_end_date)
-    $criticalTasks = ($project_id > 0) ? $project->getCriticalTasks($project_id) : null;
-    // create Date objects from the datetime fields
+    // The critical task, the actual finish and its late style, for the template.
+    extract($project->getActualFinish());
     $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
-    $actual_end_date = null;
-    // A project with no dated tasks has no critical task.
-    if (!empty($criticalTasks[0]['task_end_date'])) {
-        $actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;
-    }
 
     $projectPriority = w2PgetSysVal('ProjectPriority');
     $projectPriorityColor = w2PgetSysVal('ProjectPriorityColor');

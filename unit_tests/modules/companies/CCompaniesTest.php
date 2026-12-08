@@ -426,4 +426,24 @@ class CCompaniesTest extends CommonSetup
                 'This test has not been implemented yet.'
         );
     }
+
+    /*
+     * The URL loses quotes (both kinds) and angle brackets; an empty URL stays
+     * null instead of going through str_replace(), which PHP 8.1 deprecates
+     * for null (#602).
+     */
+    public function testStoreStripsQuotesAndBracketsFromTheUrl()
+    {
+        $this->obj->bind($this->post_data);
+        $this->obj->company_primary_url = 'https://a.example/"x\'<y>';
+        $this->assertTrue($this->obj->store());
+        $this->assertSame('https://a.example/xy', $this->obj->company_primary_url);
+
+        $company = new CCompany();
+        $company->overrideDatabase($this->mockDB);
+        $company->bind($this->post_data);
+        $company->company_primary_url = null;
+        $this->assertTrue($company->store());
+        $this->assertNull($company->company_primary_url);
+    }
 }

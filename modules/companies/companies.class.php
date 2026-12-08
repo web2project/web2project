@@ -71,7 +71,11 @@ class CCompany extends w2p_Core_BaseObject {
     protected function hook_preStore() {
         $this->company_id = (int) $this->company_id;
         $this->company_owner = (int) $this->company_owner ? $this->company_owner : $this->_AppUI->user_id;
-        $this->company_primary_url = str_replace(array('"', '"', '<', '>'), '', $this->company_primary_url);
+        // Quotes and angle brackets would end the link's attribute; a URL left
+        // empty stays null (str_replace() on null is deprecated in PHP 8.1).
+        if (null !== $this->company_primary_url) {
+            $this->company_primary_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->company_primary_url);
+        }
 
         parent::hook_preStore();
     }

@@ -18,7 +18,7 @@ if (!$canRead) {
 }
 
 $task = new CTask();
-$tasks = $task->getAllowedRecords($AppUI->user_id, 'task_id,task_name', 'task_name', null, $extra);
+$tasks = $task->getAllowedRecords($AppUI->user_id, 'task_id,task_name', 'task_name');
 $tasks = arrayMerge(array('0' => $AppUI->_('(None)', UI_OUTPUT_RAW)), $tasks);
 $canViewTasks = canView('tasks');
 $canAddTasks = canAdd('tasks');

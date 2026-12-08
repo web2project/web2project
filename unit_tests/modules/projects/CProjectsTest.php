@@ -1231,4 +1231,36 @@ $this->obj->overrideDatabase($this->mockDB);
         $property->setAccessible(true);
         $property->setValue($object, $perms);
     }
+
+    /*
+     * The actual finish the project view, Project Designer and the project
+     * report show: the critical task's end, marked late after the planned
+     * end (#602: the report showed "-" because nothing set it).
+     */
+    public function testActualFinishIsTheLastTasksEnd()
+    {
+        $this->obj->project_id = 1;
+        $this->obj->project_end_date = '2009-07-10 00:00:00';
+        $this->mockDB->stageList(array('task_id' => 4, 'task_end_date' => '2009-07-15 17:00:00'));
+
+        $finish = $this->obj->getActualFinish();
+        $this->assertSame(4, (int) $finish['criticalTasks'][0]['task_id']);
+        $this->assertInstanceOf('w2p_Utilities_Date', $finish['actual_end_date']);
+        $this->assertSame('2009-07-15', $finish['actual_end_date']->format('%Y-%m-%d'));
+        $this->assertSame('class="w2p-late"', $finish['style']);
+
+        $this->obj->project_end_date = '2009-07-31 00:00:00';
+        $this->mockDB->stageList(array('task_id' => 4, 'task_end_date' => '2009-07-15 17:00:00'));
+        $this->assertSame('', $this->obj->getActualFinish()['style'], 'ends before the planned end');
+    }
+
+    public function testAProjectWithNoDatedTasksHasNoActualFinish()
+    {
+        $this->obj->project_id = 1;
+        $this->obj->project_end_date = '2009-07-10 00:00:00';
+
+        $finish = $this->obj->getActualFinish();
+        $this->assertNull($finish['actual_end_date']);
+        $this->assertSame('', $finish['style']);
+    }
 }

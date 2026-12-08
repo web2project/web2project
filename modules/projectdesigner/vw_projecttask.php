@@ -7,6 +7,8 @@ if (!defined('W2P_BASE_DIR')) {
 global $project_id;
 
 $project = $obj;
+// The critical task, the actual finish and its late style, for the template.
+extract($project->getActualFinish());
 include $AppUI->getTheme()->resolveTemplate('projects/view');
 
 $module = new w2p_System_Module();

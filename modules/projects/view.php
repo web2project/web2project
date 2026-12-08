@@ -25,16 +25,9 @@ if (in_array($project_id, $denied)) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
-// get critical tasks (criteria: task_end_date)
-$criticalTasks = ($project_id > 0) ? $project->getCriticalTasks($project_id) : null;
-
-// create Date objects from the datetime fields
+// The critical task, the actual finish and its late style, for the template.
+extract($project->getActualFinish());
 $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
-$actual_end_date = null;
-if (isset($criticalTasks) && isset($criticalTasks[0])) {
-    $actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;
-}
-$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'class="w2p-late"' : '';
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Project', 'icon.png', $m);
