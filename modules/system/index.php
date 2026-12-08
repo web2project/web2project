@@ -56,14 +56,37 @@ $titleBlock->show();
               <?php
             }
             echo '<br />';
-            $availableVersion = w2PgetConfig('available_version', '');
-            if (version_compare($AppUI->getVersion(), $availableVersion, '<')) {
-                ?>
-                <a href="https://github.com/web2project/" target="_new"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
-                <span class="error"><?php echo $AppUI->_('Your system should be upgraded to v'.$availableVersion.'.  Please upgrade at your earliest convenience.'); ?></span>
-                <?php
+            // The update check's results (#576); see CSystem::hook_cron().
+            $availableVersion = (string) w2PgetConfig('available_version', '');
+            $lastCheck = (string) w2PgetConfig('system_update_last_check', '');
+            if (!w2PgetConfig('system_update_check', true)) {
+                echo $AppUI->_('Update checks are turned off.');
+                ?> <a href="?m=system&a=systemconfig#system_update_check"><?php echo $AppUI->_('Change this'); ?></a><?php
             } else {
-                echo $AppUI->_('Your system is the latest version available.');
+                if ('' != $availableVersion && version_compare($AppUI->getVersion(), $availableVersion, '<')) {
+                    $releaseUrl = CSystem::releaseUrl(array('url' => (string) w2PgetConfig('available_version_url', '')));
+                    if ('' == $releaseUrl) {
+                        $releaseUrl = 'https://github.com/web2project/web2project/releases';
+                    }
+                    $securityRelease = ('1' === (string) w2PgetConfig('available_version_security', '0'));
+                    ?>
+                    <a href="<?php echo htmlspecialchars($releaseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
+                    <span class="error"><?php
+                        echo $AppUI->_('Your system should be upgraded to version') . ' ' . htmlspecialchars($availableVersion, ENT_QUOTES, 'UTF-8') . '. ';
+                        echo $securityRelease ? $AppUI->_('This release fixes security problems. Please upgrade now.')
+                            : $AppUI->_('Please upgrade at your earliest convenience.');
+                    ?></span>
+                    <?php
+                } elseif ('' != $availableVersion) {
+                    echo $AppUI->_('Your system is the latest version available.');
+                }
+                // 029 seeds the last check with 2001-01-01: no check has worked yet.
+                $checked = strtotime($lastCheck);
+                if (false === $checked || $checked < strtotime('2002-01-01')) {
+                    echo ' ' . $AppUI->_('No update check has completed yet.');
+                } else {
+                    echo ' ' . $AppUI->_('Last checked for updates:') . ' ' . htmlspecialchars(date('Y-m-d H:i', $checked), ENT_QUOTES, 'UTF-8');
+                }
             }
             ?>
             <div id="w2p-files-exposed" class="error" style="display: none;">

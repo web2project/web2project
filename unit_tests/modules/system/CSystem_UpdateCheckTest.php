@@ -66,15 +66,20 @@ class CSystem_UpdateCheckTest extends CommonSetup
         $q = new w2p_Database_Query();
         $q->addTable('config');
         $q->addQuery('config_name, config_value');
-        $q->addWhere("config_name IN ('install_id', 'available_version', 'system_update_last_check')");
+        $q->addWhere('config_name IN (' . $this->rows() . ')');
         $this->saved = $q->loadHashList();
+        $q = new w2p_Database_Query();
+        $q->setDelete('config');
+        $q->addWhere("config_name IN ('available_version_security', 'available_version_url', 'system_update_last_attempt')");
+        $q->exec();
     }
 
     protected function tearDown(): void
     {
         $q = new w2p_Database_Query();
         $q->setDelete('config');
-        $q->addWhere("config_name IN ('install_id', 'available_version')");
+        $q->addWhere('config_name IN (' . $this->rows() . ')');
+        $q->addWhere("config_name <> 'system_update_last_check'");
         $q->exec();
         foreach ($this->saved as $name => $value) {
             $q = new w2p_Database_Query();
@@ -92,6 +97,12 @@ class CSystem_UpdateCheckTest extends CommonSetup
             $q->exec();
         }
         parent::tearDown();
+    }
+
+    private function rows()
+    {
+        return "'install_id', 'available_version', 'available_version_security', 'available_version_url', "
+            . "'system_update_last_check', 'system_update_last_attempt'";
     }
 
     private function config($name)
@@ -188,6 +199,8 @@ class CSystem_UpdateCheckTest extends CommonSetup
             $check->requests[1]->sent[0]);
 
         $this->assertSame('9.8.7', $this->config('available_version'));
+        $this->assertSame('0', $this->config('available_version_security'));
+        $this->assertSame('', $this->config('available_version_url'));
         $this->assertSame(date('Y-m-d'), substr((string) $this->config('system_update_last_check'), 0, 10));
     }
 
@@ -221,5 +234,82 @@ class CSystem_UpdateCheckTest extends CommonSetup
         $this->assertSame('{"a":1}', $options['http']['content']);
         $this->assertStringContainsString("Content-Type: application/json\r\n", $options['http']['header']);
         $this->assertSame(5, $options['http']['timeout']);
+    }
+
+    public function testAnUpdateCheckIsDueWeeklyAndRetriedDaily()
+    {
+        $now = strtotime('2026-12-08 12:00:00');
+        $this->assertTrue(CSystem::updateCheckDue('', '', $now), 'never checked');
+        $this->assertTrue(CSystem::updateCheckDue('2001-01-01 00:00:00', '', $now), 'the value 029 seeds');
+        $this->assertTrue(CSystem::updateCheckDue('2026-12-01 12:00:00', '', $now), 'exactly 7 days');
+        $this->assertFalse(CSystem::updateCheckDue('2026-12-01 12:00:01', '', $now), 'just under 7 days');
+        $this->assertFalse(CSystem::updateCheckDue('2026-11-03 09:00:00', '2026-12-08 01:00:00', $now), 'failed today');
+        $this->assertTrue(CSystem::updateCheckDue('2026-11-03 09:00:00', '2026-12-07 12:00:00', $now), 'failed yesterday');
+        // The old check read only the days part of the gap: a month and two days read as 2.
+        $this->assertTrue(CSystem::updateCheckDue('2026-11-06 12:00:00', '', $now));
+    }
+
+    public function testOnlyAnHttpsReleaseLinkIsKept()
+    {
+        $this->assertSame('https://github.com/web2project/web2project/releases/tag/v5.1.0',
+            CSystem::releaseUrl(array('url' => ' https://github.com/web2project/web2project/releases/tag/v5.1.0 ')));
+        $this->assertSame('', CSystem::releaseUrl(array('url' => 'javascript:alert(1)')));
+        $this->assertSame('', CSystem::releaseUrl(array('url' => 'http://example.org/')));
+        $this->assertSame('', CSystem::releaseUrl(array('url' => 'https://a.example/"onmouseover="x')));
+        $this->assertSame('', CSystem::releaseUrl(array()));
+    }
+
+    public function testASecurityReleaseAndItsLinkAreStoredOutOfSystemConfiguration()
+    {
+        $check = new w2p_TestUpdateCheck();
+        $check->flagsAnswer = $this->flags('{"w2p_ver":"9.8.7","security":true,"url":"https://example.org/notes"}');
+        $check->checkForUpdates();
+
+        $this->assertSame('1', $this->config('available_version_security'));
+        $this->assertSame('https://example.org/notes', $this->config('available_version_url'));
+        $q = new w2p_Database_Query();
+        $q->addTable('config');
+        $q->addQuery('DISTINCT config_group');
+        $q->addWhere("config_name IN ('install_id', 'available_version_security', 'available_version_url', 'system_update_last_check')");
+        $this->assertSame(array('internal'), $q->loadColumn());
+    }
+
+    public function testCronRunsTheCheckOnlyWhenItIsDueAndTurnedOn()
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('config');
+        $q->addUpdate('config_value', '2001-01-01 00:00:00');
+        $q->addWhere("config_name = 'system_update_last_check'");
+        $q->exec();
+
+        $GLOBALS['w2Pconfig']['system_update_check'] = false;
+        $check = new w2p_TestUpdateCheck();
+        $check->hook_cron();
+        $this->assertSame(array(), $check->requests, 'turned off');
+
+        $GLOBALS['w2Pconfig']['system_update_check'] = true;
+        $check = new w2p_TestUpdateCheck();
+        $check->flagsAnswer = '{"flags":{},"quotaLimited":["feature_flags"]}';
+        $check->hook_cron();
+        $this->assertCount(2, $check->requests, 'due: it runs');
+        $this->assertSame(date('Y-m-d'), substr($this->config('system_update_last_attempt'), 0, 10));
+        $this->assertSame('2001-01-01 00:00:00', $this->config('system_update_last_check'));
+
+        $check = new w2p_TestUpdateCheck();
+        $check->flagsAnswer = $this->flags('{"w2p_ver":"9.8.7"}');
+        $check->hook_cron();
+        $this->assertSame(array(), $check->requests, 'it failed today: not again until tomorrow');
+
+        $q = new w2p_Database_Query();
+        $q->setDelete('config');
+        $q->addWhere("config_name = 'system_update_last_attempt'");
+        $q->exec();
+        $check->hook_cron();
+        $this->assertCount(2, $check->requests);
+        $this->assertSame('9.8.7', $this->config('available_version'));
+
+        $check = new w2p_TestUpdateCheck();
+        $check->hook_cron();
+        $this->assertSame(array(), $check->requests, 'checked today: not again for a week');
     }
 }

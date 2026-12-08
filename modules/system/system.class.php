@@ -36,24 +36,39 @@ class CSystem
         return $this->upgrader->getFailureReport();
     }
 
+    /**
+     * Runs the update check once every 7 days while "Check for updates" is
+     * on. A check that got no usable answer is tried again a day later, not
+     * on every cron run, so a PostHog outage doesn't repeat the event.
+     */
     public function hook_cron()
     {
-        if (w2PgetConfig('system_update_check', true)) {
-            $lastCheck = w2PgetConfig('system_update_last_check', '');
-            $nowDate = new DateTime("now");
-
-            if ('' == $lastCheck) {
-                $checkForUpdates = true;
-            } else {
-                $systemDate = new DateTime($lastCheck);
-                $difference = 0;//$nowDate->diff($systemDate)->format('%d');
-                $checkForUpdates = ($difference >= 7) ? true : false;
-            }
-
-            if ($checkForUpdates) {
-                $this->checkForUpdates();
-            }
+        if (!w2PgetConfig('system_update_check', true)) {
+            return;
         }
+        $now = time();
+        if (!static::updateCheckDue($this->_configValue('system_update_last_check'),
+                $this->_configValue('system_update_last_attempt'), $now)) {
+            return;
+        }
+        $this->_saveConfig('system_update_last_attempt', date('Y-m-d H:i:s', $now));
+        $this->checkForUpdates();
+    }
+
+    /**
+     * Whether the update check should run at $now: its last successful check
+     * is 7 days old or more (or there was none), and its last attempt is a
+     * day old or more. Both are 'Y-m-d H:i:s' strings, '' when never.
+     */
+    public static function updateCheckDue($lastCheck, $lastAttempt, $now)
+    {
+        $checked = strtotime((string) $lastCheck);
+        if (false !== $checked && $checked > $now - 7 * 86400) {
+            return false;
+        }
+        $attempted = strtotime((string) $lastAttempt);
+
+        return false === $attempted || $attempted <= $now - 86400;
     }
 
     /**
@@ -94,8 +109,10 @@ class CSystem
             return false;
         }
 
-        $this->_saveConfig('available_version', $release['w2p_ver'], 'admin_system');
-        $this->_saveConfig('system_update_last_check', date('Y-m-d H:i:s'), 'admin_system');
+        $this->_saveConfig('available_version', $release['w2p_ver']);
+        $this->_saveConfig('available_version_security', empty($release['security']) ? '0' : '1');
+        $this->_saveConfig('available_version_url', static::releaseUrl($release));
+        $this->_saveConfig('system_update_last_check', date('Y-m-d H:i:s'));
 
         return $release;
     }
@@ -153,11 +170,7 @@ class CSystem
      */
     public function getInstallId()
     {
-        $q = new w2p_Database_Query();
-        $q->addTable('config');
-        $q->addQuery('config_value');
-        $q->addWhere("config_name = 'install_id'");
-        $id = (string) $q->loadResult();
+        $id = $this->_configValue('install_id');
         if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $id)) {
             return $id;
         }
@@ -166,7 +179,7 @@ class CSystem
         $bytes[6] = chr(ord($bytes[6]) & 0x0f | 0x40);
         $bytes[8] = chr(ord($bytes[8]) & 0x3f | 0x80);
         $id = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
-        $this->_saveConfig('install_id', $id, 'internal');
+        $this->_saveConfig('install_id', $id);
 
         return $id;
     }
@@ -201,6 +214,17 @@ class CSystem
         return $payload;
     }
 
+    /**
+     * The release notes link from the payload, if it is an https:// address
+     * (it is shown in System Admin), otherwise ''.
+     */
+    public static function releaseUrl(array $release)
+    {
+        $url = isset($release['url']) && is_string($release['url']) ? trim($release['url']) : '';
+
+        return preg_match('#^https://[^\s"<>]+$#i', $url) ? $url : '';
+    }
+
     protected function _httpRequest($url)
     {
         return new w2p_Utilities_HTTPRequest($url, static::STATS_TIMEOUT);
@@ -217,8 +241,22 @@ class CSystem
         return '';
     }
 
-    /* Stores a config value, adding the row if it isn't there. */
-    protected function _saveConfig($name, $value, $group)
+    protected function _configValue($name)
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('config');
+        $q->addQuery('config_value');
+        $q->addWhere('config_name = ' . $q->quote($name));
+
+        return (string) $q->loadResult();
+    }
+
+    /*
+     * Stores a config value, adding the row if it isn't there. The update
+     * check's rows are in the group internal, which System Configuration
+     * doesn't list; System Admin shows the results.
+     */
+    protected function _saveConfig($name, $value, $group = 'internal')
     {
         $q = new w2p_Database_Query();
         $q->addTable('config');
