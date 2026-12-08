@@ -72,8 +72,10 @@ class w2p_System_Dispatcher
         //Dispatch wildcard Resources
         //These are events that are published no matter what the resource
         if(isset($this->_listeners['*'])){
-            foreach($this->_listeners['*'] as $event => $listeners){
-                if($event == $eventName){
+            // $name, not $event: reusing $event passed later listeners the
+            // event's name instead of the event (#475).
+            foreach($this->_listeners['*'] as $name => $listeners){
+                if($name == $eventName){
                     foreach($listeners as $listener){
                         $listener->publish($event);
                     }
