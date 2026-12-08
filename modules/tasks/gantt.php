@@ -87,7 +87,8 @@ foreach ($proTasks as $row) {
     $projects[$row['task_project']]['tasks'][] = $row;
 }
 
-$width = min(w2PgetParam($_GET, 'width', 600), 1400);
+// A number from 300 to 1400 (#544: a non-numeric width got through min()).
+$width = w2p_Output_GanttImage::requestWidth(w2PgetParam($_GET, 'width', 600));
 $start_date = w2PgetParam($_GET, 'start_date', $start_min);
 $end_date = w2PgetParam($_GET, 'end_date', $end_max);
 

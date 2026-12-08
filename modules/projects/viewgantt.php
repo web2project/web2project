@@ -188,13 +188,8 @@ function showFullProject() {
                 'user_id' => $user_id,
                 'addPwOiD' => $addPwOiD,
             );
-            $src = '?' . http_build_query($ganttParams);
+            echo w2p_Output_GanttImage::render($ganttParams, 0.95, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
             ?>
-            <img id="w2pProjectsGanttChart" alt="<?php echo $AppUI->_('Gantt Chart'); ?>" />
-            <script>
-                document.getElementById('w2pProjectsGanttChart').src = <?php echo json_encode($src, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
-                    + '&width=' + Math.round((window.innerWidth || document.body.offsetWidth) * 0.95);
-            </script>
         </div>
     </div>
 </form>

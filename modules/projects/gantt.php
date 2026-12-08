@@ -50,7 +50,7 @@ if ($addPwOiD && $department > 0) {
 $projects = __extract_from_projects_gantt2($department, $addPwOiD, $project_type, $owner, $statusFilter, $company_id, $owner_ids, $showInactive, $AppUI, $pjobj);
 
 // Don't push the width higher than about 1200 pixels, otherwise it may not display.
-$width = min(w2PgetParam($_GET, 'width', 600), 1400);
+$width = w2p_Output_GanttImage::requestWidth(w2PgetParam($_GET, 'width', 600));
 $start_date = w2PgetParam($_GET, 'start_date', 0);
 $end_date = w2PgetParam($_GET, 'end_date', 0);
 

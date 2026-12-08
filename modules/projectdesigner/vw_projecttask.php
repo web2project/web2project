@@ -39,7 +39,8 @@ echo $listTable->endTable();
 <div class="text-center">
     <h2 class="h6"><?php echo $AppUI->_('Gantt Chart'); ?></h2>
     <?php
-    $src = "?m=tasks&a=gantt&suppressHeaders=1&showLabels=1&f=all&project_id=$project_id&width=' + ((navigator.appName=='Netscape'?window.innerWidth:document.body.offsetWidth)*0.90) + '";
-    echo "<script language=\"javascript\" type=\"text/javascript\">document.write('<img src=\"$src\" alt=\"" . htmlspecialchars($AppUI->_('Gantt Chart', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8') . "\">')</script>";
+    // The width is added in the browser (#543).
+    echo w2p_Output_GanttImage::render(array('m' => 'tasks', 'a' => 'gantt', 'suppressHeaders' => 1, 'showLabels' => 1,
+        'f' => 'all', 'project_id' => (int) $project_id), 0.90, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
     ?>
 </div>
