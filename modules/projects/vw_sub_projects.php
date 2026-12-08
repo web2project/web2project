@@ -83,7 +83,16 @@ if (is_array($st_projects_arr)) {
 </table>
 <div class="text-center p-1">
 <?php
-$src = "?m=projects&a=vw_sub_projects_gantt&suppressHeaders=1&showLabels=1&proFilter=&showInactive=1showAllGantt=1&original_project_id=$original_project_id&width=' + ((navigator.appName=='Netscape'?window.innerWidth:document.body.offsetWidth)*0.90) + '";
-echo "<script>document.write('<img src=\"$src\" alt=\"" . htmlspecialchars($AppUI->_('Gantt Chart', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8') . "\">')</script>";
+$ganttParams = array(
+    'm' => 'projects',
+    'a' => 'vw_sub_projects_gantt',
+    'suppressHeaders' => 1,
+    'showLabels' => 1,
+    'proFilter' => '',
+    'showInactive' => 1,
+    'showAllGantt' => 1,
+    'original_project_id' => (int) $original_project_id,
+);
+echo w2p_Output_GanttImage::render($ganttParams, 0.90, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
 ?>
 </div>
