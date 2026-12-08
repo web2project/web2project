@@ -14,6 +14,10 @@ if (isset($_GET['orderby'])) {
 $orderby = w2PsafeOrderBy($AppUI->getState('ForumVwOrderBy'), 'latest_reply');
 $orderdir = $AppUI->getState('ForumVwOrderDir') ? $AppUI->getState('ForumVwOrderDir') : 'desc';
 
+// Topic filter, as on the forum list: 0 all, 1 watched, 2 active in the last
+// 30 days. view.php set it until its empty filter select was removed.
+$f = (int) w2PgetParam($_REQUEST, 'f', 0);
+
 $items = __extract_from_forums_view_topics($AppUI, $forum_id, $f, $orderby, $orderdir);
 
 $crumbs = array();
