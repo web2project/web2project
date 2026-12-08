@@ -161,6 +161,14 @@ class w2p_Core_CAppUI
     public $boxTopRendered = false;
 
     /**
+     * The attendees (comma-separated user ids) of the event being saved, so
+     * the event form can show them again when the save fails.
+     *
+     * @var string
+     */
+    public $_assigned = '';
+
+    /**
      * Holds an array of additional javascript files to be loaded
      * in the footer of the page
      *
