@@ -59,7 +59,31 @@ $this->obj->overrideDatabase($this->mockDB);
 
     public function testObjectProperties()
     {
-        parent::objectPropertiesTest('CProject', 31);
+        // the worked-out arrays are covered by the next test
+        $unset = array('budget', 'stored_departments', 'stored_contacts');
+        parent::objectPropertiesTest('CProject', 31, $unset);
+    }
+
+    /**
+     * budget, stored_departments and stored_contacts are declared (PHP 8.2
+     * deprecates creating them on the fly) as arrays, which store() never
+     * writes as columns, and a posted value can't replace them.
+     */
+    public function testWorkedOutPropertiesAreDeclaredArraysThatBindLeavesAlone()
+    {
+        $this->assertSame(array(), $this->obj->budget);
+        $this->assertSame(array(), $this->obj->stored_departments);
+        $this->assertSame(array(), $this->obj->stored_contacts);
+
+        $this->post_data['budget'] = 'x';
+        $this->post_data['stored_departments'] = 'y';
+        $this->post_data['stored_contacts'] = 'z';
+        $this->obj->bind($this->post_data);
+
+        $this->assertSame(array(), $this->obj->budget);
+        $this->assertSame(array(), $this->obj->stored_departments);
+        $this->assertSame(array(), $this->obj->stored_contacts);
+        $this->assertSame('New Project', $this->obj->project_name);
     }
 
     /**

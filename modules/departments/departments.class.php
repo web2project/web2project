@@ -121,7 +121,7 @@ class CDepartment extends w2p_Core_BaseObject
         if (0 == (int) $this->dept_company) {
             $this->fieldError('dept_company', 'fieldRequired', 'Company');
         }
-        if ('' == trim($this->dept_name)) {
+        if ('' == trim((string) $this->dept_name)) {
             $this->fieldError('dept_name', 'fieldRequired', 'Department');
         }
         if (0 != $this->dept_id && $this->dept_id == $this->dept_parent) {

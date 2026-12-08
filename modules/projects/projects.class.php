@@ -44,6 +44,16 @@ class CProject extends w2p_Core_BaseObject
     public $project_departments = null;
     public $project_contacts = null;
 
+    /*
+     * Worked out by the object, not columns of the projects table: the budget
+     * per category (by load()) and the departments and contacts written by
+     * the last store(). They are arrays, which store() never writes, and
+     * bind() leaves them alone.
+     */
+    public $budget = array();
+    public $stored_departments = array();
+    public $stored_contacts = array();
+
     public function __construct()
     {
         parent::__construct('projects', 'project_id');
@@ -51,6 +61,11 @@ class CProject extends w2p_Core_BaseObject
 
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
+        if (is_array($hash)) {
+            foreach (array('budget', 'stored_departments', 'stored_contacts') as $field) {
+                unset($hash[$field], $hash[$prefix . $field]);
+            }
+        }
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
         $this->project_contacts = is_array($this->project_contacts) ? $this->project_contacts : explode(',', $this->project_contacts);
 
