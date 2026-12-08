@@ -4029,11 +4029,14 @@ function __extract_from_tasksperuser($use_period, $ss, $se, $log_userfilter, $pr
         $q->addWhere('ut.user_id = ' . $log_userfilter);
     }
 
-    if ($project_id != 'all') {
-        $q->addWhere('t.task_project=' . (int) $project_id);
+    // "All" reaches here as 'all' or, cast to int by the page, as 0. Filter
+    // only on a real id: on PHP 8, 0 != 'all' is true, which made the
+    // report look for project 0 and company 0 and come back empty.
+    if ((int) $project_id > 0) {
+        $q->addWhere('t.task_project = ' . (int) $project_id);
     }
 
-    if ($company_id != 'all') {
+    if ((int) $company_id > 0) {
         $q->addWhere('pr.project_company = ' . (int) $company_id);
     }
 
