@@ -695,7 +695,7 @@ class CProject extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getContacts($notUsed = null, $projectId)
+    public static function getContacts($notUsed, $projectId)
     {
         trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
 
@@ -743,7 +743,7 @@ class CProject extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getForums($notUsed = null, $projectId)
+    public static function getForums($notUsed, $projectId)
     {
         trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
 
@@ -944,7 +944,7 @@ class CProject extends w2p_Core_BaseObject
     }
 
     //TODO: this method should be moved to CTaskLog
-    public function getTaskLogs($notUsed = null, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
+    public function getTaskLogs($notUsed, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
     {
         $q = $this->_getQuery();
 		$q->addTable('task_log');

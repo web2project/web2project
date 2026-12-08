@@ -1957,7 +1957,7 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('dependencies_task_id');
     }
 
-    public function getTaskDepartments($notUsed = null, $taskId)
+    public function getTaskDepartments($notUsed, $taskId)
     {
         if ($this->_AppUI->isActiveModule('departments')) {
             $q = $this->_getQuery();
@@ -1977,7 +1977,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
-    public function getContacts($notUsed = null, $task_id)
+    public function getContacts($notUsed, $task_id)
     {
         if (canView('contacts')) {
             $q = $this->_getQuery();
@@ -2003,7 +2003,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
-    public function getTaskContacts($notUsed = null, $task_id)
+    public function getTaskContacts($notUsed, $task_id)
     {
         return $this->getContacts($this->_AppUI, $task_id);
     }
@@ -2494,7 +2494,7 @@ class CTask extends w2p_Core_BaseObject
      * @return mixed   true, dequeue event, false, event stays in queue.
      * -1, event is destroyed.
      */
-    public function remind($notUsed = null, $notUsed2 = null, $id, $owner, $notUsed3 = null)
+    public function remind($notUsed, $notUsed2, $id, $owner, $notUsed3 = null)
     {
         // Reminders run from queuescanner.php, where nobody is logged in
         // (user_id -1), so load() and its per-user permission check always

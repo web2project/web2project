@@ -9,7 +9,7 @@ class w2p_Database_Connection
         $this->db = $db;
     }
 
-    public function connect($host = 'localhost', $dbname, $user = 'root', $passwd = '', $persist = false)
+    public function connect($host, $dbname, $user = 'root', $passwd = '', $persist = false)
     {
         global $ADODB_FETCH_MODE;
 

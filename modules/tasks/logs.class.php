@@ -227,7 +227,7 @@ class CTask_Log extends w2p_Core_BaseObject
 	 *
 	 * @return void
 	 */
-	protected function updateTaskSummary($notUsed = null, $task_id)
+	protected function updateTaskSummary($notUsed, $task_id)
 	{
         $task = new CTask();
         $task->overrideDatabase($this->_query);

@@ -62,7 +62,7 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
-	public function loadOtherDepts($notUsed = null, $company_id, $removeDeptId = 0) {
+	public function loadOtherDepts($notUsed, $company_id, $removeDeptId = 0) {
         $results = array();
         $q = $this->_getQuery();
 		$q->addTable('departments', 'dep');
@@ -361,7 +361,7 @@ class CDepartment extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getContactList($AppUI = null, $deptId)
+    public static function getContactList($AppUI, $deptId)
     {
         trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
 
@@ -372,7 +372,7 @@ class CDepartment extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getDepartmentList($AppUI = null, $companyId, $departmentId = 0)
+    public static function getDepartmentList($AppUI, $companyId, $departmentId = 0)
     {
         trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
 
