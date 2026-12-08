@@ -18,7 +18,7 @@ class w2p_Core_CustomFieldTextArea extends w2p_Core_CustomField
                 $html .= '<textarea name="' . $this->fieldName() . '" ' . $this->fieldExtraTags() . ' class="customfield">' . $this->charValue() . '</textarea>';
                 break;
             case 'view':
-                $html .= nl2br($this->charValue());
+                $html .= nl2br((string) $this->charValue());
                 break;
         }
         return $html;

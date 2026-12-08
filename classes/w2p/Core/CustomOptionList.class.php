@@ -70,8 +70,12 @@ class w2p_Core_CustomOptionList {
         return $this->options;
     }
 
+    /**
+     * The text of an option, or '' when there is none: a record with no
+     * value saved for the field yet, or whose option has been deleted.
+     */
     public function itemAtIndex($i) {
-        return $this->options[$i];
+        return isset($this->options[$i]) ? $this->options[$i] : '';
     }
 
     public function getHTML($field_name, $selected, $field_id = '') {
