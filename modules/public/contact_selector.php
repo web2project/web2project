@@ -135,7 +135,7 @@ $contacts = $q->loadHashList('contact_id');
 				<h4 class="h6"><a href="javascript: void(0);" onclick="window.location.href=setContactIDs('GET','dialog=1&<?php if (!is_null($call_back))
 					echo 'call_back=' . $call_back . '&'; ?>show_all=1');"><?php echo $AppUI->_('View all allowed companies'); ?></a></h4>
 				<hr />
-				<h2 class="h5"><?php echo $AppUI->_('Contacts for'); ?> <?php echo $company_name ?></h2>
+				<h2 class="h5"><?php echo $AppUI->_('Contacts for'); ?> <?php echo htmlspecialchars((string) (('' != $company_name) ? $company_name : ($aCpies[$company_id] ?? '')), ENT_QUOTES, 'UTF-8'); ?></h2>
 					<?php
 						foreach ($contacts as $contact_id => $contact_data) {
 							if (!$contact_data['company_name']) {
@@ -144,17 +144,17 @@ $contacts = $q->loadHashList('contact_id');
 								$contact_company = $contact_data['company_name'];
 							}
 							if ($contact_company && $contact_company != $actual_company) {
-								echo '<h4 class="h6">' . $contact_company . '</h4>';
+								echo '<h4 class="h6">' . htmlspecialchars((string) $contact_company, ENT_QUOTES, 'UTF-8') . '</h4>';
 								$actual_company = $contact_company;
 							}
 							$contact_department = $contact_data['dept_name'] ? $contact_data['dept_name'] : $contact_data['contact_department'];
 							if ($contact_department && $contact_department != $actual_department) {
-								echo '<h5 class="h6">' . $contact_department . '</h5>';
+								echo '<h5 class="h6">' . htmlspecialchars((string) $contact_department, ENT_QUOTES, 'UTF-8') . '</h5>';
 								$actual_department = $contact_department;
 							}
 							$checked = in_array($contact_id, $contacts_id) ? 'checked="checked"' : '';
 							echo '<input type="checkbox" name="contact_id[]" id="contact_' . $contact_id . '" value="' . $contact_id . '" ' . $checked . ' />';
-							echo '<label for="contact_' . $contact_id . '">' . $contact_data['contact_first_name'] . ' ' . $contact_data['contact_last_name'] . '</label>';
+							echo '<label for="contact_' . (int) $contact_id . '">' . htmlspecialchars((string) ($contact_data['contact_first_name'] . ' ' . $contact_data['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</label>';
 							echo '<br />';
 						}
 					?>
