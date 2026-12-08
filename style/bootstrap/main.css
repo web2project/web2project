@@ -1069,6 +1069,12 @@ div.std.view {
 div.std.view.forums-message {
     display: block;
 }
+/* The project view's footer (the multi-project structure and its Gantt)
+   spans the card; aligned to the start it was only as wide as its text,
+   and a chart sized to it came out small. */
+div.std.view > .card-footer {
+    align-self: stretch;
+}
 div.std.addedit > .column,
 div.std.view > .column {
     flex: 1 1 22rem;

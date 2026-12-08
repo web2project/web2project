@@ -15,7 +15,10 @@ class w2p_Output_GanttImageTest extends \PHPUnit\Framework\TestCase
 
         $this->assertMatchesRegularExpression('#^<img id="(w2pGanttChart\d+)" alt="Gantt &quot;chart&quot;" /><script>#', $html);
         $this->assertStringNotContainsString('document.write', $html);
-        $this->assertStringContainsString(" + '&width=' + Math.round((window.innerWidth || document.body.offsetWidth) * 0.95);</script>", $html);
+        $this->assertStringContainsString(" + '&width=' + Math.round(w * 0.95); })();</script>", $html);
+        // sized to the chart's container, not the window, so it fits beside the sidebar
+        $this->assertStringContainsString('img.parentElement', $html);
+        $this->assertStringNotContainsString('window.innerWidth || document.body.offsetWidth) *', $html);
 
         // The query is URL-encoded, then JSON-encoded with quotes and brackets as \u escapes.
         preg_match('#\.src = ("[^"]*")#', $html, $src);

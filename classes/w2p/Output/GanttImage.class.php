@@ -10,6 +10,10 @@
  * built with http_build_query() and handed to JavaScript through
  * json_encode(), and only the width is added in the browser.
  *
+ * The width is a share of the space the chart has on the page, not of the
+ * window: with the sidebar open, a chart sized to the window ran past the
+ * right edge of the content.
+ *
  * @package web2project\output
  */
 
@@ -20,7 +24,7 @@ class w2p_Output_GanttImage
 
     /**
      * @param array  $params        the chart script's query parameters
-     * @param float  $widthFraction the part of the window width the chart takes, e.g. 0.95
+     * @param float  $widthFraction the part of the available width the chart takes, e.g. 0.95
      * @param string $alt           the image's text alternative
      *
      * @return string the <img> and the <script> that sets its src
@@ -31,10 +35,19 @@ class w2p_Output_GanttImage
         $src = '?' . http_build_query($params);
         $json = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
+        // The available width is the content width of the image's container,
+        // or of the nearest one that is shown when the chart starts out in a
+        // collapsed section, and never more than the window.
+        $script = '(function () {'
+            . ' var img = document.getElementById(' . json_encode($id, $json) . '), box = img.parentElement, w = 0;'
+            . ' while (box && !(w = box.clientWidth)) { box = box.parentElement; }'
+            . ' if (box) { var cs = window.getComputedStyle(box); w -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); }'
+            . ' w = Math.min(w || Infinity, document.documentElement.clientWidth || window.innerWidth || document.body.offsetWidth);'
+            . ' img.src = ' . json_encode($src, $json) . " + '&width=' + Math.round(w * " . json_encode((float) $widthFraction) . ');'
+            . ' })();';
+
         return '<img id="' . $id . '" alt="' . htmlspecialchars((string) $alt, ENT_QUOTES, 'UTF-8') . '" />'
-            . '<script>document.getElementById(' . json_encode($id, $json) . ').src = ' . json_encode($src, $json)
-            . " + '&width=' + Math.round((window.innerWidth || document.body.offsetWidth) * "
-            . json_encode((float) $widthFraction) . ');</script>';
+            . '<script>' . $script . '</script>';
     }
 
     /**
