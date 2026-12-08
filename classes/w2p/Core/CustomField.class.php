@@ -137,6 +137,17 @@ class w2p_Core_CustomField {
         return $this->value_charvalue;
     }
 
+    /**
+     * The value as HTML text, for a form field's value or a view page. Values
+     * are saved as typed, so they are escaped where they are printed. Entities
+     * already in a value are left alone, as w2p_url() and w2p_email() do.
+     *
+     * @return string
+     */
+    protected function escapedValue() {
+        return htmlspecialchars((string) $this->charValue(), ENT_QUOTES, 'UTF-8', false);
+    }
+
     public function setValueId($v) {
         $this->value_id = $v;
     }

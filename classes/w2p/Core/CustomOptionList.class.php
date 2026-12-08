@@ -82,11 +82,11 @@ class w2p_Core_CustomOptionList {
         $id = ('' == $field_id) ? '' : ' id="' . w2PformSafe($field_id) . '"';
         $html = '<select name="' . $field_name . '"' . $id . ' class="text">';
         foreach ($this->options as $i => $opt) {
-            $html .= "\t" . '<option value="' . $i . '"';
+            $html .= "\t" . '<option value="' . (int) $i . '"';
             if ($i == $selected) {
                 $html .= ' selected="selected" ';
             }
-            $html .= '>' . $opt . '</option>';
+            $html .= '>' . htmlspecialchars((string) $opt, ENT_QUOTES, 'UTF-8', false) . '</option>';
         }
         $html .= '</select>';
         return $html;

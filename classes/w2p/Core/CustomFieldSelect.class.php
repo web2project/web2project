@@ -28,7 +28,7 @@ class w2p_Core_CustomFieldSelect extends w2p_Core_CustomField
                 $html .= $this->options->getHTML($this->fieldName(), $this->intValue(), $this->controlId());
                 break;
             case 'view':
-                $html .= $this->options->itemAtIndex($this->intValue());
+                $html .= htmlspecialchars($this->options->itemAtIndex($this->intValue()), ENT_QUOTES, 'UTF-8', false);
                 break;
         }
         return $html;

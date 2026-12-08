@@ -15,10 +15,10 @@ class w2p_Core_CustomFieldText extends w2p_Core_CustomField
         $html = $this->labelHTML($mode);
         switch ($mode) {
             case 'edit':
-                $html .= '<input type="text" class="text" name="' . $this->fieldName() . '" value="' . $this->charValue() . '" ' . $this->fieldExtraTags() . ' />';
+                $html .= '<input type="text" class="text" name="' . $this->fieldName() . '" value="' . $this->escapedValue() . '" ' . $this->fieldExtraTags() . ' />';
                 break;
             case 'view':
-                $html .= '&nbsp;' . $this->charValue();
+                $html .= '&nbsp;' . $this->escapedValue();
                 break;
         }
         return $html;
