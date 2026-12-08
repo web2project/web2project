@@ -198,22 +198,41 @@ $q->clear();
                 <input type="checkbox" name="task_log_notify_owner" id="task_log_notify_owner" />
             </p>
             <?php } ?>
-            <?php if (!$task->task_allow_other_user_tasklogs) { ?>
-                <input type="hidden" name="task_log_creator" value="<?php echo ($log->task_log_creator == 0 ? $AppUI->user_id : $log->task_log_creator); ?>" />
-            <?php } else { ?>
-                <?php ($obj->task_log_creator == 0) ? $user_id = $AppUI->user_id : $user_id = $obj->task_log_creator; ?>
-            <p>
-                <label><?php echo $AppUI->_('User'); ?>:</label>
-                <?php
-                //TODO: update for arraySelect()
-                foreach ($task->assignees($task_id) as $task_user) {
-                    $task_user['user_id'] == $user_id ? $selected = 'selected="selected"' : $selected = '';
-                    ?>
-                    <option <?php echo $selected; ?> value="<?php echo $task_user['user_id']; ?>"><?php echo htmlspecialchars((string) ($task_user['contact_first_name'] . ' ' . $task_user['contact_last_name']), ENT_QUOTES, 'UTF-8'); ?></option>
-                <?php
+            <?php
+            /*
+             * Who the log is for. On a new log it is the current user, or, when
+             * the task allows logs for others, any of its assignees
+             * (CTask_Log::canLogFor() checks the choice on save). An edit keeps
+             * the stored user whatever is posted, so there it is shown as text
+             * (#599).
+             */
+            $logUserId = (int) $log->task_log_creator ? (int) $log->task_log_creator : (int) $AppUI->user_id;
+            $logUsers = array((int) $AppUI->user_id => trim($AppUI->user_first_name . ' ' . $AppUI->user_last_name));
+            foreach ($task->assignees($task_id) as $task_user) {
+                $logUsers[(int) $task_user['user_id']] = trim($task_user['contact_first_name'] . ' ' . $task_user['contact_last_name']);
+            }
+            if ($task_log_id && $task->task_allow_other_user_tasklogs) {
+                if (!isset($logUsers[$logUserId])) {
+                    $q = new w2p_Database_Query();
+                    $q->addTable('users', 'u');
+                    $q->addJoin('contacts', 'c', 'c.contact_id = u.user_contact', 'inner');
+                    $q->addQuery("CONCAT_WS(' ', c.contact_first_name, c.contact_last_name)");
+                    $q->addWhere('u.user_id = ' . $logUserId);
+                    $logUsers[$logUserId] = (string) $q->loadResult();
                 }
                 ?>
+            <p>
+                <label><?php echo $AppUI->_('User'); ?>:</label>
+                <?php echo htmlspecialchars($logUsers[$logUserId], ENT_QUOTES, 'UTF-8'); ?>
+                <input type="hidden" name="task_log_creator" value="<?php echo $logUserId; ?>" />
             </p>
+            <?php } elseif ($task->task_allow_other_user_tasklogs && count($logUsers) > 1) { ?>
+            <p>
+                <label for="task_log_creator"><?php echo $AppUI->_('User'); ?>:</label>
+                <?php echo arraySelect($logUsers, 'task_log_creator', 'size="1" class="text"', $logUserId); ?>
+            </p>
+            <?php } else { ?>
+                <input type="hidden" name="task_log_creator" value="<?php echo $logUserId; ?>" />
             <?php } ?>
             <p>
                 <label for="task_log_costcode"><?php echo $AppUI->_('Billing Code'); ?>:</label>
