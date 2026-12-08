@@ -122,7 +122,10 @@ $contacts = $q->loadHashList('contact_id');
 		$actual_department = '';
 		$actual_company = '';
 		$companies_names = array(0 => $AppUI->_('Select a company')) + $aCpies;
-		echo arraySelect($companies_names, 'company_id', 'onchange="document.frmContactSelect.contacts_submited.value=0; ' . 'setContactIDs(); document.frmContactSelect.submit();"', $company_id);
+		// The company list applies with its button, not on change: with the
+		// keyboard, the arrow keys change a closed select's value (WCAG 3.2.2).
+		echo '<label>' . $AppUI->_('Company') . ': ' . arraySelect($companies_names, 'company_id', 'size="1" class="text"', $company_id) . '</label> ';
+		echo '<input type="button" class="button btn btn-sm btn-outline-secondary" value="' . $AppUI->_('Apply') . '" onclick="document.frmContactSelect.contacts_submited.value=0; setContactIDs(); document.frmContactSelect.submit();" />';
 	?>
 	<br /><br />
 	<?php

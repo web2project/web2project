@@ -57,12 +57,14 @@ function delIt2(id) {
     <input type="hidden" name="tab" value="<?php echo $tab ?>"/>
 
     <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-2 std">
-        <span class="text-nowrap"><input type="checkbox" name="hide_inactive" id="hide_inactive" <?php echo $hide_inactive ? 'checked="checked"' : '' ?> onchange="document.frmFilter.submit()" /><label for="hide_inactive"><?php echo $AppUI->_('Hide Inactive') ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="hide_complete" id="hide_complete" <?php echo $hide_complete ? 'checked="checked"' : '' ?> onchange="document.frmFilter.submit()" /><label for="hide_complete"><?php echo $AppUI->_('Hide 100% Complete') ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="hide_inactive" id="hide_inactive" <?php echo $hide_inactive ? 'checked="checked"' : '' ?> /><label for="hide_inactive"><?php echo $AppUI->_('Hide Inactive') ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="hide_complete" id="hide_complete" <?php echo $hide_complete ? 'checked="checked"' : '' ?> /><label for="hide_complete"><?php echo $AppUI->_('Hide 100% Complete') ?></label></span>
         <?php /* TODO: a User Filter (arraySelect on $users / user_id) used to sit here; it was disabled because the userId part did not work. */ ?>
         <label for="cost_code" class="text-nowrap"><?php echo $AppUI->_('Cost Code Filter') ?></label>
         <?php /* TODO: add in optgroups to display company groupings for cost codes */ ?>
         <?php echo arraySelect($task_log_costcodes, 'cost_code', 'size="1" class="text" data-w2p-autosubmit', $cost_code) ?>
+        <?php // The checkboxes apply with this button: Space toggles one, and submitting on every toggle reloaded the page (WCAG 3.2.2). ?>
+        <input type="submit" class="button btn btn-sm btn-outline-secondary" value="<?php echo $AppUI->_('Apply'); ?>" />
     </div>
 </form>
 <form name="frmDelete2" action="./index.php?m=tasks" method="post" accept-charset="utf-8">
