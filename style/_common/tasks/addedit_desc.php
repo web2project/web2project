@@ -44,8 +44,9 @@ global $m, $a;
                 $billingCategory = w2PgetSysVal('BudgetCategory');
                 $totalBudget = 0;
                 foreach ($billingCategory as $id => $category) {
-                    $amount = $object->budget[$id]['budget_amount'];
-                    $totalBudget += $amount;
+                    // a category with no amount yet shows an empty field
+                    $amount = isset($object->budget[$id]) ? $object->budget[$id]['budget_amount'] : '';
+                    $totalBudget += (float) $amount;
                     ?>
                     <p>
                         <?php $form->showLabel($AppUI->_($category)); ?>

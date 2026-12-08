@@ -66,7 +66,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
                     <?php
                     $totalBudget = 0;
                     foreach ($billingCategory as $id => $category) {
-                        $amount = $obj->budget[$id]['budget_amount'];
+                        $amount = isset($obj->budget[$id]) ? $obj->budget[$id]['budget_amount'] : 0;
                         $totalBudget += $amount;
                         ?>
                         <tr>
