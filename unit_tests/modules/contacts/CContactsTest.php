@@ -17,6 +17,33 @@
 
 class CContactsTest extends CommonSetup
 {
+    /**
+     * The outputs filter_var($value, FILTER_SANITIZE_STRING) gave, which
+     * contact methods were stored with before PHP 8.1 deprecated it.
+     */
+    public static function sanitizedMethodValues()
+    {
+        return array(
+            array("o'brien", 'o&#39;brien'),
+            array('say "hi"', 'say &#34;hi&#34;'),
+            array('<b>bold</b> text', 'bold text'),
+            array('a < b', 'a '),
+            array('1 < 2 > 0', '1  0'),
+            array('x<y', 'x'),
+            array("a\0b", 'ab'),
+            array('http://x.org/?a=1&b=2', 'http://x.org/?a=1&b=2'),
+            array("<img src=x onerror='a'>z", 'z'),
+            array('tel:+1 (555) 010-2000', 'tel:+1 (555) 010-2000'),
+            array(null, ''),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('sanitizedMethodValues')]
+    public function testSanitizeMethodValueMatchesTheOldFilter($value, $expected)
+    {
+        $this->assertSame($expected, CContact::sanitizeMethodValue($value));
+    }
+
 
     protected function setUp(): void
     {

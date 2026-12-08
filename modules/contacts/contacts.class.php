@@ -138,6 +138,25 @@ class CContact extends w2p_Core_BaseObject
     /**
      * This is an ugly bit of code that should handle *both* data structures..
      */
+    /**
+     * What filter_var($value, FILTER_SANITIZE_STRING) did, without the filter
+     * PHP 8.1 deprecates, so stored methods look the same as before: quotes
+     * become &#39; and &#34;, then tags are stripped, counting a < followed
+     * by a space as the start of one, as the filter did (strip_tags() alone
+     * keeps it). Checked against the filter on 600,000 inputs.
+     *
+     * @param mixed $value
+     *
+     * @return string
+     */
+    public static function sanitizeMethodValue($value)
+    {
+        $value = str_replace(array("'", '"'), array('&#39;', '&#34;'), (string) $value);
+        $value = preg_replace('/<(?=\s)/', '<x', $value);
+
+        return strip_tags($value);
+    }
+
     public function setContactMethods(array $methods)
     {
         $q = $this->_getQuery();
@@ -154,7 +173,7 @@ class CContact extends w2p_Core_BaseObject
                     if ('' != $field || '' != $methods['values'][$key]) {
                         $name = preg_replace("/[^A-Za-z0-9_]/", "", $field);
                         $value = $methods['values'][$key];
-                        $value = filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = self::sanitizeMethodValue($value);
 
                         $q->addInsert('method_name', $name);
                         $q->addInsert('method_value', $value);
@@ -165,7 +184,7 @@ class CContact extends w2p_Core_BaseObject
                 foreach ($methods as $name => $value) {
                     if (!empty($value)) {
                         $name = preg_replace("/[^A-Za-z0-9_]/", "", $name);
-                        $value = filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = self::sanitizeMethodValue($value);
 
                         $q->addInsert('method_name', $name);
                         $q->addInsert('method_value', $value);

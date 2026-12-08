@@ -264,7 +264,7 @@ class w2p_Core_CAppUI
         $userTimezone = ('' == $userTimezone) ? 'UTC' : $userTimezone;
         $userTZ = new DateTimeZone($userTimezone);
         $systemTZ = new DateTimeZone('UTC');
-        $ts = new DateTime($datetime, $systemTZ);
+        $ts = new DateTime((string) $datetime, $systemTZ);
         $ts->setTimezone($userTZ);
 
         if ('' == $format) {

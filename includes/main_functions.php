@@ -312,6 +312,7 @@ function convert2days($durn, $units)
 
 function filterCurrency($number)
 {
+    $number = (string) $number;
 
     if (substr($number, -3, 1) == ',') {
         // This is the European format, so convert it to the US decimal format.

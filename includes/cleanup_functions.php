@@ -2865,6 +2865,7 @@ function w2PformSafe($txt, $deslash = false)
         }
     } elseif (is_array($txt)) {
         foreach ($txt as $k => $v) {
+            $v = $v ?? '';
             if ($deslash) {
                 $txt[$k] = htmlspecialchars(stripslashes($v), ENT_COMPAT, $locale_char_set);
             } else {
@@ -2872,6 +2873,7 @@ function w2PformSafe($txt, $deslash = false)
             }
         }
     } else {
+        $txt = $txt ?? '';
         if ($deslash) {
             $txt = htmlspecialchars(stripslashes($txt), ENT_COMPAT, $locale_char_set);
         } else {
@@ -3182,15 +3184,15 @@ function w2PHTMLDecode($txt)
 
     if (is_object($txt)) {
         foreach (get_object_vars($txt) as $k => $v) {
-            $txt->$k = html_entity_decode($v, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+            $txt->$k = html_entity_decode($v ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
         }
     } else {
         if (is_array($txt)) {
             foreach ($txt as $k => $v) {
-                $txt[$k] = (is_array($v)) ? $v : html_entity_decode($v, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+                $txt[$k] = (is_array($v)) ? $v : html_entity_decode($v ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
             }
         } else {
-            $txt = html_entity_decode($txt, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+            $txt = html_entity_decode($txt ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
         }
     }
 
@@ -3257,7 +3259,7 @@ function w2PwriteDebug($s, $t = '', $f = '?', $l = '?')
 
     $debug_file = W2P_BASE_DIR . '/files/debug.log';
     if ($debug && ($fp = fopen($debug_file, "at"))) {
-        fputs($fp, "Debug message from file [$f], line [$l], at: " . strftime('%H:%S'));
+        fputs($fp, "Debug message from file [$f], line [$l], at: " . date('H:s'));
         if ($t) {
             fputs($fp, "\n * * $t * *\n");
         }

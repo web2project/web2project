@@ -90,6 +90,26 @@ class w2p_Output_MonthCalendar {
      */
     public $showHighlightedDays;
 
+    /**
+     * @var array CSS classes for the calendar parts
+     */
+    public $classes;
+
+    /**
+     * @var bool Show the month title
+     */
+    public $showTitle;
+
+    /**
+     * @var array Event links by date
+     */
+    public $events;
+
+    /**
+     * @var array Highlighted days, by date
+     */
+    public $highlightedDays;
+
     protected $_AppUI = null;
 
     /**
