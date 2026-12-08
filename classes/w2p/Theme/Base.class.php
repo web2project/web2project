@@ -8,7 +8,7 @@ abstract class w2p_Theme_Base
 {
     protected $_AppUI = null;
     protected $_m     = null;
-    protected $_uistyle = 'web2project';
+    protected $_uistyle = W2P_UISTYLE;
     /**
      * Scripts queued for the page footer. CAppUI::getTheme() builds a new theme
      * object on every call, so the queue is shared by all instances for the
