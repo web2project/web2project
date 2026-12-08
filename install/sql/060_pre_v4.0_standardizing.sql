@@ -21,7 +21,13 @@ UPDATE `module_config` SET `module_config_value` = 'forum_updated' WHERE `module
 UPDATE `module_config` SET `module_config_value` = 'message_datetime' WHERE `module_config_value` = 'message_date';
 
 -- history
-ALTER TABLE `history` CHANGE `history_date` `history_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+-- Only where history exists: removing the History module drops it (#609).
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'history') > 0,
+    'ALTER TABLE `history` CHANGE `history_date` `history_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+
 UPDATE `module_config` SET `module_config_value` = 'history_datetime' WHERE `module_config_value` = 'history_date';
 
 -- links

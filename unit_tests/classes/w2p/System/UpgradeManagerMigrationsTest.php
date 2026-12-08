@@ -397,4 +397,38 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
         $this->assertEquals(3, $this->conn->dbVersion);
         $this->assertStringStartsWith('REPLACE INTO w2pversion', end($this->conn->executed));
     }
+
+    /*
+     * Removing the History, Links, Resources or ProjectDesigner module drops
+     * its tables, so a migration that uses them has to check that they are
+     * there (#609: upgrades stopped at 072 and 075). From 057 on, 056 no longer
+     * re-creates history, so every statement on these tables must be wrapped
+     * in the information_schema check that runs it only where they exist.
+     */
+    public function testMigrationsOnlyUseModuleTablesWhereTheyExist()
+    {
+        $moduleTables = 'history|links|resources|resource_tasks|resource_types|project_designer_options';
+        $checked = 0;
+        foreach (glob(W2P_BASE_DIR . '/install/sql/0*.sql') as $file) {
+            if ((int) basename($file) < 57) {
+                continue;
+            }
+            foreach ($this->manager->split(file_get_contents($file)) as $statement) {
+                $code = preg_replace("/'(?:[^']|'')*'/", "''", $statement); // ignore strings
+                if (preg_match('/^\s*SET\s+@w2p_sql\s*=\s*IF\(/i', $statement)) {
+                    if (preg_match_all('/`(' . $moduleTables . ')`/', $statement, $used)) {
+                        foreach (array_unique($used[1]) as $table) {
+                            $this->assertStringContainsString("table_name = '$table'", $statement,
+                                basename($file) . " checks for $table before using it");
+                        }
+                        $checked++;
+                    }
+                    continue;
+                }
+                $this->assertDoesNotMatchRegularExpression('/`(' . $moduleTables . ')`/', $code,
+                    basename($file) . ': ' . substr(trim($statement), 0, 80));
+            }
+        }
+        $this->assertGreaterThan(20, $checked);
+    }
 }

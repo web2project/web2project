@@ -11,18 +11,24 @@
 -- users who now log in with a new name:
 --   SELECT * FROM history WHERE history_table = 'users'
 --     AND history_description LIKE 'Migration 077%';
+-- Where the History module was removed (its table is gone) the renames are
+-- made without that record (#609).
 --
 -- The old non-unique indexes are dropped; where one is missing the installer
 -- ignores the "check that it exists" error. Running this again finds no
 -- duplicates and changes nothing.
 
-INSERT INTO `history` (`history_datetime`, `history_user`, `history_action`, `history_item`, `history_table`, `history_project`, `history_name`, `history_changes`, `history_description`)
-  SELECT NOW(), 0, 'update', `u`.`user_id`, 'users', 0, `u`.`user_username`, '',
-         CONCAT('Migration 077: username "', `u`.`user_username`, '" was also used by user ', `d`.`keep_id`, ', renamed to "', `u`.`user_username`, '-', `u`.`user_id`, '"')
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'history') > 0,
+    'INSERT INTO `history` (`history_datetime`, `history_user`, `history_action`, `history_item`, `history_table`, `history_project`, `history_name`, `history_changes`, `history_description`)
+  SELECT NOW(), 0, ''update'', `u`.`user_id`, ''users'', 0, `u`.`user_username`, '''',
+         CONCAT(''Migration 077: username "'', `u`.`user_username`, ''" was also used by user '', `d`.`keep_id`, '', renamed to "'', `u`.`user_username`, ''-'', `u`.`user_id`, ''"'')
   FROM `users` `u`
   INNER JOIN (SELECT `user_username` AS `name`, MIN(`user_id`) AS `keep_id`
               FROM `users` GROUP BY `user_username` HAVING COUNT(*) > 1) `d`
-    ON `u`.`user_username` = `d`.`name` AND `u`.`user_id` <> `d`.`keep_id`;
+    ON `u`.`user_username` = `d`.`name` AND `u`.`user_id` <> `d`.`keep_id`', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
 
 UPDATE `users` `u`
   INNER JOIN (SELECT `user_username` AS `name`, MIN(`user_id`) AS `keep_id`
