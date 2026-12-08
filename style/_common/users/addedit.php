@@ -21,12 +21,16 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
         <div class="column left">
             <?php $form->showRequiredLegend(); ?>
             <p>
-                <?php $form->showLabel('Login Name', 'user_username'); ?>
                 <?php
                 if ($object->user_username) {
-                    echo '<input type="hidden" class="text" name="user_username" value="' . $object->user_username . '" />';
-                    echo '<strong>' . $object->user_username . '</strong>';
+                    // The name can't be changed here, so the label has no control
+                    // to point at (#603).
+                    $form->showLabel('Login Name');
+                    $safeUsername = htmlspecialchars($object->user_username, ENT_QUOTES, 'UTF-8');
+                    echo '<input type="hidden" class="text" name="user_username" value="' . $safeUsername . '" />';
+                    echo '<strong>' . $safeUsername . '</strong>';
                 } else {
+                    $form->showLabel('Login Name', 'user_username');
                     echo '<input type="text" class="text" id="user_username" name="user_username" value="' . $object->user_username . '" maxlength="255" size="40" />';
                 }
                 ?>
