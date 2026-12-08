@@ -135,6 +135,13 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
         </header>
         <?php if ($AppUI->user_id > 0) { ?>
             <aside class="w2p-sidebar" id="w2p-sidebar" aria-label="<?php echo $AppUI->_('Modules'); ?>">
+                <?php if (canAccess('smartsearch')) { ?>
+                    <?php // Below 768px the header has no room for the search box, so it is here (#595). ?>
+                    <form name="frm_search_sidebar" action="?m=smartsearch" method="post" accept-charset="utf-8" class="w2p-sidebar-search" role="search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="text" id="keyword_sidebar" name="keyword" placeholder="<?php echo $AppUI->_('Global Search') . '...'; ?>" aria-label="<?php echo $AppUI->_('Global Search'); ?>" />
+                    </form>
+                <?php } ?>
                 <?php echo $theme->buildHeaderNavigation(); ?>
             </aside>
             <div class="w2p-sidebar-backdrop" data-w2p-sidebar-toggle></div>
