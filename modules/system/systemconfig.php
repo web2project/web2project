@@ -33,6 +33,10 @@ $titleBlock->show();
 $output = null;
 $last_group = '';
 foreach ($rs as $c) {
+	// Values web2project keeps for itself, such as the update check's install_id.
+	if ('internal' == $c['config_group']) {
+		continue;
+	}
 
 	$tooltip = $AppUI->_($c['config_name'] . '_tooltip');
 	// extraparse the checkboxes and the select lists
