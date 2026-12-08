@@ -131,11 +131,11 @@ function deleteItem(id) {
             </p>
             <p>
                 <label for="field_htmltype"><?php echo $AppUI->_('Field Display Type') ?>:</label>
-                <?php echo arraySelect($html_types, 'field_htmltype', 'id="htmltype" class="text" onChange="javascript:showAttribs()"', $field_htmltype); ?>
+                <?php echo arraySelect($html_types, 'field_htmltype', 'class="text" onChange="javascript:showAttribs()"', $field_htmltype); ?>
             </p>
             <p>
                 <label for="field_published"><?php echo $AppUI->_('Field Published') ?>:</label>
-                <?php $publishedOptions = w2PgetSysVal('GlobalYesNo'); echo arraySelect($publishedOptions, 'field_published', 'id="fieldpublished" class="text"', $field_published); ?>
+                <?php $publishedOptions = w2PgetSysVal('GlobalYesNo'); echo arraySelect($publishedOptions, 'field_published', 'class="text"', $field_published); ?>
             </p>
             <p>
                 <label for="field_order"><?php echo $AppUI->_('Field Display Order') ?>:</label>
@@ -161,7 +161,7 @@ function deleteItem(id) {
                         echo '<img src="' . w2PfindImage('remove.png') . '" alt="' . $AppUI->_('Remove') . '" /></a>&nbsp;';
                         echo $item.'</li>';
                     }
-                    echo '<li><input type="text" name="select_newitem" id="select_newitem" class="text" />&nbsp;
+                    echo '<li><input type="text" name="select_newitem" id="select_newitem" class="text" aria-label="' . $AppUI->_('List of Options', UI_OUTPUT_HTML) . '" />&nbsp;
                             <input type="button" value="'.$AppUI->_('Add').'" onclick="javascript:addItem()" class="text" /></li>';
                     echo '</ul>';
                 }
