@@ -17,6 +17,9 @@
 
 class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
 {
+    /** @var w2p_Core_CAppUI */
+    protected $_AppUI;
+
     protected function setUp(): void
     {
         parent::setUp();

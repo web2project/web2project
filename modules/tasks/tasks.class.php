@@ -92,6 +92,13 @@ class CTask extends w2p_Core_BaseObject
     public static $tracking_dynamics = array('0' => '21', '1' => '31');
 
     /**
+     * The budget per category, read by load(). Not a column of the tasks
+     * table: an array, which store() never writes, and bind() leaves it alone.
+     */
+    public $budget = array();
+    protected $_derivedProperties = array('budget');
+
+    /**
      * Class constants for task access
      */
 
@@ -613,7 +620,7 @@ class CTask extends w2p_Core_BaseObject
         $this->task_owner = (int) $this->task_owner ? $this->task_owner : $this->_AppUI->user_id;
         $this->task_creator = (int) $this->task_creator ? $this->task_creator : $this->_AppUI->user_id;
 
-        $this->task_contacts = is_array($this->task_contacts) ? $this->task_contacts : explode(',', $this->task_contacts);
+        $this->task_contacts = is_array($this->task_contacts) ? $this->task_contacts : explode(',', (string) $this->task_contacts);
 
         // ensure changes to checkboxes are honoured
         $this->task_milestone = (int) $this->task_milestone;

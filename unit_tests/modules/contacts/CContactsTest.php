@@ -60,7 +60,8 @@ class CContactsTest extends CommonSetup
 
     public function testObjectProperties()
     {
-        $unset = array('contact_methods');
+        // worked out by the object, not columns of the contacts table
+        $unset = array('contact_methods', 'user_username');
 
         parent::objectPropertiesTest('CContact', 24, $unset);
     }

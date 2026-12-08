@@ -126,7 +126,7 @@ class w2p_Utilities_Date extends Date {
     public function addMonths($n) {
         $an = abs($n);
         $years = floor($an / 12);
-        $months = $an % 12;
+        $months = (int) $an % 12;
 
         if ($n < 0) {
             $this->year -= $years;

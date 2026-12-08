@@ -40,6 +40,13 @@ class w2p_Utilities_DateTest extends CommonSetup
     private $old_cal_day_end;
 
     /**
+     * Stores old daily working hours value while tests being run
+     *
+     * @var int
+     */
+    private $old_dwh;
+
+    /**
      * Save our global settings before running tests
      */
     protected function setUp(): void

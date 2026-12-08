@@ -327,8 +327,8 @@ function filterCurrency($number)
 
 function w2pFindTaskComplete($start_date, $end_date, $percent)
 {
-    $start = strtotime($start_date);
-    $end   = strtotime($end_date);
+    $start = strtotime((string) $start_date);
+    $end   = strtotime((string) $end_date);
     $now   = time();
 
     if ($percent >= 100) { return 'done'; }

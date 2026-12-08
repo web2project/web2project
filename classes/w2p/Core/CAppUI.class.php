@@ -248,7 +248,7 @@ class w2p_Core_CAppUI
 
         $systemTimezone = new DateTimeZone('UTC');
 
-        $ts = new DateTime($datetime, $userTimezone);
+        $ts = new DateTime((string) $datetime, $userTimezone);
         $ts->setTimezone($systemTimezone);
 
         return $ts->format($format);
@@ -511,7 +511,7 @@ class w2p_Core_CAppUI
 
     public function __($str, $flags = 0)
     {
-        $str = trim($str);
+        $str = trim((string) $str);
         if (empty($str)) {
             return '';
         }

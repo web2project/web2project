@@ -39,4 +39,24 @@ class w2p_Output_Email_TemplateTest extends CommonSetup
 
         $this->assertEquals($target_output, $actual_output);
     }
+
+    /**
+     * The fields can come as an array (EmailManager adds names the object
+     * doesn't have). Arrays and objects have no text to put in, and null is
+     * an empty string.
+     */
+    public function testRenderTakesAnArrayAndSkipsValuesWithoutText()
+    {
+        $fields = array(
+            'file_name'         => 'autoexec.bat',
+            'file_description'  => null,
+            'budget'            => array(1 => 5),
+            '_project'          => new stdClass(),
+            'user_display_name' => 'Admin Person',
+        );
+
+        $output = $this->template->render('file_name [file_description] budget _project by user_display_name', $fields);
+
+        $this->assertSame('autoexec.bat [] budget _project by Admin Person', $output);
+    }
 }

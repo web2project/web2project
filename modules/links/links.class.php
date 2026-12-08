@@ -118,10 +118,10 @@ class CLink extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        if ('' == trim($this->link_name)) {
+        if ('' == trim((string) $this->link_name)) {
             $this->fieldError('link_name', 'fieldRequired', 'Link Name');
         }
-        if (7 >= strlen(trim($this->link_url))) {
+        if (7 >= strlen(trim((string) $this->link_url))) {
             $this->fieldError('link_url', 'fieldRequired', 'URL');
         } elseif ('' == w2p_safe_url(html_entity_decode($this->link_url, ENT_QUOTES))) {
             $this->fieldError('link_url', 'fieldUrlScheme', 'URL');
@@ -135,7 +135,7 @@ class CLink extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->link_datetime = $q->dbfnNowWithTZ();
 
-        $this->link_url = str_replace(array('"', '"', '<', '>'), '', $this->link_url);
+        $this->link_url = str_replace(array('"', '"', '<', '>'), '', (string) $this->link_url);
         // Adds http:// when there is no scheme; isValid() rejected the rest.
         $safe = w2p_safe_url(html_entity_decode($this->link_url, ENT_QUOTES));
         $this->link_url = ('' == $safe) ? $this->link_url : htmlentities($safe, ENT_QUOTES);

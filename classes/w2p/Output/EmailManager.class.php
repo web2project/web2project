@@ -75,16 +75,18 @@ class w2p_Output_EmailManager
     {
         $this->_AppUI = (!is_null($AppUI)) ? $AppUI : $this->_AppUI;
 
-        $file->user_display_name = $this->_AppUI->user_display_name;
+        $fields = get_object_vars($file);
+        $fields['user_display_name'] = $this->_AppUI->user_display_name;
         $body = "\n\nFile file_name was _message by user_display_name";
 
-        return $this->templater->render($body, $file);
+        return $this->templater->render($body, $fields);
     }
 
     public function getForumWatchEmail(CForum_Message $message, $forum_name, $message_from)
     {
-        $message->forum_name = $forum_name;
-        $message->message_from = $message_from;
+        $fields = get_object_vars($message);
+        $fields['forum_name'] = $forum_name;
+        $fields['message_from'] = $message_from;
 
         $body = $this->_AppUI->_('forumEmailBody', UI_OUTPUT_RAW);
         $body .= "\n\n" . $this->_AppUI->_('Forum', UI_OUTPUT_RAW) . ': forum_name';
@@ -93,7 +95,7 @@ class w2p_Output_EmailManager
         $body .= "\n\n" . W2P_BASE_URL . '/index.php?m=forums&a=view&forum_id=message_forum';
         $body .= "\n\nmessage_body";
 
-        return $this->templater->render($body, $message);
+        return $this->templater->render($body, $fields);
     }
 
     public function getFileNotify(CFile $file)
@@ -101,7 +103,7 @@ class w2p_Output_EmailManager
         $body = $this->_AppUI->_('Project') . ': ' . $file->_project->project_name;
         $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/index.php?m=projects&a=view&project_id=' . $file->_project->project_id;
 
-        if (intval($file->_task->task_id) != 0) {
+        if (is_object($file->_task) && intval($file->_task->task_id) != 0) {
             $body .= "\n\n" . $this->_AppUI->_('Task') . ':    ' . $file->_task->task_name;
             $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/index.php?m=tasks&a=view&task_id=' . $file->_task->task_id;
             $body .= "\n" . $this->_AppUI->_('Description') . ':' . "\n" . $file->_task->task_description;

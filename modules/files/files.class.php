@@ -28,6 +28,17 @@ class CFile extends w2p_Core_BaseObject {
     public $file_co_reason = null;
     public $file_indexed = null;
 
+    /*
+     * For the file notification emails (EmailManager): what happened to the
+     * file ('added', 'updated', 'deleted') and its project and task objects.
+     * Not columns: store() skips names that start with _, and bind() leaves
+     * them alone.
+     */
+    public $_message = null;
+    public $_project = null;
+    public $_task = null;
+    protected $_derivedProperties = array('_message', '_project', '_task');
+
     protected $indexer = false;
     protected $_file_id = 0;
     protected $_file_system = null;

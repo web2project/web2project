@@ -65,7 +65,7 @@ class CFile_Folder extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        if ('' == trim($this->file_folder_name)) {
+        if ('' == trim((string) $this->file_folder_name)) {
             $this->fieldError('file_folder_name', 'fieldRequired', 'Folder Name');
         }
 

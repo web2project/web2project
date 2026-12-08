@@ -37,9 +37,8 @@ class CSystem_RoleTest extends CommonSetup
         $unset = array('_AppUI');
         $this->obj->role_name = null;
         $this->obj->role_description = null;
-        $this->obj->perms = null;
 
-        parent::objectPropertiesTest('CSystem_Role', 4, $unset);
+        parent::objectPropertiesTest('CSystem_Role', 3, $unset);
     }
 
     public function testBind()

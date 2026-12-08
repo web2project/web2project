@@ -14,6 +14,8 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
     public $ldap_search_user;
     public $ldap_search_pass;
     public $filter;
+    public $fallback;
+    public $ldap_complete_string;
 
     public $user_id;
     public $username;

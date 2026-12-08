@@ -327,7 +327,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 break;
             default:
                 $value = (isset($custom[$fieldName])) ? $custom[$fieldName][$value] : $value;
-                $cell = htmlspecialchars($value, ENT_QUOTES);
+                $cell = htmlspecialchars((string) $value, ENT_QUOTES);
         }
 
         return array($cell, $suffix, $additional);

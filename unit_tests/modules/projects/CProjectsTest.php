@@ -289,7 +289,7 @@ $this->obj->overrideDatabase($this->mockDB);
         /*
          *  These fields are deprecated and should always be empty.
          */
-        $this->assertEquals('',                          $this->obj->project_department);
+        $this->assertEquals('',                          $this->obj->project_departments);
         $this->assertEquals(array(0 => ''),              $this->obj->project_contacts);
     }
 

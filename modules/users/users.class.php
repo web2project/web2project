@@ -36,10 +36,10 @@ class CUser extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        if ('' == trim($this->user_username)) {
+        if ('' == trim((string) $this->user_username)) {
             $this->fieldError('user_username', 'fieldRequired', 'Login Name');
         }
-        if (!$this->user_id && '' == trim($this->user_password)) {
+        if (!$this->user_id && '' == trim((string) $this->user_password)) {
             $this->fieldError('user_password', 'fieldRequired', 'Password');
         }
         if (!$this->user_id && $this->user_exists($this->user_username)) {

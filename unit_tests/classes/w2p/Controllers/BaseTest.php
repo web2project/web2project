@@ -17,6 +17,9 @@
 
 class w2p_Controllers_BaseTest extends CommonSetup
 {
+    /** @var CLink */
+    protected $link;
+
     protected function setUp(): void
     {
       parent::setUp();

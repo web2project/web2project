@@ -47,6 +47,14 @@ class CContact extends w2p_Core_BaseObject
     public $contact_lastupdate = null;
     public $contact_methods = array();
 
+    /**
+     * The login name findContactByUserid() reads with the contact. Not a
+     * column of the contacts table: the user form posts user_username too,
+     * so bind() leaves it alone and a contact's store() never writes it.
+     */
+    public $user_username = null;
+    protected $_derivedProperties = array('user_username');
+
     public function __construct()
     {
         parent::__construct('contacts', 'contact_id');
@@ -197,13 +205,13 @@ class CContact extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        if(mb_strlen($this->contact_first_name) <= 1) {
+        if(mb_strlen((string) $this->contact_first_name) <= 1) {
             $this->fieldError('contact_first_name', 'fieldRequired', 'First Name');
         }
-        if(mb_strlen($this->contact_display_name) <= 1) {
+        if(mb_strlen((string) $this->contact_display_name) <= 1) {
             $this->fieldError('contact_display_name', 'fieldRequired', 'Display Name');
         }
-        if (mb_strlen($this->contact_email) && !w2p_check_email($this->contact_email)) {
+        if (mb_strlen((string) $this->contact_email) && !w2p_check_email($this->contact_email)) {
             $this->fieldError('contact_email', 'fieldInvalid', 'Email');
         }
 
@@ -491,8 +499,8 @@ class CContact extends w2p_Core_BaseObject
         $q->addWhere('user_id = ' . (int) $userId);
         $result = $q->loadHash();
 
-        $this->user_username = '';
         $this->bind($result);
+        $this->user_username = (is_array($result) && isset($result['user_username'])) ? $result['user_username'] : '';
 
         return $this;
     }

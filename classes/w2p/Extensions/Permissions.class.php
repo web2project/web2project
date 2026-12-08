@@ -49,6 +49,16 @@ class w2p_Extensions_Permissions extends gacl_api
     /** @deprecated since 3.2 */
     protected function _overrideDatabase($override) { }
 
+    /**
+     * phpGACL's get_group_id() trims both arguments, and most callers leave
+     * the name out (null), which PHP 8.1 deprecates for trim(). An empty
+     * string means the same to it: look the group up by value.
+     */
+    public function get_group_id($value = null, $name = null, $group_type = 'ARO')
+    {
+        return parent::get_group_id((string) $value, (string) $name, $group_type);
+    }
+
     public function checkLogin($login)
     {
         // Simple ARO<->ACO check, no AXO's required.

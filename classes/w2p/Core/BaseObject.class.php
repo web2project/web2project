@@ -96,6 +96,16 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected $_customFieldValues = null;
 
     /**
+     * Public properties a class works out itself (a budget, a contact's login
+     * name) instead of reading them from its table. They are declared, as PHP
+     * 8.2 expects, but bind() never fills them from a posted form, so store()
+     * can't be made to write them as columns.
+     *
+     * @var string[]
+     */
+    protected $_derivedProperties = array();
+
+    /**
      *     Object constructor to set table and key field. This should be overridden by all submodules
      *
      * @param string $table     name of the table in the db schema relating to child class
@@ -294,6 +304,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->_error[] = get_class($this) . '::bind failed.';
             return false;
         } else {
+            foreach ($this->_derivedProperties as $field) {
+                unset($hash[$field], $hash[$prefix . $field]);
+            }
             /**
              * We need to filter out any object values from the array/hash so the bindHashToObject()
              * doesn't die. We also avoid issues such as passing objects to non-object functions

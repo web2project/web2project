@@ -52,7 +52,8 @@ class CFilesTest extends CommonSetup
 
     public function testObjectProperties()
     {
-        parent::objectPropertiesTest('CFile', 19);
+        // the notification fields aren't columns of the files table
+        parent::objectPropertiesTest('CFile', 19, array('_message', '_project', '_task'));
     }
 
     /**

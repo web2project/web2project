@@ -53,6 +53,7 @@ class CProject extends w2p_Core_BaseObject
     public $budget = array();
     public $stored_departments = array();
     public $stored_contacts = array();
+    protected $_derivedProperties = array('budget', 'stored_departments', 'stored_contacts');
 
     public function __construct()
     {
@@ -61,13 +62,8 @@ class CProject extends w2p_Core_BaseObject
 
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
-        if (is_array($hash)) {
-            foreach (array('budget', 'stored_departments', 'stored_contacts') as $field) {
-                unset($hash[$field], $hash[$prefix . $field]);
-            }
-        }
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
-        $this->project_contacts = is_array($this->project_contacts) ? $this->project_contacts : explode(',', $this->project_contacts);
+        $this->project_contacts = is_array($this->project_contacts) ? $this->project_contacts : explode(',', (string) $this->project_contacts);
 
         return $result;
     }
