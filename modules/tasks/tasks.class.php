@@ -1186,6 +1186,28 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * The contact ids in a comma-separated list, such as the task log form's
+     * email_others: positive integers only, each once. Anything else in the
+     * list is dropped, so the result is safe to put in an SQL IN ().
+     *
+     * @param mixed $list
+     *
+     * @return int[]
+     */
+    public static function contactIdList($list)
+    {
+        $ids = array();
+        foreach (explode(',', (string) $list) as $piece) {
+            $piece = trim($piece);
+            if (ctype_digit($piece) && (int) $piece > 0) {
+                $ids[(int) $piece] = (int) $piece;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
      * Email the task log to assignees, task contacts, project contacts, and others
      * based upon the information supplied by the user.
      */
@@ -1225,18 +1247,17 @@ class CTask extends w2p_Core_BaseObject
                 $mail_recipients += $q->loadHashList();
                 $q->clear();
             }
-            if (isset($others)) {
-                $others = trim($others, " \r\n\t,"); // get rid of empty elements.
-                if (strlen($others) > 0) {
-                    $q->addTable('contacts', 'c');
-                    $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                    $q->addWhere('c.contact_id IN (' . $others . ')');
-                    $otherContacts = $q->loadList();
-                    $q->clear();
+            // Contact ids only: the posted list went into the SQL as typed.
+            $otherIds = self::contactIdList($others);
+            if (count($otherIds)) {
+                $q->addTable('contacts', 'c');
+                $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
+                $q->addWhere('c.contact_id IN (' . implode(',', $otherIds) . ')');
+                $otherContacts = $q->loadList();
+                $q->clear();
 
-                    foreach ($otherContacts as $myContact) {
-                        $mail_recipients[$myContact['contact_email']] = $myContact['contact_name'];
-                    }
+                foreach ($otherContacts as $myContact) {
+                    $mail_recipients[$myContact['contact_email']] = $myContact['contact_name'];
                 }
             }
             if (isset($extras) && $extras) {
@@ -1254,7 +1275,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->addTable('users', 'u');
                 $q->leftJoin('contacts', 'c', 'c.contact_id = u.user_contact');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('u.user_id = ' . $specific_user);
+                $q->addWhere('u.user_id = ' . (int) $specific_user);
                 $su_list = $q->loadList();
 
                 foreach ($su_list as $su_contact) {

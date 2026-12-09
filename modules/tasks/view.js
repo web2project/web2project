@@ -31,7 +31,8 @@ function updateEmailContacts() {
 	var output_array = new Array();
 	var last_elem = -1;
 	for (var i = 0, i_cmp = email_list.length; i < i_cmp; i++) {
-		if (email_list[i] == last_elem) {
+		// An empty list splits into one empty entry: leave it out.
+		if ('' === email_list[i] || email_list[i] == last_elem) {
 			continue;
 		}
 		last_elem = email_list[i];
