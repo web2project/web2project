@@ -46,7 +46,7 @@ $form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')))
                 if ($department_selection_list != '' || $object_id) {
                     $department_selection_list = '<p>' . $form->addLabel('Departments', 'project_departments') . '<select name="project_departments[]" id="project_departments" multiple="multiple" class="text"><option value="0"></option>' . $department_selection_list . '</select></p>';
                 } else {
-                    $department_selection_list = '<input type="button" class="button" value="' . $AppUI->_('Select department...') . '" onclick="javascript:popDepartment();" /><input type="hidden" name="project_departments"';
+                    $department_selection_list = '<input type="button" class="button" value="' . $AppUI->_('Select department...') . '" aria-label="' . $AppUI->_('Select department...') . ' ' . w2p_new_window_text() . '" onclick="javascript:popDepartment();" /><input type="hidden" name="project_departments"';
                 }
                 // Let's check if the actual company has departments registered
                 if ($department_selection_list != '') {
@@ -65,7 +65,7 @@ $form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')))
             </p>
             <p>
                 <?php $form->showLabel('Contacts'); ?>
-                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('Select contacts...'); ?>" onclick="javascript:popContacts();" />
+                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('Select contacts...'); ?>" aria-label="<?php echo $AppUI->_('Select contacts...') . ' ' . w2p_new_window_text(); ?>" onclick="javascript:popContacts();" />
             </p>
             <p>
                 <?php $form->showLabel('Start Date', 'project_start_date'); ?>
@@ -142,7 +142,7 @@ $form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')))
             <p>
                 <?php $form->showLabel('Color Identifier', 'project_color_identifier'); ?>
                 <input id="project_color_identifier" type="text" name="project_color_identifier" value="<?php echo htmlspecialchars(($object->project_color_identifier) ? (string) $object->project_color_identifier : 'FFFFFF', ENT_QUOTES, 'UTF-8'); ?>" size="10" maxlength="6" onblur="setColor();" class="text" />
-                <a href="javascript: void(0);" onclick="newwin=window.open('./index.php?m=public&a=color_selector&dialog=1&callback=setColor', 'calwin', 'width=320, height=300, scrollbars=no');"><?php echo $AppUI->_('change color'); ?></a>
+                <a href="javascript: void(0);" onclick="newwin=window.open('./index.php?m=public&a=color_selector&dialog=1&callback=setColor', 'calwin', 'width=320, height=300, scrollbars=no');"><?php echo $AppUI->_('change color'); ?><?php echo w2p_new_window_note(); ?></a>
                 <a href="javascript: void(0);" aria-hidden="true" tabindex="-1" onclick="newwin=window.open('./index.php?m=public&a=color_selector&dialog=1&callback=setColor', 'calwin', 'width=320, height=300, scrollbars=no');"><span id="test" style="border:solid;border-width:1;border-right-width:0;background:#<?php echo htmlspecialchars(($object->project_color_identifier) ? (string) $object->project_color_identifier : 'FFFFFF', ENT_QUOTES, 'UTF-8'); ?>;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span style="border:solid;border-width:1;border-left-width:0;background:#FFFFFF">&nbsp;&nbsp;</span></a>
             </p>
             <p>

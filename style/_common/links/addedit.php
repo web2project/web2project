@@ -35,7 +35,7 @@ $viewHelper = new w2p_Output_HTML_ViewHelper($AppUI);
                 <?php $form->showLabel('Task', 'task_name'); ?>
                 <input type="hidden" name="link_task" value="<?php echo (int) $object->link_task; ?>" />
                 <input id="task_name" type="text" class="text" name="task_name" value="<?php echo htmlspecialchars(isset($task_name) ? (string) $task_name : '', ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
-                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select task'); ?>..." onclick="popTask()" />
+                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select task'); ?>..." aria-label="<?php echo $AppUI->_('select task') . '... ' . w2p_new_window_text(); ?>" onclick="popTask()" />
             </p>
             <p>
                 <?php $form->showLabel('Description', 'link_description'); ?>

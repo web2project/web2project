@@ -245,7 +245,7 @@ function setPermItem( key, val ) {
                         <p>
                             <label for="permission_item_name"><?php echo $AppUI->_('Item'); ?>:</label>
                             <input type="text" name="permission_item_name" id="permission_item_name" class="text" size="30" value="all" disabled="disabled" />
-                            <input type="button" name="" class="button btn btn-primary btn-sm" value="..." onclick="popPermItem();" />
+                            <input type="button" name="" class="button btn btn-primary btn-sm" value="..." aria-label="<?php echo $AppUI->_('Select item') . ' ' . w2p_new_window_text(); ?>" onclick="popPermItem();" />
                         </p>
                         <p>
                             <label for="permission_access"><?php echo $AppUI->_('Access'); ?>:</label>

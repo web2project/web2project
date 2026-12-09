@@ -92,7 +92,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                             $projectList = CContact::getProjects($contactid);
 
                             if (count($projectList) > 0) {
-                                echo '<a href="" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
+                                echo '<a href="" aria-label="' . $AppUI->_('Projects') . $contactName . ' ' . w2p_new_window_text() . '" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
                             }
                             ?>
                             <a href="?m=contacts&amp;a=addedit&amp;contact_id=<?php echo $contactid; ?>" aria-label="<?php echo $AppUI->_('Edit') . $contactName; ?>"><?php

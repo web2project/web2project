@@ -144,7 +144,7 @@ if (!$project_id) {
 
 	$titleBlock->addCell();
 	$titleBlock->addCell(w2PtoolTip($m, 'print project') . '<a href="javascript: void(0);" onclick ="window.open(\'index.php?m=projectdesigner&a=printproject&dialog=1&suppressHeaders=1&project_id=' . $project_id . '\', \'printproject\',\'width=1200, height=600, menubar=1, scrollbars=1\')">
-      		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print') . '" />
+      		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print') . '" />' . w2p_new_window_note() . '
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'expand all panels') . '<a href="javascript: void(0);" onclick ="expandAll()">

@@ -60,7 +60,7 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
                 <?php $form->showLabel('Department', 'dept_name'); ?>
                 <input type="hidden" name="contact_department" value="<?php echo $object->contact_department; ?>" />
                 <input id="dept_name" type="text" class="text" name="dept_name" value="<?php echo htmlspecialchars((string) $object->dept_name, ENT_QUOTES, 'UTF-8'); ?>" size="40" disabled="disabled" />
-                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select dept'); ?>..." onclick="popDept()" />
+                <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select dept'); ?>..." aria-label="<?php echo $AppUI->_('select dept') . '... ' . w2p_new_window_text(); ?>" onclick="popDept()" />
             </p>
             <?php
             $custom_fields = new w2p_Core_CustomFields('users', 'addedit', $object->user_id, 'edit');

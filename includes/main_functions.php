@@ -431,12 +431,25 @@ function w2p_column_title($name, $AppUI = null)
  */
 function w2p_new_window_note($AppUI = null)
 {
+    return '<span class="visually-hidden"> ' . w2p_new_window_text($AppUI) . '</span>';
+}
+
+/**
+ * The same warning as plain text, for an aria-label: a button whose text
+ * is its value can't hold the hidden span. Start the label with the
+ * button's visible text (WCAG 2.5.3).
+ *
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string
+ */
+function w2p_new_window_text($AppUI = null)
+{
     if (null === $AppUI) {
         $AppUI = isset($GLOBALS['AppUI']) ? $GLOBALS['AppUI'] : null;
     }
-    $text = is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
 
-    return '<span class="visually-hidden"> ' . $text . '</span>';
+    return is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
 }
 
 function w2p_url($link, $text = '')

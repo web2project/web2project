@@ -67,7 +67,7 @@ $form->setRequired(array('contact_first_name', 'contact_last_name'));
                     <?php $form->showLabel('Department', 'contact_department_name'); ?>
                     <input type="text" class="text" name="contact_department_name" id="contact_department_name" value="<?php echo htmlspecialchars((string) $dept_detail['dept_name'], ENT_QUOTES, 'UTF-8'); ?>" maxlength="100" size="25" />
                     <input type='hidden' name='contact_department' value='<?php echo $dept_detail['dept_id']; ?>' />
-                    <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select department...'); ?>" onclick="popDepartment()" />
+                    <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('select department...'); ?>" aria-label="<?php echo $AppUI->_('select department...') . ' ' . w2p_new_window_text(); ?>" onclick="popDepartment()" />
                 </p>
             <?php } ?>
             <p>

@@ -195,7 +195,7 @@ foreach ($role_acls as $acl) {
                     <p>
                         <label for="permission_item_name"><?php echo $AppUI->_('Item'); ?>:</label>
                         <input type="text" name="permission_item_name" id="permission_item_name" class="text" size="30" value="all" disabled="disabled" />
-                        <input type="button" name="popup" class="text" value="..." onclick="popPermItem();" />
+                        <input type="button" name="popup" class="text" value="..." aria-label="<?php echo $AppUI->_('Select item') . ' ' . w2p_new_window_text(); ?>" onclick="popPermItem();" />
                     </p>
                     <p>
                         <label for="permission_access"><?php echo $AppUI->_('Access'); ?>:</label>

@@ -69,7 +69,7 @@ global $m, $a;
             <?php if ($AppUI->isActiveModule('contacts') && canView('contacts')) { ?>
                 <p>
                     <?php $form->showLabel('Contacts'); ?>
-                    <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('Select contacts...'); ?>" onclick="javascript:popContacts();" />
+                    <input type="button" class="button btn btn-primary btn-mini" value="<?php echo $AppUI->_('Select contacts...'); ?>" aria-label="<?php echo $AppUI->_('Select contacts...') . ' ' . w2p_new_window_text(); ?>" onclick="javascript:popContacts();" />
                 </p>
             <?php } ?>
             <?php if (count($department_selection_list) > 1) { ?>

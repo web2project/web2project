@@ -1634,7 +1634,7 @@ function file_show_attr($AppUI, $form)
 
     $str_out = '';
     $select_disabled = ' ';
-    $onclick_task = ' onclick="popTask()" ';
+    $onclick_task = ' aria-label="' . $AppUI->_('select task') . '... ' . w2p_new_window_text() . '" onclick="popTask()" ';
     if ($ci && $preserve) {
         $select_disabled = ' disabled="disabled" ';
         $onclick_task = ' ';
