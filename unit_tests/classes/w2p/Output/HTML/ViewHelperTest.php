@@ -76,7 +76,7 @@ class w2p_Output_HTML_ViewHelperTest extends CommonSetup
         $this->assertEquals('<a href="mailto:monkey@example.com">monkey@example.com</a>', $output);
 
         $output = $this->obj->addField('url', 'http://google.com');
-        $this->assertEquals('<a href="http://google.com" target="_new">http://google.com</a>', $output);
+        $this->assertEquals('<a href="http://google.com" target="_new" rel="noopener">http://google.com<span class="visually-hidden"> (opens in a new window)</span></a>', $output);
 
         $output = $this->obj->addField('owner', '99951');
         $this->assertEquals('<a href="?m=users&a=view&user_id=99951">Contact Number 1</a>', $output);
@@ -85,7 +85,7 @@ class w2p_Output_HTML_ViewHelperTest extends CommonSetup
         $this->assertEquals('test', $output);
 
         $output = $this->obj->addField('description', 'test w/ a link: http://web2project.net');
-        $this->assertEquals('test w/ a link: <a href="http://web2project.net" target="_blank">http://web2project.net</a>', $output);
+        $this->assertEquals('test w/ a link: <a href="http://web2project.net" target="_blank" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a>', $output);
 
         $output = $this->obj->addField('percent', '38.7');
         $this->assertEquals('39%', $output);

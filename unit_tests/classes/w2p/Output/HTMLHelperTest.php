@@ -149,7 +149,7 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $this->assertEquals('<td class="_budget">$12,345.67</td>', $cell);
 
         $cell = $this->obj->createCell('x_url', 'http://web2project.net');
-        $this->assertEquals('<td class="_url"><a href="http://web2project.net" target="_new">http://web2project.net</a></td>', $cell);
+        $this->assertEquals('<td class="_url"><a href="http://web2project.net" target="_new" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a></td>', $cell);
 
         $cell = $this->obj->createCell('x_email', 'admin@web2project.net');
         $this->assertEquals('<td class="_email"><a href="mailto:admin@web2project.net">admin@web2project.net</a></td>', $cell);
@@ -181,7 +181,7 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a simple test</div></td>', $cell);
         $cell = $this->obj->createCell('x_description', 'This is a url test with http://google.com in the middle');
         $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a url test ' .
-                'with <a href="http://google.com" target="_blank">http://google.com</a> ' .
+                'with <a href="http://google.com" target="_blank" rel="noopener">http://google.com<span class="visually-hidden"> (opens in a new window)</span></a> ' .
                 'in the middle</div></td>', $cell);
     }
 

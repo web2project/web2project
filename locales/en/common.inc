@@ -333,6 +333,7 @@
 'Page(s), end of list',
 'Page',
 'New Item',
+'(opens in a new window)',
 'Priority',
 'Reference',
 'User specific Task Priority',

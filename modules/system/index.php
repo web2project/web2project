@@ -70,7 +70,7 @@ $titleBlock->show();
                     }
                     $securityRelease = ('1' === (string) w2PgetConfig('available_version_security', '0'));
                     ?>
-                    <a href="<?php echo htmlspecialchars($releaseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
+                    <a href="<?php echo htmlspecialchars($releaseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo $AppUI->_('Upgrade Available!'); ?><?php echo w2p_new_window_note(); ?></a> -
                     <span class="error"><?php
                         echo $AppUI->_('Your system should be upgraded to version') . ' ' . htmlspecialchars($availableVersion, ENT_QUOTES, 'UTF-8') . '. ';
                         echo $securityRelease ? $AppUI->_('This release fixes security problems. Please upgrade now.')
@@ -91,7 +91,7 @@ $titleBlock->show();
             ?>
             <div id="w2p-files-exposed" class="error" style="display: none;">
                 <br /><?php echo $AppUI->_('Uploaded files can be downloaded directly from the files folder, without logging in. Block the files folder in your web server configuration.'); ?>
-                <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener"><?php echo $AppUI->_('How to do this'); ?></a>
+                <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener"><?php echo $AppUI->_('How to do this'); ?><?php echo w2p_new_window_note(); ?></a>
             </div>
             <script type="text/javascript">
             // The web server must refuse every direct request to files/ (the

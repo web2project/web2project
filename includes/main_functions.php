@@ -420,6 +420,25 @@ function w2p_column_title($name, $AppUI = null)
         '<span class="visually-hidden">' . $full . '</span>';
 }
 
+/**
+ * Visually hidden text for a link that opens a new window, so screen reader
+ * users know before they follow it (WCAG 3.2.5, technique G201). Put it
+ * inside the link, after its text.
+ *
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string HTML
+ */
+function w2p_new_window_note($AppUI = null)
+{
+    if (null === $AppUI) {
+        $AppUI = isset($GLOBALS['AppUI']) ? $GLOBALS['AppUI'] : null;
+    }
+    $text = is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
+
+    return '<span class="visually-hidden"> ' . $text . '</span>';
+}
+
 function w2p_url($link, $text = '')
 {
     $result = '';
@@ -428,7 +447,8 @@ function w2p_url($link, $text = '')
     if ($link != '') {
         $text = ('' != $text) ? $text : $link;
         // Don't double-encode values that were stored HTML-encoded.
-        $result = '<a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8', false) . '" target="_new">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8', false) . '</a>';
+        $result = '<a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8', false) . '" target="_new" rel="noopener">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8', false) .
+            w2p_new_window_note() . '</a>';
     }
 
     return $result;
@@ -464,8 +484,9 @@ function w2p_textarea($content)
          *   links all linky.  This code is based on her work here:
          *   http://www.snipe.net/2009/09/php-twitter-clickable-links
          */
-        $result = preg_replace("#(^|[\n ])([\w]+?://[\w]+[^ \"\n\r\t< ]*)#", "\\1<a href=\"\\2\" target=\"_blank\">\\2</a>", $result);
-        $result = preg_replace("#(^|[\n ])((www|ftp)\.[^ \"\t\n\r< ]*)#", "\\1<a href=\"http://\\2\" target=\"_blank\">\\2</a>", $result);
+        $note = str_replace(array('\\', '$'), array('\\\\', '\\$'), w2p_new_window_note());
+        $result = preg_replace("#(^|[\n ])([\w]+?://[\w]+[^ \"\n\r\t< ]*)#", "\\1<a href=\"\\2\" target=\"_blank\" rel=\"noopener\">\\2" . $note . "</a>", $result);
+        $result = preg_replace("#(^|[\n ])((www|ftp)\.[^ \"\t\n\r< ]*)#", "\\1<a href=\"http://\\2\" target=\"_blank\" rel=\"noopener\">\\2" . $note . "</a>", $result);
         $result = nl2br($result);
     }
 

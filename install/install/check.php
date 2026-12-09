@@ -135,7 +135,7 @@
 	(function () {
 		var cell = document.getElementById('w2p-files-check');
 		var ok = '<b class="ok"><?php echo str_replace("'", "\\'", $okImg); ?></b>';
-		var bad = '<b class="error"><?php echo str_replace("'", "\\'", $failedImg); ?></b> <span class="warning">Anyone can download uploaded files from ./files without logging in. Block ./files in your web server configuration: see <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener">Server and Database Configuration</a>.</span>';
+		var bad = '<b class="error"><?php echo str_replace("'", "\\'", $failedImg); ?></b> <span class="warning">Anyone can download uploaded files from ./files without logging in. Block ./files in your web server configuration: see <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener">Server and Database Configuration<span class="visually-hidden"> (opens in a new window)</span></a>.</span>';
 		if (!window.fetch) { cell.innerHTML = '<span class="item">Not checked (old browser).</span>'; return; }
 		var urls = ['../files/index.html', '../files/temp/index.html'], done = 0, exposed = false;
 		urls.forEach(function (url) {

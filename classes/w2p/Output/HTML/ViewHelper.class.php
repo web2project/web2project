@@ -87,8 +87,8 @@ class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
         foreach (array('address1', 'address2', 'city', 'state', 'zip', 'country') as $field) {
             $query[] = (string) $object->{$name . '_' . $field};
         }
-        $output .= '<a href="http://maps.google.com/maps?q=' . htmlspecialchars(urlencode(implode(' ', $query)), ENT_QUOTES, 'UTF-8') . '" target="_blank">';
-        $output .= '<img src="' . w2PfindImage('googlemaps.gif') . '" alt="Find It on Google" />';
+        $output .= '<a href="http://maps.google.com/maps?q=' . htmlspecialchars(urlencode(implode(' ', $query)), ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">';
+        $output .= '<img src="' . w2PfindImage('googlemaps.gif') . '" alt="Find It on Google" />' . w2p_new_window_note($this->AppUI);
         $output .= '</a>';
 
         echo $output;

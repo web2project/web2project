@@ -16,7 +16,7 @@ $viewHelper = new w2p_Output_HTML_ViewHelper($AppUI);
                 <?php $form->showLabel('Link Name', 'link_name'); ?>
                 <?php $form->showField('link_name', $object->link_name, array('maxlength' => 255)); ?>
                 <?php if ($object_id) { ?>
-                    <a href="<?php echo htmlspecialchars(w2p_safe_url($object->link_url), ENT_QUOTES, 'UTF-8', false); ?>" target="_blank"><?php echo $AppUI->_('go'); ?></a>
+                    <a href="<?php echo htmlspecialchars(w2p_safe_url($object->link_url), ENT_QUOTES, 'UTF-8', false); ?>" target="_blank" rel="noopener"><?php echo $AppUI->_('go'); ?><?php echo w2p_new_window_note(); ?></a>
                 <?php } ?>
             </p>
             <p>
