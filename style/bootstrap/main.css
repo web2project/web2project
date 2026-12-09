@@ -672,8 +672,19 @@ input[type="radio"]:focus-visible,
         padding-left: 0;
         padding-right: 0;
     }
+    /* Hidden from sight only: the text stays the link's name for screen
+     * readers and voice control. theme.js shows it in a tooltip when the
+     * link has the keyboard focus or the pointer. */
     .w2p-sidebar-collapsed .w2p-sidebar-nav .nav-text {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .w2p-sidebar-collapsed.w2p-has-sidebar .w2p-main {
         margin-left: 70px;

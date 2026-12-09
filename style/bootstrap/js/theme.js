@@ -219,6 +219,87 @@
         });
     }
 
+    // Collapsed sidebar: the links show only their icons, so each shows its
+    // module name in a tooltip on hover and on keyboard focus (#597). The
+    // name is already the link's text, so the tooltip isn't added to its
+    // description as well.
+    function sidebarCollapsed() {
+        return wide.matches && body.classList.contains('w2p-sidebar-collapsed');
+    }
+
+    function initSidebarTip(link) {
+        var label = link.querySelector('.nav-text');
+        if (!label || link.w2pTooltip) {
+            return;
+        }
+        link.removeAttribute('title');
+        var tooltip = new window.bootstrap.Tooltip(link, {
+            title: label.textContent,
+            trigger: 'manual',
+            placement: 'right',
+            customClass: 'w2p-tip'
+        });
+        link.w2pTooltip = tooltip;
+
+        var timer = null;
+        function hideSoon() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var tip = tooltip.tip || null;
+                if (link.matches(':hover') || (tip && tip.matches(':hover')) || link === document.activeElement) {
+                    return;
+                }
+                tooltip.hide();
+            }, 150);
+        }
+        function showNow() {
+            clearTimeout(timer);
+            if (sidebarCollapsed()) {
+                tooltip.show();
+            }
+        }
+
+        link.addEventListener('mouseenter', showNow);
+        link.addEventListener('focus', showNow);
+        link.addEventListener('mouseleave', hideSoon);
+        link.addEventListener('blur', hideSoon);
+        link.addEventListener('shown.bs.tooltip', function () {
+            link.removeAttribute('aria-describedby');
+            openTips.add(tooltip);
+            var tip = tooltip.tip;
+            if (tip && !tip.w2pBound) {
+                tip.w2pBound = true;
+                tip.addEventListener('mouseenter', function () {
+                    clearTimeout(timer);
+                });
+                tip.addEventListener('mouseleave', hideSoon);
+            }
+        });
+        link.addEventListener('hidden.bs.tooltip', function () {
+            openTips.delete(tooltip);
+        });
+    }
+
+    if (window.bootstrap && window.bootstrap.Tooltip) {
+        document.querySelectorAll('.w2p-sidebar-nav .nav-link').forEach(initSidebarTip);
+        // Expanding the sidebar, or narrowing the window, closes them.
+        function hideSidebarTips() {
+            if (!sidebarCollapsed()) {
+                document.querySelectorAll('.w2p-sidebar-nav .nav-link').forEach(function (link) {
+                    if (link.w2pTooltip) {
+                        link.w2pTooltip.hide();
+                    }
+                });
+            }
+        }
+        document.addEventListener('click', function (event) {
+            if (event.target.closest('[data-w2p-sidebar-toggle]')) {
+                hideSidebarTips();
+            }
+        });
+        wide.addEventListener('change', hideSidebarTips);
+    }
+
     window.w2pTooltips = function (selector) {
         if (!window.bootstrap || !window.bootstrap.Tooltip) {
             return;
