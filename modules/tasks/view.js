@@ -1,21 +1,8 @@
 
 // Task view support routines.
-function popEmailContacts() {
-	updateEmailContacts();
-	var email_others = document.getElementById('email_others');
-	window.open(
-	  './index.php?m=public&a=contact_selector&dialog=1&call_back=setEmailContacts&selected_contacts_id='
-		+ email_others.value, 'contacts','height=600,width=400,resizable,scrollbars=yes');
-}
 
-function setEmailContacts(contact_id_string) {
-	if (! contact_id_string) {
-		contact_id_string = '';
-	}
-	var email_others = document.getElementById('email_others');
-	email_others.value = contact_id_string;
-}
-
+// The task log form calls this on submit: the contacts of the ticked
+// "Task Contacts" and "Project Contacts" boxes go into email_others.
 function updateEmailContacts() {
 	var email_others = document.getElementById('email_others');
 	var task_emails = document.getElementById('email_task_list');
@@ -51,8 +38,4 @@ function updateEmailContacts() {
 		output_array.push(email_list[i]);
 	}
 	email_others.value = output_array.join();
-}
-
-function emailNumericCompare(a, b) {
-	return a - b;
 }
