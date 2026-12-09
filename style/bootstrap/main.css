@@ -2311,6 +2311,17 @@ a.w2p-divider-link:hover {
     max-height: 2.5rem;
 }
 
+/* Readable line length (WCAG 1.4.8): paragraphs, descriptions and messages
+ * wrap at 80 characters or fewer, however wide the window is. A ch is the
+ * width of a "0", which is wider than this font's average letter: 58ch
+ * comes to about 77 characters of ordinary text. */
+.w2p-prose,
+.w2p-description,
+.w2p-details > dd {
+    max-width: 58ch;
+    white-space: normal;
+}
+
 /* Reduced motion (WCAG 2.3.3): Bootstrap already turns its own transitions
  * off when the system asks for less motion; this does the same for the
  * theme's own: the sidebar sliding and collapsing, the page moving with it,

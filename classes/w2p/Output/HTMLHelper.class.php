@@ -73,6 +73,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
 
         $begin = '<td '.$additional.'class="'.$suffix.'">';
         $end = '</td>';
+        // Long text wraps at a readable width, however wide the table is.
+        if ('_description' == $suffix) {
+            $cell = '<div class="w2p-prose">' . $cell . '</div>';
+        }
 
         return $begin . $cell . $end;
     }

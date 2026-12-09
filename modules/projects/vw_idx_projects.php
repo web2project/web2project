@@ -212,7 +212,7 @@ $items = $paginator->getItemsOnPage($page);
             }
             $pstatus = w2PgetSysVal('ProjectStatus');
             if ($none) {
-                echo '<tr><td colspan="25">' . $AppUI->_('No projects to display for this Company, Owner and Type, or your Search returned no results. Please check the filters above and try again.') . '</td></tr>';
+                echo '<tr><td colspan="25"><div class="w2p-prose">' . $AppUI->_('No projects to display for this Company, Owner and Type, or your Search returned no results. Please check the filters above and try again.') . '</div></td></tr>';
             }
             ?>
         </tbody>

@@ -178,11 +178,11 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority-2.gif" width="13" height="16" alt="Priority: low" /></td>', $cell);
 
         $cell = $this->obj->createCell('x_description', 'This is a simple test');
-        $this->assertEquals('<td class="_description">This is a simple test</td>', $cell);
+        $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a simple test</div></td>', $cell);
         $cell = $this->obj->createCell('x_description', 'This is a url test with http://google.com in the middle');
-        $this->assertEquals('<td class="_description">This is a url test ' .
+        $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a url test ' .
                 'with <a href="http://google.com" target="_blank">http://google.com</a> ' .
-                'in the middle</td>', $cell);
+                'in the middle</div></td>', $cell);
     }
 
     public function testCreateCell_dates()

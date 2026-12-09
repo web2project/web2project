@@ -101,7 +101,7 @@ foreach ($rs as $c) {
 	<input type="hidden" name="dosql" value="do_systemconfig_aed" />
 	<div class="std addedit well">
 		<div class="column left w2p-wide">
-			<div><?php echo $AppUI->_('syscfg_intro'); ?></div>
+			<div class="w2p-prose"><?php echo $AppUI->_('syscfg_intro'); ?></div>
 			<?php echo $output; ?>
 		</div>
 		<div class="w2p-form-actions justify-content-end">

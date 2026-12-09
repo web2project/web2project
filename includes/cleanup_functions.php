@@ -5034,7 +5034,7 @@ function __extract_from_view_messages1($s, $style, $row, $editor, $AppUI, $bbpar
     }
     $s .= '<a name="' . (int) $row['message_id'] . '" href="javascript: void(0);" onclick="toggle(' . (int) $row['message_id'] . ')">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong></a>';
-    $s .= '<div class="message" id="' . (int) $row['message_id'] . '" style="display: none">';
+    $s .= '<div class="message w2p-prose" id="' . (int) $row['message_id'] . '" style="display: none">';
     $s .= w2PforumBody($row['message_body'], $bbparser, false);
     $s .= '</div>';
 
@@ -5071,7 +5071,7 @@ function __extract_from_view_messages3($s, $style, $AppUI, $row, $df, $tf, $edit
     $s .= '<a href="javascript: void(0);" onclick="toggle(' . (int) $row['message_id'] . ')">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong></a>';
     $s .= '</div>';
-    $side .= '<div class="message" id="' . (int) $row['message_id'] . '" style="display: none">';
+    $side .= '<div class="message w2p-prose" id="' . (int) $row['message_id'] . '" style="display: none">';
     $side .= w2PforumBody($row['message_body'], $bbparser);
     $side .= '</div>';
     return array($s, $side);
@@ -5130,7 +5130,7 @@ function __extract_from_view_messages4($s, $style, $row, $hideEmail, $editor, $A
     $s .= '</div>';
     $s .= '<div class="col-md-9">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong><hr />';
-    $s .= w2PforumBody($row['message_body'], $bbparser);
+    $s .= '<div class="w2p-prose">' . w2PforumBody($row['message_body'], $bbparser) . '</div>';
 
     $s .= '<div class="d-flex justify-content-end gap-2">';
     // Edit and delete: the message's owner (author) or an admin (System
