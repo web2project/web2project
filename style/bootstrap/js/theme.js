@@ -300,6 +300,29 @@
         wide.addEventListener('change', hideSidebarTips);
     }
 
+    // The [test] link next to a web address field (FormHelper) opens the
+    // address typed in the field before it, in a new window. An address
+    // without a scheme gets http://; only http, https and ftp are opened.
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('[data-w2p-test-url]');
+        if (!link) {
+            return;
+        }
+        event.preventDefault();
+        var field = link.previousElementSibling;
+        var address = field && 'value' in field ? field.value.trim() : '';
+        if ('' === address) {
+            return;
+        }
+        var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(address);
+        if (!scheme) {
+            address = 'http://' + address.replace(/^\/+/, '');
+        } else if (['http', 'https', 'ftp'].indexOf(scheme[1].toLowerCase()) < 0) {
+            return;
+        }
+        window.open(address, '_blank', 'noopener');
+    });
+
     window.w2pTooltips = function (selector) {
         if (!window.bootstrap || !window.bootstrap.Tooltip) {
             return;

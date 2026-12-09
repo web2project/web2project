@@ -145,7 +145,9 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
     {
         foreach (array('project_name' => 'x', 'contact_birthday' => '2002-02-02', 'event_private' => '1', 'project_url' => 'example.org') as $field => $value) {
             $output = $this->obj->addField($field, $value, array('class' => 'wide', 'maxlength' => '20'));
-            $this->assertSame(1, substr_count($output, 'class='), $field . ': one class attribute');
+            // the field itself (a web address also has its [test] link after it)
+            preg_match('/<(input|textarea|select)\b[^>]*>/', $output, $tag);
+            $this->assertSame(1, substr_count($tag[0], 'class='), $field . ': one class attribute');
             $this->assertMatchesRegularExpression('/class="text [a-z]+ wide"/', $output, $field);
             $this->assertStringContainsString('maxlength="20"', $output, $field);
         }
@@ -193,7 +195,10 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
         $output = $this->obj->addField('url', 'http://google.com', $options, $values);
         $this->assertGreaterThan(0, strpos($output, 'class="text url"'));
         $this->assertGreaterThan(0, strpos($output, 'value="http://google.com"'));
-        $this->assertGreaterThan(0, strpos($output, 'onclick="testURL()"'));
+        // theme.js opens the address; the link says it opens a new window.
+        $this->assertStringContainsString('data-w2p-test-url', $output);
+        $this->assertStringNotContainsString('testURL', $output);
+        $this->assertStringContainsString('(opens in a new window)', $output);
 
         $output = $this->obj->addField('company', '99951');
         $this->assertEquals('<a href="?m=companies&a=view&company_id=99951">UnitTest &lt;Company&gt;</a>', $output);

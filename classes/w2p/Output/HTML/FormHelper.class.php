@@ -187,7 +187,9 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
             case 'url':
                 $output  = 'http://<input type="text" class="text '. $suffix . $extraClass . '" ' . $id;
                 $output .= 'name="' . $fieldName. '" value="' . w2PformSafe($fieldValue) . '" ' .$params .' />';
-                $output .= '<a href="javascript: void(0);" onclick="testURL()">[' . $this->AppUI->_('test') . ']</a>';
+                // theme.js opens the address typed in the field before it.
+                $output .= '<a href="javascript: void(0);" data-w2p-test-url>[' . $this->AppUI->_('test') . ']' .
+                    w2p_new_window_note($this->AppUI) . '</a>';
                 break;
             /**
              * This handles the default input text input box. It currently covers these fields:
