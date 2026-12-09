@@ -2310,3 +2310,15 @@ a.w2p-divider-link:hover {
     float: right;
     max-height: 2.5rem;
 }
+
+/* Reduced motion (WCAG 2.3.3): Bootstrap already turns its own transitions
+ * off when the system asks for less motion; this does the same for the
+ * theme's own: the sidebar sliding and collapsing, the page moving with it,
+ * and the colour fades on links, buttons and fields. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
