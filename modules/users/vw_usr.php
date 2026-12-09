@@ -68,7 +68,7 @@ foreach ($users as $row) {
 				}
 			}
 		} else {
-			echo '<span style="color: grey">' . $AppUI->_('Never Visited');
+			echo '<span class="w2p-text-muted">' . $AppUI->_('Never Visited');
 		}
 		echo '</span>';
 	} ?>

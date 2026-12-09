@@ -2275,6 +2275,11 @@ h4 {
 .w2p-text-success {
     color: var(--w2p-success);
 }
+/* Secondary status text, such as "Never Visited": 5.9:1 on white (the old
+   inline grey was 3.9:1). */
+.w2p-text-muted {
+    color: var(--w2p-muted);
+}
 .w2p-late {
     color: var(--w2p-danger);
     font-weight: bold;
