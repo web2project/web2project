@@ -389,6 +389,37 @@ function w2p_safe_url($url)
     return 'http://' . ltrim($url, '/');
 }
 
+/**
+ * A list column's title, translated. A title that is an abbreviation (P, U,
+ * Ref) also gets its full word (WCAG 3.1.4): as a tooltip for pointer users
+ * and as the name screen readers announce.
+ *
+ * @param string          $name  the untranslated title
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string HTML
+ */
+function w2p_column_title($name, $AppUI = null)
+{
+    if (null === $AppUI) {
+        $AppUI = $GLOBALS['AppUI'];
+    }
+    $abbreviations = array(
+        'P'   => 'Priority',
+        'U'   => 'User specific Task Priority',
+        'Ref' => 'Reference',
+    );
+
+    $title = $AppUI->_($name);
+    if (!isset($abbreviations[$name])) {
+        return $title;
+    }
+    $full = $AppUI->_($abbreviations[$name]);
+
+    return '<abbr title="' . htmlspecialchars($full, ENT_QUOTES, 'UTF-8', false) . '" aria-hidden="true">' . $title . '</abbr>' .
+        '<span class="visually-hidden">' . $full . '</span>';
+}
+
 function w2p_url($link, $text = '')
 {
     $result = '';

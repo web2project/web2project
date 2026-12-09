@@ -164,6 +164,21 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($target, $linkText);
     }
 
+    /**
+     * Abbreviated column titles get their full word (WCAG 3.1.4); others
+     * are only translated.
+     */
+    public function test_w2p_column_title()
+    {
+        $this->assertEquals('Task Name', w2p_column_title('Task Name'));
+        $this->assertEquals('<abbr title="Priority" aria-hidden="true">P</abbr><span class="visually-hidden">Priority</span>',
+            w2p_column_title('P'));
+        $this->assertEquals('<abbr title="User specific Task Priority" aria-hidden="true">U</abbr>' .
+            '<span class="visually-hidden">User specific Task Priority</span>', w2p_column_title('U'));
+        $this->assertEquals('<abbr title="Reference" aria-hidden="true">Ref</abbr><span class="visually-hidden">Reference</span>',
+            w2p_column_title('Ref'));
+    }
+
     public function test_w2p_pluralize()
     {
         $this->assertEquals('projects',  w2p_pluralize('project'));

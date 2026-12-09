@@ -89,7 +89,7 @@ if (count($fields) > 0) {
 <table cellpadding="3" cellspacing="1" class="prjprint">
     <tr>
         <?php foreach ($fieldNames as $index => $name) { ?>
-            <th><?php echo $AppUI->_($fieldNames[$index]); ?></th>
+            <th><?php echo w2p_column_title($fieldNames[$index]); ?></th>
         <?php } ?>
     </tr>
 <?php

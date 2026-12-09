@@ -47,7 +47,11 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
             $link = ($sortable) ? '<a href="?m=' . $this->module . '&orderby=' . $this->_fieldKeys[$index] . '" class="hdr">' : '';
             // A column configured with no title (the to-do list's percent
             // column) still gets a name, for screen readers only.
-            $link .= ('' === trim((string) $name)) ? $this->hiddenColumnName($this->_fieldKeys[$index]) : $this->_AppUI->_($name);
+            if ('' === trim((string) $name)) {
+                $link .= $this->hiddenColumnName($this->_fieldKeys[$index]);
+            } else {
+                $link .= w2p_column_title($name, $this->_AppUI);
+            }
             $link .= ($sortable) ? '</a>' : '';
             $cells .= '<th>' . $link . '</th>';
         }

@@ -86,7 +86,7 @@ $items = $paginator->getItemsOnPage($page);
                     $column = ('project_color_identifier' == $fieldList[$index]) ? 'project_percent_complete' : $fieldList[$index];
                     ?><th>
                         <a href="?m=projects&orderby=<?php echo $column; ?>" class="hdr">
-                            <?php echo $AppUI->_($fieldNames[$index]); ?>
+                            <?php echo w2p_column_title($fieldNames[$index]); ?>
                         </a>
                     </th><?php
                 }
