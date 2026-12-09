@@ -4,10 +4,12 @@ if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly.');
 }
 
+// The Tasks list remembers its own company filter (CompanyIdxFilter, with
+// 'allcompanies' for all); this page keeps its choice separately.
 if (isset($_POST['company_id'])) {
-	$AppUI->setState('CompanyIdxFilter', $_POST['company_id']);
+	$AppUI->setState('TasksPerUserCompany', $_POST['company_id']);
 }
-$company_id = $AppUI->getState('CompanyIdxFilter') ? $AppUI->getState('CompanyIdxFilter') : 'all';
+$company_id = $AppUI->getState('TasksPerUserCompany') ? $AppUI->getState('TasksPerUserCompany') : 'all';
 
 $log_all_projects = true; // show tasks for all projects
 

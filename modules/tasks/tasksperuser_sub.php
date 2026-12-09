@@ -19,7 +19,8 @@ $show_orphaned = w2PgetParam($_POST, 'show_orphaned', 'off');
 $display_week_hours = w2PgetParam($_POST, 'display_week_hours', 'off');
 $max_levels = w2PgetParam($_POST, 'max_levels', 'max');
 $log_userfilter = (int) w2PgetParam($_POST, 'log_userfilter', $AppUI->user_id);
-$company_id = (int) w2PgetParam($_POST, 'company_id', 'all');
+// The company chosen at the top of the page, as tasksperuser.php remembers it.
+$company_id = (isset($company_id) && 'all' !== $company_id) ? (int) $company_id : 0;
 $project_id = (int) w2PgetParam($_POST, 'project_id', 'all');
 $report_type = (int) w2PgetParam($_POST, 'report_type', '');
 $all_proj_status = w2PgetParam($_POST, 'all_proj_status', 'off');
