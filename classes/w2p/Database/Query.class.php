@@ -592,7 +592,7 @@ class w2p_Database_Query
         }
 
         $sql = 'SELECT ';
-        if ($this->include_count && !$this->isOracle()) {
+        if ($this->include_count) {
             $sql .= 'SQL_CALC_FOUND_ROWS ';
         }
         if (isset($this->query)) {
@@ -657,7 +657,7 @@ class w2p_Database_Query
     {
         $sets = array();
         foreach ($this->update_list as $field => $value) {
-            $sets[] = ($this->isOracle() ? $field : $this->nameQuoted($field)) . ' = ' . $value;
+            $sets[] = $this->nameQuoted($field) . ' = ' . $value;
         }
 
         return 'UPDATE ' . $this->targetTable() . ' SET ' . implode(', ', $sets) .
@@ -696,14 +696,10 @@ class w2p_Database_Query
 
         $tables = array();
         foreach ($this->table_list as $alias => $table) {
-            if ($this->isOracle()) {
-                $tables[] = $this->_table_prefix . $table . (is_string($alias) ? ' ' . $alias : '');
-            } else {
-                $tables[] = $this->nameQuoted($this->_table_prefix . $table) . (is_string($alias) ? ' AS ' . $alias : '');
-            }
+            $tables[] = $this->nameQuoted($this->_table_prefix . $table) . (is_string($alias) ? ' AS ' . $alias : '');
         }
 
-        return $this->isOracle() ? implode(',', $tables) : '((' . implode(',', $tables) . '))';
+        return '((' . implode(',', $tables) . '))';
     }
 
     /**
@@ -721,7 +717,7 @@ class w2p_Database_Query
      */
     private function targetTable()
     {
-        return $this->isOracle() ? $this->mainTable() : $this->nameQuoted($this->mainTable());
+        return $this->nameQuoted($this->mainTable());
     }
 
     /**
@@ -1148,19 +1144,11 @@ class w2p_Database_Query
     }
 
     /**
-     * Whether the dbtype setting is an Oracle driver.
-     */
-    private function isOracle()
-    {
-        return in_array(strtolower(trim(w2PgetConfig('dbtype'))), array('oci8', 'oracle'), true);
-    }
-
-    /**
      * SQL for the database's current date and time.
      */
     public function dbfnNow()
     {
-        return $this->isOracle() ? 'current_date' : 'NOW()';
+        return 'NOW()';
     }
 
     /**
@@ -1180,10 +1168,6 @@ class w2p_Database_Query
         $first = ('' == $date1) ? $this->dbfnNow() : $date1;
         $second = ('' == $date2) ? $this->dbfnNow() : $date2;
 
-        if ($this->isOracle()) {
-            return $first . ' - ' . $second;
-        }
-
         return 'DATEDIFF(' . $first . ', ' . $second . ')';
     }
 
@@ -1193,10 +1177,6 @@ class w2p_Database_Query
     public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY')
     {
         $start = ('' == $date) ? $this->dbfnNow() : $date;
-
-        if ($this->isOracle()) {
-            return '(' . $start . ' + interval \'' . $unit . '\' ' . $interval . ')';
-        }
 
         return 'DATE_ADD(' . $start . ', INTERVAL ' . $interval . ' ' . $unit . ')';
     }
