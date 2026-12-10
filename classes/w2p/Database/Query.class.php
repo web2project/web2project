@@ -415,22 +415,30 @@ class w2p_Database_Query
         $this->create_definition = null;
     }
 
-    /** @deprecated since v3.0 */
-    public function addField($name, $type)
+    /**
+     * Adds a column to the ALTER TABLE started by alterTable():
+     *   ADD <name> <definition>.
+     *
+     * @param string $name       the column name
+     * @param string $definition its SQL definition, such as 'text NOT NULL'
+     */
+    public function addField($name, $definition)
     {
         $this->startAlterations();
-        $spec = $name . ' ' . $type;
-        $this->deprecatedAlter('addField');
-        $this->addAlteration('ADD', '', $spec);
+        $this->addAlteration('ADD', '', $name . ' ' . $definition);
     }
 
-    /** @deprecated since v3.0 */
-    public function alterField($name, $type)
+    /**
+     * Changes a column's definition in the ALTER TABLE started by
+     *   alterTable(), keeping its name: CHANGE <name> <name> <definition>.
+     *
+     * @param string $name       the column name
+     * @param string $definition its new SQL definition, such as 'text default null'
+     */
+    public function alterField($name, $definition)
     {
         $this->startAlterations();
-        $spec = $name . ' ' . $name . ' ' . $type;
-        $this->deprecatedAlter('alterField');
-        $this->addAlteration('CHANGE', '', $spec);
+        $this->addAlteration('CHANGE', '', $name . ' ' . $name . ' ' . $definition);
     }
 
     /** @deprecated since v3.0 */
