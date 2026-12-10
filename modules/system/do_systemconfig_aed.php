@@ -20,7 +20,7 @@ foreach ($_POST['w2Pcfg'] as $name => $value) {
 
 	// grab the appropriate id for the object in order to ensure
 	// that the db is updated well (config_name must be unique)
-	$obj->config_id = $_POST['w2PcfgId'][$name];
+	$obj->config_id = (int) ($_POST['w2PcfgId'][$name] ?? 0);
     $update = false;
 
     // This is really kludgy, but it works.. suggestions?
