@@ -1079,30 +1079,30 @@ class w2p_Database_Query
     /**
      * Runs the statement and fills $object from the first row: its existing
      * properties, or with $bindAll every field. Given null, $object becomes
-     * a new object holding the row.
+     * a new object holding the row. When the statement fails, $object is
+     * set to null.
      *
      * @return bool whether there was a row
      */
     public function loadObject(&$object, $bindAll = false, $strip = true)
     {
-        if (!$this->exec(ADODB_FETCH_NUM)) {
-            $this->reportFailure();
-            $this->clear();
-            $object = null;
-
-            return false;
-        }
-
         if ($object != null) {
-            $hash = $this->loadHash();
-            if (!$hash) {
+            if (!$this->exec(ADODB_FETCH_ASSOC)) {
+                return $this->loadObjectFailed($object);
+            }
+            $row = $this->fetchRow();
+            $this->clear();
+            if (!$row) {
                 return false;
             }
-            $this->bindHashToObject($hash, $object, null, $strip, $bindAll);
+            $this->bindHashToObject($row, $object, null, $strip, $bindAll);
 
             return true;
         }
 
+        if (!$this->exec(ADODB_FETCH_NUM)) {
+            return $this->loadObjectFailed($object);
+        }
         $object = $this->_query_id->FetchNextObject(false);
         if (!$object) {
             $object = null;
@@ -1114,6 +1114,14 @@ class w2p_Database_Query
         return true;
     }
 
+    private function loadObjectFailed(&$object)
+    {
+        $this->reportFailure();
+        $this->clear();
+        $object = null;
+
+        return false;
+    }
 
     /**
      * Copies the values of $hash to $obj, decoding HTML entities: to the
