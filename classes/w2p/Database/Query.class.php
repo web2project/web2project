@@ -995,6 +995,9 @@ class w2p_Database_Query
     public function loadHashList($index = null)
     {
         if (!$this->exec(ADODB_FETCH_ASSOC)) {
+            $this->reportFailure();
+            $this->clear();
+
             return array();
         }
 
@@ -1019,6 +1022,9 @@ class w2p_Database_Query
     public function loadHash()
     {
         if (!$this->exec(ADODB_FETCH_ASSOC)) {
+            $this->reportFailure();
+            $this->clear();
+
             return array();
         }
 
@@ -1036,6 +1042,9 @@ class w2p_Database_Query
     public function loadColumn()
     {
         if (!$this->exec(ADODB_FETCH_NUM)) {
+            $this->reportFailure();
+            $this->clear();
+
             return array();
         }
 
@@ -1077,6 +1086,8 @@ class w2p_Database_Query
     public function loadObject(&$object, $bindAll = false, $strip = true)
     {
         if (!$this->exec(ADODB_FETCH_NUM)) {
+            $this->reportFailure();
+            $this->clear();
             $object = null;
 
             return false;
