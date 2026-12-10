@@ -84,8 +84,8 @@ class w2p_Database_Query
 
     /**
      * Empties the statement so the object can build another one. The table
-     * prefix, the connection, HAVING criteria and includeCount() stay. If
-     * exec() changed the fetch mode, it is put back.
+     * prefix, the connection and includeCount() stay. If exec() changed the
+     * fetch mode, it is put back.
      */
     public function clear()
     {
@@ -97,7 +97,7 @@ class w2p_Database_Query
         $fresh = array(
             'type' => 'select', 'offset' => -1, 'create_if_not_exists' => false,
             'query' => null, 'table_list' => null, 'join' => null, 'where' => null,
-            'group_by' => null, 'order_by' => null, 'limit' => null,
+            'group_by' => null, 'having' => null, 'order_by' => null, 'limit' => null,
             'value_list' => null, 'update_list' => null,
             'create_table' => null, 'create_definition' => null,
         );
