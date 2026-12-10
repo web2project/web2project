@@ -1314,13 +1314,15 @@ class w2p_Database_Query
      * Updates $table from $hash (field => value), on the row whose $keyName
      * is $hash[$keyName]; fields whose name starts with _, arrays and objects
      * are left out. Empty values (null, '' and false) are written as SQL
-     * NULL. Builds on this object without clearing it.
+     * NULL. With nothing to change, nothing is run and false is returned.
+     * Builds on this object without clearing it.
      *
      * @return ADORecordSet|false
      */
     public function updateArray($table, &$hash, $keyName)
     {
         $this->addTable($table);
+        $values = array();
         foreach ($hash as $field => $value) {
             if (is_array($value) || is_object($value) || '_' == $field[0]) {
                 continue;
@@ -1336,26 +1338,26 @@ class w2p_Database_Query
             $values[] = $field;
             $this->addUpdate($field, $value);
         }
-        // With nothing but the key there is no list to count, and count()
-        // fails, as it did in the earlier class.
-        if (count($values)) {
-            return $this->exec();
+        if (!$values) {
+            return false;
         }
 
-        return false;
+        return $this->exec();
     }
 
     /**
      * Updates $table from the public properties of $object, on the row whose
      * $keyName is the object's (as an integer); properties whose name starts
      * with _, arrays and objects are left out, and so are nulls when
-     * $updateNulls is false. Builds on this object without clearing it.
+     * $updateNulls is false. With nothing to change, nothing is run and
+     * false is returned. Builds on this object without clearing it.
      *
      * @return bool
      */
     public function updateObject($table, &$object, $keyName, $updateNulls = true)
     {
         $this->addTable($table);
+        $values = array();
         foreach (get_object_vars($object) as $field => $value) {
             if (is_array($value) || is_object($value) || '_' == substr($field, 0, 1)) {
                 continue;
@@ -1370,12 +1372,11 @@ class w2p_Database_Query
             $values[] = $field;
             $this->addUpdate($field, $value);
         }
-        // As in updateArray(): with nothing to change, count() fails.
-        if (count($values)) {
-            return (bool) $this->exec();
+        if (!$values) {
+            return false;
         }
 
-        return false;
+        return (bool) $this->exec();
     }
 
     /**
