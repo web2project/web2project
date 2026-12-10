@@ -1290,7 +1290,7 @@ class w2p_Database_Query
     /**
      * Updates $table from $hash (field => value), on the row whose $keyName
      * is $hash[$keyName]. Empty values (null, '' and false) are written as
-     * the text 'NULL'. Builds on this object without clearing it.
+     * SQL NULL. Builds on this object without clearing it.
      *
      * @return ADORecordSet|false
      */
@@ -1307,7 +1307,7 @@ class w2p_Database_Query
                 continue;
             }
             if (null === $value || '' === $value || false === $value) {
-                $value = 'NULL';
+                $value = null;
             }
             $values[] = $field;
             $this->addUpdate($field, $value);
