@@ -109,10 +109,13 @@ class w2p_Database_Query
     }
 
     /**
-     * Lets go of the last result set; the statement itself stays.
+     * Closes and lets go of the last result set; the statement itself stays.
      */
     public function clearQuery()
     {
+        if (is_object($this->_query_id)) {
+            $this->_query_id->Close();
+        }
         $this->_query_id = null;
     }
 
@@ -218,10 +221,10 @@ class w2p_Database_Query
     {
         global $tpl;
 
-        if (!$page) {
+        if ($page == 0) {
             $page = $tpl->page;
         }
-        if (!$pagesize) {
+        if ($pagesize == 0) {
             $pagesize = w2PgetConfig('page_size');
         }
         $this->setLimit($pagesize, ($page - 1) * $pagesize);
@@ -236,18 +239,19 @@ class w2p_Database_Query
     }
 
     /**
-     * Adds $name to the list held in the property $varname, under the key $id
-     * when there is one.
+     * Adds $name to the list property $varname: under the key $id, or at the
+     * end when $id is null. The list is created when it doesn't exist.
      */
     public function addMap($varname, $name, $id)
     {
-        $list = $this->$varname ?? array();
-        if (null === $id) {
-            $list[] = $name;
-        } else {
-            $list[$id] = $name;
+        if (!isset($this->$varname)) {
+            $this->$varname = array();
         }
-        $this->$varname = $list;
+        if (isset($id)) {
+            $this->{$varname}[$id] = $name;
+        } else {
+            $this->{$varname}[] = $name;
+        }
     }
 
     /**
@@ -274,8 +278,8 @@ class w2p_Database_Query
      */
     public function addInsert($field, $value = null, $set = false, $func = false)
     {
-        $this->type = 'insert';
         $this->addValues('value_list', $field, $value, $set, $func);
+        $this->type = 'insert';
     }
 
     /**
@@ -283,8 +287,8 @@ class w2p_Database_Query
      */
     public function addReplace($field, $value, $set = false, $func = false)
     {
-        $this->type = 'replace';
         $this->addValues('value_list', $field, $value, $set, $func);
+        $this->type = 'replace';
     }
 
     /**
@@ -297,13 +301,13 @@ class w2p_Database_Query
             if (is_array($field)) {
                 $values = is_array($value) ? $value : array($value);
                 foreach ($field as $position => $name) {
-                    $this->{$list}[$name] = $this->quote($values[$position]);
+                    $this->addMap($list, $this->quote($values[$position]), $name);
                 }
             } else {
-                $this->{$list}[$field] = $this->quote($value);
+                $this->addMap($list, $this->quote($value), $field);
             }
         } else {
-            $this->{$list}[$field] = $func ? $value : $this->quote($value);
+            $this->addMap($list, $func ? $value : $this->quote($value), $field);
         }
     }
 
@@ -313,20 +317,19 @@ class w2p_Database_Query
      */
     public function addUpdate($field, $value = null, $set = false, $func = false)
     {
-        $this->type = 'update';
-
         if ($set) {
             if (is_array($field)) {
                 $values = is_array($value) ? $value : array($value);
                 foreach ($field as $position => $name) {
-                    $this->update_list[$name] = $values[$position];
+                    $this->addMap('update_list', $values[$position], $name);
                 }
             } else {
-                $this->update_list[$field] = $value;
+                $this->addMap('update_list', $value, $field);
             }
         } else {
-            $this->update_list[$field] = $func ? $value : $this->quote($value);
+            $this->addMap('update_list', $func ? $value : $this->quote($value), $field);
         }
+        $this->type = 'update';
     }
 
     /**
@@ -354,7 +357,7 @@ class w2p_Database_Query
     {
         $this->type = 'createPermanent';
         $this->create_table = $table;
-        if (isset($def)) {
+        if ($def) {
             $this->create_definition = $def;
         }
     }
@@ -415,6 +418,7 @@ class w2p_Database_Query
     /** @deprecated since v3.0 */
     public function addField($name, $type)
     {
+        $this->startAlterations();
         $spec = $name . ' ' . $type;
         $this->deprecatedAlter('addField');
         $this->addAlteration('ADD', '', $spec);
@@ -423,6 +427,7 @@ class w2p_Database_Query
     /** @deprecated since v3.0 */
     public function alterField($name, $type)
     {
+        $this->startAlterations();
         $spec = $name . ' ' . $name . ' ' . $type;
         $this->deprecatedAlter('alterField');
         $this->addAlteration('CHANGE', '', $spec);
@@ -439,6 +444,7 @@ class w2p_Database_Query
     /** @deprecated since v3.0 */
     public function addIndex($name, $type)
     {
+        $this->startAlterations();
         $spec = '(' . $name . ') ' . $type;
         $this->deprecatedAlter('addIndex');
         $this->addAlteration('ADD', 'INDEX', $spec);
@@ -447,6 +453,7 @@ class w2p_Database_Query
     /** @deprecated since v3.0 */
     public function addPrimary($name)
     {
+        $this->startAlterations();
         $spec = '(' . $name . ')';
         $this->deprecatedAlter('addPrimary');
         $this->addAlteration('ADD', 'PRIMARY KEY', $spec);
@@ -466,6 +473,13 @@ class w2p_Database_Query
         $spec = '';
         $this->deprecatedAlter('dropPrimary');
         $this->addAlteration('DROP', 'PRIMARY KEY', $spec);
+    }
+
+    private function startAlterations()
+    {
+        if (!isset($this->create_definition)) {
+            $this->create_definition = array();
+        }
     }
 
     private function deprecatedAlter($method)
@@ -696,7 +710,7 @@ class w2p_Database_Query
 
         $tables = array();
         foreach ($this->table_list as $alias => $table) {
-            $tables[] = $this->nameQuoted($this->_table_prefix . $table) . (is_string($alias) ? ' AS ' . $alias : '');
+            $tables[] = $this->nameQuoted($this->_table_prefix . $table) . (is_numeric($alias) ? '' : ' AS ' . $alias);
         }
 
         return '((' . implode(',', $tables) . '))';
@@ -818,15 +832,25 @@ class w2p_Database_Query
     }
 
     /**
-     * The LIMIT clause; nothing when there is no limit.
+     * The LIMIT clause: nothing without a limit; with an offset above zero,
+     * "offset, limit". Both are written as integers. A non-empty array is
+     * written as it is, comma-separated, without the offset.
      */
     public function make_limit_clause($limit, $offset)
     {
         if (!isset($limit)) {
             return '';
         }
+        if (is_array($limit) && $limit) {
+            return ' LIMIT ' . implode(',', $limit);
+        }
 
-        return ' LIMIT ' . (($offset > 0) ? $offset . ', ' : '') . $limit;
+        $sql = ' LIMIT ';
+        if ($offset != 0 && $offset > 0) {
+            $sql .= (int) $offset . ', ';
+        }
+
+        return $sql . (int) $limit;
     }
 
     /**
@@ -932,10 +956,9 @@ class w2p_Database_Query
     }
 
     /**
-     * Runs the statement and returns its rows as associative arrays.
-     *
-     * @param int    $maxrows the most rows to return; negative for all
-     * @param string $index   a field to key the rows by; -1 for a plain list
+     * Runs the statement and returns its rows as associative arrays: at most
+     * $maxrows of them (negative for all), as the result set's GetArray()
+     * counts them, keyed by the field $index unless it is -1.
      *
      * @return array
      */
@@ -948,15 +971,14 @@ class w2p_Database_Query
             return array();
         }
 
-        $list = array();
-        $count = 0;
-        while (($maxrows < 0 || $count < $maxrows) && ($row = $this->fetchRow())) {
-            if (-1 == $index) {
-                $list[] = $row;
-            } else {
+        $rows = $this->_query_id->GetArray($maxrows);
+        if (-1 == $index) {
+            $list = $rows;
+        } else {
+            $list = array();
+            foreach ($rows as $row) {
                 $list[$row[$index]] = $row;
             }
-            $count++;
         }
         $this->clear();
 
@@ -1081,6 +1103,7 @@ class w2p_Database_Query
         return true;
     }
 
+
     /**
      * Copies the values of $hash to $obj, decoding HTML entities: to the
      * object's existing properties (those whose $prefix-named key is set),
@@ -1104,7 +1127,7 @@ class w2p_Database_Query
         }
 
         foreach (get_object_vars($obj) as $property => $unused) {
-            if (isset($hash[$prefix . $property])) {
+            if (isset($hash[$prefix ? $prefix . $property : $property])) {
                 $obj->$property = w2PHTMLDecode($hash[$property]);
             }
         }
@@ -1132,7 +1155,7 @@ class w2p_Database_Query
         $text = is_scalar($string) ? (string) $string : '';
         $text = strtr($text, array('\\' => '\\\\', '%' => '\\%', '_' => '\\_'));
 
-        return $this->quote(('starts' == $match) ? $text . '%' : '%' . $text . '%');
+        return $this->quote(('starts' === $match) ? $text . '%' : '%' . $text . '%');
     }
 
     /**
@@ -1189,8 +1212,8 @@ class w2p_Database_Query
      */
     public function insertArray($table, &$hash)
     {
-        $noEmpty = $this->_columnsWithoutEmptyValue($table);
         $this->addTable($table);
+        $noEmpty = $this->_columnsWithoutEmptyValue($table);
         foreach ($hash as $field => $value) {
             $value = $this->insertableValue($field, $value, $noEmpty);
             if (null !== $value) {
@@ -1214,8 +1237,8 @@ class w2p_Database_Query
      */
     public function insertObject($table, &$object, $keyName = null, $verbose = false)
     {
-        $noEmpty = $this->_columnsWithoutEmptyValue($table);
         $this->addTable($table);
+        $noEmpty = $this->_columnsWithoutEmptyValue($table);
         foreach (get_object_vars($object) as $field => $value) {
             if ('_' == substr($field, 0, 1)) {
                 continue;
@@ -1289,8 +1312,9 @@ class w2p_Database_Query
 
     /**
      * Updates $table from $hash (field => value), on the row whose $keyName
-     * is $hash[$keyName]. Empty values (null, '' and false) are written as
-     * SQL NULL. Builds on this object without clearing it.
+     * is $hash[$keyName]; fields whose name starts with _, arrays and objects
+     * are left out. Empty values (null, '' and false) are written as SQL
+     * NULL. Builds on this object without clearing it.
      *
      * @return ADORecordSet|false
      */
@@ -1298,12 +1322,12 @@ class w2p_Database_Query
     {
         $this->addTable($table);
         foreach ($hash as $field => $value) {
-            if ($field == $keyName) {
-                // The key's value goes into the SQL as it is, not escaped.
-                $this->addWhere($keyName . " = '" . $value . "'");
+            if (is_array($value) || is_object($value) || '_' == $field[0]) {
                 continue;
             }
-            if (is_array($value) || is_object($value) || '_' == substr($field, 0, 1)) {
+            if ($field == $keyName) {
+                // escaped as a string, inside quotes of its own
+                $this->addWhere($keyName . " = '" . substr($this->_db->qstr($value, false), 1, -1) . "'");
                 continue;
             }
             if (null === $value || '' === $value || false === $value) {
@@ -1323,9 +1347,9 @@ class w2p_Database_Query
 
     /**
      * Updates $table from the public properties of $object, on the row whose
-     * $keyName matches; properties whose name starts with _, arrays and
-     * objects are left out, and so are nulls when $updateNulls is false.
-     * Builds on this object without clearing it.
+     * $keyName is the object's (as an integer); properties whose name starts
+     * with _, arrays and objects are left out, and so are nulls when
+     * $updateNulls is false. Builds on this object without clearing it.
      *
      * @return bool
      */
@@ -1333,12 +1357,11 @@ class w2p_Database_Query
     {
         $this->addTable($table);
         foreach (get_object_vars($object) as $field => $value) {
-            if ('_' == substr($field, 0, 1) || is_array($value) || is_object($value)) {
+            if (is_array($value) || is_object($value) || '_' == substr($field, 0, 1)) {
                 continue;
             }
             if ($field == $keyName) {
-                // The key's value goes into the SQL as it is, not escaped.
-                $this->addWhere($keyName . " = '" . $value . "'");
+                $this->addWhere($keyName . " = '" . (int) $value . "'");
                 continue;
             }
             if (null === $value && !$updateNulls) {
