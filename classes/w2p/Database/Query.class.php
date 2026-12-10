@@ -479,39 +479,48 @@ class w2p_Database_Query
     }
 
     /**
-     * Creates a database, through ADOdb's data dictionary.
+     * No longer available: ADOdb has no data dictionary for the mysqli
+     * driver, so this always failed.
+     *
+     * @deprecated since v5.1, to be removed in v6.0
+     *
+     * @return false
      */
     public function createDatabase($database)
     {
-        $dictionary = NewDataDictionary($this->_db, w2PgetConfig('dbtype'));
-
-        $sql = $dictionary->CreateDatabase($database);
-
-        return $dictionary->ExecuteSQLArray($sql);
+        return $this->dataDictionaryGone(__FUNCTION__);
     }
 
     /**
-     * Creates or changes a table from an ADOdb data dictionary definition.
+     * No longer available; use createTable() or alterTable().
+     *
+     * @deprecated since v5.1, to be removed in v6.0
+     *
+     * @return false
      */
     public function DDcreateTable($table, $def, $opts)
     {
-        $dictionary = NewDataDictionary($this->_db, w2PgetConfig('dbtype'));
-
-        $sql = $dictionary->ChangeTableSQL($this->_table_prefix . $table, $def, $opts);
-
-        return $dictionary->ExecuteSQLArray($sql);
+        return $this->dataDictionaryGone(__FUNCTION__);
     }
 
     /**
-     * Creates an index from an ADOdb data dictionary definition.
+     * No longer available; use alterTable() with addIndex().
+     *
+     * @deprecated since v5.1, to be removed in v6.0
+     *
+     * @return false
      */
     public function DDcreateIndex($name, $table, $cols, $opts)
     {
-        $dictionary = NewDataDictionary($this->_db, w2PgetConfig('dbtype'));
+        return $this->dataDictionaryGone(__FUNCTION__);
+    }
 
-        $sql = $dictionary->CreateIndexSQL($name, $this->_table_prefix . $table, $cols, $opts);
+    private function dataDictionaryGone($method)
+    {
+        trigger_error('w2p_Database_Query->' . $method . '() has been deprecated in v5.1 and will be removed in v6.0. ' .
+            'It needs an ADOdb data dictionary, which the mysqli driver does not have.', E_USER_NOTICE);
 
-        return $dictionary->ExecuteSQLArray($sql);
+        return false;
     }
 
     /**
