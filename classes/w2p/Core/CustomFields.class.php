@@ -119,7 +119,7 @@ class w2p_Core_CustomFields {
         $q->addInsert('field_published', $field_published);
 
         if (!$q->exec()) {
-            $error_msg = $db->ErrorMsg();
+            $error_msg = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_struct', (int) $next_id);
             $q->clear();
             return 0;
         } else {
@@ -142,7 +142,7 @@ class w2p_Core_CustomFields {
         $q->addUpdate('field_published', $field_published);
         $q->addWhere('field_id = ' . $field_id);
         if (!$q->exec()) {
-            $error_msg = $db->ErrorMsg();
+            $error_msg = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_struct', (int) $field_id);
             $q->clear();
             return 0;
         } else {
@@ -244,7 +244,7 @@ class w2p_Core_CustomFields {
         $q->addWhere('field_id = ' . $field_id);
         if (!$q->exec()) {
             $q->clear();
-            return $db->ErrorMsg();
+            return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_struct', (int) $field_id);
         }
     }
 

@@ -897,7 +897,7 @@ class CTask extends w2p_Core_BaseObject
             $q->setDelete('user_tasks');
             $q->addWhere('task_id IN (' . $implodedTaskList . ')');
             if (!($q->exec())) {
-                $this->_error['delete-user-assignments'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-user-assignments'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('user_tasks', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -907,7 +907,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addWhere('dependencies_task_id IN (' . $implodedTaskList . ') OR
                 dependencies_req_task_id IN (' . $implodedTaskList . ')');
             if (!$q->exec()) {
-                $this->_error['delete-dependencies'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-dependencies'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_dependencies', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -916,7 +916,7 @@ class CTask extends w2p_Core_BaseObject
             $q->setDelete('task_contacts');
             $q->addWhere('task_id = ' . $this->task_id);
             if (!$q->exec()) {
-                $this->_error['delete-contacts'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-contacts'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_contacts', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -927,7 +927,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->setDelete('resource_tasks');
                 $q->addWhere('task_id IN (' . $implodedTaskList . ')');
                 if (!$q->exec()) {
-                    $this->_error['delete-resources'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                    $this->_error['delete-resources'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('resource_tasks', (int) $this->task_id);
                     return false;
                 }
                 $q->clear();

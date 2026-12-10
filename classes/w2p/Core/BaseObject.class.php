@@ -623,8 +623,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     * Records a failed query. The database's own text (table and column
-     * names, SQL) goes to the error log only. The user gets "could not be
+     * Records a failed query. The error log gets the table, the id and the
+     * kind of error only (w2p_Database_Connection::failureDescription()),
+     * never the SQL or the database's own text, which can quote values. The user gets "could not be
      * saved" or "could not be deleted", plus a message for each field the
      * database named, keyed by the field as isValid() does. A duplicate
      * entry is a conflict, not a database failure.
@@ -638,7 +639,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $connection = new w2p_Database_Connection($GLOBALS['db']);
         $errno = (int) $connection->errno();
         $text = (string) $connection->error();
-        error_log(get_class($this) . '::' . $action . ' failed: [' . $errno . '] ' . $text);
+        error_log(get_class($this) . '::' . $action . ' failed: '
+            . $connection->failureDescription($this->_tbl, $this->{$this->_tbl_key}));
 
         foreach ($this->databaseFieldErrors($errno, $text) as $field => $message) {
             $this->_error[$field] = $message;

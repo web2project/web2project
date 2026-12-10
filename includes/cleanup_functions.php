@@ -4119,7 +4119,7 @@ function __extract_from_tasks_todo($selected, $task_priority)
                 }
         }
         $q->exec();
-        echo (new w2p_Database_Connection($GLOBALS['db']))->error();
+        echo (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('tasks', (int) $val);
         $q->clear();
     }
 }

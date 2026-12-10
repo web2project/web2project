@@ -116,7 +116,8 @@ class w2p_System_Preferences {
     }
 
     /**
-     * Logs the database's own text and returns the message for users,
+     * Logs what failed (the table, the user and the kind of error, see
+     * w2p_Database_Connection::failureDescription()) and returns the message for users,
      *   which doesn't show it (#478).
      *
      * @param string $action
@@ -129,7 +130,8 @@ class w2p_System_Preferences {
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI;
         $connection = new w2p_Database_Connection($GLOBALS['db']);
-        error_log('w2p_System_Preferences::' . $action . ' failed: [' . $connection->errno() . '] ' . $connection->error());
+        error_log('w2p_System_Preferences::' . $action . ' failed: '
+            . $connection->failureDescription('user_preferences', (int) $this->pref_user));
 
         return $AppUI->_($messageKey);
     }

@@ -62,7 +62,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         $q->addQuery('user_id, user_password, user_contact');
         $q->addWhere('user_username = ' . $q->quote((string) $username));
         if (!$rs = $q->exec()) {
-            die($this->AppUI->_('Failed to get user details') . ' - error was ' . $db->ErrorMsg());
+            die($this->AppUI->_('Failed to get user details') . ' - ' . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('users'));
         }
         if ($rs->RecordCount() < 1) {
             $q->clear();

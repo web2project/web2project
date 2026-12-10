@@ -59,6 +59,65 @@ class w2p_Database_Connection
         return $this->db->ErrorNo();
     }
 
+    /**
+     * What went wrong with the last statement, in a form that is safe to log
+     * or show: the table, the id involved when there is one, and the kind of
+     * error with its number, such as "companies, id 12: invalid value (1366)".
+     * Never the SQL or the database's own message, which can quote the
+     * values. An empty string when the last statement didn't fail.
+     *
+     * @param string     $table the table the statement was for
+     * @param int|string $id    the id the statement was for; anything that
+     *                          isn't a whole number is left out
+     *
+     * @return string
+     */
+    public function failureDescription($table = '', $id = null)
+    {
+        $errno = (int) $this->errno();
+        if (!$errno) {
+            return '';
+        }
+
+        $subject = trim((string) $table);
+        if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+            $subject .= ('' === $subject ? '' : ', ') . 'id ' . (int) $id;
+        }
+
+        return ('' === $subject ? '' : $subject . ': ') . self::errorKind($errno) . ' (' . $errno . ')';
+    }
+
+    /**
+     * The kind of error a MySQL or MariaDB error number stands for.
+     *
+     * @param int $errno
+     *
+     * @return string
+     */
+    public static function errorKind($errno)
+    {
+        $kinds = array(
+            'invalid value' => array(1048, 1264, 1265, 1292, 1364, 1366, 1367, 1406, 1411),
+            'duplicate value' => array(1062, 1586),
+            'bad syntax' => array(1064, 1149),
+            'unknown table' => array(1051, 1109, 1146),
+            'unknown column' => array(1054),
+            'row still referenced' => array(1217, 1451),
+            'referenced row missing' => array(1216, 1452),
+            'schema conflict' => array(1050, 1060, 1061, 1068, 1091),
+            'permission denied' => array(1044, 1045, 1142, 1143),
+            'lock timeout or deadlock' => array(1205, 1213),
+            'connection lost' => array(2002, 2003, 2006, 2013),
+        );
+        foreach ($kinds as $kind => $numbers) {
+            if (in_array((int) $errno, $numbers, true)) {
+                return $kind;
+            }
+        }
+
+        return 'database error';
+    }
+
     public function insert_id()
     {
         if (!is_object($this->db)) {
@@ -78,18 +137,14 @@ class w2p_Database_Connection
             dprint(__file__, __line__, 0, 'Database object does not exist.');
         }
         $qid = $this->db->Execute($sql);
-        dprint(__file__, __line__, 10, $sql);
         if ($this->error()) {
-            dprint(__file__, __line__, 0, "Error executing: <pre>$sql</pre>");
+            dprint(__file__, __line__, 0, 'Error executing a statement: ' . $this->failureDescription());
             // Useless statement, but it is being executed only on error,
             // and it stops infinite loop.
             $this->db->Execute($sql);
             if (!$this->error()) {
                 echo '<script language="JavaScript"> location.reload(); </script>';
             }
-        }
-        if (!$qid && preg_match('/^\<select\>/i', $sql)) {
-            dprint(__file__, __line__, 0, $sql);
         }
 
         if (W2P_PERFORMANCE_DEBUG) {

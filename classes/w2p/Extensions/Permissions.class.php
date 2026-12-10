@@ -289,7 +289,8 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_aco_map');
             $q->addWhere('acl_id = ' . $acl);
             if (!$q->exec()) {
-                $res .= is_null($res) ? (new w2p_Database_Connection($GLOBALS['db']))->error() : "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $failure = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aco_map', $acl);
+                $res .= is_null($res) ? $failure : "\n\t" . $failure;
             }
             $q->clear();
 
@@ -297,7 +298,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_aro_map');
             $q->addWhere('acl_id = ' . $acl);
             if (!$q->exec()) {
-                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aro_map', $acl);
             }
             $q->clear();
 
@@ -305,7 +306,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_acl');
             $q->addWhere('id = ' . $acl);
             if (!$q->exec()) {
-                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_acl', $acl);
             }
             $q->clear();
         }
@@ -586,7 +587,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->addWhere('user_id = ' . $user);
             $rq = $q->exec();
             if (!$rq) {
-                dprint(__file__, __line__, 0, "Cannot add role, user $user does not exist!<br>" . (new w2p_Database_Connection($GLOBALS['db']))->error());
+                dprint(__file__, __line__, 0, 'Cannot add role, user ' . (int) $user . ' does not exist! ' . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('users', (int) $user));
                 $q->clear();
                 return false;
             }

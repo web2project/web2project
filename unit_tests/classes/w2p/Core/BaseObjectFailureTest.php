@@ -355,6 +355,29 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertStringNotContainsString('Data too long', implode(' ', $errors));
     }
 
+    /**
+     * store()'s line in the error log names the table, the id and the kind
+     *   of error, never the SQL or the values.
+     */
+    public function testDatabaseErrorLogsOnlyTheTableTheIdAndTheKind()
+    {
+        $company = $this->storedCompany();
+        $company->company_name = 'Secret ' . str_repeat('y', 300);
+
+        $log = tempnam(sys_get_temp_dir(), 'w2plog');
+        $previous = ini_set('error_log', $log);
+        try {
+            $this->assertFalse($company->store());
+        } finally {
+            ini_set('error_log', $previous);
+        }
+        $written = file_get_contents($log);
+        unlink($log);
+
+        $this->assertSame(1, preg_match('/CCompany::store failed:[^\n]*/', $written, $line));
+        $this->assertSame('CCompany::store failed: companies, id ' . (int) $company->company_id . ': invalid value (1406)', $line[0]);
+    }
+
     public function testRefusedTaskSaveSaysWhy()
     {
         list($result, $failure, $errors) = $this->refusedStore('CTask', array('task_id' => 999999, 'task_name' => 'Not mine'));

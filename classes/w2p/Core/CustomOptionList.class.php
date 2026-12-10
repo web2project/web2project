@@ -21,7 +21,7 @@ class w2p_Core_CustomOptionList {
         $q->addWhere('field_id = ' . $this->field_id);
         $q->addOrder('list_value');
         if (!$q->exec()) {
-            return $db->ErrorMsg();
+            return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_lists', (int) $this->field_id);
         }
 
         while ($opt_row = $q->fetchRow()) {

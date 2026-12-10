@@ -89,7 +89,7 @@ class w2p_Core_CustomField {
 
             $q->clear();
             if (!$rs) {
-                return $db->ErrorMsg() . ' | SQL: ';
+                return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_values', $object_id);
             }
         } else {
             return 'Error: Cannot store field (' . $this->field_name . '), associated id not supplied.';

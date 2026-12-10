@@ -381,7 +381,7 @@ class CEvent extends w2p_Core_BaseObject
 				}
 			}
 
-			if ($msg = (new w2p_Database_Connection($GLOBALS['db']))->error()) {
+			if ($msg = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('user_events', (int) $this->event_id)) {
 				$this->_AppUI->setMsg($msg, UI_MSG_ERROR);
 			}
 		}
