@@ -808,6 +808,9 @@ class w2p_System_UpgradeManager {
                 $existing_db = $db->SelectDB($this->configOptions['dbname']);
                 if (!$existing_db) {
                   $db->_errorMsg = 'This database user does not have rights to the database.';
+                } else {
+                  // dates and times are stored in UTC, as w2p_Database_Connection does
+                  $db->Execute("SET SESSION time_zone = '+00:00'");
                 }
               }
             }

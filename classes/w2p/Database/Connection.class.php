@@ -29,6 +29,13 @@ class w2p_Database_Connection
                  * for this connection and keep the server's other settings.
                  */
                 $this->db->Execute("SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',ONLY_FULL_GROUP_BY,', ','))");
+                /*
+                 * web2project stores dates and times in UTC (see
+                 * w2p_Database_Query::dbfnNowWithTZ()). Run the connection in
+                 * UTC too, so NOW(), UNIX_TIMESTAMP() and column defaults agree
+                 * with those values whatever the server's own time zone is.
+                 */
+                $this->db->Execute("SET SESSION time_zone = '+00:00'");
         }
 
         $ADODB_FETCH_MODE = ADODB_FETCH_BOTH;
