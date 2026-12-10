@@ -376,6 +376,11 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
 
         $this->assertSame(1, preg_match('/CCompany::store failed:[^\n]*/', $written, $line));
         $this->assertSame('CCompany::store failed: companies, id ' . (int) $company->company_id . ': invalid value (1406)', $line[0]);
+        // w2p_Database_Query's own failure line neither
+        $this->assertStringContainsString('query failed: companies, id ' . (int) $company->company_id . ': invalid value (1406)', $written);
+        $this->assertStringNotContainsString('Secret', $written);
+        $this->assertStringNotContainsString('UPDATE', $written);
+        $this->assertStringNotContainsString('Data too long', $written);
     }
 
     public function testRefusedTaskSaveSaysWhy()

@@ -898,8 +898,7 @@ class w2p_Database_Query
 
         $this->_query_id = $this->_db->_Execute($sql);
         if (!$this->_query_id) {
-            dprint(__FILE__, __LINE__, 0, 'query failed(' . $sql . ') - error was: <span style="color:red">' .
-                $this->_db->ErrorMsg() . '</span>');
+            dprint(__FILE__, __LINE__, 0, 'query failed: ' . $this->failureDescription());
 
             return $this->_query_id;
         }
@@ -943,16 +942,40 @@ class w2p_Database_Query
     }
 
     /**
-     * Logs a statement that couldn't be run and tells the user.
+     * Logs a statement that couldn't be run (see failureDescription()) and
+     * tells the user.
      */
     protected function reportFailure()
     {
         global $AppUI;
 
-        error_log('w2p_Database_Query failed: [' . $this->_db->ErrorNo() . '] ' . $this->_db->ErrorMsg());
+        error_log('w2p_Database_Query failed: ' . ($this->prepare() ? $this->failureDescription() : 'nothing to run'));
         if (is_object($AppUI)) {
             $AppUI->setMsg('Some information could not be loaded. Please try again or contact your administrator.', UI_MSG_ERROR);
         }
+    }
+
+    /**
+     * What may be logged about the last failed statement: its table, the id
+     * its WHERE clause names (a "..._id = 12" or "id = 12" condition), and
+     * the kind of error, never the SQL or the database's own message, which
+     * can quote the values (see w2p_Database_Connection::failureDescription()).
+     */
+    private function failureDescription()
+    {
+        $table = in_array($this->type, array('createPermanent', 'createTemporary', 'drop', 'alter', 'insert_select'), true)
+            ? $this->_table_prefix . $this->create_table : $this->mainTable();
+        $id = null;
+        foreach ((array) $this->where as $condition) {
+            if (is_string($condition)
+                    && preg_match("/^\\s*(?:\\w+\\.)?(?:\\w+_)?id\\s*=\\s*'?(\\d+)'?\\s*$/i", $condition, $match)) {
+                $id = $match[1];
+                break;
+            }
+        }
+        $text = (new w2p_Database_Connection($this->_db))->failureDescription($table, $id);
+
+        return ('' === $text) ? 'database error (0)' : $text;
     }
 
     /**
