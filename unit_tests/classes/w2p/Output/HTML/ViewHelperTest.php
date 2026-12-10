@@ -90,4 +90,56 @@ class w2p_Output_HTML_ViewHelperTest extends CommonSetup
         $output = $this->obj->addField('percent', '38.7');
         $this->assertEquals('39%', $output);
     }
+
+    private function address(array $fields)
+    {
+        $object = new stdClass();
+        foreach (array('address1', 'address2', 'city', 'state', 'zip', 'country') as $field) {
+            $object->{'company_' . $field} = $fields[$field] ?? '';
+        }
+
+        return $object;
+    }
+
+    public function testAddAddressPrintsEachLineAndAMapLink()
+    {
+        $output = $this->obj->addAddress('company', $this->address(array(
+            'address1' => '1420 Cedar Lane', 'address2' => 'Suite 2',
+            'city' => 'Springfield', 'state' => 'IL', 'zip' => '62704', 'country' => 'US',
+        )));
+        $countries = w2PgetSysVal('GlobalCountries');
+        $country = $countries['US'] ?? 'US';
+
+        $this->assertEquals(
+            '<span class="d-inline-block align-top w2p-address">1420 Cedar Lane<br />Suite 2<br />Springfield IL, 62704<br />' . $country .
+            ' <a class="w2p-map-link text-nowrap" href="https://www.google.com/maps/search/?api=1&amp;query=' .
+            rawurlencode('1420 Cedar Lane, Suite 2, Springfield IL, 62704, ' . $country) .
+            '" target="_blank" rel="noopener"><i class="bi bi-geo-alt" aria-hidden="true"></i> Map' .
+            '<span class="visually-hidden"> (opens in a new window)</span></a></span>',
+            $output
+        );
+    }
+
+    public function testAddAddressSkipsEmptyParts()
+    {
+        $output = $this->obj->addAddress('company', $this->address(array('state' => 'IL', 'zip' => '62704')));
+
+        $this->assertStringStartsWith('<span class="d-inline-block align-top w2p-address">IL, 62704 <a ', $output);
+        $this->assertStringContainsString('query=IL%2C%2062704"', $output);
+    }
+
+    public function testAddAddressWithNoAddressPrintsNothing()
+    {
+        $this->assertSame('', $this->obj->addAddress('company', $this->address(array())));
+        $this->assertSame('', $this->obj->addAddress('company', $this->address(array('address1' => '  '))));
+    }
+
+    public function testAddAddressEscapesTheAddress()
+    {
+        $output = $this->obj->addAddress('company', $this->address(array('address1' => '<b>"Main" & 1st</b>')));
+
+        $this->assertStringContainsString('&lt;b&gt;&quot;Main&quot; &amp; 1st&lt;/b&gt; <a ', $output);
+        $this->assertStringContainsString('query=%3Cb%3E%22Main%22%20%26%201st%3C%2Fb%3E"', $output);
+        $this->assertStringNotContainsString('<b>', $output);
+    }
 }

@@ -70,27 +70,63 @@ class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
         echo $this->addField($fieldName, $fieldValue);
     }
 
+    /**
+     * Prints an address, one part per line, with a small "Map" link after it
+     *   that opens the address in Google Maps. With no address there is no
+     *   link.
+     *
+     * @param string $name   the field prefix, such as 'company' or 'contact'
+     * @param object $object the record holding <prefix>_address1 and the rest
+     */
     public function showAddress($name, $object)
+    {
+        echo $this->addAddress($name, $object);
+    }
+
+    /**
+     * The markup showAddress() prints.
+     *
+     * @param string $name   the field prefix, such as 'company' or 'contact'
+     * @param object $object the record holding <prefix>_address1 and the rest
+     *
+     * @return string
+     */
+    public function addAddress($name, $object)
     {
         $countries = w2PgetSysVal('GlobalCountries');
 
-        $part = function ($field) use ($object, $name) {
-            return htmlspecialchars((string) $object->{$name . '_' . $field}, ENT_QUOTES, 'UTF-8');
+        $value = function ($field) use ($object, $name) {
+            return trim((string) ($object->{$name . '_' . $field} ?? ''));
         };
-        $country = $object->{$name . '_country'};
-        $countryName = $country ? ($countries[$country] ?? $country) : '';
+        $escape = function ($text) {
+            return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+        };
+        $country = $value('country');
+        $countryName = ('' !== $country) ? (string) ($countries[$country] ?? $country) : '';
+
+        $cityLine = $value('city');
+        if ('' !== $value('state')) {
+            $cityLine .= ('' !== $cityLine ? ' ' : '') . $value('state');
+        }
+        if ('' !== $value('zip')) {
+            $cityLine .= ('' !== $cityLine ? ', ' : '') . $value('zip');
+        }
+        $lines = array_values(array_filter(
+            array($value('address1'), $value('address2'), $cityLine, $countryName),
+            'strlen'
+        ));
+        if (!$lines) {
+            return '';
+        }
 
         $output  = '<span class="d-inline-block align-top w2p-address">';
-        $output .=  $part('address1') . (($object->{$name . '_address2'}) ? '<br />' . $part('address2') : '') . (($object->{$name . '_city'}) ? '<br />' . $part('city') : '') . (($object->{$name . '_state'}) ? ' ' . $part('state') : '') . (($object->{$name . '_zip'}) ? ', ' . $part('zip') : '') . (($country) ? '<br />' . htmlspecialchars((string) $countryName, ENT_QUOTES, 'UTF-8') : '');
+        $output .= implode('<br />', array_map($escape, $lines));
+        $url = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(html_entity_decode(implode(', ', $lines), ENT_QUOTES, 'UTF-8'));
+        $output .= ' <a class="w2p-map-link text-nowrap" href="' . $escape($url) . '" target="_blank" rel="noopener">';
+        $output .= '<i class="bi bi-geo-alt" aria-hidden="true"></i> ' . $escape($this->AppUI->_('Map'));
+        $output .= w2p_new_window_note($this->AppUI) . '</a>';
         $output .= '</span>';
-        $query = array();
-        foreach (array('address1', 'address2', 'city', 'state', 'zip', 'country') as $field) {
-            $query[] = (string) $object->{$name . '_' . $field};
-        }
-        $output .= '<a href="http://maps.google.com/maps?q=' . htmlspecialchars(urlencode(implode(' ', $query)), ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">';
-        $output .= '<img src="' . w2PfindImage('googlemaps.gif') . '" alt="Find It on Google" />' . w2p_new_window_note($this->AppUI);
-        $output .= '</a>';
 
-        echo $output;
+        return $output;
     }
 }
