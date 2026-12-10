@@ -23,6 +23,18 @@ class w2p_Database_QueryBehaviourTest extends CommonSetup
 {
     const EXPECTED = __DIR__ . '/QueryBehaviour/expected.json';
 
+    /**
+     * Probes where the old class raised a PHP warning from a bug of its own
+     * (not from the caller's input), which the new class doesn't repeat.
+     * PHP's own warnings are left out of the comparison for these only;
+     * everything else must still match.
+     */
+    const PHP_WARNINGS_DIFFER = array(
+        // A type prepare() doesn't know: the old class read an undefined
+        // variable ("Undefined variable $q"); both return null.
+        'prepare: unknown type',
+    );
+
     private static $probes = null;
     private static $expected = null;
     private static $recorded = array();
@@ -72,10 +84,23 @@ class w2p_Database_QueryBehaviourTest extends CommonSetup
         }
         $this->assertArrayHasKey($name, self::$expected, 'No recording for this probe');
         $expected = self::$expected[$name];
+        if (in_array($name, self::PHP_WARNINGS_DIFFER, true)) {
+            $expected = $this->withoutPhpWarnings($expected);
+            $observed = json_decode(json_encode($this->withoutPhpWarnings($observed)), true);
+        }
         $this->assertSame(
             json_encode($expected, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
             json_encode($observed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)
         );
+    }
+
+    private function withoutPhpWarnings(array $observed)
+    {
+        $observed['notices'] = array_values(array_filter($observed['notices'], function ($notice) {
+            return !in_array($notice[0], array(E_WARNING, E_NOTICE, E_DEPRECATED), true);
+        }));
+
+        return $observed;
     }
 
     public static function tearDownAfterClass(): void
