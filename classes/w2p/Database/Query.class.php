@@ -1314,8 +1314,9 @@ class w2p_Database_Query
      * Updates $table from $hash (field => value), on the row whose $keyName
      * is $hash[$keyName]; fields whose name starts with _, arrays and objects
      * are left out. Empty values (null, '' and false) are written as SQL
-     * NULL. With nothing to change, nothing is run and false is returned.
-     * Builds on this object without clearing it.
+     * NULL. Nothing is run, and false returned, when the key isn't among the
+     * fields written or there is nothing else to change. Builds on this
+     * object without clearing it.
      *
      * @return ADORecordSet|false
      */
@@ -1323,6 +1324,7 @@ class w2p_Database_Query
     {
         $this->addTable($table);
         $values = array();
+        $keyFound = false;
         foreach ($hash as $field => $value) {
             if (is_array($value) || is_object($value) || '_' == $field[0]) {
                 continue;
@@ -1330,6 +1332,7 @@ class w2p_Database_Query
             if ($field == $keyName) {
                 // escaped as a string, inside quotes of its own
                 $this->addWhere($keyName . " = '" . substr($this->_db->qstr($value, false), 1, -1) . "'");
+                $keyFound = true;
                 continue;
             }
             if (null === $value || '' === $value || false === $value) {
@@ -1338,7 +1341,7 @@ class w2p_Database_Query
             $values[] = $field;
             $this->addUpdate($field, $value);
         }
-        if (!$values) {
+        if (!$keyFound || !$values) {
             return false;
         }
 
@@ -1349,8 +1352,9 @@ class w2p_Database_Query
      * Updates $table from the public properties of $object, on the row whose
      * $keyName is the object's (as an integer); properties whose name starts
      * with _, arrays and objects are left out, and so are nulls when
-     * $updateNulls is false. With nothing to change, nothing is run and
-     * false is returned. Builds on this object without clearing it.
+     * $updateNulls is false. Nothing is run, and false returned, when the key
+     * isn't among the properties written or there is nothing else to change.
+     * Builds on this object without clearing it.
      *
      * @return bool
      */
@@ -1358,12 +1362,14 @@ class w2p_Database_Query
     {
         $this->addTable($table);
         $values = array();
+        $keyFound = false;
         foreach (get_object_vars($object) as $field => $value) {
             if (is_array($value) || is_object($value) || '_' == substr($field, 0, 1)) {
                 continue;
             }
             if ($field == $keyName) {
                 $this->addWhere($keyName . " = '" . (int) $value . "'");
+                $keyFound = true;
                 continue;
             }
             if (null === $value && !$updateNulls) {
@@ -1372,7 +1378,7 @@ class w2p_Database_Query
             $values[] = $field;
             $this->addUpdate($field, $value);
         }
-        if (!$values) {
+        if (!$keyFound || !$values) {
             return false;
         }
 
