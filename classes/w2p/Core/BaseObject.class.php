@@ -534,9 +534,19 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $result = false;
         $this->clearErrors();
 
+        // The id must be a single value. bind() copies posted arrays as they
+        // are, so a form that posts "project_id[]" would otherwise reach
+        // updateObject(), which leaves a key that isn't a value out of the
+        // WHERE clause and so updates every row of the table.
+        $k = $this->_tbl_key;
+        if (null !== $this->$k && !is_scalar($this->$k)) {
+            $this->fieldError($k, 'fieldInvalid', 'ID');
+
+            return $this->fail(self::FAILURE_INVALID);
+        }
+
         // The right is checked first, before any event or hook runs, so a
         // refused save changes nothing (#478).
-        $k = $this->_tbl_key;
         $update = (0 != (int) $this->$k);
         if (!$this->checkStoreRight($update)) {
             return false;

@@ -307,6 +307,33 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertArrayHasKey('company_name', $company->getError());
     }
 
+    /**
+     * A posted "company_id[]" binds an array as the id. Saving it must not
+     *   reach the database: the update would have no WHERE on the id and
+     *   would change every company.
+     */
+    public function testSaveWithAnIdThatIsNotASingleValueIsInvalidAndChangesNothing()
+    {
+        $first = $this->storedCompany();
+        $second = $this->storedCompany();
+
+        foreach (array(array($first->company_id), array(), new stdClass()) as $id) {
+            $company = new CCompany();
+            $company->bind(array('company_name' => 'Overwritten', 'company_owner' => 1, 'company_type' => 1, 'company_primary_url' => ''));
+            $company->company_id = $id;
+
+            $this->assertFalse($company->store());
+            $this->assertSame('invalid', $company->getFailure());
+            $this->assertArrayHasKey('company_id', $company->getError());
+        }
+
+        $q = new w2p_Database_Query();
+        $q->addTable('companies');
+        $q->addQuery('company_name');
+        $q->addWhere('company_id IN (' . (int) $first->company_id . ', ' . (int) $second->company_id . ')');
+        $this->assertSame(array('Failure Test Co', 'Failure Test Co'), $q->loadColumn());
+    }
+
     public function testASuccessfulSaveHasNoFailure()
     {
         $company = $this->storedCompany();
