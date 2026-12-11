@@ -21,11 +21,11 @@ class CProjectsTest extends CommonSetup
     {
         parent::setUp();
 
+        // Set before the object is made: it keeps the permissions it starts with.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
         $this->obj = new CProject();
         $this->mockDB = new w2p_Mocks_Query();
 $this->obj->overrideDatabase($this->mockDB);
-
-        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
         $this->post_data = array(
             'dosql' =>                      'do_project_aed',
@@ -59,7 +59,31 @@ $this->obj->overrideDatabase($this->mockDB);
 
     public function testObjectProperties()
     {
-        parent::objectPropertiesTest('CProject', 31);
+        // the worked-out arrays are covered by the next test
+        $unset = array('budget', 'stored_departments', 'stored_contacts');
+        parent::objectPropertiesTest('CProject', 31, $unset);
+    }
+
+    /**
+     * budget, stored_departments and stored_contacts are declared (PHP 8.2
+     * deprecates creating them on the fly) as arrays, which store() never
+     * writes as columns, and a posted value can't replace them.
+     */
+    public function testWorkedOutPropertiesAreDeclaredArraysThatBindLeavesAlone()
+    {
+        $this->assertSame(array(), $this->obj->budget);
+        $this->assertSame(array(), $this->obj->stored_departments);
+        $this->assertSame(array(), $this->obj->stored_contacts);
+
+        $this->post_data['budget'] = 'x';
+        $this->post_data['stored_departments'] = 'y';
+        $this->post_data['stored_contacts'] = 'z';
+        $this->obj->bind($this->post_data);
+
+        $this->assertSame(array(), $this->obj->budget);
+        $this->assertSame(array(), $this->obj->stored_departments);
+        $this->assertSame(array(), $this->obj->stored_contacts);
+        $this->assertSame('New Project', $this->obj->project_name);
     }
 
     /**
@@ -265,7 +289,7 @@ $this->obj->overrideDatabase($this->mockDB);
         /*
          *  These fields are deprecated and should always be empty.
          */
-        $this->assertEquals('',                          $this->obj->project_department);
+        $this->assertEquals('',                          $this->obj->project_departments);
         $this->assertEquals(array(0 => ''),              $this->obj->project_contacts);
     }
 
@@ -1230,5 +1254,37 @@ $this->obj->overrideDatabase($this->mockDB);
         $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
         $property->setAccessible(true);
         $property->setValue($object, $perms);
+    }
+
+    /*
+     * The actual finish the project view, Project Designer and the project
+     * report show: the critical task's end, marked late after the planned
+     * end (#602: the report showed "-" because nothing set it).
+     */
+    public function testActualFinishIsTheLastTasksEnd()
+    {
+        $this->obj->project_id = 1;
+        $this->obj->project_end_date = '2009-07-10 00:00:00';
+        $this->mockDB->stageList(array('task_id' => 4, 'task_end_date' => '2009-07-15 17:00:00'));
+
+        $finish = $this->obj->getActualFinish();
+        $this->assertSame(4, (int) $finish['criticalTasks'][0]['task_id']);
+        $this->assertInstanceOf('w2p_Utilities_Date', $finish['actual_end_date']);
+        $this->assertSame('2009-07-15', $finish['actual_end_date']->format('%Y-%m-%d'));
+        $this->assertSame('class="w2p-late"', $finish['style']);
+
+        $this->obj->project_end_date = '2009-07-31 00:00:00';
+        $this->mockDB->stageList(array('task_id' => 4, 'task_end_date' => '2009-07-15 17:00:00'));
+        $this->assertSame('', $this->obj->getActualFinish()['style'], 'ends before the planned end');
+    }
+
+    public function testAProjectWithNoDatedTasksHasNoActualFinish()
+    {
+        $this->obj->project_id = 1;
+        $this->obj->project_end_date = '2009-07-10 00:00:00';
+
+        $finish = $this->obj->getActualFinish();
+        $this->assertNull($finish['actual_end_date']);
+        $this->assertSame('', $finish['style']);
     }
 }

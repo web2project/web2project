@@ -43,23 +43,10 @@ $rs = $db->Execute($sql);
 if ($rs) { // Won't work in install mode.
     $rsArr = $rs->GetArray();
 
-    switch (strtolower(trim(w2PgetConfig('dbtype')))) {
-        case 'oci8':
-        case 'oracle':
-            foreach ($rsArr as $c) {
-                if ($c['CONFIG_TYPE'] == 'checkbox') {
-                    $c['CONFIG_VALUE'] = ($c['CONFIG_VALUES'] == 'true') ? true : false;
-                }
-                $w2Pconfig[$c['CONFIG_NAME']] = $c['CONFIG_VALUE'];
-            }
-            break;
-        default:
-        //mySQL
-            foreach ($rsArr as $c) {
-                if ($c['config_type'] == 'checkbox') {
-                    $c['config_value'] = ($c['config_value'] == 'true') ? true : false;
-                }
-                $w2Pconfig[$c['config_name']] = $c['config_value'];
-            }
+    foreach ($rsArr as $c) {
+        if ($c['config_type'] == 'checkbox') {
+            $c['config_value'] = ($c['config_value'] == 'true') ? true : false;
+        }
+        $w2Pconfig[$c['config_name']] = $c['config_value'];
     }
 }

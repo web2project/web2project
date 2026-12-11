@@ -48,6 +48,18 @@ if (file_exists(W2P_BASE_DIR . '/modules/' . $obj->mod_directory . '/setup.php')
     }
 }
 
+/**
+ * The setup class's errors, or a general message when it gave none.
+ */
+$setupError = function ($setup, $fallback) use ($AppUI) {
+    $errors = isset($setup) ? $setup->getErrors() : null;
+    if (empty($errors)) {
+        return $AppUI->_($fallback);
+    }
+
+    return is_array($errors) ? implode(' ', $errors) : $errors;
+};
+
 switch ($cmd) {
 	case 'moveup':
 	case 'movedn':
@@ -70,10 +82,12 @@ switch ($cmd) {
 		$AppUI->setMsg('Module menu state changed', UI_MSG_OK);
 		break;
 	case 'install':
-        $result = $setup->install($config);
+        // The module's requirements ($config['requirements']) are checked
+        // here, so a module doesn't have to do it in its own install().
+        $result = $setup->meetsRequirements() && $setup->install($config);
 
         if (!$result) {
-            $AppUI->setMsg($setup->getErrors(), UI_MSG_ERROR);
+            $AppUI->setMsg($setupError($setup, 'Module install failed'), UI_MSG_ERROR);
         } else {
             $obj->bind($config);
             // add to the installed modules table
@@ -85,7 +99,7 @@ switch ($cmd) {
 		$result = $setup->remove();
 
         if (!$result) {
-            $AppUI->setMsg($setup->getErrors(), UI_MSG_ERROR);
+            $AppUI->setMsg($setupError($setup, 'Module remove failed'), UI_MSG_ERROR);
         } else {
             $obj->bind($config);
             // remove from the installed modules table
@@ -94,10 +108,10 @@ switch ($cmd) {
         }
 		break;
 	case 'upgrade':
-        $result = $setup->upgrade($obj->mod_version);
+        $result = $setup->meetsRequirements() && $setup->upgrade($obj->mod_version);
 
         if (!$result) {
-            $AppUI->setMsg($setup->getErrors(), UI_MSG_ERROR);
+            $AppUI->setMsg($setupError($setup, 'Module upgrade failed'), UI_MSG_ERROR);
         } else {
             $obj->bind($config);
             $obj->store();

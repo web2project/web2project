@@ -44,6 +44,17 @@ class CProject extends w2p_Core_BaseObject
     public $project_departments = null;
     public $project_contacts = null;
 
+    /*
+     * Worked out by the object, not columns of the projects table: the budget
+     * per category (by load()) and the departments and contacts written by
+     * the last store(). They are arrays, which store() never writes, and
+     * bind() leaves them alone.
+     */
+    public $budget = array();
+    public $stored_departments = array();
+    public $stored_contacts = array();
+    protected $_derivedProperties = array('budget', 'stored_departments', 'stored_contacts');
+
     public function __construct()
     {
         parent::__construct('projects', 'project_id');
@@ -52,28 +63,26 @@ class CProject extends w2p_Core_BaseObject
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
-        $this->project_contacts = is_array($this->project_contacts) ? $this->project_contacts : explode(',', $this->project_contacts);
+        $this->project_contacts = is_array($this->project_contacts) ? $this->project_contacts : explode(',', (string) $this->project_contacts);
 
         return $result;
     }
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == $this->project_name) {
-            $this->_error['project_name'] = $baseErrorMsg . 'project name is not set';
+            $this->fieldError('project_name', 'fieldRequired', 'Name');
         }
         if (0 == (int) $this->project_company) {
-            $this->_error['project_company'] = $baseErrorMsg . 'project company is not set';
+            $this->fieldError('project_company', 'fieldRequired', 'Company');
         }
         // The colour is printed into style attributes and CSS all over the
         // app, so only six hex digits are accepted ("#" is dropped).
         $this->project_color_identifier = ltrim(trim((string) $this->project_color_identifier), '#');
         if ('' == $this->project_color_identifier) {
-            $this->_error['project_color_identifier'] = $baseErrorMsg . 'project color identifier is not set';
+            $this->fieldError('project_color_identifier', 'fieldRequired', 'Color Identifier');
         } elseif (!preg_match('/^[0-9A-Fa-f]{6}$/', $this->project_color_identifier)) {
-            $this->_error['project_color_identifier'] = $baseErrorMsg . 'project color identifier is not a six-digit hex colour';
+            $this->fieldError('project_color_identifier', 'fieldHexColour', 'Color Identifier');
         }
         return (count($this->_error)) ? false : true;
     }
@@ -153,6 +162,24 @@ class CProject extends w2p_Core_BaseObject
         $event->overrideDatabase($this->_query);
         foreach ($events_to_delete as $event_id) {
             $event->deleteWithProject($event_id, $this->_old_key);
+        }
+
+        // The project's links went nowhere: their rows stayed, pointing at
+        // the deleted project. Links is optional (a converted dotProject site
+        // may not have installed it, #535), so only when it is installed.
+        if (false !== $this->_AppUI->isActiveModule('links')) {
+            $q->clear();
+            $q->addTable('links');
+            $q->addQuery('link_id');
+            $q->addWhere('link_project = ' . $this->_old_key);
+            $links_to_delete = $q->loadColumn();
+
+            $q->clear();
+            $link = new CLink();
+            $link->overrideDatabase($this->_query);
+            foreach ((array) $links_to_delete as $link_id) {
+                $link->deleteWithProject($link_id, $this->_old_key);
+            }
         }
 
         $q->clear();
@@ -391,6 +418,27 @@ class CProject extends w2p_Core_BaseObject
         $q->setLimit($limit);
 
         return $q->loadList();
+    }
+
+    /**
+     * What the project view shows as the actual finish: the critical task (the
+     * one that ends last), its end date, and the class that marks it late
+     * when it is after the project's planned end. The project view, Project
+     * Designer and the project report all use it.
+     *
+     * @return array{criticalTasks: array, actual_end_date: ?w2p_Utilities_Date, style: string}
+     */
+    public function getActualFinish()
+    {
+        $criticalTasks = $this->project_id ? $this->getCriticalTasks($this->project_id) : array();
+        $actual_end_date = null;
+        if (!empty($criticalTasks[0]['task_end_date']) && intval($criticalTasks[0]['task_end_date'])) {
+            $actual_end_date = new w2p_Utilities_Date($criticalTasks[0]['task_end_date']);
+        }
+        $end_date = intval($this->project_end_date) ? new w2p_Utilities_Date($this->project_end_date) : null;
+        $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'class="w2p-late"' : '';
+
+        return array('criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style);
     }
 
     public function getBudget()
@@ -679,7 +727,7 @@ class CProject extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getContacts($notUsed = null, $projectId)
+    public static function getContacts($notUsed, $projectId)
     {
         trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
 
@@ -727,7 +775,7 @@ class CProject extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getForums($notUsed = null, $projectId)
+    public static function getForums($notUsed, $projectId)
     {
         trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
 
@@ -928,7 +976,7 @@ class CProject extends w2p_Core_BaseObject
     }
 
     //TODO: this method should be moved to CTaskLog
-    public function getTaskLogs($notUsed = null, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
+    public function getTaskLogs($notUsed, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
     {
         $q = $this->_getQuery();
 		$q->addTable('task_log');

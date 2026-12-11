@@ -65,10 +65,8 @@ class CFile_Folder extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
-        if ('' == trim($this->file_folder_name)) {
-            $this->_error['file_folder_name'] = $baseErrorMsg . 'folder name is not set';
+        if ('' == trim((string) $this->file_folder_name)) {
+            $this->fieldError('file_folder_name', 'fieldRequired', 'Folder Name');
         }
 
         // A folder can't be its own parent or sit under one of its subfolders;
@@ -77,7 +75,7 @@ class CFile_Folder extends w2p_Core_BaseObject
         $parent_id = (int) $this->file_folder_parent;
         if ($folder_id && $parent_id) {
             if ($parent_id == $folder_id || in_array($parent_id, $this->getDescendantIds($folder_id))) {
-                $this->_error['file_folder_parent'] = $baseErrorMsg . 'a folder cannot be moved into itself or one of its subfolders';
+                $this->fieldError('file_folder_parent', 'folderIntoItself');
             }
         }
 
@@ -148,7 +146,7 @@ class CFile_Folder extends w2p_Core_BaseObject
 		return (int) $q->loadResult();
 	}
 
-    public function getFileCountByFolder($notUsed = null, $folder_id,
+    public function getFileCountByFolder($notUsed, $folder_id,
             $task_id, $project_id, $company_id, $allowed_companies) {
 
         // SQL text for count the total recs from the selected option

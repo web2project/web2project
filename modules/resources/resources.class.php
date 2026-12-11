@@ -19,13 +19,11 @@ class CResource extends w2p_Core_BaseObject
     public function isValid()
     {
         $this->_error = array();
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim($this->resource_name)) {
-            $this->_error['resource_name'] = $baseErrorMsg . 'resource name is not set';
+            $this->fieldError('resource_name', 'fieldRequired', 'Resource Name');
         }
         if ('' == trim($this->resource_key)) {
-            $this->_error['resource_key'] = $baseErrorMsg . 'resource key is not set';
+            $this->fieldError('resource_key', 'fieldRequired', 'Resource Identifier');
         }
 
         return (count($this->_error)) ? false : true;

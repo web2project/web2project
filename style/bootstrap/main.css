@@ -27,23 +27,27 @@
     --w2p-accent-rgb: 65, 84, 241;
     --w2p-accent-hover: #3445d6;
     --w2p-surface: #ffffff;
-    --w2p-muted: #667085;
+    /* text colours: 4.5:1 or better on every background they are used on */
+    --w2p-muted: #5b6478;
+    /* decoration only (icons, separators); not dark enough for text */
     --w2p-light: #98a2b3;
     --w2p-border: #dbe3ff;
     --w2p-border-light: #ebefff;
     --w2p-border-dark: #c7d3ff;
+    /* edges of form fields: 3:1 or better against the surfaces they sit on */
+    --w2p-input-border: #7d869f;
     --w2p-table-head: #eff3ff;
     /* non-working days on the calendars: neutral grey, so it doesn't read as the blue task tint */
     --w2p-nonworking: #e9ebef;
     --w2p-table-hover: #e7eeff;
     --w2p-table-stripe: #f8faff;
-    --w2p-success: #21a66c;
+    --w2p-success: #177a4f;
     --w2p-success-light: #dcf8ea;
     --w2p-warning: #ec9f05;
     --w2p-warning-light: #fff3d8;
-    --w2p-danger: #e74c63;
+    --w2p-danger: #c8243d;
     --w2p-danger-light: #ffe3e8;
-    --w2p-info: #2f80ed;
+    --w2p-info: #1f66c9;
     --w2p-info-light: #e4efff;
 
     --w2p-shadow-sm: 0 1px 4px -3px rgb(1 41 112 / .14), 0 1px 2px -1px rgb(65 84 241 / .1);
@@ -88,7 +92,7 @@
     --bs-secondary: var(--w2p-muted);
     --bs-secondary-rgb: 102, 112, 133;
     --bs-success: var(--w2p-success);
-    --bs-success-rgb: 33, 166, 108;
+    --bs-success-rgb: 23, 122, 79;
     --bs-success-text-emphasis: #17744c;
     --bs-success-bg-subtle: var(--w2p-success-light);
     --bs-success-border-subtle: var(--w2p-success);
@@ -98,12 +102,12 @@
     --bs-warning-bg-subtle: var(--w2p-warning-light);
     --bs-warning-border-subtle: var(--w2p-warning);
     --bs-danger: var(--w2p-danger);
-    --bs-danger-rgb: 231, 76, 99;
+    --bs-danger-rgb: 200, 36, 61;
     --bs-danger-text-emphasis: #a23545;
     --bs-danger-bg-subtle: var(--w2p-danger-light);
     --bs-danger-border-subtle: var(--w2p-danger);
     --bs-info: var(--w2p-info);
-    --bs-info-rgb: 47, 128, 237;
+    --bs-info-rgb: 31, 102, 201;
     --bs-info-text-emphasis: #215aa6;
     --bs-info-bg-subtle: var(--w2p-info-light);
     --bs-info-border-subtle: var(--w2p-info);
@@ -186,16 +190,16 @@ a:hover {
 .btn-success {
     --bs-btn-bg: var(--w2p-success);
     --bs-btn-border-color: var(--w2p-success);
-    --bs-btn-hover-bg: #1b8a5a;
-    --bs-btn-hover-border-color: #1b8a5a;
+    --bs-btn-hover-bg: #12623f;
+    --bs-btn-hover-border-color: #12623f;
 }
 .btn-danger {
     --bs-btn-bg: var(--w2p-danger);
     --bs-btn-border-color: var(--w2p-danger);
-    --bs-btn-hover-bg: #d33a51;
-    --bs-btn-hover-border-color: #d33a51;
-    --bs-btn-active-bg: #c2344a;
-    --bs-btn-active-border-color: #c2344a;
+    --bs-btn-hover-bg: #b01f35;
+    --bs-btn-hover-border-color: #b01f35;
+    --bs-btn-active-bg: #9e1c30;
+    --bs-btn-active-border-color: #9e1c30;
 }
 .btn-outline-danger {
     --bs-btn-color: var(--w2p-danger);
@@ -234,7 +238,7 @@ a:hover {
     padding: .5rem .875rem;
     font-size: .9375rem;
     color: var(--w2p-text);
-    border-color: var(--w2p-border);
+    border-color: var(--w2p-input-border);
 }
 .form-select {
     padding-right: 2.375rem;
@@ -265,7 +269,7 @@ a:hover {
     color: var(--w2p-muted);
 }
 .form-check-input {
-    border-color: var(--w2p-border-dark);
+    border-color: var(--w2p-input-border);
 }
 .form-check-input:checked {
     background-color: var(--w2p-accent);
@@ -279,6 +283,30 @@ a:hover {
     color: var(--w2p-muted);
     background-color: var(--w2p-background);
     border-color: var(--w2p-border);
+}
+
+/* Keyboard focus on links and buttons: a solid accent ring (5:1 or better
+ * on the page backgrounds) instead of Bootstrap's 25% glow, which was about
+ * 1.4:1. Form fields keep their accent border on focus. */
+a:focus-visible,
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible,
+[tabindex]:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.page-link:focus-visible,
+.form-check-input:focus-visible {
+    outline: 2px solid var(--w2p-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.dropdown-item:focus-visible {
+    outline: 2px solid var(--w2p-accent);
+    outline-offset: -2px;
+    box-shadow: none;
 }
 
 .alert {
@@ -479,7 +507,30 @@ a:hover {
     padding: 0 .875rem 0 2.125rem;
     font-size: .8125rem;
     background-color: #fdfdff;
-    border-color: var(--w2p-border);
+    border-color: var(--w2p-input-border);
+}
+/* The same search at the top of the sidebar, only where the header hides it (#595) */
+.w2p-sidebar-search {
+    display: none;
+    position: relative;
+    margin: 0 0 .75rem;
+}
+.w2p-sidebar-search > .bi {
+    position: absolute;
+    top: 50%;
+    left: .75rem;
+    transform: translateY(-50%);
+    color: var(--w2p-light);
+    font-size: .875rem;
+    pointer-events: none;
+}
+.w2p-sidebar .w2p-sidebar-search input[type="text"] {
+    width: 100%;
+    height: 2.375rem;
+    padding: 0 .875rem 0 2.125rem;
+    font-size: .8125rem;
+    background-color: #fff;
+    border-color: var(--w2p-input-border);
 }
 .w2p-header-right {
     display: flex;
@@ -583,6 +634,20 @@ a:hover {
     display: none;
 }
 
+/* "Skip to content": the first stop for keyboard users, shown only when it
+ * has focus (Bootstrap's .visually-hidden-focusable hides it otherwise). */
+.w2p-skip-link:focus {
+    position: fixed;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1100;
+    padding: .5rem 1rem;
+    color: var(--w2p-surface);
+    background-color: var(--w2p-accent);
+    border-radius: var(--bs-border-radius);
+    box-shadow: var(--w2p-shadow-md);
+}
+
 /* Wide screens: the toggle collapses the sidebar to its icons */
 @media (min-width: 1200px) {
     .w2p-sidebar-collapsed .w2p-sidebar {
@@ -607,8 +672,19 @@ a:hover {
         padding-left: 0;
         padding-right: 0;
     }
+    /* Hidden from sight only: the text stays the link's name for screen
+     * readers and voice control. theme.js shows it in a tooltip when the
+     * link has the keyboard focus or the pointer. */
     .w2p-sidebar-collapsed .w2p-sidebar-nav .nav-text {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .w2p-sidebar-collapsed.w2p-has-sidebar .w2p-main {
         margin-left: 70px;
@@ -643,10 +719,24 @@ a:hover {
         padding: 0 .75rem;
     }
     .w2p-header-search,
-    .w2p-user-name,
-    .w2p-new-item > span,
     .w2p-user > .bi-chevron-down {
         display: none;
+    }
+    .w2p-sidebar-search {
+        display: block;
+    }
+    /* icon-only buttons: the text stays as the button's name */
+    .w2p-user-name,
+    .w2p-new-item > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .w2p-main {
         padding-left: 1rem;
@@ -690,7 +780,7 @@ img {
     vertical-align: middle;
 }
 
-/* jQuery tipTip wraps images in spans; keep them inline */
+/* tooltip spans (w2PtoolTip()) wrap images; keep them inline */
 span > img {
     display: inline;
 }
@@ -745,7 +835,7 @@ em {
 .crumb-right {
     display: flex;
     flex-wrap: wrap;
-    flex-direction: row-reverse;
+    justify-content: flex-end;
     align-items: center;
     gap: .25rem .5rem;
     list-style: none;
@@ -756,11 +846,15 @@ em {
 .crumb-right li {
     list-style: none;
 }
-.crumb-right li form {
+.crumb-right li form,
+.crumb-right li form > label {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
     margin: 0;
+}
+.crumb-right li form > label {
+    white-space: nowrap;
 }
 .module-nav {
     display: flex;
@@ -773,7 +867,7 @@ em {
     margin-top: 1rem;
 }
 .module-nav .crumb-right {
-    flex-direction: row;
+    justify-content: flex-start;
 }
 .crumb ul {
     display: flex;
@@ -819,6 +913,12 @@ a.delete:hover,
 .module-nav .crumb-right a.delete:hover {
     color: #fff;
     background-color: var(--w2p-danger);
+}
+/* The record's delete button, at the bottom right of its details (showDeleteButton()) */
+.w2p-record-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: -.5rem 0 1.25rem;
 }
 
 /* ---------------------------------------------------------------------
@@ -866,7 +966,7 @@ textarea:not(.form-control) {
     line-height: 1.5;
     color: var(--w2p-text);
     background-color: var(--w2p-surface);
-    border: 1px solid var(--w2p-border);
+    border: 1px solid var(--w2p-input-border);
     border-radius: .25rem;
     vertical-align: middle;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
@@ -963,7 +1063,8 @@ input.button, a div {
 div.std {
     background-color: var(--w2p-surface);
 }
-div.std.addedit {
+div.std.addedit,
+div.std.view {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -974,20 +1075,34 @@ div.std.addedit {
     border-radius: .25rem;
     box-shadow: var(--w2p-shadow-md);
 }
-div.std.addedit > .column {
+/* The forum viewer stacks full-width rows (toolbar, column headings,
+   messages) instead of the side-by-side columns of other views. */
+div.std.view.forums-message {
+    display: block;
+}
+/* The project view's footer (the multi-project structure and its Gantt)
+   spans the card; aligned to the start it was only as wide as its text,
+   and a chart sized to it came out small. */
+div.std.view > .card-footer {
+    align-self: stretch;
+}
+div.std.addedit > .column,
+div.std.view > .column {
     flex: 1 1 22rem;
     float: none;
     width: auto;
     min-width: 0;
 }
-div.std.addedit p {
+div.std.addedit p,
+div.std.view p {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: .375rem .75rem;
     margin: 0 0 1rem;
 }
-div.std.addedit label {
+div.std.addedit label,
+div.std.view label {
     flex: 0 0 10.5rem;
     margin: 0;
     text-align: start;
@@ -1007,13 +1122,28 @@ div.std.addedit p > textarea {
 }
 div.std.addedit > .column > strong:first-child,
 div.std.addedit > .column > h2:first-child,
-div.std.addedit > .column > h3:first-child {
+div.std.addedit > .column > h3:first-child,
+div.std.view > .column > strong:first-child,
+div.std.view > .column > h2:first-child,
+div.std.view > .column > h3:first-child {
     display: block;
     margin-bottom: 1rem;
     font-family: var(--w2p-heading-font);
     font-size: .9375rem;
     font-weight: 600;
     color: var(--w2p-heading);
+}
+/* Required fields (FormHelper::setRequired()) */
+.w2p-required {
+    color: var(--w2p-danger);
+    font-weight: 600;
+}
+div.std.addedit p.w2p-required-legend,
+.w2p-required-legend {
+    display: block;
+    margin: 0 0 1rem;
+    font-size: .8125rem;
+    color: var(--w2p-muted);
 }
 div.std.addedit label.form-check-label {
     flex: none;
@@ -1062,6 +1192,7 @@ div.std.addedit .w2p-datetime > a {
 /* The button that opens it: an outline button with a calendar icon in
    place of the old calendar.gif, wherever the trigger is used. */
 a:has(> img[src$="calendar.gif"]) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1078,6 +1209,7 @@ a:has(> img[src$="calendar.gif"]) {
 a:has(> img[src$="calendar.gif"])::before {
     font-family: "bootstrap-icons";
     content: "\f214"; /* bi-calendar3 */
+    content: "\f214" / ""; /* decorative: the image's alt text names the link */
     font-size: 1rem;
     line-height: 1;
 }
@@ -1086,8 +1218,19 @@ a:has(> img[src$="calendar.gif"]):focus-visible {
     color: var(--w2p-accent);
     border-color: var(--w2p-accent);
 }
+/* The icon above replaces the image, but the image stays in the
+ * accessibility tree (visually hidden, not display:none): its alt text is
+ * the link's only name. */
 a:has(> img[src$="calendar.gif"]) > img {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 /* full size next to the full-size fields of add/edit forms */
 div.std.addedit .w2p-datetime > a:has(> img[src$="calendar.gif"]) {
@@ -1315,18 +1458,29 @@ dl.w2p-details > dd {
     font-weight: 600;
     color: var(--w2p-heading);
 }
-.view-column > strong {
+.view-column > strong,
+.view-column > h3 {
     display: block;
     margin: 0 0 .5rem;
     font-family: var(--w2p-heading-font);
     font-size: .875rem;
     font-weight: 600;
+    line-height: inherit;
     color: var(--w2p-heading);
 }
 .view-column > dl + strong,
 .view-column > table + strong,
-.view-column > div + strong {
+.view-column > div + strong,
+.view-column > dl + h3,
+.view-column > table + h3,
+.view-column > div + h3 {
     margin-top: 1.25rem;
+}
+/* A card's title marked up as a heading (project and task views, the
+   Project Designer panels) keeps the look of a plain card header. */
+.card > h2.card-header {
+    margin-bottom: 0;
+    line-height: inherit;
 }
 
 /* ---------------------------------------------------------------------
@@ -1571,7 +1725,7 @@ table.minical td.empty {
     background-color: transparent;
 }
 table.minical td.empty a {
-    color: var(--w2p-light);
+    color: var(--w2p-muted);
 }
 table.minical td.today {
     outline: 1px dotted var(--bs-danger);
@@ -1848,70 +2002,23 @@ table.prjprint td {
 }
 
 /* ---------------------------------------------------------------------
- * TipTip (lib/jquery/jquery.tipTip.js) tooltips
+ * Tooltips of span[title] (w2pTooltips() in js/theme.js)
  * ------------------------------------------------------------------- */
 h4 {
     font-weight: bold;
     font-size: 14px;
     margin: 0;
 }
-#tiptip_holder h4 {
-    color: #9FD4FF;
+.w2p-tip {
+    --bs-tooltip-max-width: 37.5rem;
+    --bs-tooltip-font-size: .8125rem;
+    --bs-tooltip-bg: var(--bs-emphasis-color);
+    /* the pointer can move onto the tooltip without closing it */
+    pointer-events: auto;
 }
-#tiptip_holder {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 99999;
-}
-#tiptip_holder.tip_top {
-    padding-bottom: 5px;
-}
-#tiptip_holder.tip_bottom {
-    padding-top: 5px;
-}
-#tiptip_holder.tip_right {
-    padding-left: 5px;
-}
-#tiptip_holder.tip_left {
-    padding-right: 5px;
-}
-#tiptip_content {
-    font-size: .8rem;
-    color: #fff;
-    padding: .25rem .5rem;
-    background-color: var(--bs-emphasis-color);
-    border-radius: var(--bs-border-radius);
-    box-shadow: var(--bs-box-shadow-sm);
-}
-#tiptip_arrow, #tiptip_arrow_inner {
-    position: absolute;
-    border-color: transparent;
-    border-style: solid;
-    border-width: 6px;
-    height: 0;
-    width: 0;
-}
-#tiptip_holder.tip_top #tiptip_arrow_inner {
-    margin-top: -7px;
-    margin-left: -6px;
-    border-top-color: var(--bs-emphasis-color);
-}
-#tiptip_holder.tip_bottom #tiptip_arrow_inner {
-    margin-top: -5px;
-    margin-left: -6px;
-    border-bottom-color: var(--bs-emphasis-color);
-}
-#tiptip_holder.tip_right #tiptip_arrow_inner {
-    margin-top: -6px;
-    margin-left: -5px;
-    border-right-color: var(--bs-emphasis-color);
-}
-#tiptip_holder.tip_left #tiptip_arrow_inner {
-    margin-top: -6px;
-    margin-left: -7px;
-    border-left-color: var(--bs-emphasis-color);
+.w2p-tip .tooltip-inner {
+    text-align: left;
+    white-space: pre-line;
 }
 
 /* ---------------------------------------------------------------------
@@ -1937,6 +2044,7 @@ h4 {
     .module-nav,
     .crumb,
     .crumb-right,
+    .w2p-record-actions,
     .module-title .icon,
     #displayOptions,
     .w2p-gantt-filter {
@@ -2157,4 +2265,82 @@ h4 {
     width: 1px;
     height: 1px;
     overflow: hidden;
+}
+
+/* Status text: the theme's danger and success colours, which keep 4.5:1
+   on white, list stripes and calendar cells. Pure red is 4.0:1 on white. */
+.w2p-text-danger {
+    color: var(--w2p-danger);
+}
+.w2p-text-success {
+    color: var(--w2p-success);
+}
+/* Secondary status text, such as "Never Visited": 5.9:1 on white (the old
+   inline grey was 3.9:1). */
+.w2p-text-muted {
+    color: var(--w2p-muted);
+}
+.w2p-late {
+    color: var(--w2p-danger);
+    font-weight: bold;
+}
+.w2p-on-time {
+    color: var(--w2p-success);
+    font-weight: bold;
+}
+
+/* A project divider row in a list: the link keeps the text colour that
+   bestColor() chose for the project colour, and its underline. */
+a.w2p-divider-link,
+a.w2p-divider-link:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* System Admin > PHP Info: phpinfo()'s tables inside the theme. */
+.w2p-phpinfo table {
+    max-width: 100%;
+    table-layout: fixed;
+}
+.w2p-phpinfo td,
+.w2p-phpinfo th {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.w2p-phpinfo td.e {
+    width: 30%;
+    font-weight: 600;
+}
+.w2p-phpinfo img {
+    float: right;
+    max-height: 2.5rem;
+}
+
+/* Readable line length (WCAG 1.4.8): paragraphs, descriptions and messages
+ * wrap at 80 characters or fewer, however wide the window is. A ch is the
+ * width of a "0", which is wider than this font's average letter: 58ch
+ * comes to about 77 characters of ordinary text. */
+.w2p-prose,
+.w2p-description,
+.w2p-details > dd {
+    max-width: 58ch;
+    white-space: normal;
+}
+/* In a grid row (<dl class="row w2p-details">) each dd is a column: capping
+ * it shrinks the column, and the next dt moves up beside it. Keep the column
+ * width; put long text in a .w2p-prose block inside the dd instead. */
+.row.w2p-details > dd {
+    max-width: 100%;
+}
+
+/* Reduced motion (WCAG 2.3.3): Bootstrap already turns its own transitions
+ * off when the system asks for less motion; this does the same for the
+ * theme's own: the sidebar sliding and collapsing, the page moving with it,
+ * and the colour fades on links, buttons and fields. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
 }

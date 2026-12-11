@@ -85,7 +85,7 @@ function addTasks() {
                         <tr>
                             <th width="5">
                                 <?php echo w2PtoolTip('add tasks', 'click here to add a new task to this project'); ?><a href="javascript: void(0);" onclick="addComponent()">
-                                <img src="<?php echo w2PfindImage('add.png', $m); ?>"  />
+                                <img src="<?php echo w2PfindImage('add.png', $m); ?>" alt="<?php echo $AppUI->_('Add'); ?>" />
                                 </a><?php echo w2PendTip(); ?>
                             </th>
                             <th>

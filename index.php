@@ -90,6 +90,15 @@ if (isset($user_id) && $logout) {
 $uistyle = W2P_UISTYLE;
 $theme = $AppUI->getTheme();
 
+// the link from the lost password e-mail: choose a new password
+if (w2PgetParam($_REQUEST, 'resetpass', 0)) {
+	$AppUI->setUserLocale();
+	$AppUI->loadLocale();
+	setlocale(LC_TIME, $AppUI->user_lang);
+	resetPassword();
+	exit();
+}
+
 // check is the user needs a new password
 if (w2PgetParam($_POST, 'lostpass', 0)) {
 	$AppUI->setUserLocale();
@@ -295,6 +304,8 @@ if (isset($_POST['dosql']) && $_POST['dosql'] == 'do_file_co') {
 ob_start('w2p_add_form_tokens');
 
 if (!$suppressHeaders) {
+	// puts the title block's heading, object and tab into the <title>
+	ob_start(array('w2p_Output_PageTitle', 'filter'));
 	include $theme->resolveTemplate('header');
 }
 
@@ -319,8 +330,6 @@ if (file_exists($module_file)) {
     include $theme->resolveTemplate('missing_module');
 }
 if (!$suppressHeaders) {
-	echo '<iframe name="thread" src="' . W2P_BASE_URL . '/modules/index.html" width="0" height="0" frameborder="0"></iframe>';
-	echo '<iframe name="thread2" src="' . W2P_BASE_URL . '/modules/index.html" width="0" height="0" frameborder="0"></iframe>';
  	//Theme footer goes before the performance box
     include $theme->resolveTemplate('footer');
 	if (W2P_PERFORMANCE_DEBUG) {
@@ -331,6 +340,7 @@ if (!$suppressHeaders) {
 	//close the body and html here, instead of on the theme footer.
 	echo '</body>
           </html>';
+	ob_end_flush();
 }
 ob_end_flush();
 ob_end_flush();

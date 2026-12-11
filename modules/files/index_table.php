@@ -59,4 +59,4 @@ echo $listTable->startTable($m);
 echo $listTable->buildHeader($fields);
 echo $listTable->buildRows($items, $customLookups);
 echo $listTable->endTable();
-echo $paginator->buildNavigation($AppUI, $m, $tab, $pageParams);
+echo $paginator->buildNavigation($AppUI, $m, $tab, $pageParams, 'bottom');

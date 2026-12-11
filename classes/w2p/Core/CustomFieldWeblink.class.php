@@ -12,13 +12,16 @@ class w2p_Core_CustomFieldWeblink extends w2p_Core_CustomField
     public $field_htmltype = 'href';
 
     public function getHTML($mode) {
-        $html = '<label>' . $this->field_description . ':</label>';
+        $html = $this->labelHTML($mode);
         switch ($mode) {
             case 'edit':
-                $html .= '<input type="text" class="text" name="' . $this->fieldName() . '" value="' . $this->charValue() . '" ' . $this->fieldExtraTags() . ' />';
+                $html .= '<input type="text" class="text" name="' . $this->fieldName() . '" value="' . $this->escapedValue() . '" ' . $this->fieldExtraTags() . ' />';
                 break;
             case 'view':
-                $html .= '<a href="' . $this->charValue() . '">' . $this->charValue() . '</a>';
+                // w2p_url() links only http, https, ftp and mailto addresses;
+                // anything else is shown as text.
+                $link = w2p_url($this->charValue());
+                $html .= ('' != $link) ? $link : $this->escapedValue();
                 break;
         }
         return $html;

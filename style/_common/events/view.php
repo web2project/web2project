@@ -33,7 +33,7 @@ $view = new w2p_Output_HTML_ViewHelper($AppUI);
                         echo '<br/>';
                     else
                         $start = true;
-                    echo $user;
+                    echo htmlspecialchars((string) $user, ENT_QUOTES, 'UTF-8');
                 }
             } ?>
         </p>

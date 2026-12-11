@@ -83,10 +83,20 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     protected $post_data = array();
     protected $mockDB = null;
     protected $_AppUI = null;
+    private $_savedAcl = null;
+    private $_savedConfig = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Several tests swap in the allow-all w2p_Mocks_Permissions; put the
+        // real one back afterwards so the next test class doesn't inherit
+        // it (and pass or fail depending on the order the tests run in).
+        $this->_savedAcl = isset($GLOBALS['acl']) ? $GLOBALS['acl'] : null;
+        // The same for settings a test changes (locale_warn adds a ^ to
+        // every untranslated string in the tests after it).
+        $this->_savedConfig = $GLOBALS['w2Pconfig'];
 
         global $AppUI;
         $this->_AppUI  = $AppUI;
@@ -98,8 +108,35 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     protected function tearDown(): void
     {
         unset($this->obj, $this->post_data);
+        $GLOBALS['acl'] = $this->_savedAcl;
+        $GLOBALS['w2Pconfig'] = $this->_savedConfig;
 
         parent::tearDown();
+    }
+
+    /**
+     * Runs a callback as a user with no permissions at all (an id with no
+     *   user and no ACL entries), with the real permission checks (some
+     *   tests leave the allow-all w2p_Mocks_Permissions in place), then
+     *   switches both back.
+     *
+     * @param callable $callback
+     *
+     * @return mixed what the callback returns
+     */
+    protected function asUserWithNoRights(callable $callback)
+    {
+        global $AppUI;
+        $userId = $AppUI->user_id;
+        $acl = isset($GLOBALS['acl']) ? $GLOBALS['acl'] : null;
+        $AppUI->user_id = 999999;
+        $GLOBALS['acl'] = new w2p_Extensions_Permissions();
+        try {
+            return $callback();
+        } finally {
+            $AppUI->user_id = $userId;
+            $GLOBALS['acl'] = $acl;
+        }
     }
 
     /**

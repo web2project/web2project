@@ -62,7 +62,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         $q->addQuery('user_id, user_password, user_contact');
         $q->addWhere('user_username = ' . $q->quote((string) $username));
         if (!$rs = $q->exec()) {
-            die($this->AppUI->_('Failed to get user details') . ' - error was ' . $db->ErrorMsg());
+            die($this->AppUI->_('Failed to get user details') . ' - ' . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('users'));
         }
         if ($rs->RecordCount() < 1) {
             $q->clear();
@@ -101,14 +101,15 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         $c->contact_first_name = $first;
         $c->contact_last_name = $last;
         $c->contact_email = $email;
-        $c->store();
+        // PostNuke has just verified this user (#437).
+        $c->storeFromDirectory();
     
         $u = new CUser();
         $u->user_username = $username;
         $u->user_password = $hash_pass;
         $u->user_type = 0; // Changed from 1 (administrator) to 0 (Default user)
         $u->user_contact = (int) $c->contact_id;
-        $u->store(null, true);
+        $u->storeFromDirectory();
     
         $user_id = $u->user_id;
         $this->user_id = $user_id;

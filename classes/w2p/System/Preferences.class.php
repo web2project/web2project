@@ -26,6 +26,31 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Whether the signed-in user may edit the preferences of $user_id (0 for
+     * the defaults). Your own: always. Anyone else's are on a System page,
+     * so they also need access to the System module; then the defaults need
+     * System edit, and another user's need edit on that user. The form, the
+     * save and the "edit preferences" links all use this.
+     *
+     * @param int $user_id
+     *
+     * @return bool
+     */
+    public static function canEditFor($user_id)
+    {
+        global $AppUI;
+        $user_id = (int) $user_id;
+        if ($user_id && $user_id === (int) $AppUI->user_id) {
+            return true;
+        }
+        if (!($AppUI->isActiveModule('system') && canAccess('system'))) {
+            return false;
+        }
+
+        return $user_id ? (bool) canEdit('users', $user_id) : (bool) canEdit('system');
+    }
+
+    /**
      * @todo refactor
      */
     public function bind($hash)
@@ -63,11 +88,11 @@ class w2p_System_Preferences {
         $q = $this->_getQuery();
 
         if (($msg = $this->delete())) {
-            return 'CPreference::store-delete failed ' . $msg;
+            return $msg;
         }
         $q = new w2p_Database_Query;
         if (!$q->insertObject('user_preferences', $this)) {
-            return 'CPreference::store failed ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
+            return $this->databaseFailure('store', 'saveFailed');
         } else {
             return null;
         }
@@ -84,10 +109,31 @@ class w2p_System_Preferences {
         $q->addWhere('pref_user = ' . (int)$this->pref_user);
         $q->addWhere('pref_name = ' . $q->quote((string) $this->pref_name));
         if (!$q->exec()) {
-            return (new w2p_Database_Connection($GLOBALS['db']))->error();
+            return $this->databaseFailure('delete', 'saveFailed');
         } else {
             return null;
         }
+    }
+
+    /**
+     * Logs what failed (the table, the user and the kind of error, see
+     * w2p_Database_Connection::failureDescription()) and returns the message for users,
+     *   which doesn't show it (#478).
+     *
+     * @param string $action
+     * @param string $messageKey
+     *
+     * @return string
+     */
+    protected function databaseFailure($action, $messageKey)
+    {
+        /** @var w2p_Core_CAppUI $AppUI */
+        global $AppUI;
+        $connection = new w2p_Database_Connection($GLOBALS['db']);
+        error_log('w2p_System_Preferences::' . $action . ' failed: '
+            . $connection->failureDescription('user_preferences', (int) $this->pref_user));
+
+        return $AppUI->_($messageKey);
     }
 
     /**

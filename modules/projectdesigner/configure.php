@@ -105,7 +105,7 @@ $titleBlock->show();
     foreach ($config_options as $key => $value) {
         // the key starts with hr, then just display the value
         if (substr($key, 0, 7) == 'heading') { ?>
-            <h3 class="h6 border-bottom pb-1 mt-2"><?php echo $value?></h3>
+            <h2 class="h6 border-bottom pb-1 mt-2"><?php echo $value?></h2>
         <?php } else { ?>
         <p>
             <label><?php echo $value['description']?></label>

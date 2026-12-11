@@ -31,7 +31,7 @@ $canEdit = $canEdit && count($roles_arr) > 0;
 if ($canEdit) {
 ?>
 function delRole(id) {
-	if (confirm( 'Are you sure you want to delete this role?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('Role', UI_OUTPUT_JS) . '?'; ?>' )) {
 		var f = document.frmRoles;
 		f.del.value = 1;
 		f.role_id.value = id;
@@ -53,14 +53,14 @@ function clearIt(){
             <table class="tbl list">
                 <tr>
                     <th width="100%"><?php echo $AppUI->_('Role'); ?></th>
-                    <th>&nbsp;</th>
+                    <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
                 </tr>
                 <?php
                 foreach ($user_roles as $row) {
                     $buf = "<td>" . $row['name'] . "</td>";
                     $buf .= '<td nowrap>';
                     if ($canEdit && isset($roles_arr[$row['id']])) {
-                        $buf .= "<a href=\"javascript:delRole({$row['id']});\" title=\"" . $AppUI->_('delete') . "\">" . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
+                        $buf .= "<a href=\"javascript:delRole({$row['id']});\" title=\"" . $AppUI->_('delete') . "\" aria-label=\"" . $AppUI->_('Delete') . ' ' . w2PformSafe($row['name']) . "\">" . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
                     }
                     $buf .= '</td>';
 
@@ -81,8 +81,8 @@ function clearIt(){
 	<input type="hidden" name="role_id" value="" />
 	<div class="std addedit">
 		<div class="column left w2p-wide">
-			<h3 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Role'); ?></h3>
-			<p><?php echo arraySelect($roles_arr, 'user_role', 'size="1" class="text"', '', true); ?></p>
+			<h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Role'); ?></h2>
+			<p><?php echo arraySelect($roles_arr, 'user_role', 'size="1" class="text" aria-label="' . $AppUI->_('Role') . '"', '', true); ?></p>
 		</div>
 		<div class="w2p-form-actions align-items-center">
 			<input type="reset" value="<?php echo $AppUI->_('clear'); ?>" class="button btn btn-danger" name="sqlaction" onclick="clearIt();" />

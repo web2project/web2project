@@ -6,6 +6,10 @@
 --
 -- Only rows containing &#039; are touched, so running this again changes
 -- nothing.
+--
+-- history, links and resources belong to modules that can be removed, and
+-- removing one drops its tables, so those run only where the table is there
+-- (#609).
 
 UPDATE `billingcode` SET `billingcode_name` = REPLACE(`billingcode_name`, '&#039;', CHAR(39)) WHERE `billingcode_name` LIKE '%&#039;%';
 UPDATE `billingcode` SET `billingcode_desc` = REPLACE(`billingcode_desc`, '&#039;', CHAR(39)) WHERE `billingcode_desc` LIKE '%&#039;%';
@@ -57,11 +61,27 @@ UPDATE `forums` SET `forum_description` = REPLACE(`forum_description`, '&#039;',
 UPDATE `forum_messages` SET `message_title` = REPLACE(`message_title`, '&#039;', CHAR(39)) WHERE `message_title` LIKE '%&#039;%';
 UPDATE `forum_messages` SET `message_body` = REPLACE(`message_body`, '&#039;', CHAR(39)) WHERE `message_body` LIKE '%&#039;%';
 
-UPDATE `history` SET `history_name` = REPLACE(`history_name`, '&#039;', CHAR(39)) WHERE `history_name` LIKE '%&#039;%';
-UPDATE `history` SET `history_description` = REPLACE(`history_description`, '&#039;', CHAR(39)) WHERE `history_description` LIKE '%&#039;%';
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'history') > 0,
+    'UPDATE `history` SET `history_name` = REPLACE(`history_name`, ''&#039;'', CHAR(39)) WHERE `history_name` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'history') > 0,
+    'UPDATE `history` SET `history_description` = REPLACE(`history_description`, ''&#039;'', CHAR(39)) WHERE `history_description` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
 
-UPDATE `links` SET `link_name` = REPLACE(`link_name`, '&#039;', CHAR(39)) WHERE `link_name` LIKE '%&#039;%';
-UPDATE `links` SET `link_description` = REPLACE(`link_description`, '&#039;', CHAR(39)) WHERE `link_description` LIKE '%&#039;%';
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'links') > 0,
+    'UPDATE `links` SET `link_name` = REPLACE(`link_name`, ''&#039;'', CHAR(39)) WHERE `link_name` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'links') > 0,
+    'UPDATE `links` SET `link_description` = REPLACE(`link_description`, ''&#039;'', CHAR(39)) WHERE `link_description` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
 
 UPDATE `projects` SET `project_name` = REPLACE(`project_name`, '&#039;', CHAR(39)) WHERE `project_name` LIKE '%&#039;%';
 UPDATE `projects` SET `project_short_name` = REPLACE(`project_short_name`, '&#039;', CHAR(39)) WHERE `project_short_name` LIKE '%&#039;%';
@@ -69,9 +89,21 @@ UPDATE `projects` SET `project_description` = REPLACE(`project_description`, '&#
 UPDATE `projects` SET `project_status_comment` = REPLACE(`project_status_comment`, '&#039;', CHAR(39)) WHERE `project_status_comment` LIKE '%&#039;%';
 UPDATE `projects` SET `project_location` = REPLACE(`project_location`, '&#039;', CHAR(39)) WHERE `project_location` LIKE '%&#039;%';
 
-UPDATE `resources` SET `resource_name` = REPLACE(`resource_name`, '&#039;', CHAR(39)) WHERE `resource_name` LIKE '%&#039;%';
-UPDATE `resources` SET `resource_description` = REPLACE(`resource_description`, '&#039;', CHAR(39)) WHERE `resource_description` LIKE '%&#039;%';
-UPDATE `resources` SET `resource_note` = REPLACE(`resource_note`, '&#039;', CHAR(39)) WHERE `resource_note` LIKE '%&#039;%';
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'resources') > 0,
+    'UPDATE `resources` SET `resource_name` = REPLACE(`resource_name`, ''&#039;'', CHAR(39)) WHERE `resource_name` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'resources') > 0,
+    'UPDATE `resources` SET `resource_description` = REPLACE(`resource_description`, ''&#039;'', CHAR(39)) WHERE `resource_description` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'resources') > 0,
+    'UPDATE `resources` SET `resource_note` = REPLACE(`resource_note`, ''&#039;'', CHAR(39)) WHERE `resource_note` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
 
 UPDATE `tasks` SET `task_name` = REPLACE(`task_name`, '&#039;', CHAR(39)) WHERE `task_name` LIKE '%&#039;%';
 UPDATE `tasks` SET `task_description` = REPLACE(`task_description`, '&#039;', CHAR(39)) WHERE `task_description` LIKE '%&#039;%';

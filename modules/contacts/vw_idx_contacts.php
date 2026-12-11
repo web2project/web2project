@@ -80,26 +80,30 @@ $methodLabels = w2PgetSysVal('ContactMethods');
         <div class="col-12 col-md-6 col-xl-3 contacts-column">
             <?php for ($x = 0, $x_cmp = count($carr[$z]); $x < $x_cmp; $x++) { ?>
                 <div class="card mb-2 std contact-info">
-                    <?php $contactid = $carr[$z][$x]['contact_id']; ?>
+                    <?php
+                    $contactid = $carr[$z][$x]['contact_id'];
+                    // Each card's action links name the contact (WCAG 2.4.9).
+                    $contactName = ' ' . htmlspecialchars(trim($carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name']), ENT_QUOTES, 'UTF-8', false);
+                    ?>
                     <div class="card-header d-flex align-items-start gap-2 py-1 px-2">
-                        <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo ($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name']; ?></strong></a>
+                        <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo htmlspecialchars(($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name'], ENT_QUOTES, 'UTF-8'); ?></strong></a>
                         <span class="d-inline-flex gap-1 text-nowrap">
                             <?php
                             $projectList = CContact::getProjects($contactid);
 
                             if (count($projectList) > 0) {
-                                echo '<a href="" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
+                                echo '<a href="" aria-label="' . $AppUI->_('Projects') . $contactName . ' ' . w2p_new_window_text() . '" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
                             }
                             ?>
-                            <a href="?m=contacts&amp;a=addedit&amp;contact_id=<?php echo $contactid; ?>"><?php
+                            <a href="?m=contacts&amp;a=addedit&amp;contact_id=<?php echo $contactid; ?>" aria-label="<?php echo $AppUI->_('Edit') . $contactName; ?>"><?php
                                 echo w2PtoolTip($m, 'edit this contact') . w2PshowImage('icons/pencil.gif') . w2PendTip();
                             ?></a>
-                            <a href="?m=contacts&amp;a=vcardexport&amp;suppressHeaders=true&amp;contact_id=<?php echo $contactid; ?>"><?php
+                            <a href="?m=contacts&amp;a=vcardexport&amp;suppressHeaders=true&amp;contact_id=<?php echo $contactid; ?>" aria-label="<?php echo $AppUI->_('Export vCard for') . $contactName; ?>"><?php
                                 echo w2PtoolTip($m, 'export vCard of this contact') . w2PshowImage('vcard.png') . w2PendTip();
                             ?></a>
                             <?php
                             if ($carr[$z][$x]['user_id']) {
-                                echo '<a href="./index.php?m=users&amp;a=view&amp;user_id=' . $carr[$z][$x]['user_id'] . '">';
+                                echo '<a href="./index.php?m=users&amp;a=view&amp;user_id=' . $carr[$z][$x]['user_id'] . '" aria-label="' . $AppUI->_('View user') . $contactName . '">';
                                 echo w2PtoolTip($m, 'This Contact is also a User, click to view its details.') . w2PshowImage('icons/users.gif') . w2PendTip();
                                 echo '</a>';
                             }
@@ -112,22 +116,24 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                             $s = '';
                             foreach($showfields as $key => $val) {
                                 if (isset($carr[$z][$x][$key]) && mb_strlen($carr[$z][$x][$key]) > 0) {
+                                    // Contact fields are stored as typed: escape them for the page.
+                                    $text = htmlspecialchars((string) $carr[$z][$x][$key], ENT_QUOTES, 'UTF-8');
                                     if ($val == 'contact_email') {
                                         $s .= '<div class="hilite">' . w2p_email($carr[$z][$x][$key]) . '</div>';
                                     } elseif ($val == 'contact_company' && is_numeric($carr[$z][$x][$key])) {
                                         //Don't do a thing
                                     } elseif ($val == 'company_name') {
-                                        $s .= '<div>' . $AppUI->_('Company') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Company') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_job') {
-                                        $s .= '<div>' . $AppUI->_('Job Title') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Job Title') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'dept_name') {
-                                        $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_country' && $carr[$z][$x][$key]) {
-                                        $s .= '<div class="hilite">' . ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]) . '</div>';
+                                        $s .= '<div class="hilite">' . htmlspecialchars((string) ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]), ENT_QUOTES, 'UTF-8') . '</div>';
                                     } elseif ($val != 'contact_country') {
-                                        $s .= '<div class="hilite">' . $carr[$z][$x][$key] . '</div>';
+                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     } elseif ($val == 'contact_phone') {
-                                        $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $carr[$z][$x][$key] . '</span></div>';
+                                        $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $text . '</span></div>';
                                     }
                                 }
                             }

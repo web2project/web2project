@@ -30,7 +30,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
     <input type="hidden" name="datePicker" value="log" />
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+        <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
@@ -38,7 +38,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to'); ?></span>
+        <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to'); ?></label>
         <span class="text-nowrap">
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
@@ -50,7 +50,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
         <span class="text-nowrap">
            <?php
             $users = w2PgetUsers();
-            echo arraySelect($users, 'user_id', 'class="text"', $user_id);
+            echo arraySelect($users, 'user_id', 'class="text" aria-label="' . $AppUI->_('User') . '"', $user_id);
             ?>
         </span>
 
@@ -90,6 +90,19 @@ if ($do_report) {
 	$q->addWhere('task_end_date >= \'' . $start_date->format(FMT_DATETIME_MYSQL) . '\'');
 	$q->addWhere('task_end_date <= \'' . $end_date->format(FMT_DATETIME_MYSQL) . '\'');
 
+	// Only projects the user may see, and only tasks they may see there.
+	$proj = new CProject();
+	$q = $proj->setAllowedSQL($AppUI->user_id, $q, null, 'p');
+	$task = new CTask();
+	$allowedTasks = $task->getAllowedSQL($AppUI->user_id, 't.task_id');
+	if (count($allowedTasks)) {
+		$q->addWhere(implode(' AND ', $allowedTasks));
+	}
+	$accessSQL = $task->getAccessSQL(0, 't');
+	if ('' != $accessSQL) {
+		$q->addWhere($accessSQL);
+	}
+
 	$q->addOrder('project_name ASC');
 	$q->addOrder('task_end_date ASC');
 
@@ -122,7 +135,7 @@ if ($do_report) {
 		$q->clear();
 
 		$done_img = $task['task_percent_complete'] == 100 ? 'Yes' : 'No';
-		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . $task['task_name'] . '</td><td>' . $task['user_username'] . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . $task_log['task_log_date'] . '</td><td align="center">' . $done_img . '</td></tr>';
+		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . $task['task_name'] . '</td><td>' . $task['user_username'] . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . ($task_log ? $task_log['task_log_date'] : '') . '</td><td align="center">' . $done_img . '</td></tr>';
 	}
 	echo '</table>';
 	echo '</div>';

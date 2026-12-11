@@ -55,21 +55,23 @@ $canDelete = $perms->checkModuleItem($m, 'delete');
             <?php
                 if ($other_users) {
                     $users = $perms->getPermittedUsers('tasks');
-                    echo arraySelect($users, 'show_user_todo', 'class="text" onchange="document.form_buttons.submit()"', $user_id);
+                    echo arraySelect($users, 'show_user_todo', 'class="text" aria-label="' . $AppUI->_('Show the to-do list of') . '" data-w2p-autosubmit', $user_id);
                 }
             ?>
         </div>
         <span><?php echo $AppUI->_('Show'); ?>:</span>
-        <span class="text-nowrap"><input type="checkbox" name="show_inprogress" id="show_inprogress" onclick="document.form_buttons.submit()" <?php echo $showInProgress ? 'checked="checked"' : ''; ?> /><label for="show_inprogress"><?php echo $AppUI->_('In Progress Only'); ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="show_pinned" id="show_pinned" onclick="document.form_buttons.submit()" <?php echo $showPinned ? 'checked="checked"' : ''; ?> /><label for="show_pinned"><?php echo $AppUI->_('Pinned Only'); ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="show_arc_proj" id="show_arc_proj" onclick="document.form_buttons.submit()" <?php echo $showArcProjs ? 'checked="checked"' : ''; ?> /><label for="show_arc_proj"><?php echo $AppUI->_('Archived/Template Projects'); ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="show_dyn_task" id="show_dyn_task" onclick="document.form_buttons.submit()" <?php echo $showDynTasks ? 'checked="checked"' : ''; ?> /><label for="show_dyn_task"><?php echo $AppUI->_('Dynamic Tasks'); ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="show_low_task" id="show_low_task" onclick="document.form_buttons.submit()" <?php echo $showLowTasks ? 'checked="checked"' : ''; ?> /><label for="show_low_task"><?php echo $AppUI->_('Low Priority Tasks'); ?></label></span>
-        <span class="text-nowrap"><input type="checkbox" name="show_empty_date" id="show_empty_date" onclick="document.form_buttons.submit()" <?php echo $showEmptyDate ? 'checked="checked"' : ''; ?> /><label for="show_empty_date"><?php echo $AppUI->_('Empty Dates'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_inprogress" id="show_inprogress" <?php echo $showInProgress ? 'checked="checked"' : ''; ?> /><label for="show_inprogress"><?php echo $AppUI->_('In Progress Only'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_pinned" id="show_pinned" <?php echo $showPinned ? 'checked="checked"' : ''; ?> /><label for="show_pinned"><?php echo $AppUI->_('Pinned Only'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_arc_proj" id="show_arc_proj" <?php echo $showArcProjs ? 'checked="checked"' : ''; ?> /><label for="show_arc_proj"><?php echo $AppUI->_('Archived/Template Projects'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_dyn_task" id="show_dyn_task" <?php echo $showDynTasks ? 'checked="checked"' : ''; ?> /><label for="show_dyn_task"><?php echo $AppUI->_('Dynamic Tasks'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_low_task" id="show_low_task" <?php echo $showLowTasks ? 'checked="checked"' : ''; ?> /><label for="show_low_task"><?php echo $AppUI->_('Low Priority Tasks'); ?></label></span>
+        <span class="text-nowrap"><input type="checkbox" name="show_empty_date" id="show_empty_date" <?php echo $showEmptyDate ? 'checked="checked"' : ''; ?> /><label for="show_empty_date"><?php echo $AppUI->_('Empty Dates'); ?></label></span>
         <?php
             $types = array('' => '(Task Type Filter)') + w2PgetSysVal('TaskType');
-            echo arraySelect($types, 'task_type', 'class="text" onchange="document.form_buttons.submit()"', $task_type, true);
+            echo arraySelect($types, 'task_type', 'class="text" aria-label="' . $AppUI->_('Task Type') . '" data-w2p-autosubmit', $task_type, true);
         ?>
+        <?php // The Show checkboxes apply with this button: submitting on every toggle reloaded the page (WCAG 3.2.2). ?>
+        <input type="submit" class="button btn btn-sm btn-outline-secondary" value="<?php echo $AppUI->_('Apply'); ?>" />
     </div>
 </form>
 <?php

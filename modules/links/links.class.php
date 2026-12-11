@@ -118,15 +118,13 @@ class CLink extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
-        if ('' == trim($this->link_name)) {
-            $this->_error['link_name'] = $baseErrorMsg . 'link name is not set';
+        if ('' == trim((string) $this->link_name)) {
+            $this->fieldError('link_name', 'fieldRequired', 'Link Name');
         }
-        if (7 >= strlen(trim($this->link_url))) {
-            $this->_error['link_url'] = $baseErrorMsg . 'link url is not set';
+        if (7 >= strlen(trim((string) $this->link_url))) {
+            $this->fieldError('link_url', 'fieldRequired', 'URL');
         } elseif ('' == w2p_safe_url(html_entity_decode($this->link_url, ENT_QUOTES))) {
-            $this->_error['link_url'] = $baseErrorMsg . 'only http, https, ftp and mailto links are allowed';
+            $this->fieldError('link_url', 'fieldUrlScheme', 'URL');
         }
 
         return (count($this->_error)) ? false : true;
@@ -137,7 +135,7 @@ class CLink extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->link_datetime = $q->dbfnNowWithTZ();
 
-        $this->link_url = str_replace(array('"', '"', '<', '>'), '', $this->link_url);
+        $this->link_url = str_replace(array('"', '"', '<', '>'), '', (string) $this->link_url);
         // Adds http:// when there is no scheme; isValid() rejected the rest.
         $safe = w2p_safe_url(html_entity_decode($this->link_url, ENT_QUOTES));
         $this->link_url = ('' == $safe) ? $this->link_url : htmlentities($safe, ENT_QUOTES);

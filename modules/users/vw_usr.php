@@ -51,8 +51,8 @@ foreach ($users as $row) {
 ?>
 <tr>
     <td>
-        <a href="./index.php?m=users&a=addedit&user_id=<?php echo $row['user_id']; ?>"><img src="<?php echo w2PfindImage('icons/stock_edit-16.png'); ?>" alt="email" /></a>
-        <a href="./index.php?m=users&a=view&tab=1&user_id=<?php echo $row['user_id']; ?>"><img src="<?php echo w2PfindImage('obj/lock.gif'); ?>" alt="email" /></a>
+        <a href="./index.php?m=users&a=addedit&user_id=<?php echo $row['user_id']; ?>"><img src="<?php echo w2PfindImage('icons/stock_edit-16.png'); ?>" alt="<?php echo $AppUI->_('Edit') . ' ' . w2PformSafe($row['user_username']); ?>" /></a>
+        <a href="./index.php?m=users&a=view&tab=1&user_id=<?php echo $row['user_id']; ?>"><img src="<?php echo w2PfindImage('obj/lock.gif'); ?>" alt="<?php echo $AppUI->_('Permissions') . ' ' . w2PformSafe($row['user_username']); ?>" /></a>
     </td>
 	<?php if (w2PgetParam($_REQUEST, 'tab', 0) == 0) { ?>
 	<td nowrap="nowrap">
@@ -62,20 +62,20 @@ foreach ($users as $row) {
 		if ($user_logs) {
 			foreach ($user_logs as $row_log) {
 				if ($row_log['online'] == '1') {
-					echo '<span style="color: green">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
+					echo '<span class="w2p-text-success">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
 				} else {
-					echo '<span style="color: red">' . $AppUI->_('Offline');
+					echo '<span class="w2p-text-danger">' . $AppUI->_('Offline');
 				}
 			}
 		} else {
-			echo '<span style="color: grey">' . $AppUI->_('Never Visited');
+			echo '<span class="w2p-text-muted">' . $AppUI->_('Never Visited');
 		}
 		echo '</span>';
 	} ?>
 	</td>
 	<td width="20%">
-		<a href="mailto:<?php echo $row['contact_email']; ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
-        <?php echo $row['contact_display_name']; ?>
+		<a href="mailto:<?php echo htmlspecialchars((string) $row['contact_email'], ENT_QUOTES, 'UTF-8'); ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
+        <?php echo htmlspecialchars((string) $row['contact_display_name'], ENT_QUOTES, 'UTF-8'); ?>
 	</td>
     <?php
         echo $listTable->createCell('user_user', $row['user_username']);

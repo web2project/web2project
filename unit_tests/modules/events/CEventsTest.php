@@ -18,9 +18,10 @@ class CEventsTest extends CommonSetup
     {
         parent::setUp();
 
+        // Set before the object is made: it keeps the permissions it starts with.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
         $this->obj = new CEvent();
         $this->obj->overrideDatabase($this->mockDB);
-        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
         $this->setPerms($this->obj);
     }
 
@@ -48,6 +49,19 @@ class CEventsTest extends CommonSetup
         $this->mockDB->stageHash($this->privateRow($this->userId()));
 
         $this->assertTrue($this->obj->load(5));
+        $this->assertEquals('Doctor', $this->obj->event_name);
+    }
+
+    /**
+     * loadFull() passed the id as load()'s second argument, so it loaded
+     * whatever event_id the object already had.
+     */
+    public function testLoadFullLoadsTheEventItIsGiven()
+    {
+        $this->mockDB->stageHash($this->privateRow($this->userId()));
+
+        $this->assertTrue($this->obj->loadFull(5));
+        $this->assertEquals(5, $this->obj->event_id);
         $this->assertEquals('Doctor', $this->obj->event_name);
     }
 

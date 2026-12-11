@@ -63,12 +63,13 @@ $canAdmin = $object->canAdmin();
 // setup the title block
 $ttl = $object_id ? 'Edit File' : 'Add File';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->file_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $canDelete = $object->canDelete();
 $msg = '';
 
 if ($canDelete && $object_id > 0 && !$ci) {
-	$titleBlock->addCrumbDelete('delete file', $canDelete, $msg);
+	$titleBlock->addDeleteButton('delete file', $canDelete, $msg);
 }
 $titleBlock->show();
 
@@ -138,3 +139,4 @@ function setTask( key, val ) {
 <?php
 
 include $AppUI->getTheme()->resolveTemplate('files/addedit');
+$titleBlock->showDeleteButton();

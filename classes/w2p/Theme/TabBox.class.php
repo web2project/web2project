@@ -125,6 +125,10 @@ class w2p_Theme_TabBox {
             //Last selected tab is not available in this view. eg. Child tasks
             $this->active = 0;
         }
+        if (isset($this->tabs[$this->active])) {
+            $tab = $this->tabs[$this->active];
+            w2p_Output_PageTitle::setTab($tab[2] ? $tab[1] : $this->_AppUI->_($tab[1], UI_OUTPUT_RAW));
+        }
 
         $s = '<ul class="nav nav-tabs w2p-tabs' . ('right' == $alignment ? ' justify-content-end' : '') . '"' .
             ($js_tabs ? ' role="tablist"' : '') . '>';

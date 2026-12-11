@@ -49,6 +49,16 @@ class w2p_Extensions_Permissions extends gacl_api
     /** @deprecated since 3.2 */
     protected function _overrideDatabase($override) { }
 
+    /**
+     * phpGACL's get_group_id() trims both arguments, and most callers leave
+     * the name out (null), which PHP 8.1 deprecates for trim(). An empty
+     * string means the same to it: look the group up by value.
+     */
+    public function get_group_id($value = null, $name = null, $group_type = 'ARO')
+    {
+        return parent::get_group_id((string) $value, (string) $name, $group_type);
+    }
+
     public function checkLogin($login)
     {
         // Simple ARO<->ACO check, no AXO's required.
@@ -141,8 +151,11 @@ class w2p_Extensions_Permissions extends gacl_api
         if (!$id) {
             return $this->addLogin($login, $username);
         }
-        // Check if the details have changed.
-        list($notUsed, $notUsed2, $notUsed3, $oname, $notUsed4) = $this->get_object_data($id, 'aro');
+        // Check if the details have changed. get_object_data() returns a list
+        // of rows: (section_value, value, order_value, name, hidden).
+        $data = $this->get_object_data($id, 'aro');
+        $oname = isset($data[0][3]) ? $data[0][3] : null;
+        $res = true;
         if ($oname != $username) {
             $res = $this->edit_object($id, 'user', $username, $login, 1, 0, 'aro');
             if (!$res) {
@@ -276,7 +289,8 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_aco_map');
             $q->addWhere('acl_id = ' . $acl);
             if (!$q->exec()) {
-                $res .= is_null($res) ? (new w2p_Database_Connection($GLOBALS['db']))->error() : "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $failure = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aco_map', $acl);
+                $res .= is_null($res) ? $failure : "\n\t" . $failure;
             }
             $q->clear();
 
@@ -284,7 +298,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_aro_map');
             $q->addWhere('acl_id = ' . $acl);
             if (!$q->exec()) {
-                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aro_map', $acl);
             }
             $q->clear();
 
@@ -292,7 +306,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->setDelete('gacl_acl');
             $q->addWhere('id = ' . $acl);
             if (!$q->exec()) {
-                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_acl', $acl);
             }
             $q->clear();
         }
@@ -573,7 +587,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q->addWhere('user_id = ' . $user);
             $rq = $q->exec();
             if (!$rq) {
-                dprint(__file__, __line__, 0, "Cannot add role, user $user does not exist!<br>" . (new w2p_Database_Connection($GLOBALS['db']))->error());
+                dprint(__file__, __line__, 0, 'Cannot add role, user ' . (int) $user . ' does not exist! ' . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('users', (int) $user));
                 $q->clear();
                 return false;
             }
@@ -659,7 +673,10 @@ class w2p_Extensions_Permissions extends gacl_api
         $q->addTable($this->_db_acl_prefix . 'groups_aro_map', 'g');
         $q->addQuery('DISTINCT(g.aro_id)');
 
-        $result = $q->loadHashList();
+        // aro_id => aro_id. loadHashList() needs two columns; with one it
+        // logged "Undefined array key" on every recalculation (#548).
+        $ids = $q->loadColumn();
+        $result = $ids ? array_combine($ids, $ids) : array();
         $q->clear();
         if (count($result)) {
             return $result;
@@ -927,20 +944,203 @@ class w2p_Extensions_Permissions extends gacl_api
     }
 
     /** Called from do_perms_aed, allows us to add a new ACL */
+    /**
+     * Whether the current user may grant or remove permissions on a module
+     * or module group (an entry of getModuleList()). The same rule as the
+     * form in modules/users/vw_usr_perms.php: a module needs view and edit
+     * on it; the admin modules and the module groups ("All Modules", "Admin
+     * Modules", "Non-Admin Modules") need edit on System.
+     *
+     * @param array<string, mixed> $module
+     *
+     * @return bool
+     */
+    public function canGrantModule(array $module)
+    {
+        $name = (string) $module['name'];
+        if (false === strpos($name, 'Admin') && false === strpos($name, 'All Modules')) {
+            return canView($module['value']) && canEdit($module['value']);
+        }
+
+        return (bool) $this->checkModuleItem('system', 'edit');
+    }
+
+    /**
+     * The module or module group a user permission form names ("grp,<id>" or
+     * "mod,<id>"), if the current user may grant it (canGrantModule()).
+     * Modules whose items can get their own permissions also carry 'table'.
+     *
+     * @param string $permission_module
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getGrantableModule($permission_module)
+    {
+        if (!preg_match('/^(grp|mod),(\d+)$/', (string) $permission_module, $match)) {
+            return null;
+        }
+        foreach ($this->getModuleList() as $module) {
+            if ($module['type'] == $match[1] && (int) $module['id'] == (int) $match[2]) {
+                if (!$this->canGrantModule($module)) {
+                    return null;
+                }
+                $module['table'] = '';
+                if ('mod' == $module['type']) {
+                    $itemModules = $this->_AppUI()->getPermissionableModuleList();
+                    if (isset($itemModules[$module['name']])) {
+                        $module['table'] = (string) $itemModules[$module['name']]['permissions_item_table'];
+                    }
+                }
+
+                return $module;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The id of the user an ARO belongs to, or 0 if the ARO isn't a user's.
+     *
+     * @param int $aro_id
+     *
+     * @return int
+     */
+    protected function userIdForAro($aro_id)
+    {
+        $data = $this->get_object_data((int) $aro_id, 'aro');
+        if (!is_array($data) || !isset($data[0][0]) || 'user' != $data[0][0]) {
+            return 0;
+        }
+
+        return (int) $data[0][1];
+    }
+
+    /**
+     * Whether the current user may remove a permission from the Permissions
+     * tab of a user: it must be one of that user's own permissions (not a
+     * role's), on modules the current user may grant (canGrantModule()).
+     *
+     * @param int $acl_id
+     * @param int $aro_id the user's ARO, as the form posts it
+     *
+     * @return bool
+     */
+    public function canDeleteUserPermission($acl_id, $aro_id)
+    {
+        $acl_id = (int) $acl_id;
+        $user_id = $this->userIdForAro($aro_id);
+        if (!$acl_id || !$user_id) {
+            return false;
+        }
+        $prefix = $this->_db_acl_prefix;
+
+        $q = new w2p_Database_Query;
+        $q->addTable($prefix . 'aro_groups_map');
+        $q->addQuery('COUNT(*)');
+        $q->addWhere('acl_id = ' . $acl_id);
+        $roleRows = (int) $q->loadResult();
+        $q->clear();
+        $q->addTable($prefix . 'aro_map');
+        $q->addQuery('section_value, value');
+        $q->addWhere('acl_id = ' . $acl_id);
+        $aros = $q->loadList();
+        $q->clear();
+        if ($roleRows || 1 != count($aros) || 'user' != $aros[0]['section_value'] || $user_id != (int) $aros[0]['value']) {
+            return false;
+        }
+
+        $modules = $this->getModuleList();
+        $itemModules = $this->_AppUI()->getPermissionableModuleList();
+
+        $q->addTable($prefix . 'axo_groups_map');
+        $q->addQuery('group_id');
+        $q->addWhere('acl_id = ' . $acl_id);
+        foreach ($q->loadColumn() as $group_id) {
+            $found = false;
+            foreach ($modules as $module) {
+                if ('grp' == $module['type'] && (int) $module['id'] == (int) $group_id) {
+                    $found = $this->canGrantModule($module);
+                }
+            }
+            if (!$found) {
+                return false;
+            }
+        }
+        $q->clear();
+
+        $q->addTable($prefix . 'axo_map');
+        $q->addQuery('section_value, value');
+        $q->addWhere('acl_id = ' . $acl_id);
+        foreach ($q->loadList() as $axo) {
+            $found = false;
+            foreach ($modules as $module) {
+                if ('mod' != $module['type']) {
+                    continue;
+                }
+                $itemTable = isset($itemModules[$module['name']]) ? $itemModules[$module['name']]['permissions_item_table'] : '';
+                if (('app' == $axo['section_value'] && $module['value'] == $axo['value'])
+                    || ('app' != $axo['section_value'] && $itemTable == $axo['section_value'])) {
+                    $found = $this->canGrantModule($module);
+                    break;
+                }
+            }
+            if (!$found) {
+                return false;
+            }
+        }
+        $q->clear();
+
+        return true;
+    }
+
+    /**
+     * @return w2p_Core_CAppUI
+     */
+    protected function _AppUI()
+    {
+        global $AppUI;
+
+        return $AppUI;
+    }
+
     public function addUserPermission()
     {
         // Need to have a user id,
         // parse the permissions array
-        if (!is_array($_POST['permission_type'])) {
+        if (!isset($_POST['permission_type']) || !is_array($_POST['permission_type']) || !count($_POST['permission_type'])) {
             $this->debug_text('you must select at least one permission');
             return false;
         }
 
-        $mod_type = substr($_POST['permission_module'], 0, 4);
-        $mod_id = substr($_POST['permission_module'], 4);
+        // Only what the form offers this user: a module or group they may
+        // grant, a user, and existing permission types. The item table comes
+        // from the module, not from the request.
+        $module = $this->getGrantableModule(isset($_POST['permission_module']) ? $_POST['permission_module'] : '');
+        if (!$module) {
+            $this->debug_text('you may not grant permissions on that module');
+            return false;
+        }
+        if (!$this->userIdForAro(isset($_POST['permission_user']) ? $_POST['permission_user'] : 0)) {
+            $this->debug_text('permissions can only be added to a user here');
+            return false;
+        }
+        foreach ($_POST['permission_type'] as $tid) {
+            if (!is_numeric($tid) || !$this->get_object_data((int) $tid, 'aco')) {
+                $this->debug_text('unknown permission type');
+                return false;
+            }
+        }
+
+        $mod_type = $module['type'] . ',';
+        $mod_id = (int) $module['id'];
         $item_id = (int) $_POST['permission_item'];
         $access = (int) $_POST['permission_access'];
-        $table  = (string) $_POST['permission_table'];
+        $table  = $module['table'];
+        if ($item_id && ('mod,' != $mod_type || '' == $table)) {
+            $this->debug_text('this module has no items to set permissions on');
+            return false;
+        }
 
         $mod_group = null;
         $mod_mod = null;
@@ -965,7 +1165,7 @@ class w2p_Extensions_Permissions extends gacl_api
                 $mod_mod[$mod_info[0][0]][] = $mod_info[0][1];
             }
         }
-        $aro_info = $this->get_object_data($_POST['permission_user'], 'aro');
+        $aro_info = $this->get_object_data((int) $_POST['permission_user'], 'aro');
         $aro_map = array();
         $aro_map[$aro_info[0][0]][] = $aro_info[0][1];
         // Build the permissions info
@@ -1263,7 +1463,7 @@ class w2p_Extensions_Permissions extends gacl_api
      *
      * @return mixed
      */
-    public function w2Pacl_check($notUsed = null, $op, $notUsed2 = null, $userid, $notUsed3 = null, $module)
+    public function w2Pacl_check($notUsed, $op, $notUsed2, $userid, $notUsed3, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;
@@ -1390,7 +1590,7 @@ class w2p_Extensions_Permissions extends gacl_api
      *
      * @return mixed
      */
-    public function w2Pacl_query($notUsed = null, $op, $notUsed2 = null, $userid, $module, $item)
+    public function w2Pacl_query($notUsed, $op, $notUsed2, $userid, $module, $item)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         //Basically the view action is nuclear when it comes to cascading, therefore all the others are straight forward
@@ -1445,7 +1645,7 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
-    public function w2Psearch_acl($notUsed = null, $op, $notUsed2 = null, $userid, $module)
+    public function w2Psearch_acl($notUsed, $op, $notUsed2, $userid, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;
@@ -1485,16 +1685,21 @@ class w2p_Extensions_Permissions extends gacl_api
         return true;
     }
 
+    /**
+     * Called by w2p_System_Setup::remove(). The module's permission object is
+     * removed afterwards by w2p_System_Module::remove() (deleteModule(), which
+     * also takes it out of its module group), so this no longer deletes it:
+     * deleting it here as well made deleteModule() fail with "Failed to
+     * remove module permission object" (#548), and the old query removed every
+     * permission object with that value, in any section.
+     *
+     * @param string $module_value
+     *
+     * @return bool
+     */
     public function unregisterModule($module_value)
     {
-        if ($module_value != '') {
-            $q = new w2p_Database_Query;
-            $q->setDelete('gacl_axo');
-            $q->addWhere("value = '$module_value'");
-            $q->exec();
-            return true;
-        }
-        return false;
+        return '' != $module_value;
     }
 
 }

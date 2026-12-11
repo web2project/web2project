@@ -33,13 +33,6 @@ function submitIt(){
 	form.submit();
 }
 
-function changeIt() {
-	var f=document.changeMe;
-    document.getElementById('company_filter').value = document.getElementById('company_id').value;
-	var msg = '';
-	f.submit();
-}
-
 
 function delIt2(id) {
 	document.frmDel.billingcode_id.value = id;
@@ -53,8 +46,8 @@ function delIt2(id) {
 	<input type="hidden" name="company_id" value="<?php echo $company_id; ?>" />
 	<input type="hidden" name="billingcode_id" value="" />
 </form>
-<form name="changeMe" action="./index.php?m=system&amp;a=billingcode" method="post" accept-charset="utf-8">
-    <input type="hidden" name="company_id" id="company_filter" value="" />
+<form name="changeMe" action="./index.php?m=system&amp;a=billingcode" method="post" accept-charset="utf-8" class="mb-2">
+    <label><?php echo $AppUI->_('Company'); ?>: <?php echo arraySelect($companies, 'company_id', 'size="1" class="text" data-w2p-autosubmit', $company_id, false); ?></label>
 </form>
 <?php
 
@@ -65,13 +58,9 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <input type="hidden" name="dosql" value="do_billingcode_aed" />
     <input type="hidden" name="del" value="0" />
     <input type="hidden" name="billingcode_status" value="0" />
-    <div class="mb-2">
-        <?php echo arraySelect($companies, 'billingcode_company', 'size="1" class="text" onchange="changeIt();"', $company_id, false); ?>
-    </div>
     <table class="std list">
         <tr>
-            <th width="40">&nbsp;
-            </th>
+            <th width="40"><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
             <th><?php echo $AppUI->_('Company'); ?></th>
             <th><?php echo $AppUI->_('Billing Code'); ?></th>
             <th><?php echo $AppUI->_('Value'); ?></th>
@@ -85,11 +74,11 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
             ?><tr>
                 <td>
                     <a href="?m=system&a=billingcode&billingcode_id=<?php echo $code['billingcode_id']; ?>" title="<?php echo $AppUI->_('edit'); ?>">
-                        <img src="<?php echo w2PfindImage('icons/stock_edit-16.png'); ?>" alt="<?php echo $AppUI->_('edit'); ?>" />
+                        <img src="<?php echo w2PfindImage('icons/stock_edit-16.png'); ?>" alt="<?php echo $AppUI->_('Edit') . ' ' . w2PformSafe($code['billingcode_name']); ?>" />
                     </a>
                     <?php if (!$code['billingcode_status']) { ?>
                         <a href="javascript:delIt2(<?php echo $code['billingcode_id']; ?>);" title="<?php echo $AppUI->_('delete'); ?>">
-                            <img src="<?php echo w2PfindImage('icons/stock_delete-16.png'); ?>" alt="<?php echo $AppUI->_('delete'); ?>" />
+                            <img src="<?php echo w2PfindImage('icons/stock_delete-16.png'); ?>" alt="<?php echo $AppUI->_('Delete') . ' ' . w2PformSafe($code['billingcode_name']); ?>" />
                         </a>
                     <?php } ?>
                 </td>
@@ -105,15 +94,15 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
             <td>
                 <?php
                     unset($companies[-1]);
-                    echo arraySelect($companies, 'billingcode_company', 'size="1" class="text"', $bcode->billingcode_company, false);
+                    echo arraySelect($companies, 'billingcode_company', 'size="1" class="text" aria-label="' . $AppUI->_('Company') . '"', $bcode->billingcode_company, false);
                 ?>
             </td>
-            <td><input type="text" class="text" name="billingcode_name" value="<?php echo htmlspecialchars((string) $bcode->billingcode_name, ENT_QUOTES, 'UTF-8'); ?>" /></td>
-            <td align="center"><input type="text" class="text" name="billingcode_value" value="<?php echo $bcode->billingcode_value; ?>" size="7" /></td>
-            <td><input type="text" class="text" name="billingcode_desc" value="<?php echo htmlspecialchars((string) $bcode->billingcode_desc, ENT_QUOTES, 'UTF-8'); ?>" /></td>
+            <td><input type="text" class="text" name="billingcode_name" aria-label="<?php echo $AppUI->_('Billing Code'); ?>" value="<?php echo htmlspecialchars((string) $bcode->billingcode_name, ENT_QUOTES, 'UTF-8'); ?>" /></td>
+            <td align="center"><input type="text" class="text" name="billingcode_value" aria-label="<?php echo $AppUI->_('Value'); ?>" value="<?php echo $bcode->billingcode_value; ?>" size="7" /></td>
+            <td><input type="text" class="text" name="billingcode_desc" aria-label="<?php echo $AppUI->_('Description'); ?>" value="<?php echo htmlspecialchars((string) $bcode->billingcode_desc, ENT_QUOTES, 'UTF-8'); ?>" /></td>
             <td>
                 <?php
-                    echo arraySelect($billingCategory, 'billingcode_category', 'size="1" class="text"', $bcode->billingcode_category, false);
+                    echo arraySelect($billingCategory, 'billingcode_category', 'size="1" class="text" aria-label="' . $AppUI->_('Billing Category') . '"', $bcode->billingcode_category, false);
                 ?>
             </td>
         </tr>

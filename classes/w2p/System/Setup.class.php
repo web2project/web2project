@@ -11,9 +11,11 @@ abstract class w2p_System_Setup {
     protected $_AppUI;
     protected $_perms;
     protected $_config;
+    /** @var w2p_Database_Query */
+    protected $_query;
 
-    public function __construct(w2p_Core_CAppUI $AppUI = null, 
-            array $config = null, w2p_Database_Query $query = null)
+    public function __construct(?w2p_Core_CAppUI $AppUI = null,
+            ?array $config = null, ?w2p_Database_Query $query = null)
     {
         $this->_AppUI = $AppUI;
         $this->_perms = $this->_AppUI->acl();
@@ -82,6 +84,18 @@ abstract class w2p_System_Setup {
      *
      * @return bool
      */
+    /**
+     * Whether this system meets $config['requirements']. The module pages
+     * check this before installing or upgrading a module; on failure,
+     * getErrors() says what is missing.
+     *
+     * @return bool
+     */
+    public function meetsRequirements()
+    {
+        return $this->_meetsRequirements();
+    }
+
     protected function _meetsRequirements()
     {
         $result = true;

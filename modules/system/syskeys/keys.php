@@ -27,7 +27,7 @@ $titleBlock->show();
 if ($canEdit) {
 ?>
 function delIt(id) {
-	if (confirm( 'Are you sure you want to delete this?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('System Lookup Key', UI_OUTPUT_JS) . '?'; ?>' )) {
 		f = document.sysKeyFrm;
 		f.del.value = 1;
 		f.syskey_id.value = id;
@@ -39,10 +39,10 @@ function delIt(id) {
 
 <table class="tbl list syskeys">
 <tr>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 	<th><?php echo $AppUI->_('Name'); ?></th>
 	<th colspan="2"><?php echo $AppUI->_('Label'); ?></th>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 </tr>
 
 <?php

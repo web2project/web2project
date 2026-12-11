@@ -62,11 +62,10 @@ if ($object_id == 0 && $company_id > 0) {
 
 // add in the existing company if for some reason it is dis-allowed
 if ($object_id && !array_key_exists($object->project_company, $companies)) {
-	$companies[$object->project_company] = $company->load($object->project_company)->company_name;
+	// load() returns true or false. The company is one the user isn't allowed,
+	// so when its name can't be read, show '-' as the project view does.
+	$companies[$object->project_company] = $company->load($object->project_company) ? $company->company_name : '-';
 }
-
-// get critical tasks (criteria: task_end_date)
-$criticalTasks = ($object_id > 0) ? $object->getCriticalTasks() : null;
 
 // get ProjectPriority from sysvals
 $projectPriority = w2PgetSysVal('ProjectPriority');
@@ -74,18 +73,14 @@ $projectPriority = w2PgetSysVal('ProjectPriority');
 // format dates
 $df = $AppUI->getPref('SHDATEFORMAT');
 
-$end_date = intval($object->project_end_date) ? new w2p_Utilities_Date($object->project_end_date) : null;
-if (isset($criticalTasks) && isset($criticalTasks[0])) {
-	$actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;	
-} else {
-	$actual_end_date = new w2p_Utilities_Date();
-}
-
-$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
+// the actual finish, worked out as the project view does: with no dated
+// tasks there is none, so the template shows '-'
+extract($object->getActualFinish());
 
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Project' : 'New Project';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->project_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('project', $object_id);
 $titleBlock->show();

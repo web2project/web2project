@@ -51,10 +51,8 @@ class CCompany extends w2p_Core_BaseObject {
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim((string) $this->company_name)) {
-            $this->_error['company_name'] = $baseErrorMsg . 'company name is not set';
+            $this->fieldError('company_name', 'fieldRequired', 'Name');
         }
 
         return (count($this->_error)) ? false : true;
@@ -73,7 +71,11 @@ class CCompany extends w2p_Core_BaseObject {
     protected function hook_preStore() {
         $this->company_id = (int) $this->company_id;
         $this->company_owner = (int) $this->company_owner ? $this->company_owner : $this->_AppUI->user_id;
-        $this->company_primary_url = str_replace(array('"', '"', '<', '>'), '', $this->company_primary_url);
+        // Quotes and angle brackets would end the link's attribute; a URL left
+        // empty stays null (str_replace() on null is deprecated in PHP 8.1).
+        if (null !== $this->company_primary_url) {
+            $this->company_primary_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->company_primary_url);
+        }
 
         parent::hook_preStore();
     }

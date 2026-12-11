@@ -12,7 +12,8 @@ $projectStatus = w2PgetSysVal('ProjectStatus');
 ?>
 <div class="text-center p-1">
 <?php
-$src = '?m=tasks&a=gantt&suppressHeaders=1&showLabels=0&f=all&project_id=' . $project_id . '&width=\' + ((navigator.appName==\'Netscape\'?window.innerWidth:document.body.offsetWidth)*0.90) + \'';
-echo '<script>document.write(\'<img src="' . $src . '">\')</script>';
+// The width is added in the browser (#543).
+echo w2p_Output_GanttImage::render(array('m' => 'tasks', 'a' => 'gantt', 'suppressHeaders' => 1, 'showLabels' => 0,
+    'f' => 'all', 'project_id' => (int) $project_id), 0.90, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
 ?>
 </div>

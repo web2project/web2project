@@ -41,11 +41,11 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
 
     <?php echo $AppUI->getTheme()->styleRenderBoxTop(); ?>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For Company'); ?>:</span>
+        <label for="company_id" class="text-nowrap"><?php echo $AppUI->_('For Company'); ?>:</label>
         <span class="text-nowrap">
             <?php echo arraySelect($companies, 'company_id', 'class="text" size="1"', $company_id); ?> *
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+        <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
@@ -53,7 +53,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to'); ?></span>
+        <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to'); ?></label>
         <span class="text-nowrap">
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
@@ -74,7 +74,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
 
 <table width="100%" class="tbl" cellspacing="1" cellpadding="4" border="0">
     <tr>
-        <th colspan="2">&nbsp;</th>
+        <th colspan="2"><?php echo $AppUI->_('Project'); ?></th>
         <?php foreach ($billingCategory as $id => $category) { ?>
             <th colspan="2"><?php echo $AppUI->_($category); ?></th>
         <?php } ?>
@@ -170,7 +170,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
                 <td align="center">
                     <?php
                     $projectDiff = (int) ($projectBudget*$factor - $projectCost);
-                    echo ($projectDiff < 0) ? '<span style="color: red;">' : '';
+                    echo ($projectDiff < 0) ? '<span class="w2p-text-danger">' : '';
                     echo $symbol.$projectDiff;
                     echo ($projectDiff < 0) ? '</span>' : '';
                     ?>
@@ -194,7 +194,7 @@ $companies = arrayMerge(array('0' => 'All Companies'), $companies);
         echo '<td align="center">'.$symbol.round($sumConsumed).'</td>';
         echo '<td align="center">';
         $sumDiff = (int) ($sumBudget - $sumConsumed);
-        echo ($sumDiff < 0) ? '<span style="color: red;">' : '';
+        echo ($sumDiff < 0) ? '<span class="w2p-text-danger">' : '';
         echo $symbol.$sumDiff;
         echo ($sumDiff < 0) ? '</span>' : '';
         echo '</td>';

@@ -10,6 +10,14 @@ function setContacts(contact_id_string) {
 }
 
 function submitIt(form){
+	// Moving the task to another project also moves its subtasks, so it is
+	// confirmed on Save rather than done when the project select changes.
+	var detail = document.detailFrm;
+	if (task_id && task_id != '0' && detail && detail.new_task_project && form.task_project
+		&& detail.new_task_project.value != form.task_project.value
+		&& !confirm(task_move_msg)) {
+		return false;
+	}
 	// Check the sub forms
 	for (var i = 0, i_cmp = subForm.length; i < i_cmp; i++) {
 		if (!subForm[i].check())
@@ -377,9 +385,10 @@ function calcFinish(f) {
 	if ( (e.getMonth()+1) < 10 ) tz2 = '0';
 
 	f.task_end_date.value = e.getUTCFullYear()+tz2+(e.getMonth()+1)+tz1+e.getDate();
-	var url = 'index.php?m=public&a=date_format&dialog=1&field='+f.name+'.end_date&date=' + f.task_end_date.value;
-	thread = window.frames['thread']; //document.getElementById('thread');
-	thread.location = url;
+	// Show it in the user's date format: setDate_new() reads yyyyMMdd and
+	// writes both the visible field and task_end_date.
+	f.end_date.value = f.task_end_date.value;
+	setDate_new(f.name, 'end_date');
 }
 
 /**

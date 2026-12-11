@@ -27,7 +27,7 @@ if ($watch) {
 	$q->addWhere('watch_user = ' . (int)$AppUI->user_id);
 	$q->addWhere('watch_' . $watch . ' IS NOT NULL');
 	if (!$q->exec()) {
-		$AppUI->setMsg((new w2p_Database_Connection($GLOBALS['db']))->error(), UI_MSG_ERROR);
+		$AppUI->setMsg((new w2p_Database_Connection($GLOBALS['db']))->failureDescription('forum_watch'), UI_MSG_ERROR);
 		$q->clear();
 	} else {
 		$q->clear();
@@ -50,7 +50,7 @@ if ($watch) {
 			$q->addInsert('watch_user', $AppUI->user_id);
 			$q->addInsert('watch_' . $watch, (int) $id);
 			if (!$q->exec()) {
-				$AppUI->setMsg((new w2p_Database_Connection($GLOBALS['db']))->error(), UI_MSG_ERROR);
+				$AppUI->setMsg((new w2p_Database_Connection($GLOBALS['db']))->failureDescription('forum_watch', (int) $id), UI_MSG_ERROR);
 			} else {
 				$AppUI->setMsg('Watch updated', UI_MSG_OK);
 			}

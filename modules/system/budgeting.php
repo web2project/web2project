@@ -24,6 +24,12 @@ $companies = arrayMerge(array('0' => $AppUI->_('None specified')), $companies);
 $budget = new CSystem_Budget();
 $budget->load($budget_id);
 
+// The dates of the budget being edited. They are DATE columns, calendar days
+// with no time zone, so they are not shifted into the user's zone (the list
+// above shows them the same way).
+$start_date = intval($budget->budget_start_date) ? new w2p_Utilities_Date($budget->budget_start_date) : null;
+$end_date = intval($budget->budget_end_date) ? new w2p_Utilities_Date($budget->budget_end_date) : null;
+
 $titleBlock = new w2p_Theme_TitleBlock('Setup Budgets', 'myevo-weather.png', $m);
 $titleBlock->addCrumb('?m=system', 'system admin');
 $titleBlock->show();
@@ -66,11 +72,11 @@ function delIt(input) {
     ?>
     <table class="std list">
         <tr>
-            <th></th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
             <?php foreach ($fieldNames as $index => $name) { ?>
                 <th><?php echo $AppUI->_($fieldNames[$index]); ?></th>
             <?php } ?>
-            <th></th>
+            <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
         </tr>
 
         <?php

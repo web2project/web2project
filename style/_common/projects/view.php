@@ -6,13 +6,13 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 
 ?>
 <div id="tblProjects" class="card mb-3 std view projects">
-    <div class="card-header fw-bold" id="view-header" style="background-color:#<?php echo $project->project_color_identifier; ?>; color:<?php echo bestColor($project->project_color_identifier); ?>">
+    <h2 class="card-header fw-bold" id="view-header" style="background-color:#<?php echo $project->project_color_identifier; ?>; color:<?php echo bestColor($project->project_color_identifier); ?>">
         <?php echo htmlspecialchars((string) $project->project_name, ENT_QUOTES, 'UTF-8'); ?>
-    </div>
+    </h2>
     <div class="card-body" id="project">
     <div class="row g-3">
         <div class="col-lg-6 view-column">
-            <strong><?php echo $AppUI->_('Details'); ?></strong>
+            <h3><?php echo $AppUI->_('Details'); ?></h3>
             <dl class="row mb-0 w2p-details well">
                 <dt class="col-sm-5 text-sm-end"><?php echo $AppUI->_('Company'); ?>:</dt>
                 <dd class="col-sm-7"><?php echo $htmlHelper->createValue('project_company', $project->project_company); ?></dd>
@@ -50,11 +50,11 @@ $df = $AppUI->getPref('SHDATEFORMAT');
             $custom_fields = new w2p_Core_CustomFields($m, $a, $project->project_id, 'view');
             $custom_fields->printHTML();
             ?>
-            <strong><?php echo $AppUI->_('Description'); ?></strong>
+            <h3><?php echo $AppUI->_('Description'); ?></h3>
             <div class="w2p-description"><?php echo $htmlHelper->createValue('project_description', $project->project_description); ?></div>
         </div>
         <div class="col-lg-6 view-column">
-            <strong><?php echo $AppUI->_('Summary'); ?></strong>
+            <h3><?php echo $AppUI->_('Summary'); ?></h3>
             <dl class="row mb-0 w2p-details well">
                 <dt class="col-sm-5 text-sm-end"><?php echo $AppUI->_('Status'); ?>:</dt>
                 <dd class="col-sm-7"><?php echo $htmlHelper->createValue('project_status', $AppUI->_($pstatus[$project->project_status])); ?></dd>
@@ -72,7 +72,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
                 <dd class="col-sm-7"><?php echo $htmlHelper->createValue('project_worked_hours', $project->project_worked_hours); ?></dd>
             </dl>
             <?php if (w2PgetConfig('budget_info_display', false)) { ?>
-                <strong><?php echo $AppUI->_('Finances'); ?></strong>
+                <h3><?php echo $AppUI->_('Finances'); ?></h3>
                 <div class="row g-2">
                     <div class="col-sm-6">
                         <table class="tbl list">
@@ -146,7 +146,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
             $depts = $project->getDepartmentList();
 
             if (!is_null($depts) && count($depts) > 0) { ?>
-                <strong><?php echo $AppUI->_('Departments'); ?></strong>
+                <h3><?php echo $AppUI->_('Departments'); ?></h3>
                 <?php
                 foreach ($depts as $dept_id => $dept_info) {
                     echo '<div>';
@@ -160,7 +160,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 
             $contacts = $project->getContactList();
             if (count($contacts)) {
-                echo '<strong>' . $AppUI->_('Project Contacts') . '</strong>';
+                echo '<h3>' . $AppUI->_('Project Contacts') . '</h3>';
                 echo $htmlHelper->renderContactTable('projects', $contacts);
             }
             ?>
@@ -174,7 +174,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
         <div class="card-footer">
             <?php
             echo w2PtoolTip('Multiproject', 'Click to Show/Hide Structure', true) . '<a href="#multiproject" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="multiproject"><img src="' . w2PfindImage('icons/expand.gif') . '" alt="" /></a>&nbsp;' . w2PendTip();
-            echo '<strong>' . $AppUI->_('This Project is Part of the Following Multi-Project Structure') . ':</strong>';
+            echo '<h3 class="w2p-section-title d-inline fs-6">' . $AppUI->_('This Project is Part of the Following Multi-Project Structure') . ':</h3>';
             ?>
             <div id="multiproject" class="collapse hilite mt-2">
                 <?php

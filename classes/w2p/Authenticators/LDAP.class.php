@@ -14,6 +14,8 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
     public $ldap_search_user;
     public $ldap_search_pass;
     public $filter;
+    public $fallback;
+    public $ldap_complete_string;
 
     public $user_id;
     public $username;
@@ -56,8 +58,11 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             $ldap_bind_dn = $this->ldap_search_user;
 
             if (ldap_bind($rs, $ldap_bind_dn, $ldap_bind_pw)) {
-                $filter_r = html_entity_decode(str_replace('%USERNAME%', $username,
-                                                $this->filter), ENT_COMPAT, 'UTF-8');
+                // The configured filter is stored HTML-encoded; decode it first,
+                // then put in the username escaped for an LDAP filter, so
+                // characters such as * ( ) \ can't change the filter.
+                $filter_r = str_replace('%USERNAME%', ldap_escape((string) $username, '', LDAP_ESCAPE_FILTER),
+                    html_entity_decode((string) $this->filter, ENT_COMPAT, 'UTF-8'));
                 $result = ldap_search($rs, $this->base_dn, $filter_r);
 
                 if ($result) {
@@ -196,12 +201,14 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             // directory has none.
             $c->contact_first_name = $username;
         }
-        $c->store();
+        // The directory has just verified this user, so these don't depend on
+        // public sign-up being on (#437).
+        $c->storeFromDirectory();
         if (!$c->contact_id && '' != (string) $c->contact_email) {
             // Most likely another contact already uses this e-mail address.
             $c->contact_email = '';
             $c->clearErrors();
-            $c->store();
+            $c->storeFromDirectory();
         }
         if ($c->contact_id && count($ldap_attribs)) {
             $c->setContactMethods(array('phone_mobile' => $this->ldapAttribute($ldap_attribs, 'mobile')));
@@ -213,7 +220,7 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $u->user_password = $password;
         $u->user_type = 0;   // Changed from 1 (administrator) to 0 (Default user)
         $u->user_contact = (int) $c->contact_id;
-        $result = $u->store(null, true);
+        $result = $u->storeFromDirectory();
 
         if (!$result || !$u->user_id) {
             if ($c->contact_id) {
@@ -230,8 +237,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             }
             // A login for the same new user running at the same time may have
             // created it first (users.user_username is unique): use that one.
+            // CUser reports it under user_username, from canCreate(), isValid()
+            // or the unique index; userId() confirms the user is there.
             $errors = $u->getError();
-            if (is_array($errors) && isset($errors['user_exists']) && ($existing = (int) $this->userId($username))) {
+            if (is_array($errors) && isset($errors['user_username']) && ($existing = (int) $this->userId($username))) {
                 $this->user_id = $existing;
                 return true;
             }

@@ -8,7 +8,7 @@ abstract class w2p_Theme_Base
 {
     protected $_AppUI = null;
     protected $_m     = null;
-    protected $_uistyle = 'web2project';
+    protected $_uistyle = W2P_UISTYLE;
     /**
      * Scripts queued for the page footer. CAppUI::getTheme() builds a new theme
      * object on every call, so the queue is shared by all instances for the
@@ -113,7 +113,6 @@ abstract class w2p_Theme_Base
 
         // additionally load jquery
         echo '<script type="text/javascript" src="' . $base . 'lib/jquery/jquery.js"></script>';
-        echo '<script type="text/javascript" src="' . $base . 'lib/jquery/jquery.tipTip.js"></script>';
 
         $this->getModuleJS($m, $a, true);
     }
@@ -155,27 +154,25 @@ abstract class w2p_Theme_Base
 
     public function loadFooterJS()
     {
+        global $a;
+
         $s = '<script type="text/javascript">';
-        // Tooltips: tipTip puts the title into the bubble with .html(), and
-        // the browser has already decoded the attribute, so a name holding
-        // markup (an event called <img onerror=...>) ran as soon as someone
-        // hovered it. Hand tipTip the text escaped instead, one line per line
-        // of the title. Only spans that have a title: on others (e.g. the
-        // date fields' wrapper) tipTip showed an empty bubble on hover.
-        // Pages that add rows later call w2pTipTip() for the new spans.
+        // Tooltips of span[title] are set up by the theme (w2pTooltips() in
+        // style/bootstrap/js/theme.js), which loads after this. Pages that
+        // add rows later call w2pTipTip() for the new spans; it is kept for
+        // them and for add-ons.
         $s .= 'function w2pTipTip(selector) {';
-        $s .= '    $(selector || "span[title]").filter("[title]").each(function() {';
-        $s .= '        var text = $(this).attr("title");';
-        $s .= '        $(this).removeAttr("title");';
-        $s .= '        if (text) {';
-        $s .= '            $(this).tipTip({content: $("<div/>").text(text).html().replace(/\\n/g, "<br />"), maxWidth: "600px", delay: 200, fadeIn: 150, fadeOut: 150});';
-        $s .= '        }';
-        $s .= '    });';
+        $s .= '    if (window.w2pTooltips) { window.w2pTooltips(selector); }';
         $s .= '}';
         $s .= '$(document).ready(function() {';
-        $s .= '    w2pTipTip("span[title]");';
-        // Move the focus to the first textbox available, skipping the header's "Global Search..." box (#keyword)
-        $s .= '    $("input[type=\'text\']:not(#keyword):first").focus();';
+        // Add/edit pages put the cursor in their first field, skipping the
+        // header's "Global Search..." box (#keyword): typing is what those
+        // pages are for. Other pages leave the focus alone. Moving it to a
+        // list's filter or a log form on every page skipped the page title
+        // and scrolled the page.
+        if (0 === strpos((string) $a, 'addedit')) {
+            $s .= '    $("input[type=\'text\']:not(#keyword):visible:first").focus();';
+        }
         $s .= '});';
         $s .= '</script>';
 

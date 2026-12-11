@@ -36,7 +36,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
 
 <table class="tbl list modules">
     <?php
-    echo '<tr><th></th>';
+    echo '<tr><th><span class="visually-hidden">' . $AppUI->_('Actions') . '</span></th>';
     foreach ($fieldNames as $index => $name) {
         echo '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
     }
@@ -52,10 +52,10 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         $s = '';
         $s .= '<td width="64" align="center">';
         if ($canEdit) {
-            $s .= '<a href="' . $query_string . '&cmd=movefirst"><img src="' . w2PfindImage('icons/2uparrow.png') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=moveup"><img src="' . w2PfindImage('icons/1uparrow.png') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=movedn"><img src="' . w2PfindImage('icons/1downarrow.png') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=movelast"><img src="' . w2PfindImage('icons/2downarrow.png') . '" /></a>';
+            $s .= '<a href="' . $query_string . '&cmd=movefirst"><img src="' . w2PfindImage('icons/2uparrow.png') . '" alt="' . $AppUI->_('Move to top') . '" /></a>';
+            $s .= '<a href="' . $query_string . '&cmd=moveup"><img src="' . w2PfindImage('icons/1uparrow.png') . '" alt="' . $AppUI->_('Move up') . '" /></a>';
+            $s .= '<a href="' . $query_string . '&cmd=movedn"><img src="' . w2PfindImage('icons/1downarrow.png') . '" alt="' . $AppUI->_('Move down') . '" /></a>';
+            $s .= '<a href="' . $query_string . '&cmd=movelast"><img src="' . w2PfindImage('icons/2downarrow.png') . '" alt="' . $AppUI->_('Move to bottom') . '" /></a>';
         }
         $s .= '</td>';
 
@@ -149,8 +149,9 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
     <?php echo $AppUI->_('Select a module to upload'); ?>:
     <form action="./index.php?m=system&amp;u=modules" method="post" enctype="multipart/form-data" class="d-flex flex-wrap align-items-center gap-2">
         <input type="hidden" name="dosql" value="do_module_upload" />
-        <input type="file" name="module_upload" size="50" maxlength="1000000" class="text" />
-        <?php if (is_writable(W2P_BASE_DIR.'/files')) { ?>
+        <input type="file" name="module_upload" size="50" maxlength="1000000" class="text" aria-label="<?php echo $AppUI->_('Module file'); ?>" />
+        <?php // w2p_System_Module::deploy() extracts the zip into modules/. ?>
+        <?php if (is_writable(W2P_BASE_DIR.'/modules')) { ?>
         <input type="submit" value="<?php echo $AppUI->_('Upload'); ?>" class="button btn btn-primary btn-sm" />
         <?php } else { ?>
             <span class="error">

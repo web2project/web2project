@@ -28,13 +28,13 @@ $continue = true;
 }
 </style>
 <div class="std update">
-	<h3 class="h6 mt-3 title">Step 1: Check System Settings</h3>
+	<h2 class="h6 mt-3 title">Step 1: Check System Settings</h2>
 	<div class="my-2">
 			There is a check for (minimal) requirements appended below for
 			troubleshooting. Since your system is being upgraded, all requirements
 			should be met, but it never hurts checking anyway.
 		</div>
-	<h3 class="h6 mt-3 title">Confirm Requirements</h3>
+	<h2 class="h6 mt-3 title">Confirm Requirements</h2>
 	<div class="row py-1 border-bottom">
 	    <div class="col-sm-5 item">PHP Version &gt;= <?= MIN_PHP_VERSION; ?></div>
 	    <div class="col-sm-7">
@@ -74,7 +74,7 @@ $continue = true;
 		?>
 		</div>
 	</div>
-	<h3 class="h6 mt-3 title">Check requirements for optional components</h3>
+	<h2 class="h6 mt-3 title">Check requirements for optional components</h2>
 	<div class="row py-1 border-bottom">
 	    <div class="col-sm-5 item">Session Save Path writable?</div>
 	    <div class="col-sm-7">

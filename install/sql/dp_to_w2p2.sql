@@ -22,7 +22,7 @@ ALTER TABLE `projects` ADD `project_original_parent` INT(10) DEFAULT 0 NOT NULL;
 ALTER TABLE `projects` ADD `project_location` VARCHAR(255) DEFAULT '' NOT NULL;
 ALTER TABLE `projects` ADD `project_actual_end_date` datetime default NULL;
 ALTER TABLE `companies` ADD `company_country` VARCHAR(100) DEFAULT '' NOT NULL;
-INSERT INTO `config` VALUES (0, 'activate_external_user_creation', 'true', '', 'checkbox');
+INSERT INTO `config` VALUES (0, 'activate_external_user_creation', 'false', '', 'checkbox');
 ALTER TABLE `contacts` ADD `contact_updatekey` VARCHAR( 32 ) NULL DEFAULT NULL;
 ALTER TABLE `contacts` ADD `contact_lastupdate` DATETIME NULL DEFAULT NULL;
 ALTER TABLE `contacts` ADD `contact_updateasked` DATETIME NULL DEFAULT NULL;
@@ -116,14 +116,24 @@ UPDATE `config` SET `config_value` = "[web2Project]" WHERE `config_name` = "emai
 # Add New sysvals:
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalYesNo', 'No', '0');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalYesNo', 'Yes', '1');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Default User', '0');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Administrator', '1');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'CEO', '2');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Director', '3');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Branch Manager', '4');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Manager', '5');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Supervisor', '6');
-INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'UserType', 'Employee', '7');
+# dotProject has its own user types (the scrub step splits them), so each of
+# these is added only where that id isn't there already.
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Default User', '0' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '0');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Administrator', '1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '1');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'CEO', '2' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '2');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Director', '3' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '3');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Branch Manager', '4' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '4');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Manager', '5' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '5');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Supervisor', '6' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '6');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'UserType', 'Employee', '7' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'UserType' AND `sysval_value_id` = '7');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'Andorra, Principality of', 'AD');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'United Arab Emirates', 'AE');
 INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`) VALUES (1, 'GlobalCountries', 'Afghanistan, Islamic State of', 'AF');
@@ -639,3 +649,145 @@ ALTER TABLE `forum_watch` ADD `watch_id` int(10) UNSIGNED NOT NULL AUTO_INCREMEN
 ALTER TABLE `task_log` ADD `task_log_company` int(10) unsigned NOT NULL default '0';
 ALTER TABLE `tasks` ADD `task_dep_reset_dates` tinyint(1) default '0';
 ALTER TABLE `users` ADD `user_empireint_special` int(1) NOT NULL default '0';
+
+-- The modules a fresh install has from 001 that dotProject didn't ship:
+-- SmartSearch, History, Reports, ProjectDesigner, Resources and Links (#535).
+-- Without them a converted site had no History, Links or Resources, and
+-- installing History from System Admin failed because 056 creates its table.
+-- Each is added as 001 has it (Resources inactive), with its tables and its
+-- permission object in All Modules and Non-Admin Modules, unless the
+-- dotProject site already had it: a table, module or permission object that
+-- exists is left as it is. The migrations then bring them up to date as they
+-- do on a fresh install. Definitions as in 001.
+CREATE TABLE IF NOT EXISTS `history` (
+  `history_id` int(10) unsigned NOT NULL auto_increment,
+  `history_date` datetime NOT NULL default '1000-01-01 00:00:00',
+  `history_user` int(10) NOT NULL default '0',
+  `history_action` varchar(20) NOT NULL default 'modify',
+  `history_item` int(10) NOT NULL,
+  `history_table` varchar(20) NOT NULL default '',
+  `history_project` int(10) NOT NULL default '0',
+  `history_name` varchar(255) default NULL,
+  `history_changes` text,
+  `history_description` text,
+  PRIMARY KEY  (`history_id`),
+  KEY `index_history_module` (`history_table`,`history_item`),
+  KEY `index_history_item` (`history_item`),
+  KEY `history_date` (`history_date`),
+  KEY `history_table` (`history_table`),
+  KEY `history_user` (`history_user`)
+) ENGINE=MyISAM  DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `links` (
+  `link_id` int(10) NOT NULL auto_increment,
+  `link_url` varchar(255) NOT NULL default '',
+  `link_project` int(10) NOT NULL default '0',
+  `link_task` int(10) NOT NULL default '0',
+  `link_name` varchar(255) NOT NULL default '',
+  `link_parent` int(10) default '0',
+  `link_description` text,
+  `link_owner` int(10) default '0',
+  `link_date` datetime default NULL,
+  `link_icon` varchar(20) default 'obj/',
+  `link_category` int(10) NOT NULL default '0',
+  PRIMARY KEY  (`link_id`),
+  KEY `idx_link_task` (`link_task`),
+  KEY `idx_link_project` (`link_project`),
+  KEY `idx_link_parent` (`link_parent`),
+  KEY `link_name` (`link_name`)
+) ENGINE=MyISAM  DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `resources` (
+  `resource_id` int(10) NOT NULL auto_increment,
+  `resource_name` varchar(255) NOT NULL default '',
+  `resource_key` varchar(64) NOT NULL default '',
+  `resource_type` int(10) NOT NULL default '0',
+  `resource_note` text NOT NULL,
+  `resource_max_allocation` int(10) NOT NULL default '100',
+  PRIMARY KEY  (`resource_id`),
+  KEY `resource_name` (`resource_name`),
+  KEY `resource_type` (`resource_type`)
+) ENGINE=MyISAM  DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `resource_tasks` (
+  `resource_id` int(10) NOT NULL default '0',
+  `task_id` int(10) NOT NULL default '0',
+  `percent_allocated` int(10) NOT NULL default '100',
+  PRIMARY KEY ( `resource_id` , `task_id` ),
+  KEY `resource_id` (`resource_id`),
+  KEY `task_id` (`task_id`,`resource_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `resource_types` (
+  `resource_type_id` int(10) NOT NULL auto_increment,
+  `resource_type_name` varchar(255) NOT NULL default '',
+  `resource_type_note` text,
+  PRIMARY KEY  (`resource_type_id`),
+  KEY `resource_type_name` (`resource_type_name`)
+) ENGINE=MyISAM  DEFAULT CHARSET=latin1;
+
+-- 068 turns these into the ResourceTypes system values.
+INSERT INTO `resource_types` (`resource_type_id`, `resource_type_name`, `resource_type_note`)
+  SELECT 1, 'Equipment', NULL FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `resource_types`);
+INSERT INTO `resource_types` (`resource_type_id`, `resource_type_name`, `resource_type_note`)
+  SELECT 2, 'Tool', NULL FROM DUAL WHERE (SELECT COUNT(*) FROM `resource_types`) = 1 AND EXISTS (SELECT 1 FROM `resource_types` WHERE `resource_type_id` = 1 AND `resource_type_name` = 'Equipment');
+INSERT INTO `resource_types` (`resource_type_id`, `resource_type_name`, `resource_type_note`)
+  SELECT 3, 'Venue', NULL FROM DUAL WHERE (SELECT COUNT(*) FROM `resource_types`) = 2 AND EXISTS (SELECT 1 FROM `resource_types` WHERE `resource_type_id` = 2 AND `resource_type_name` = 'Tool');
+
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'LinkType', 'Unknown', '0' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'LinkType' AND `sysval_value_id` = '0');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'LinkType', 'Document', '1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'LinkType' AND `sysval_value_id` = '1');
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`, `sysval_value_id`)
+  SELECT 1, 'LinkType', 'Application', '2' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'LinkType' AND `sysval_value_id` = '2');
+
+-- Each goes at the end of the menu, in the order a fresh install lists them.
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'SmartSearch', 'smartsearch', '2.0', 'SSearchNS', 'user', 1, 'SmartSearch', 'kfind.png', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 1, 'A module to search keywords and find the needle in the haystack', NULL, NULL, NULL, ''
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'smartsearch');
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'History', 'history', '0.32', 'CSetupHistory', 'user', 1, 'History', '', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 0, 'A module for tracking changes', NULL, NULL, NULL, ''
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'history');
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'Reports', 'reports', '0.1', 'CSetupReports', 'user', 1, 'Reports', 'printer.png', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 0, 'A module for reports', NULL, NULL, NULL, ''
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'reports');
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'ProjectDesigner', 'projectdesigner', '1.0', 'projectDesigner', 'user', 1, 'ProjectDesigner', 'projectdesigner.jpg', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 0, 'A module to design projects', NULL, NULL, NULL, ''
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'projectdesigner');
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'Resources', 'resources', '1.0.1', 'SResource', 'user', 0, 'Resources', 'helpdesk.png', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 0, '', 'resources', 'resource_id', 'resource_name', 'CResource'
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'resources');
+INSERT INTO `modules` (`mod_name`, `mod_directory`, `mod_version`, `mod_setup_class`, `mod_type`, `mod_active`, `mod_ui_name`, `mod_ui_icon`, `mod_ui_order`, `mod_ui_active`, `mod_description`, `permissions_item_table`, `permissions_item_field`, `permissions_item_label`, `mod_main_class`)
+  SELECT 'Links', 'links', '1.0', 'CSetupLinks', 'user', 1, 'Links', 'communicate.gif', (SELECT COALESCE(MAX(`mod_ui_order`), 0) + 1 FROM `modules`), 1, 'Links related to tasks', 'links', 'link_id', 'link_name', 'CLink'
+  FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `modules` WHERE `mod_directory` = 'links');
+
+-- A Links or Resources module installed on dotProject has no main class.
+UPDATE `modules` SET `mod_main_class` = 'CLink' WHERE `mod_directory` = 'links' AND `mod_main_class` = '';
+UPDATE `modules` SET `mod_main_class` = 'CResource' WHERE `mod_directory` = 'resources' AND `mod_main_class` = '';
+
+-- Permission objects. phpGACL takes each id from gacl_axo_seq (dotProject's
+-- installer created it), so the sequence moves past the new ids too.
+CREATE TABLE IF NOT EXISTS `gacl_axo_seq` (
+  `id` int(11) NOT NULL default '0'
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+INSERT INTO `gacl_axo_seq` (`id`) SELECT 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `gacl_axo_seq`);
+
+CREATE TEMPORARY TABLE `w2p_new_axo` (
+  `value` varchar(80) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `position` int(10) NOT NULL
+);
+INSERT INTO `w2p_new_axo` (`value`, `name`, `position`) VALUES
+  ('smartsearch', 'SmartSearch', 1), ('history', 'History', 2), ('reports', 'Reports', 3),
+  ('projectdesigner', 'ProjectDesigner', 4), ('resources', 'Resources', 5), ('links', 'Links', 6);
+DELETE n FROM `w2p_new_axo` n JOIN `gacl_axo` a ON a.`section_value` = 'app' AND a.`value` = n.`value`;
+
+SET @w2p_axo_id = GREATEST((SELECT COALESCE(MAX(`id`), 0) FROM `gacl_axo_seq`), (SELECT COALESCE(MAX(`id`), 0) FROM `gacl_axo`));
+INSERT INTO `gacl_axo` (`id`, `section_value`, `value`, `order_value`, `name`, `hidden`)
+  SELECT @w2p_axo_id + n.`position`, 'app', n.`value`, 1, n.`name`, 0 FROM `w2p_new_axo` n;
+INSERT INTO `gacl_groups_axo_map` (`group_id`, `axo_id`)
+  SELECT g.`id`, a.`id` FROM `w2p_new_axo` n
+  JOIN `gacl_axo` a ON a.`section_value` = 'app' AND a.`value` = n.`value`
+  JOIN `gacl_axo_groups` g ON g.`value` IN ('all', 'non_admin');
+UPDATE `gacl_axo_seq` SET `id` = GREATEST(`id`, (SELECT COALESCE(MAX(`id`), 0) FROM `gacl_axo`));
+DROP TEMPORARY TABLE `w2p_new_axo`;

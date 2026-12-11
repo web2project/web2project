@@ -92,6 +92,13 @@ class CTask extends w2p_Core_BaseObject
     public static $tracking_dynamics = array('0' => '21', '1' => '31');
 
     /**
+     * The budget per category, read by load(). Not a column of the tasks
+     * table: an array, which store() never writes, and bind() leaves it alone.
+     */
+    public $budget = array();
+    protected $_derivedProperties = array('budget');
+
+    /**
      * Class constants for task access
      */
 
@@ -121,23 +128,21 @@ class CTask extends w2p_Core_BaseObject
  */ 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->task_name == '') {
-            $this->_error['task_name'] = $baseErrorMsg . 'task name is NULL';
+            $this->fieldError('task_name', 'fieldRequired', 'Name');
         }
         if (is_null($this->task_project) || 0 == (int) $this->task_project) {
-            $this->_error['task_project'] = $baseErrorMsg . 'task project is not set';
+            $this->fieldError('task_project', 'fieldRequired', 'Project');
         }
         //Only check the task dates if the config option "check_task_dates" is on
         if (w2PgetConfig('check_task_dates')) {
             if ($this->task_start_date == '' || $this->task_start_date == '0000-00-00 00:00:00') {
-                $this->_error['task_start_date'] = $baseErrorMsg . 'task start date is NULL';
+                $this->fieldError('task_start_date', 'fieldRequired', 'Start Date');
             }
             if ($this->task_end_date == '' || $this->task_end_date == '0000-00-00 00:00:00') {
-                $this->_error['task_end_date'] = $baseErrorMsg . 'task end date is NULL';
+                $this->fieldError('task_end_date', 'fieldRequired', 'Finish Date');
             }
-            if (!isset($errorArray['task_start_date']) && !isset($errorArray['task_end_date'])) {
+            if (!isset($this->_error['task_start_date']) && !isset($this->_error['task_end_date'])) {
                 $startTimestamp = strtotime($this->task_start_date);
                 $endTimestamp = strtotime($this->task_end_date);
 
@@ -145,7 +150,8 @@ class CTask extends w2p_Core_BaseObject
                     $endTimestamp = $startTimestamp;
                 }
                 if ($startTimestamp > $endTimestamp) {
-                    $this->_error['bad_date_selection'] = $baseErrorMsg . 'task start date is after task end date';
+                    // Keyed by the finish date, the field to change.
+                    $this->fieldError('task_end_date', 'startAfterEnd');
                 }
             }
         }
@@ -547,31 +553,30 @@ class CTask extends w2p_Core_BaseObject
             $this->task_end_date = date('Y-m-d H:i:s');
         }
 
-        if ($this->{$this->_tbl_key} && $this->canEdit()) {
-
-            // Load and globalize the old, not yet updated task object
-            // e.g. we need some info later to calculate the shifting time for depending tasks
-            // see function update_dep_dates
-            global $oTsk;
-            $oTsk = new CTask();
-            $oTsk->overrideDatabase($this->_query);
-            $oTsk->load($this->task_id);
-
-            if (!parent::store()) {
-                $this->_error['store'] = "There was an error in storing this object.";
-                return false;
-            }
-            $stored = true;
-
-            // if task_status changed, then update subtasks (written directly,
-            // so the task itself does not need saving again)
-            if ($this->task_status != $oTsk->task_status) {
-                $this->updateSubTasksStatus($this->task_status);
-            }
+        // Creates, and edits the user may not make, go straight to
+        // parent::store(): it checks the right first and says why it refused,
+        // and its error and failure code are kept as they are (#478).
+        if (0 == (int) $this->{$this->_tbl_key} || !$this->canEdit()) {
+            return parent::store();
         }
 
-        if (0 == (int) $this->{$this->_tbl_key} && $this->canCreate()) {
-            $stored = parent::store();
+        // Load and globalize the old, not yet updated task object
+        // e.g. we need some info later to calculate the shifting time for depending tasks
+        // see function update_dep_dates
+        global $oTsk;
+        $oTsk = new CTask();
+        $oTsk->overrideDatabase($this->_query);
+        $oTsk->load($this->task_id);
+
+        if (!parent::store()) {
+            return false;
+        }
+        $stored = true;
+
+        // if task_status changed, then update subtasks (written directly,
+        // so the task itself does not need saving again)
+        if ($this->task_status != $oTsk->task_status) {
+            $this->updateSubTasksStatus($this->task_status);
         }
 
         return $stored;
@@ -615,7 +620,7 @@ class CTask extends w2p_Core_BaseObject
         $this->task_owner = (int) $this->task_owner ? $this->task_owner : $this->_AppUI->user_id;
         $this->task_creator = (int) $this->task_creator ? $this->task_creator : $this->_AppUI->user_id;
 
-        $this->task_contacts = is_array($this->task_contacts) ? $this->task_contacts : explode(',', $this->task_contacts);
+        $this->task_contacts = is_array($this->task_contacts) ? $this->task_contacts : explode(',', (string) $this->task_contacts);
 
         // ensure changes to checkboxes are honoured
         $this->task_milestone = (int) $this->task_milestone;
@@ -839,8 +844,18 @@ class CTask extends w2p_Core_BaseObject
             $task->task_name = $AppUI->_('Subproject') . ': ' . $subProject->project_name;
             $task->task_duration_type = 1;
             $task->task_duration = $subProject->project_scheduled_hours;
-            $task->task_start_date = $projectDates[0]['min_task_start_date'];
-            $task->task_end_date = $projectDates[0]['max_task_end_date'];
+            // A subproject with no tasks yet has no task dates: use its own
+            // start and end dates (the start date when it has no end date).
+            $start = $projectDates[0]['min_task_start_date'] ?? null;
+            $end = $projectDates[0]['max_task_end_date'] ?? null;
+            if (empty($start)) {
+                $start = $subProject->project_start_date;
+            }
+            if (empty($end)) {
+                $end = !empty($subProject->project_end_date) ? $subProject->project_end_date : $start;
+            }
+            $task->task_start_date = $start;
+            $task->task_end_date = $end;
             $task->task_percent_complete = $subProject->project_percent_complete;
             $task->store();
             //TODO: we should do something with this store result?
@@ -882,7 +897,7 @@ class CTask extends w2p_Core_BaseObject
             $q->setDelete('user_tasks');
             $q->addWhere('task_id IN (' . $implodedTaskList . ')');
             if (!($q->exec())) {
-                $this->_error['delete-user-assignments'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-user-assignments'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('user_tasks', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -892,7 +907,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addWhere('dependencies_task_id IN (' . $implodedTaskList . ') OR
                 dependencies_req_task_id IN (' . $implodedTaskList . ')');
             if (!$q->exec()) {
-                $this->_error['delete-dependencies'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-dependencies'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_dependencies', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -901,7 +916,7 @@ class CTask extends w2p_Core_BaseObject
             $q->setDelete('task_contacts');
             $q->addWhere('task_id = ' . $this->task_id);
             if (!$q->exec()) {
-                $this->_error['delete-contacts'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-contacts'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_contacts', (int) $this->task_id);
                 return false;
             }
             $q->clear();
@@ -912,7 +927,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->setDelete('resource_tasks');
                 $q->addWhere('task_id IN (' . $implodedTaskList . ')');
                 if (!$q->exec()) {
-                    $this->_error['delete-resources'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                    $this->_error['delete-resources'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('resource_tasks', (int) $this->task_id);
                     return false;
                 }
                 $q->clear();
@@ -1078,7 +1093,7 @@ class CTask extends w2p_Core_BaseObject
     public function notifyOwner()
     {
         $project = new CProject();
-        $projname = $project->load($this->task_project)->project_name;
+        $projname = $project->load($this->task_project) ? $project->project_name : '';
 
         // c = creator
         // a = assignee
@@ -1171,6 +1186,28 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * The contact ids in a comma-separated list, such as the task log form's
+     * email_others: positive integers only, each once. Anything else in the
+     * list is dropped, so the result is safe to put in an SQL IN ().
+     *
+     * @param mixed $list
+     *
+     * @return int[]
+     */
+    public static function contactIdList($list)
+    {
+        $ids = array();
+        foreach (explode(',', (string) $list) as $piece) {
+            $piece = trim($piece);
+            if (ctype_digit($piece) && (int) $piece > 0) {
+                $ids[(int) $piece] = (int) $piece;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
      * Email the task log to assignees, task contacts, project contacts, and others
      * based upon the information supplied by the user.
      */
@@ -1210,18 +1247,17 @@ class CTask extends w2p_Core_BaseObject
                 $mail_recipients += $q->loadHashList();
                 $q->clear();
             }
-            if (isset($others)) {
-                $others = trim($others, " \r\n\t,"); // get rid of empty elements.
-                if (strlen($others) > 0) {
-                    $q->addTable('contacts', 'c');
-                    $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                    $q->addWhere('c.contact_id IN (' . $others . ')');
-                    $otherContacts = $q->loadList();
-                    $q->clear();
+            // Contact ids only: the posted list went into the SQL as typed.
+            $otherIds = self::contactIdList($others);
+            if (count($otherIds)) {
+                $q->addTable('contacts', 'c');
+                $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
+                $q->addWhere('c.contact_id IN (' . implode(',', $otherIds) . ')');
+                $otherContacts = $q->loadList();
+                $q->clear();
 
-                    foreach ($otherContacts as $myContact) {
-                        $mail_recipients[$myContact['contact_email']] = $myContact['contact_name'];
-                    }
+                foreach ($otherContacts as $myContact) {
+                    $mail_recipients[$myContact['contact_email']] = $myContact['contact_name'];
                 }
             }
             if (isset($extras) && $extras) {
@@ -1239,7 +1275,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->addTable('users', 'u');
                 $q->leftJoin('contacts', 'c', 'c.contact_id = u.user_contact');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('u.user_id = ' . $specific_user);
+                $q->addWhere('u.user_id = ' . (int) $specific_user);
                 $su_list = $q->loadList();
 
                 foreach ($su_list as $su_contact) {
@@ -1949,7 +1985,7 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('dependencies_task_id');
     }
 
-    public function getTaskDepartments($notUsed = null, $taskId)
+    public function getTaskDepartments($notUsed, $taskId)
     {
         if ($this->_AppUI->isActiveModule('departments')) {
             $q = $this->_getQuery();
@@ -1969,7 +2005,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
-    public function getContacts($notUsed = null, $task_id)
+    public function getContacts($notUsed, $task_id)
     {
         if (canView('contacts')) {
             $q = $this->_getQuery();
@@ -1995,7 +2031,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
-    public function getTaskContacts($notUsed = null, $task_id)
+    public function getTaskContacts($notUsed, $task_id)
     {
         return $this->getContacts($this->_AppUI, $task_id);
     }
@@ -2486,7 +2522,7 @@ class CTask extends w2p_Core_BaseObject
      * @return mixed   true, dequeue event, false, event stays in queue.
      * -1, event is destroyed.
      */
-    public function remind($notUsed = null, $notUsed2 = null, $id, $owner, $notUsed3 = null)
+    public function remind($notUsed, $notUsed2, $id, $owner, $notUsed3 = null)
     {
         // Reminders run from queuescanner.php, where nobody is logged in
         // (user_id -1), so load() and its per-user permission check always
@@ -2620,7 +2656,7 @@ class CTask extends w2p_Core_BaseObject
             }
         } else {
             // There are no allowed projects, so don't allow tasks.
-            if ($extra['where'] != '') {
+            if (isset($extra['where']) && $extra['where'] != '') {
                 $extra['where'] = $extra['where'] . ' AND 1 = 0 ';
             } else {
                 $extra['where'] = '1 = 0';

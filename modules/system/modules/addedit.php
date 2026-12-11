@@ -81,17 +81,17 @@ $orderMax = count($properties) + count($fields);
 		foreach ($fields as $field => $text) {
 			?><tr>
 				<td>
-					<input type="checkbox" name="display[<?php echo $field; ?>]" checked="checked" />
+					<input type="checkbox" name="display[<?php echo $field; ?>]" aria-label="<?php echo $AppUI->_('Show') . ' ' . htmlspecialchars($field, ENT_QUOTES); ?>" checked="checked" />
 				</td>
 				<td>
-					<?php $orderOptions = range(0, $orderMax); echo arraySelect($orderOptions, "order[$field]", 'class="text" size="1"', $order); ?>
+					<?php $orderOptions = range(0, $orderMax); echo arraySelect($orderOptions, "order[$field]", 'class="text" size="1" aria-label="' . $AppUI->_('Order') . ' ' . htmlspecialchars($field, ENT_QUOTES) . '"', $order); ?>
 				</td>
 				<td class="center">
 					<input type="hidden" name="displayFields[]" value="<?php echo $field; ?>" />
 					<?php echo $field; ?>
 				</td>
 				<td class="center">
-					<input type="text" name="displayNames[]" value="<?php echo htmlspecialchars($text, ENT_QUOTES); ?>" size="25" maxlength="50" class="text" />
+					<input type="text" name="displayNames[]" aria-label="<?php echo $AppUI->_('Display Name') . ' ' . htmlspecialchars($field, ENT_QUOTES); ?>" value="<?php echo htmlspecialchars($text, ENT_QUOTES); ?>" size="25" maxlength="50" class="text" />
 				</td>
 			</tr><?php
 			$order++;
@@ -103,7 +103,7 @@ $orderMax = count($properties) + count($fields);
             $value = ucwords(implode(' ', $fieldname_pieces));
             ?><tr>
 				<td>
-					<input type="checkbox" name="display[<?php echo $property; ?>]" />
+					<input type="checkbox" name="display[<?php echo $property; ?>]" aria-label="<?php echo $AppUI->_('Show') . ' ' . htmlspecialchars($property, ENT_QUOTES); ?>" />
 				</td>
 				<td>
 					<input type="hidden" name="order[<?php echo $property; ?>]" value="<?php echo $order ?>" />
@@ -113,7 +113,7 @@ $orderMax = count($properties) + count($fields);
 					<?php echo $property; ?>
 				</td>
 				<td class="center">
-					<input type="text" name="displayNames[]" value="<?php echo $AppUI->_($value); ?>" size="25" maxlength="50" class="text" />
+					<input type="text" name="displayNames[]" aria-label="<?php echo $AppUI->_('Display Name') . ' ' . htmlspecialchars($property, ENT_QUOTES); ?>" value="<?php echo $AppUI->_($value); ?>" size="25" maxlength="50" class="text" />
 				</td>
 			</tr><?php
 			$order++;

@@ -70,19 +70,17 @@ $titleBlock->addCrumb('?m=events&a=year_view&date=' . $this_week->format(FMT_TIM
 $titleBlock->addCrumb('?m=events&date=' . $this_week->format(FMT_TIMESTAMP_DATE), 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $this_week->format(FMT_TIMESTAMP_DATE), 'week view');
 $titleBlock->addCrumb('?m=events&a=day_view&date=' . $this_week->format(FMT_TIMESTAMP_DATE), 'day view');
-$titleBlock->addCell('<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8">' . arraySelect($companies, 'company_id', 'onchange="document.pickCompany.submit()" class="text"', $company_id) . '</form>');
-$titleBlock->addCell($AppUI->_('Company') . ':');
-$titleBlock->addCell('<form action="'.$_SERVER['REQUEST_URI'].'" method="post" name="pickFilter" accept-charset="utf-8">' . arraySelect($event_filter_list, 'event_filter', 'onchange="document.pickFilter.submit()" class="text"', $event_filter, true) . '</form>');
-$titleBlock->addCell($AppUI->_('Event Filter') . ':');
+$titleBlock->addCell('<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8"><label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'data-w2p-autosubmit class="text"', $company_id) . '</label></form>');
+$titleBlock->addCell('<form action="'.$_SERVER['REQUEST_URI'].'" method="post" name="pickFilter" accept-charset="utf-8"><label>' . $AppUI->_('Event Filter') . ': ' . arraySelect($event_filter_list, 'event_filter', 'data-w2p-autosubmit class="text"', $event_filter, true) . '</label></form>');
 $titleBlock->addButton('New event', '?m=events&a=addedit&date=' . $today);
 $titleBlock->show();
 ?>
 <div class="d-flex align-items-center gap-2 motitle">
-	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $prev_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="pre" /></a>
+	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $prev_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous week'); ?>" /></a>
 	<div class="flex-grow-1 text-center fw-bold w2p-cal-month">
 		<?php echo $AppUI->_('Week') . ' ' . $last_time->format('%U - %Y') . ' - ' . $AppUI->_($last_time->format('%B')); ?>
 	</div>
-	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $next_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="next" /></a>
+	<a href="<?php echo '?m=events&amp;a=week_view&amp;date=' . $next_week->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next week'); ?>" /></a>
 </div>
 
 <table border="0" cellspacing="1" cellpadding="2" width="100%" class="view week">
@@ -106,7 +104,7 @@ for ($i = 0; $i < 7; $i++) {
 
 	$s .= '		<div class="mb-1"><a href="' . $href . '">';
 
-	$s .= $dayStamp == $today ? '<span style="color:red">' : '';
+	$s .= $dayStamp == $today ? '<span class="w2p-text-danger">' : '';
 	$day_string = "<strong>" . $show_day->format('%d') . '</strong>';
 	$day_name = $AppUI->_($show_day->format('%A'));
 	$s .= $day_string . ' ' . $day_name;
@@ -140,5 +138,5 @@ echo $s;
 ?>
 </table>
 <div class="text-end px-2 py-1 bg-body-tertiary">
-	<a href="./index.php?m=events&amp;a=day_view"><?php echo $AppUI->_('today'); ?></a>
+	<a href="./index.php?m=events&amp;a=day_view"><?php echo $AppUI->_('today'); ?><span class="visually-hidden"> (<?php echo $AppUI->_('Day View'); ?>)</span></a>
 </div>

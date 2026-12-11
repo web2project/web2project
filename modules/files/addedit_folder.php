@@ -48,7 +48,7 @@ $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $canDelete = $object->canDelete();
 $msg = implode(' ', (array) $object->getError());
 if ($object_id && $canDelete) {
-	$titleBlock->addCrumbDelete('delete file folder', $canDelete, $msg);
+	$titleBlock->addDeleteButton('delete file folder', $canDelete, $msg);
 }
 $titleBlock->show();
 
@@ -78,3 +78,4 @@ function delIt() {
 <?php
 
 include $AppUI->getTheme()->resolveTemplate('files/addedit_folder');
+$titleBlock->showDeleteButton();

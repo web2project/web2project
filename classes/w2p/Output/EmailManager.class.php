@@ -75,16 +75,18 @@ class w2p_Output_EmailManager
     {
         $this->_AppUI = (!is_null($AppUI)) ? $AppUI : $this->_AppUI;
 
-        $file->user_display_name = $this->_AppUI->user_display_name;
+        $fields = get_object_vars($file);
+        $fields['user_display_name'] = $this->_AppUI->user_display_name;
         $body = "\n\nFile file_name was _message by user_display_name";
 
-        return $this->templater->render($body, $file);
+        return $this->templater->render($body, $fields);
     }
 
     public function getForumWatchEmail(CForum_Message $message, $forum_name, $message_from)
     {
-        $message->forum_name = $forum_name;
-        $message->message_from = $message_from;
+        $fields = get_object_vars($message);
+        $fields['forum_name'] = $forum_name;
+        $fields['message_from'] = $message_from;
 
         $body = $this->_AppUI->_('forumEmailBody', UI_OUTPUT_RAW);
         $body .= "\n\n" . $this->_AppUI->_('Forum', UI_OUTPUT_RAW) . ': forum_name';
@@ -93,7 +95,7 @@ class w2p_Output_EmailManager
         $body .= "\n\n" . W2P_BASE_URL . '/index.php?m=forums&a=view&forum_id=message_forum';
         $body .= "\n\nmessage_body";
 
-        return $this->templater->render($body, $message);
+        return $this->templater->render($body, $fields);
     }
 
     public function getFileNotify(CFile $file)
@@ -101,13 +103,13 @@ class w2p_Output_EmailManager
         $body = $this->_AppUI->_('Project') . ': ' . $file->_project->project_name;
         $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/index.php?m=projects&a=view&project_id=' . $file->_project->project_id;
 
-        if (intval($file->_task->task_id) != 0) {
+        if (is_object($file->_task) && intval($file->_task->task_id) != 0) {
             $body .= "\n\n" . $this->_AppUI->_('Task') . ':    ' . $file->_task->task_name;
             $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/index.php?m=tasks&a=view&task_id=' . $file->_task->task_id;
             $body .= "\n" . $this->_AppUI->_('Description') . ':' . "\n" . $file->_task->task_description;
         }
         $body .= "\n\nFile " . $file->file_name . ' was ' . $file->_message . ' by ' . $this->_AppUI->user_display_name;
-        if ($this->_message != 'deleted') {
+        if ($file->_message != 'deleted') {
             $body .= "\n" . $this->_AppUI->_('URL') . ':     ' . W2P_BASE_URL . '/fileviewer.php?file_id=' . $file->file_id;
             $body .= "\n\n" . $this->_AppUI->_('Description') . ':' . "\n" . $file->file_description;
         }
@@ -189,7 +191,7 @@ class w2p_Output_EmailManager
         if(is_null($project_name) || $project_name=="")
         {
             $project = new CProject();
-            $project_name = $project->load($task->task_project)->project_name;
+            $project_name = $project->load($task->task_project) ? $project->project_name : '';
         }
         $body = $this->_AppUI->_('Task Due', UI_OUTPUT_RAW) . ': ' . $msg . "\n";
         $body .= $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ': ' . $project_name . "\n";
@@ -212,7 +214,7 @@ class w2p_Output_EmailManager
     public function getTaskEmailLog(CTask $task, CTask_Log $log)
     {
         $project = new CProject();
-        $projname = $project->load($task->task_project)->project_name;
+        $projname = $project->load($task->task_project) ? $project->project_name : '';
 
         $contact = new CContact();
         $creatorname = $contact->findContactByUserid($log->task_log_creator)->contact_display_name;
@@ -220,7 +222,7 @@ class w2p_Output_EmailManager
         $body = $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ': ' . $projname . "\n";
         if ($task->task_parent != $task->task_id) {
             $tmpTask = new CTask();
-            $taskname = $tmpTask->load($task->task_parent)->task_name;
+            $taskname = $tmpTask->load($task->task_parent) ? $tmpTask->task_name : '';
             $body .= $this->_AppUI->_('Parent Task', UI_OUTPUT_RAW) . ': ' . $taskname . "\n";
         }
         $body .= $this->_AppUI->_('Task', UI_OUTPUT_RAW) . ': ' . $task->task_name . "\n";
@@ -234,7 +236,7 @@ class w2p_Output_EmailManager
         $body .= $log->task_log_description;
 
         $user = new CUser();
-        $body .= "\n--\n" . $user->load($this->_AppUI->user_id)->user_signature;
+        $body .= "\n--\n" . ($user->load($this->_AppUI->user_id) ? $user->user_signature : '');
 
         return $body;
     }
@@ -339,6 +341,29 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $object);
     }
 
+    /**
+     * The e-mail with the link to choose a new password (#443).
+     *
+     * @param string $username
+     * @param string $link
+     * @param int    $minutes how long the link works
+     *
+     * @return string
+     */
+    public function notifyPasswordResetLink($username, $link, $minutes)
+    {
+        $ui = $this->_AppUI;
+
+        return $ui->_('Someone asked to reset the password of the web2Project account', UI_OUTPUT_RAW) . ' ' . $username
+            . ' (' . W2P_BASE_URL . ").\n\n"
+            . $ui->_('To choose a new password, open this link:', UI_OUTPUT_RAW) . "\n" . $link . "\n\n"
+            . str_replace('%d', (string) (int) $minutes, $ui->_('The link works once, for %d minutes.', UI_OUTPUT_RAW)) . "\n\n"
+            . $ui->_('If you did not ask for this, ignore this e-mail. Your password has not been changed.', UI_OUTPUT_RAW) . "\n";
+    }
+
+    /**
+     * @deprecated since 5.1: lost password e-mails a link instead (notifyPasswordResetLink()).
+     */
     public function notifyPasswordReset($username, $password)
     {
         $object = new stdClass();

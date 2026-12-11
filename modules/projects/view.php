@@ -25,19 +25,13 @@ if (in_array($project_id, $denied)) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
-// get critical tasks (criteria: task_end_date)
-$criticalTasks = ($project_id > 0) ? $project->getCriticalTasks($project_id) : null;
-
-// create Date objects from the datetime fields
+// The critical task, the actual finish and its late style, for the template.
+extract($project->getActualFinish());
 $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
-$actual_end_date = null;
-if (isset($criticalTasks) && isset($criticalTasks[0])) {
-    $actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;
-}
-$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Project', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($project->project_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 
 if ($canEdit) {
@@ -46,7 +40,7 @@ if ($canEdit) {
     $titleBlock->addButton('new file', '?m=files&a=addedit&project_id=' . $project_id);
 	$titleBlock->addCrumb('?m=projects&a=addedit&project_id=' . $project_id, 'edit this project');
 	if ($canDelete) {
-		$titleBlock->addCrumbDelete('delete project', $canDelete);
+		$titleBlock->addDeleteButton('delete project', $canDelete);
 	}
 }
 if (canAdd('tasks')) {
@@ -84,6 +78,7 @@ $pstatus = w2PgetSysVal('ProjectStatus');
 $ptype = w2PgetSysVal('ProjectType');
 
 include $AppUI->getTheme()->resolveTemplate('projects/view');
+$titleBlock->showDeleteButton();
 
 $tabBox = new CTabBox('?m=projects&a=view&project_id=' . $project_id, '', $tab);
 $query_string = '?m=projects&a=view&project_id=' . $project_id;

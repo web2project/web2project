@@ -40,6 +40,13 @@ class w2p_Utilities_DateTest extends CommonSetup
     private $old_cal_day_end;
 
     /**
+     * Stores old daily working hours value while tests being run
+     *
+     * @var int
+     */
+    private $old_dwh;
+
+    /**
      * Save our global settings before running tests
      */
     protected function setUp(): void
@@ -1187,6 +1194,34 @@ class w2p_Utilities_DateTest extends CommonSetup
     {
         $date = new w2p_Utilities_Date('2010-09-14 10:00:00');
         $this->assertEquals(3, $date->workingDaysInSpan(new w2p_Utilities_Date('2010-09-10 10:00:00')));
+    }
+
+    /**
+     * workingDaysInSpan() counts on a copy: the date it is called on, and the
+     *   periods given to findDaysInRangeOverlap(), stay where they were.
+     */
+    public function testWorkingDaysInSpanLeavesTheDatesAlone()
+    {
+        $start = new w2p_Utilities_Date('2010-09-13 10:00:00');
+        $end = new w2p_Utilities_Date('2010-09-17 10:00:00');
+        $this->assertEquals(5, $start->workingDaysInSpan($end));
+        $this->assertEquals('2010-09-13', $start->format('%Y-%m-%d'));
+        $this->assertEquals('2010-09-17', $end->format('%Y-%m-%d'));
+
+        $periodStart = new w2p_Utilities_Date('2010-09-01 00:00:00');
+        $periodEnd = new w2p_Utilities_Date('2010-09-30 00:00:00');
+        $this->assertEquals(5, $periodStart->findDaysInRangeOverlap($start, $end, $periodStart, $periodEnd));
+        $this->assertEquals(5, $periodStart->findDaysInRangeOverlap($start, $end, $periodStart, $periodEnd), 'a second call gives the same answer');
+        $this->assertEquals('2010-09-01', $periodStart->format('%Y-%m-%d'));
+    }
+
+    /**
+     * A span with no working days counts 0, for the cost reports to handle.
+     */
+    public function testWorkingDaysInSpanWeekendOnly()
+    {
+        $saturday = new w2p_Utilities_Date('2010-09-11 10:00:00');
+        $this->assertEquals(0, $saturday->workingDaysInSpan(new w2p_Utilities_Date('2010-09-12 10:00:00')));
     }
 
     /**

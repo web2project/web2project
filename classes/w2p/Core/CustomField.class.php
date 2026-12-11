@@ -7,6 +7,10 @@
  */
 
 class w2p_Core_CustomField {
+    // An id attribute in the field's extra tags, not one inside another
+    // attribute's name (data-id=, valid=).
+    const EXTRA_TAGS_ID = '/(?<![\w-])id\s*=\s*["\']?([^"\'\s>]+)/i';
+
     public $field_id;
     public $field_order;
     public $field_name;
@@ -85,7 +89,7 @@ class w2p_Core_CustomField {
 
             $q->clear();
             if (!$rs) {
-                return $db->ErrorMsg() . ' | SQL: ';
+                return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_values', $object_id);
             }
         } else {
             return 'Error: Cannot store field (' . $this->field_name . '), associated id not supplied.';
@@ -133,6 +137,17 @@ class w2p_Core_CustomField {
         return $this->value_charvalue;
     }
 
+    /**
+     * The value as HTML text, for a form field's value or a view page. Values
+     * are saved as typed, so they are escaped where they are printed. Entities
+     * already in a value are left alone, as w2p_url() and w2p_email() do.
+     *
+     * @return string
+     */
+    protected function escapedValue() {
+        return htmlspecialchars((string) $this->charValue(), ENT_QUOTES, 'UTF-8', false);
+    }
+
     public function setValueId($v) {
         $this->value_id = $v;
     }
@@ -161,6 +176,25 @@ class w2p_Core_CustomField {
         return $this->field_extratags . $this->showId();
     }
 
+    /*
+     * The id of the field's control: the one showId() adds, or the one the
+     *   field's extra tags already set.
+     */
+    public function controlId() {
+        if (preg_match(self::EXTRA_TAGS_ID, $this->field_extratags, $match)) {
+            return $match[1];
+        }
+        return $this->field_name . '_' . $this->field_id;
+    }
+
+    /*
+     * The field's label. In edit mode it names its control (WCAG 1.3.1, 4.1.2).
+     */
+    protected function labelHTML($mode) {
+        $for = ('edit' == $mode) ? ' for="' . w2PformSafe($this->controlId()) . '"' : '';
+        return '<label' . $for . '>' . $this->field_description . ':</label>';
+    }
+
     public function fieldOrder() {
         return $this->field_order;
     }
@@ -177,8 +211,8 @@ class w2p_Core_CustomField {
      *
      */
     protected function showId() {
-        if (false === strpos($this->field_extratags, 'id=')) {
-            return ' id="'.$this->field_name.'_'.$this->field_id.'" ';
+        if (!preg_match(self::EXTRA_TAGS_ID, $this->field_extratags)) {
+            return ' id="' . w2PformSafe($this->controlId()) . '" ';
         } else {
             return '';
         }

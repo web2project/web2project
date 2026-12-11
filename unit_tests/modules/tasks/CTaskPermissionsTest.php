@@ -117,4 +117,15 @@ class CTaskPermissionsTest extends CommonSetup
         $noAdd->task_project = 2;
         $this->assertFalse($noAdd->canEdit());
     }
+
+    public function testNoAllowedProjectsMeansNoTasksAndNoWarning(): void
+    {
+        $tasks = $this->asUserWithNoRights(function () {
+            $task = new CTask();
+
+            return $task->getAllowedRecords(999999, 'task_id, task_name');
+        });
+
+        $this->assertSame(array(), $tasks);
+    }
 }

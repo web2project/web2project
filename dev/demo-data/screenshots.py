@@ -171,6 +171,10 @@ SHOTS = [
     ('events/view_year.png', 'admin', 'm=events&a=year_view&date=20261013', None),
     ('files/addedit.png', 'admin', 'm=files&a=addedit&file_id=1', None),
     ('files/index.png', 'admin', 'm=files&tab=0', None),
+    # The Folders tab comes after "All Files" and one tab per FileType (3 in
+    # the demo data), so it is tab 4.
+    ('files/folders.png', 'admin', 'm=files&tab=4', None),
+    ('files/addedit_folder.png', 'admin', 'm=files&a=addedit_folder&folder=1', None),
     ('forums/addedit.png', 'admin', 'm=forums&a=addedit&forum_id=1', None),
     ('forums/index.png', 'admin', 'm=forums', None),
     ('forums/view.png', 'admin', 'm=forums&a=view&forum_id=1', None),
@@ -271,9 +275,8 @@ SHOTS = [
 
 
 # Documented images that cannot be regenerated from web2project 5.0:
-#   contacts/email_confirm.png      the "ask contact to update" email is never sent
-#                                   (CContact::updateNotify() has no caller)
-#   files/explorer.png              Folder Explorer view is unwired; folders_table.php fatals
+#   contacts/email_confirm.png      the contact self-update request was removed in 5.0
+#   files/explorer.png              the pre-5.0 Folder Explorer; replaced by files/folders.png
 #   system-admin/import.png         LDAP contact import now says "This functionality has been
 #                                   removed pending a complete rewrite."
 #   holiday/*.jpg                   Holiday add-on module, not in core

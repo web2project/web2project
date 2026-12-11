@@ -117,6 +117,7 @@ foreach ($root_tasks as $root_task) {
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Task' : 'Add Task';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->task_name ?? ''));
 $titleBlock->addViewLink('project', $task_project);
 $titleBlock->addViewLink('task', $object_id);
 $titleBlock->show();
@@ -168,6 +169,7 @@ var can_edit_time_information = <?php echo $can_edit_time_information ? 'true' :
 var task_name_msg = '<?php echo $AppUI->_('taskName'); ?>';
 var task_start_msg = '<?php echo $AppUI->_('taskValidStartDate'); ?>';
 var task_end_msg = '<?php echo $AppUI->_('taskValidEndDate'); ?>';
+var task_move_msg = '<?php echo $AppUI->_('Move this task and its subtasks to the selected project?', UI_OUTPUT_JS); ?>';
 
 var workHours = <?php echo w2PgetConfig('daily_working_hours'); ?>;
 //working days array from config.php

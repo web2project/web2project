@@ -33,11 +33,20 @@ foreach ($roles as $role) {
 }
 $roles_arr = arrayMerge(array(0 => ''), $roles_arr);
 
+$object = new CUser();
 if ($contact_id) {
-    $object = new CContact();
-    $object->load($contact_id);
+    // A user for an existing contact: the form shows the contact's details,
+    // and as a CUser with no user_id it creates a new user. (As a CContact,
+    // its contact_id went out as user_id, and saving edited the user with
+    // that id instead.)
+    $contact = new CContact();
+    $contact->load($contact_id);
+    foreach (get_object_vars($contact) as $field => $value) {
+        if (!property_exists($object, $field)) {
+            $object->$field = $value;
+        }
+    }
 } else {
-    $object = new CUser();
     $object->loadFull($object_id);
 }
 if (!$object_id) {
@@ -61,12 +70,13 @@ $companies = arrayMerge(array('0' => ''), $companies);
 // setup the title block
 $ttl = $object_id ? 'Edit User' : 'Add User';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('user', $object_id);
 $titleBlock->addViewLink('contact', $object->contact_id);
 
 if ($object_id) {
-    if ($canEdit || $object_id == $AppUI->user_id) {
+    if (w2p_System_Preferences::canEditFor($object_id)) {
         $titleBlock->addCrumb('?m=system&a=addeditpref&user_id=' . $object_id, 'edit preferences');
     }
 }

@@ -106,7 +106,7 @@ function setPermItem( key, val ) {
                     <th width="100%"><?php echo $AppUI->_('Item'); ?></th>
                     <th nowrap="nowrap"><?php echo $AppUI->_('Type'); ?></th>
                     <th nowrap="nowrap"><?php echo $AppUI->_('Status'); ?></th>
-                    <th>&nbsp;</th>
+                    <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
                 </tr>
 
 <?php
@@ -187,19 +187,19 @@ foreach ($role_acls as $acl) {
 
                 <div class="std addedit">
                     <div class="column left w2p-wide">
-                    <h3 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Permissions'); ?></h3>
+                    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('Add Permissions'); ?></h2>
                     <p>
-                        <label><?php echo $AppUI->_('Module'); ?>:</label>
+                        <label for="permission_module"><?php echo $AppUI->_('Module'); ?>:</label>
                         <?php echo arraySelect($modules, 'permission_module', 'size="1" class="text"', 'grp,all', true); ?>
                     </p>
                     <p>
-                        <label><?php echo $AppUI->_('Item'); ?>:</label>
-                        <input type="text" name="permission_item_name" class="text" size="30" value="all" disabled="disabled" />
-                        <input type="button" name="popup" class="text" value="..." onclick="popPermItem();" />
+                        <label for="permission_item_name"><?php echo $AppUI->_('Item'); ?>:</label>
+                        <input type="text" name="permission_item_name" id="permission_item_name" class="text" size="30" value="all" disabled="disabled" />
+                        <input type="button" name="popup" class="text" value="..." aria-label="<?php echo $AppUI->_('Select item') . ' ' . w2p_new_window_text(); ?>" onclick="popPermItem();" />
                     </p>
                     <p>
-                        <label><?php echo $AppUI->_('Access'); ?>:</label>
-                        <select name="permission_access" class="text">
+                        <label for="permission_access"><?php echo $AppUI->_('Access'); ?>:</label>
+                        <select name="permission_access" id="permission_access" class="text">
                             <option value="1"><?php echo $AppUI->_('allow'); ?></option>
                             <option value="0"><?php echo $AppUI->_('deny'); ?></option>
                         </select>
@@ -208,8 +208,8 @@ foreach ($role_acls as $acl) {
                         foreach ($perm_list as $perm_id => $perm_name) {
                             ?>
                             <p>
-                                <label><?php echo $AppUI->_($perm_name); ?>:</label>
-                                <input type="checkbox" name="permission_type[]" value="<?php echo $perm_id; ?>" />
+                                <label for="permission_type_<?php echo $perm_id; ?>"><?php echo $AppUI->_($perm_name); ?>:</label>
+                                <input type="checkbox" name="permission_type[]" id="permission_type_<?php echo $perm_id; ?>" value="<?php echo $perm_id; ?>" />
                             </p>
                             <?php
                         }

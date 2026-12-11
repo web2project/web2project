@@ -24,6 +24,8 @@ class CTask_LogsTest extends CommonSetup
     {
         parent::setUp();
 
+        // Set before the object is made: it keeps the permissions it starts with.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
         $this->obj = new CTask_Log();
         $this->obj->overrideDatabase($this->mockDB);
 

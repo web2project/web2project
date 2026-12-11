@@ -23,7 +23,7 @@ $titleBlock->show();
 }
 </style>
 <div class="std update">
-	<h3 class="h6 mt-3 title">Step 2: Update Database</h3>
+	<h2 class="h6 mt-3 title">Step 2: Update Database</h2>
 	<?php
         $system = new CSystem();
         $errorMessages = $system->upgradeSystem();

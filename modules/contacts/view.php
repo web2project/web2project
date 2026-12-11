@@ -30,6 +30,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
 // setup the title block
 $ttl = 'View Contact';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($contact->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=contacts', 'contacts list');
 if ($canEdit) {
 	$titleBlock->addCrumb('?m=contacts&a=addedit&contact_id='.$contact_id, 'edit this contact');
@@ -38,7 +39,7 @@ if ($contact->user_id) {
     $titleBlock->addCrumb('?m=users&a=view&user_id='.$contact->user_id, 'view this user');
 }
 if ($canDelete) {
-	$titleBlock->addCrumbDelete('delete contact', $canDelete);
+	$titleBlock->addDeleteButton('delete contact', $canDelete);
 }
 $titleBlock->show();
 
@@ -46,6 +47,7 @@ $view = new w2p_Controllers_View($AppUI, $contact, 'Contact');
 echo $view->renderDelete();
 
 include $AppUI->getTheme()->resolveTemplate('contacts/view');
+$titleBlock->showDeleteButton();
 
 // Tabs other modules add to the contact page
 // (modules/<module>/contacts_tab.view.<name>.php, e.g. the Todos add-on's

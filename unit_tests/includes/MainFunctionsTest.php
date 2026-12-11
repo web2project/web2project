@@ -95,7 +95,7 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
     */
     public function test_w2p_url()
     {
-        $target = '<a href="http://web2project.net" target="_new">http://web2project.net</a>';
+        $target = '<a href="http://web2project.net" target="_new" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a>';
         $linkText = w2p_url('http://web2project.net');
         $this->assertEquals($target, $linkText);
 
@@ -103,7 +103,7 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
         $linkText = w2p_url('');
         $this->assertEquals($target, $linkText);
 
-        $target = '<a href="http://web2project.net" target="_new">web2project</a>';
+        $target = '<a href="http://web2project.net" target="_new" rel="noopener">web2project<span class="visually-hidden"> (opens in a new window)</span></a>';
         $linkText = w2p_url('http://web2project.net', 'web2project');
         $this->assertEquals($target, $linkText);
     }
@@ -147,21 +147,44 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
         $linkText = w2p_textarea('');
         $this->assertEquals($target, $linkText);
 
-        $target = 'Have you seen this - <a href="http://web2project.net" target="_blank">http://web2project.net</a> ?';
+        $target = 'Have you seen this - <a href="http://web2project.net" target="_blank" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a> ?';
         $linkText = w2p_textarea('Have you seen this - http://web2project.net ?');
         $this->assertEquals($target, $linkText);
 
-        $target = '<a href="http://web2project.net" target="_blank">http://web2project.net</a> is a fork of <a href="http://dotproject.net" target="_blank">http://dotproject.net</a>';
+        $target = '<a href="http://web2project.net" target="_blank" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a> is a fork of <a href="http://dotproject.net" target="_blank" rel="noopener">http://dotproject.net<span class="visually-hidden"> (opens in a new window)</span></a>';
         $linkText = w2p_textarea('http://web2project.net is a fork of http://dotproject.net');
         $this->assertEquals($target, $linkText);
 
-        $target = '<a href="http://web2project.net" target="_blank">http://web2project.net</a> is a great site';
+        $target = '<a href="http://web2project.net" target="_blank" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a> is a great site';
         $linkText = w2p_textarea('http://web2project.net is a great site');
         $this->assertEquals($target, $linkText);
 
-        $target = 'Please check out <a href="http://web2project.net" target="_blank">http://web2project.net</a>';
+        $target = 'Please check out <a href="http://web2project.net" target="_blank" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a>';
         $linkText = w2p_textarea('Please check out http://web2project.net');
         $this->assertEquals($target, $linkText);
+    }
+
+    /**
+     * A link that opens a new window says so, for screen readers only.
+     */
+    public function test_w2p_new_window_note()
+    {
+        $this->assertEquals('<span class="visually-hidden"> (opens in a new window)</span>', w2p_new_window_note());
+    }
+
+    /**
+     * Abbreviated column titles get their full word (WCAG 3.1.4); others
+     * are only translated.
+     */
+    public function test_w2p_column_title()
+    {
+        $this->assertEquals('Task Name', w2p_column_title('Task Name'));
+        $this->assertEquals('<abbr title="Priority" aria-hidden="true">P</abbr><span class="visually-hidden">Priority</span>',
+            w2p_column_title('P'));
+        $this->assertEquals('<abbr title="User specific Task Priority" aria-hidden="true">U</abbr>' .
+            '<span class="visually-hidden">User specific Task Priority</span>', w2p_column_title('U'));
+        $this->assertEquals('<abbr title="Reference" aria-hidden="true">Ref</abbr><span class="visually-hidden">Reference</span>',
+            w2p_column_title('Ref'));
     }
 
     public function test_w2p_pluralize()

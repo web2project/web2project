@@ -29,6 +29,7 @@ if ($event->event_project) {
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Event', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($event->event_name ?? ''));
 $titleBlock->addCrumb('?m=events&a=year_view&date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'year view');
 $titleBlock->addCrumb('?m=events&amp;date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $start_date->format(FMT_TIMESTAMP_DATE), 'week view');
@@ -42,7 +43,7 @@ if ($canEdit) {
 		</form>', '', '', '');
 	$titleBlock->addCrumb('?m=events&amp;a=addedit&amp;event_id=' . $event_id, 'edit this event');
 	if ($canDelete) {
-		$titleBlock->addCrumbDelete('delete event', $canDelete);
+		$titleBlock->addDeleteButton('delete event', $canDelete);
 	}
 }
 $titleBlock->show();
@@ -53,3 +54,4 @@ echo $view->renderDelete();
 $types = w2PgetSysVal('EventType');
 
 include $AppUI->getTheme()->resolveTemplate('events/view');
+$titleBlock->showDeleteButton();

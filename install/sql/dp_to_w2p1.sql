@@ -50,8 +50,20 @@ DEALLOCATE PREPARE w2p_stmt;
 ALTER TABLE `projects` ADD `project_active` INT(1) DEFAULT 1 NOT NULL;
 UPDATE `projects` SET `project_active` = 0 WHERE `project_status` = 7;
 
+# dotProject keeps one sysvals row per list, its values separated by
+# newlines, and makes sysval_title unique. web2project stores one row per
+# value (001 has a plain index on sysval_title), so the unique index goes
+# before anything is added: with it, the scrub step could add only one value
+# per list and then deleted the original row, so a converted site lost its
+# project statuses, task types and the other lists, and dp_to_w2p2.sql added
+# one country and one user type.
+ALTER TABLE `sysvals` DROP INDEX `idx_sysval_title`;
+
 # 20061129
-INSERT INTO `sysvals` ( `sysval_id` , `sysval_key_id` , `sysval_title` , `sysval_value` ) VALUES (null, '1', 'ProjectRequiredFields', 'f.project_name.value.length|<3\r\nf.project_color_identifier.value.length|<3\r\nf.project_company.options[f.project_company.selectedIndex].value|<1' );
+# dotProject 2.1 already has this list; add it only where it is missing.
+INSERT INTO `sysvals` (`sysval_key_id`, `sysval_title`, `sysval_value`)
+  SELECT 1, 'ProjectRequiredFields', 'f.project_name.value.length|<3\r\nf.project_color_identifier.value.length|<3\r\nf.project_company.options[f.project_company.selectedIndex].value|<1' FROM DUAL
+  WHERE NOT EXISTS (SELECT 1 FROM `sysvals` WHERE `sysval_title` = 'ProjectRequiredFields');
 
 # 20070106
 # Adding Index to the custom fields value

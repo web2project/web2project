@@ -41,14 +41,14 @@ class CSetupLinks extends w2p_System_Setup
 
 	public function install()
     {
-        $result = $this->_checkRequirements();
+        $result = $this->_meetsRequirements();
 
         if (!$result) {
             return false;
         }
 
         $q = $this->_getQuery();
-		$q->createTable('links');
+		$q->createTableIfNotExists('links');
 		$q->createDefinition('(
             link_id int( 11 ) NOT NULL AUTO_INCREMENT ,
             link_url varchar( 255 ) NOT NULL default "",

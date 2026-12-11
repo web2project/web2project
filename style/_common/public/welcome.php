@@ -3,7 +3,7 @@
     <section class="card mb-3">
         <h2 class="card-header h6"><span><?php echo sprintf($AppUI->_('Welcome to %s'), 'web2Project'); ?></span></h2>
         <div class="card-body">
-            <p><?php echo sprintf($AppUI->_('%s is an Open Source business oriented Project Management System (PMS) built for flexibility and reuse.'), '<a href="http://www.web2Project.net/" target="_blank"><b>web2Project</b></a>'); ?>
+            <p><?php echo sprintf($AppUI->_('%s is an Open Source business oriented Project Management System (PMS) built for flexibility and reuse.'), '<a href="http://www.web2Project.net/" target="_blank" rel="noopener"><b>web2Project</b>' . w2p_new_window_note() . '</a>'); ?>
                 <?php echo sprintf($AppUI->_('Some of the key benefits of %s are'), '<b>web2Project</b>'); ?>:</p>
             <ul>
                 <li><?php echo $AppUI->_('A centralized platform for project communication to avoid confusion and risks'); ?></li>
@@ -54,18 +54,18 @@
 
             <p><?php echo $AppUI->_('We wish to thank all the following Third Party projects in alphabetical order'); ?>:</p>
             <ul>
-                <li><a href="http://adodb.sourceforge.net/" target="_blank">ADOdb</a> <?php echo $AppUI->_('is dual licensed using BSD and LGPL'); ?>.</li>
-                <li><a href="https://getbootstrap.com/" target="_blank">Bootstrap</a> <?php echo $AppUI->_('licensed MIT'); ?>.</li>
-                <li><a href="http://gifs.hu" target="_blank">Captcha</a> <?php echo $AppUI->_('by László Zsidi, no license information'); ?>.</li>
-                <li><a href="http://www.dotproject.net" target="_blank">dotProject</a> <?php echo $AppUI->_('originally licensed BSD, then GPL 2'); ?>.</li>
-                <li><a href="http://www.ros.co.nz/pdf/" target="_blank">(ezpdf) PHP Pdf creation</a> <?php echo $AppUI->_('licensed Public Domain'); ?>.</li>
-                <li><a href="http://www.urwpp.de" target="_blank">Free UCS scalable fonts project</a> <?php echo $AppUI->_('licensed GPL'); ?>.</li>
-                <li><a href="http://www.aditus.nu/jpgraph/" target="_blank">JPGraph</a> <?php echo $AppUI->_('licensed Q PUBLIC LICENSE version 1.0'); ?>.</li>
-                <li><a href="http://dynarch.com/mishoo/calendar.epl" target="_blank">JSCalendar</a> <?php echo $AppUI->_('licensed GNU Lesser General Public License'); ?>.</li>
-                <li><a href="http://www.php.net" target="_blank">Pear</a> <?php echo $AppUI->_('licensed PHP license 2'); ?>.</li>
-                <li><a href="http://phpgacl.sourceforge.net/" target="_blank">phpGACL</a> <?php echo $AppUI->_('licensed GNU Lesser General Public License'); ?>.</li>
-                <li><a href="http://phpmailer.codeworxtech.com/" target="_blank">PHPMailer</a> <?php echo $AppUI->_('licensed GNU Library or Lesser General Public License (LGPL)'); ?>.</li>
-                <li><a href="http://www.xajaxproject.org/" target="_blank">xAjax</a> <?php echo $AppUI->_('licensed BSD.'); ?></li>
+                <li><a href="http://adodb.sourceforge.net/" target="_blank" rel="noopener">ADOdb<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('is dual licensed using BSD and LGPL'); ?>.</li>
+                <li><a href="https://getbootstrap.com/" target="_blank" rel="noopener">Bootstrap<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed MIT'); ?>.</li>
+                <li><a href="http://gifs.hu" target="_blank" rel="noopener">Captcha<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('by László Zsidi, no license information'); ?>.</li>
+                <li><a href="http://www.dotproject.net" target="_blank" rel="noopener">dotProject<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('originally licensed BSD, then GPL 2'); ?>.</li>
+                <li><a href="http://www.ros.co.nz/pdf/" target="_blank" rel="noopener">(ezpdf) PHP Pdf creation<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed Public Domain'); ?>.</li>
+                <li><a href="http://www.urwpp.de" target="_blank" rel="noopener">Free UCS scalable fonts project<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed GPL'); ?>.</li>
+                <li><a href="http://www.aditus.nu/jpgraph/" target="_blank" rel="noopener">JPGraph<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed Q PUBLIC LICENSE version 1.0'); ?>.</li>
+                <li><a href="http://dynarch.com/mishoo/calendar.epl" target="_blank" rel="noopener">JSCalendar<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed GNU Lesser General Public License'); ?>.</li>
+                <li><a href="http://www.php.net" target="_blank" rel="noopener">Pear<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed PHP license 2'); ?>.</li>
+                <li><a href="http://phpgacl.sourceforge.net/" target="_blank" rel="noopener">phpGACL<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed GNU Lesser General Public License'); ?>.</li>
+                <li><a href="http://phpmailer.codeworxtech.com/" target="_blank" rel="noopener">PHPMailer<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed GNU Library or Lesser General Public License (LGPL)'); ?>.</li>
+                <li><a href="http://www.xajaxproject.org/" target="_blank" rel="noopener">xAjax<?php echo w2p_new_window_note(); ?></a> <?php echo $AppUI->_('licensed BSD.'); ?></li>
             </ul>
         </div>
     </section>

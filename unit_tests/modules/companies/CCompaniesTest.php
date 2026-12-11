@@ -22,10 +22,10 @@ class CCompaniesTest extends CommonSetup
     {
         parent::setUp();
 
+        // Set before the object is made: it keeps the permissions it starts with.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
         $this->obj = new CCompany();
         $this->obj->overrideDatabase($this->mockDB);
-
-        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
         $this->post_data = array (
             'dosql'                 => 'do_company_aed',
@@ -425,5 +425,25 @@ class CCompaniesTest extends CommonSetup
         $this->markTestIncomplete(
                 'This test has not been implemented yet.'
         );
+    }
+
+    /*
+     * The URL loses quotes (both kinds) and angle brackets; an empty URL stays
+     * null instead of going through str_replace(), which PHP 8.1 deprecates
+     * for null (#602).
+     */
+    public function testStoreStripsQuotesAndBracketsFromTheUrl()
+    {
+        $this->obj->bind($this->post_data);
+        $this->obj->company_primary_url = 'https://a.example/"x\'<y>';
+        $this->assertTrue($this->obj->store());
+        $this->assertSame('https://a.example/xy', $this->obj->company_primary_url);
+
+        $company = new CCompany();
+        $company->overrideDatabase($this->mockDB);
+        $company->bind($this->post_data);
+        $company->company_primary_url = null;
+        $this->assertTrue($company->store());
+        $this->assertNull($company->company_primary_url);
     }
 }

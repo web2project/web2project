@@ -85,12 +85,13 @@ if(file_exists($localeFile) && !is_writable($localeFile)) {
 echo ('' != $AppUI->msg) ? $AppUI->getMsg() : '';
 
 $titleBlock = new w2p_Theme_TitleBlock('Translation Management', 'rdf2.png', $m);
-$titleBlock->addCell(' ', '', '<form action="?m=system&a=translate" method="post" name="modlang" accept-charset="utf-8">', '');
-$titleBlock->addCell(arraySelect($modules, 'module', 'size="1" class="text" onchange="document.modlang.submit();"', $module));
-$titleBlock->addCell($AppUI->_('Module'));
+// One cell holds the whole form: the title block writes its cells in
+// reverse, so a form opened in one cell and closed in another came out
+// closed before it was opened, and swallowed the translation form below.
 $temp = $AppUI->setWarning(false);
-$titleBlock->addCell(arraySelect($locales, 'lang', 'size="1" class="text" onchange="document.modlang.submit();"', $lang, true), '', '', '</form>');
-$titleBlock->addCell($AppUI->_('Language'));
+$titleBlock->addCell('<label>' . $AppUI->_('Module') . ': ' . arraySelect($modules, 'module', 'size="1" class="text" data-w2p-autosubmit', $module) . '</label> ' .
+    '<label>' . $AppUI->_('Language') . ': ' . arraySelect($locales, 'lang', 'size="1" class="text" data-w2p-autosubmit', $lang, true) . '</label>',
+    '', '<form action="?m=system&a=translate" method="post" name="modlang" accept-charset="utf-8">', '</form>');
 $AppUI->setWarning($temp);
 
 $titleBlock->addCrumb('?m=system', 'system admin');
@@ -111,8 +112,8 @@ $titleBlock->show();
         $index = 0;
         if ($lang == 'en') {
             $s .= '<tr>';
-            $s .= '<td><input type="text" name="trans[' . $index . '][abbrev]" value="" size="20" class="text" /></td>';
-            $s .= '<td><input type="text" name="trans[' . $index . '][english]" value="" size="40" class="text" /></td>';
+            $s .= '<td><input type="text" name="trans[' . $index . '][abbrev]" value="" size="20" class="text" aria-label="' . $AppUI->_('New string') . '" /></td>';
+            $s .= '<td><input type="text" name="trans[' . $index . '][english]" value="" size="40" class="text" aria-label="' . $AppUI->_('English') . '" /></td>';
             $s .= '<td colspan="2">' . $AppUI->_('New Entry') . '</td>';
             $s .= '</tr>';
         }

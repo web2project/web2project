@@ -17,6 +17,9 @@
 
 class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
 {
+    /** @var w2p_Core_CAppUI */
+    protected $_AppUI;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -158,6 +161,35 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
      * Forum titles and bodies are escaped on output, whether the row holds
      * plain text or entity-encoded text (#533).
      */
+    public function testBestColorPicksTheHigherContrast()
+    {
+        $this->assertSame('#ffffff', bestColor('000000'));
+        $this->assertSame('#000000', bestColor('FFFFFF'));
+        // mid tones: white was 3.8:1 on #CC6633 and 3.3:1 on #3399FF
+        $this->assertSame('#000000', bestColor('CC6633'));
+        $this->assertSame('#000000', bestColor('#3399ff'));
+        $this->assertSame('#ffffff', bestColor('3366CC'));
+        $this->assertSame('#ffffff', bestColor('#036'));
+        // not a colour: the light colour, as before
+        $this->assertSame('#ffffff', bestColor(''));
+        $this->assertSame('#ffffff', bestColor('nonsense'));
+        // custom colours: the Gantt chart asks for the bar colour or black on white
+        $this->assertSame('#000000', bestColor('#ffffff', '#CC6633', '#000000'));
+        $this->assertEqualsWithDelta(1.0, w2PrelativeLuminance('fff'), 0.0001);
+        $this->assertNull(w2PrelativeLuminance('12345'));
+    }
+
+    public function testShowImageAltText()
+    {
+        // alt given: used, and escaped once
+        $this->assertStringContainsString('alt="Previous &amp; next"', w2PshowImage('prev.gif', 16, 16, 'Previous &amp; next'));
+        $this->assertStringContainsString('alt="O&#039;Brien &lt;x&gt;"', w2PshowImage('prev.gif', 16, 16, "O'Brien <x>"));
+        // only a title: it is the text alternative too
+        $this->assertStringContainsString('alt="edit"', w2PshowImage('icons/pencil.gif', 16, 16, '', 'edit'));
+        // neither: decorative
+        $this->assertStringContainsString('alt=""', w2PshowImage('icons/pencil.gif', 16, 16));
+    }
+
     public function testForumTextAndBodyAreEscaped()
     {
         $bbparser = new HTML_BBCodeParser();

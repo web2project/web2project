@@ -21,6 +21,18 @@ class w2p_Theme_TitleBlock {
      * @var array An array of the table 'cells' to the right of the title block and for bread-crumbs
      */
     public $cells = null;
+    /** @var array The cells beside the title, see addCell() */
+    public $cells1 = array();
+    /** @var array The cells beside the bread-crumbs, see addCrumbRight() */
+    public $cells2 = array();
+    /** @var array The bread-crumbs, link => array(label, icon) */
+    public $crumbs = array();
+    /** @var bool Whether the help link is shown */
+    public $showhelp = false;
+    /** @var int The number of filter forms so far, for their names */
+    public $count = 0;
+    /** @var string The delete button from addDeleteButton() */
+    public $deleteButton = '';
 
     protected $_AppUI = null;
     protected $_w2Pconfig = null;
@@ -50,7 +62,8 @@ class w2p_Theme_TitleBlock {
     /**
      * Adds a table 'cell' beside the Title string
      *
-     * Cells are added from left to right.
+     * Cells are drawn from the right edge leftwards: the first cell added is
+     * the rightmost one.
      */
     public function addCell($data = '', $attribs = '', $prefix = '', $suffix = '') {
         $this->cells1[] = array($attribs, $data, $prefix, $suffix);
@@ -64,9 +77,11 @@ class w2p_Theme_TitleBlock {
     public function addSearchCell($search)
     {
         $search = is_scalar($search) ? htmlspecialchars((string) $search, ENT_QUOTES) : '';
-        $this->addCell('<form name="searchform" action="?m=' . $this->module . '" method="post" accept-charset="utf-8">
-                <input type="text" class="text" name="search_string" value="' . $search . '" /></form>');
-        $this->addCell($this->_AppUI->_('Search') . ':');
+        // The label wraps the field: one cell, so the row can't wrap between
+        // them, and the field is named by its label.
+        $this->addCell('<form name="searchform" action="?m=' . $this->module . '" method="post" accept-charset="utf-8">' .
+            '<label>' . $this->_AppUI->_('Search') . ': ' .
+            '<input type="text" class="text" name="search_string" value="' . $search . '" /></label></form>');
     }
 
     public function addFilterCell($label, $field, $values, $value)
@@ -74,9 +89,9 @@ class w2p_Theme_TitleBlock {
         $form = 'filter' . $this->count;
 
         $this->addCell('<form action="?m=' . $this->module . '" method="post" name="'.$form.'" accept-charset="utf-8">' .
-            arraySelect($values, $field, 'size="1" class="text" onChange="document.'.$form.'.submit();"', $value, false) .
-            '</form>');
-        $this->addCell($this->_AppUI->_($label) . ':');
+            '<label>' . $this->_AppUI->_($label) . ': ' .
+            arraySelect($values, $field, 'size="1" class="text" data-w2p-autosubmit', $value, false) .
+            '</label></form>');
 
         $this->count++;
     }
@@ -120,17 +135,60 @@ class w2p_Theme_TitleBlock {
         $this->cells2[] = array($attribs, $data, $prefix, $suffix);
     }
     /**
-     * Creates a standarised, right-aligned delete bread-crumb and icon.
+     * Creates a standarised, right-aligned delete bread-crumb and icon, in
+     * the bar under the title.
+     *
+     * Core pages use addDeleteButton() and showDeleteButton() instead, which
+     * put it at the bottom right of the record. This stays for add-ons.
      */
     public function addCrumbDelete($title, $canDelete = '', $msg = '') {
-        $this->addCrumbRight('<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>');
+        $this->addCrumbRight($this->_deleteLink($title, $canDelete, $msg));
+    }
+
+    /**
+     * Adds the record's delete button. Unlike addCrumbDelete(), show() leaves
+     * it out: the page calls showDeleteButton() after the record's details,
+     * so it sits at their bottom right, away from the other buttons.
+     */
+    public function addDeleteButton($title, $canDelete = '', $msg = '') {
+        $this->deleteButton = $this->_deleteLink($title, $canDelete, $msg);
+    }
+
+    /**
+     * Writes the button from addDeleteButton(), if there is one.
+     */
+    public function showDeleteButton() {
+        if ('' == $this->deleteButton) {
+            return;
+        }
+        echo '<div class="w2p-record-actions">' . $this->deleteButton . '</div>';
+        $this->deleteButton = '';
+    }
+
+    protected function _deleteLink($title, $canDelete, $msg) {
+        return '<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>';
     }
     /**
      * The drawing function
      */
+    /**
+     * Names the record the page shows or edits, for the page's <title>.
+     *
+     * @param string $name plain text
+     *
+     * @return w2p_Theme_TitleBlock
+     */
+    public function setObjectName($name)
+    {
+        w2p_Output_PageTitle::setObjectName($name);
+
+        return $this;
+    }
+
     public function show() {
         global $a;
         $m = $this->module;
+        w2p_Output_PageTitle::setHeading($this->_AppUI->_($this->title, UI_OUTPUT_RAW));
         $this->loadExtraCrumbs($m, $a);
 
         $s = '';
@@ -143,16 +201,22 @@ class w2p_Theme_TitleBlock {
         }
         $s .= '<h1>' . $this->_AppUI->_($this->title) . '</h1>';
 
+        // Cells are added right to left (the first one added is drawn at the
+        // right edge, so a label added after its field shows before it).
+        // Write them in the order they are seen, left to right, so the
+        // reading and Tab order matches the screen.
         $s .= '<ul class="crumb-right">';
-        foreach ($this->cells1 as $c) {
+        foreach (array_reverse($this->cells1) as $c) {
             if ('' == $c[1]) {
                 continue;
             }
-            $s .= $c[2] ? $c[2] : '';
+            // A cell's prefix and suffix (usually a <form>) go inside its
+            // <li>: a <ul> may only hold list items.
             $s .= '<li class="right"' . ($c[0] ? (' ' . $c[0]) : '') . '>';
+            $s .= $c[2] ? $c[2] : '';
             $s .= $c[1] ? $c[1] : '&nbsp;';
-            $s .= '</li>';
             $s .= $c[3] ? $c[3] : '';
+            $s .= '</li>';
         }
         $s .= '</ul>';
         $s .= '</div>';
@@ -162,7 +226,7 @@ class w2p_Theme_TitleBlock {
 
             $s .= '<div class="module-nav">';
             foreach ($this->crumbs as $k => $v) {
-                $t = $v[1] ? '<img src="' . w2PfindImage($v[1], $this->module) . '" />&nbsp;' : '';
+                $t = $v[1] ? '<img src="' . w2PfindImage($v[1], $this->module) . '" alt="" />&nbsp;' : '';
                 $t .= $this->_AppUI->_($v[0]);
                 $crumbs[] = '<li><a href="'.$k.'"><div>'.$t.'</div></a></li>';
             }
@@ -171,11 +235,11 @@ class w2p_Theme_TitleBlock {
             if (count($this->cells2)) {
                 $s .= '<ul class="crumb-right">';
                 foreach ($this->cells2 as $c) {
+                    $s .= '<li' . ($c[0] ? " $c[0]" : '') . '>';
                     $s .= $c[2] ? $c[2] : '';
-                    $s .= '<li ' . ($c[0] ? " $c[0]" : '') . '>';
                     $s .= $c[1] ? $c[1] : '&nbsp;';
-                    $s .= '</li>';
                     $s .= $c[3] ? $c[3] : '';
+                    $s .= '</li>';
                 }
                 $s .= '</ul>';
             }

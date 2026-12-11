@@ -49,7 +49,7 @@ if (count($fields) > 0) {
             </th><?php
         }
         ?>
-        <th></th>
+        <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
     </tr>
 <?php
 

@@ -54,6 +54,7 @@ $df .= ' ' . $AppUI->getPref('TIMEFORMAT');
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Contact' : 'Add Contact';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('contact', $object_id);
 
@@ -184,9 +185,9 @@ function addContactMethod(field, value) {
     $('<p id="contact_methods_' + index + '_" />').insertBefore('#custom_fields');
 
     /* Add contact method type menu to the table row */
-    $('#contact_methods_' + index + '_').append('<label><select id="method_select_' + index + '" name="contact_methods[field][' + index + ']" size="1" class="text" /></label>');
+    $('#contact_methods_' + index + '_').append('<select id="method_select_' + index + '" name="contact_methods[field][' + index + ']" size="1" class="text" aria-label="<?php echo htmlspecialchars($AppUI->_('Contact Method', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" />');
     /* Add text field for the contact method value to the table row */
-    $('#contact_methods_' + index + '_').append('<input type="text" name="contact_methods[value][' + index + ']" size="25" maxlength="255" class="text" value="' + (value ? value : "") + '" /><?php echo w2PtoolTip('Contact Method', 'Remove') ?><a id="remove_contact_method" href="javascript:removeContactMethod(\'' + index + '\')"><img src="<?php echo w2PfindImage('icons/remove.png'); ?>" alt="" /></a><?php echo w2PendTip() ?>');
+    $('#contact_methods_' + index + '_').append('<input type="text" name="contact_methods[value][' + index + ']" size="25" maxlength="255" class="text" aria-label="<?php echo htmlspecialchars($AppUI->_('Value', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" value="' + (value ? value : "") + '" /><?php echo w2PtoolTip('Contact Method', 'Remove') ?><a id="remove_contact_method" href="javascript:removeContactMethod(\'' + index + '\')"><img src="<?php echo w2PfindImage('icons/remove.png'); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Remove', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" /></a><?php echo w2PendTip() ?>');
     addOption('#method_select_' + index, "", "");
     <?php foreach ($methodLabels as $value => $text): ?>
     addOption('#method_select_' + index, "<?php echo $value; ?>", "<?php echo $text; ?>", field);

@@ -37,7 +37,7 @@ if ($canCreate) {
 }
 $titleBlock->addCell('<span title="' . $AppUI->_('Projects') . '::' . $AppUI->_('Print projects list') . '.">' .
         '<a href="javascript: void(0);" onclick ="window.open(\'index.php?m=projects&a=printprojects&dialog=1&suppressHeaders=1&company_id='.$company_id.'&project_type='.$project_type.'&project_owner='.$owner.'\', \'printprojects\',\'width=1200, height=600, menubar=1, scrollbars=1\')">
-		<img src="' . w2PfindImage('printer.png') . '" />
+		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print projects list') . '" />' . w2p_new_window_note() . '
 		</a></span>');
 
 $titleBlock->show();
@@ -62,8 +62,10 @@ $counts[count($project_statuses) - 3]   = $counts[-2] - $counts[-1];
 
 $tabBox = new CTabBox('?m=projects', W2P_BASE_DIR . '/modules/projects/', $tab);
 foreach ($project_statuses as $key => $project_status) {
-	$tabname = $project_status . '(' . (int) $counts[$key] . ')';
-    $tabBox->add('vw_idx_projects', mb_trim($tabname), true);
+	// The names come from the ProjectStatus lookup (plus the three tabs
+	// above), so translate them here and tell the tab box it's done.
+	$tabname = $AppUI->_(mb_trim((string) $project_status)) . ' (' . (int) $counts[$key] . ')';
+    $tabBox->add('vw_idx_projects', $tabname, true);
 }
 $min_view = true;
 $tabBox->add('viewgantt', 'Gantt');

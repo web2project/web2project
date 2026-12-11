@@ -89,7 +89,7 @@ if (count($fields) > 0) {
 <table cellpadding="3" cellspacing="1" class="prjprint">
     <tr>
         <?php foreach ($fieldNames as $index => $name) { ?>
-            <th><?php echo $AppUI->_($fieldNames[$index]); ?></th>
+            <th><?php echo w2p_column_title($fieldNames[$index]); ?></th>
         <?php } ?>
     </tr>
 <?php
@@ -112,7 +112,6 @@ foreach ($projects as $row) {
 		$none = false;
 		$end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
 		$actual_end_date = intval($row['project_actual_end_date']) ? new w2p_Utilities_Date($row['project_actual_end_date']) : null;
-		$style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
 
 		$s = '<tr><td width="65" align="center" style="border: outset #eeeeee 2px;background-color:#' . $row['project_color_identifier'] . '"><span style="color: ' . bestColor($row['project_color_identifier']) . ';">' . sprintf("%.1f%%", $row['project_percent_complete']) . '</span></td>';
 
@@ -133,7 +132,7 @@ foreach ($projects as $row) {
 		$s .= '</tr>';
 		echo $s;
 
-		echo '<tr><td height="1" colspan="12" style="border-bottom: 1px solid;padding:0px;" bgcolor="#FFFFFF"><img src="' . w2PfindImage('shim.gif') . '" /></td></tr>';
+		echo '<tr><td height="1" colspan="12" style="border-bottom: 1px solid;padding:0px;" bgcolor="#FFFFFF"><img src="' . w2PfindImage('shim.gif') . '" alt="" /></td></tr>';
 	}
 }
 if ($none) {

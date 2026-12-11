@@ -154,7 +154,7 @@ $userAlloc = $tempTask->getAllocation('user_id');
 
 global $expanded;
 $expanded = $AppUI->getPref('TASKSEXPANDED');
-$open_link = w2PtoolTip($m, 'click to expand/collapse all the tasks for this project.') . '<a href="javascript: void(0);"><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'collapse\',0,2);" id="task_proj_' . $project_id . '__collapse" src="' . w2PfindImage('up22.png', $m) . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'expand\',0,2);" id="task_proj_' . $project_id . '__expand" src="' . w2PfindImage('down22.png', $m) . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>' . w2PendTip();
+$open_link = w2PtoolTip($m, 'click to expand/collapse all the tasks for this project.') . '<a href="javascript: void(0);"><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'collapse\',0,2);" id="task_proj_' . $project_id . '__collapse" src="' . w2PfindImage('up22.png', $m) . '" alt="' . $AppUI->_('Collapse') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'expand\',0,2);" id="task_proj_' . $project_id . '__expand" src="' . w2PfindImage('down22.png', $m) . '" alt="' . $AppUI->_('Expand') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>' . w2PendTip();
 
 $module = new w2p_System_Module();
 $fields = $module->loadSettings($m, 'tasklist');
@@ -222,7 +222,7 @@ if ($task_id) {
             <tr>
                 <td colspan="<?php echo count($fieldList) + 3; ?>">
                     <div style="border: outset #eeeeee 1px;background-color:#<?php echo $p['project_color_identifier']; ?>; width: <?php echo $width; ?>%">
-                        <a href="./index.php?m=projects&amp;a=view&amp;project_id=<?php echo $k; ?>">
+                        <a href="./index.php?m=projects&amp;a=view&amp;project_id=<?php echo $k; ?>" aria-label="<?php echo $AppUI->_('View project') . ' ' . htmlspecialchars((string) $p['project_name'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo w2PshowImage('pencil.gif'); ?>
                         </a>
                     <span style="color:<?php echo bestColor($p['project_color_identifier']); ?>;text-decoration:none;">

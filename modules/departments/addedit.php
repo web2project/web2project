@@ -56,6 +56,7 @@ if ($company_id) {
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Department' : 'Add Department';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->dept_name ?? ''));
 $titleBlock->addCrumb('?m=companies', 'companies list');
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('company', $company_id);
@@ -71,14 +72,6 @@ $countries = array('' => $AppUI->_('(Select a Country)')) + w2PgetSysVal('Global
 $dept_parent = ($object->dept_parent) ? $object->dept_parent : $dept_parent;
 ?>
 <script language="javascript" type="text/javascript">
-function testURL( x ) {
-	var test = 'document.editFrm.dept_url.value';
-	test = eval(test);
-	if (test.length > 6) {
-		newwin = window.open( 'http://' + test, 'newwin', '' );
-	}
-}
-
 function submitIt() {
 	var form = document.editFrm;
 	if (form.dept_name.value.length < 2) {

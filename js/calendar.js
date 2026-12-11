@@ -1,4 +1,3 @@
-/* $Id$ $URL$ */
 var hourMSecs = 3600*1000;
 var secondsPerMinute = 60;
 var minutesPerHour = 60;

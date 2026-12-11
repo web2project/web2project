@@ -40,7 +40,7 @@ $crumbs['?m=system'] = 'System Admin';
 if ($canDelete) {
 ?>
 function delIt(id) {
-	if (confirm( 'Are you sure you want to delete this?' )) {
+	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('Role', UI_OUTPUT_JS) . '?'; ?>' )) {
 		f = document.roleFrm;
 		f.del.value = 1;
 		f.role_id.value = id;
@@ -52,7 +52,7 @@ function delIt(id) {
 
 <table class="tbl list">
 <tr>
-	<th>&nbsp;</th>
+	<th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
 	<th><?php echo $AppUI->_('Role ID'); ?></th>
 	<th><?php echo $AppUI->_('Description'); ?></th>
 </tr>

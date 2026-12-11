@@ -20,6 +20,7 @@ $canEdit   = $department->canEdit();
 $canDelete = $department->canDelete();
 
 $titleBlock = new w2p_Theme_TitleBlock('View Department', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($department->dept_name ?? ''));
 $titleBlock->addCrumb('?m=companies', 'company list');
 $titleBlock->addCrumb('?m=companies&a=view&company_id=' . $department->dept_company, 'view this company');
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
@@ -30,7 +31,7 @@ if ($canEdit) {
     $titleBlock->addCrumb('?m=departments&a=addedit&dept_id=' . $dept_id, 'edit this department');
 
     if ($canDelete) {
-        $titleBlock->addCrumbDelete('delete department', $canDelete);
+        $titleBlock->addDeleteButton('delete department', $canDelete);
     }
 }
 $titleBlock->show();
@@ -44,6 +45,7 @@ echo $view->renderDelete();
 $types = w2PgetSysVal('DepartmentType');
 
 include $AppUI->getTheme()->resolveTemplate('departments/view');
+$titleBlock->showDeleteButton();
 
 // tabbed information boxes
 $tabBox = new CTabBox('?m=departments&a=' . $a . '&dept_id=' . $dept_id, '', $tab);

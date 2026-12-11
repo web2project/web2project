@@ -29,6 +29,7 @@ function delIt(field_id) {
 <form name="frmDelete" action="./index.php?m=system&u=customfields" method="post" accept-charset="utf-8">
 	<input type="hidden" name="dosql" value="do_customfield_aed" />
 	<input type="hidden" name="del" value="1" />
+	<input type="hidden" name="field_id" value="0" />
 </form>
 <table class="tbl list">
     <?php foreach ($modules as $module) { ?>
@@ -55,16 +56,16 @@ function delIt(field_id) {
 
     $s = '';
 	if (count($rows)) {
-		$s .= '<tr><th width="10"></th>';
+		$s .= '<tr><th width="10"><span class="visually-hidden">' . $AppUI->_('Edit') . '</span></th>';
         foreach ($fieldNames as $index => $name) {
             $s .= '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
         }
-        $s .= '<th width="10"></th></tr>';
+        $s .= '<th width="10"><span class="visually-hidden">' . $AppUI->_('Delete') . '</span></th></tr>';
 
         foreach ($rows as $row) {
             $s .= '<tr><td class="hilite">';
             $s .= w2PtoolTip('', $AppUI->_('Click this icon to Edit this Custom Field.'), true);
-            $s .= '<a href="?m=system&u=customfields&a=addedit&module=' . $module['mod_id'] . '&field_id=' . $row['field_id'] . '"><img src="' . w2PfindImage('icons/stock_edit-16.png') . '" /></a>';
+            $s .= '<a href="?m=system&u=customfields&a=addedit&module=' . $module['mod_id'] . '&field_id=' . $row['field_id'] . '"><img src="' . w2PfindImage('icons/stock_edit-16.png') . '" alt="' . $AppUI->_('Edit') . '" /></a>';
             $s .= w2PendTip();
             $s .= $htmlHelper->createCell('na', $row['field_name']);
             $s .= $htmlHelper->createCell('field_description', $row['field_description']);
@@ -75,7 +76,7 @@ function delIt(field_id) {
             $s .= $htmlHelper->createCell('field_order', $row['field_order']);
             $s .= '<td>';
             $s .= w2PtoolTip('', $AppUI->_('Click this icon to Delete this Custom Field.'), true);
-            $s .= '<a href="javascript:delIt(' . $row['field_id'] . ');"><img src="' . w2PfindImage('icons/stock_delete-16.png') . '" /></a>';
+            $s .= '<a href="javascript:delIt(' . $row['field_id'] . ');"><img src="' . w2PfindImage('icons/stock_delete-16.png') . '" alt="' . $AppUI->_('Delete') . ' ' . w2PformSafe($row['field_description']) . '" /></a>';
             $s .= w2PendTip();
             $s .= '</td></tr>';
         }

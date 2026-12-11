@@ -157,7 +157,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                 </p>
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <?php $form->showLabel('Previous Message'); ?>
-                    <div>
+                    <div class="w2p-prose">
                     <?php
                         echo w2PforumBody($last_message->message_body, $bbparser);
                     ?>
@@ -169,12 +169,12 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
             ?>
             <p>
-                <?php $form->showLabel('Subject'); ?>
-                <input type="text" class="text" name="message_title" value="<?php echo w2PformSafe($message_id || $message_parent < 0 ? $message->message_title : 'Re: ' . preg_replace('/^Re: /', '', $last_message->message_title)); ?>" size="50" maxlength="250" />
+                <?php $form->showLabel('Subject', 'message_title'); ?>
+                <input id="message_title" type="text" class="text" name="message_title" value="<?php echo w2PformSafe($message_id || $message_parent < 0 ? $message->message_title : 'Re: ' . preg_replace('/^Re: /', '', $last_message->message_title)); ?>" size="50" maxlength="250" />
             </p>
             <p>
-                <?php $form->showLabel('Message'); ?>
-                <textarea cols="60" name="message_body" style="height:200px"><?php echo (($message_id == 0) and ($message_parent != -1)) ? "\n>" . $last_message->message_body . "\n\n" : $message->message_body; ?></textarea>
+                <?php $form->showLabel('Message', 'message_body'); ?>
+                <textarea id="message_body" cols="60" name="message_body" style="height:200px"><?php echo (($message_id == 0) and ($message_parent != -1)) ? "\n>" . $last_message->message_body . "\n\n" : $message->message_body; ?></textarea>
             </p>
             <p>
                 <label></label>

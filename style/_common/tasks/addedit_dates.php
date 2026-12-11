@@ -8,7 +8,7 @@
         <div class="column left">
             <?php if ($can_edit_time_information) { ?>
                 <p>
-                    <?php $form->showLabel('Start Date'); ?>
+                    <?php $form->showLabel('Start Date', 'task_start_date'); ?>
                     <span class="w2p-datetime">
                         <input type='hidden' id='task_start_date' name='task_start_date' value='<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>' />
                         <input type='text' onchange="setDate_new('datesFrm', 'start_date');" class='text' id='start_date' name='start_date' value='<?php echo $start_date ? $start_date->format($df) : ''; ?>' />
@@ -19,7 +19,7 @@
                     </span>
                 </p>
                 <p>
-                    <?php $form->showLabel('Finish Date'); ?>
+                    <?php $form->showLabel('Finish Date', 'task_end_date'); ?>
                     <span class="w2p-datetime">
                         <input type='hidden' id='task_end_date' name='task_end_date' value='<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>' />
                         <input type='text' onchange="setDate_new('datesFrm', 'end_date');" class='text' id='end_date' name='end_date' value='<?php echo $end_date ? $end_date->format($df) : ''; ?>' />
@@ -38,7 +38,7 @@
         </div>
         <div class="column right">
             <p>
-                <?php $form->showLabel('Expected Duration'); ?>
+                <?php $form->showLabel('Expected Duration', 'task_duration'); ?>
                 <input type="text" class="text" name="task_duration" id="task_duration" maxlength="8" size="6" value="<?php echo $object->task_duration; ?>" />
                 <?php
                 echo arraySelect($durnTypes, 'task_duration_type', 'class="text"', $object->task_duration_type, true);

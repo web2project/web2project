@@ -90,6 +90,26 @@ class w2p_Output_MonthCalendar {
      */
     public $showHighlightedDays;
 
+    /**
+     * @var array CSS classes for the calendar parts
+     */
+    public $classes;
+
+    /**
+     * @var bool Show the month title
+     */
+    public $showTitle;
+
+    /**
+     * @var array Event links by date
+     */
+    public $events;
+
+    /**
+     * @var array Highlighted days, by date
+     */
+    public $highlightedDays;
+
     protected $_AppUI = null;
 
     /**
@@ -277,7 +297,7 @@ class w2p_Output_MonthCalendar {
         $wk = Date_Calc::getCalendarWeek(null, null, null, '%a', LOCALE_FIRST_DAY);
         setlocale(LC_ALL, $this->_AppUI->user_lang);
 
-        $s = (($this->showWeek) ? ('<th>&nbsp;</th>') : '');
+        $s = (($this->showWeek) ? ('<th><span class="visually-hidden">' . $this->_AppUI->_('Week') . '</span></th>') : '');
         foreach ($wk as $day) {
             $s .= ('<th width="14%">' . $this->_AppUI->_($day) . '</th>');
         }
@@ -312,7 +332,8 @@ class w2p_Output_MonthCalendar {
             if ($this->showWeek) {
                 $html .= '<td class="week">';
                 $html .= $this->weekFunc ? "<a href=\"javascript:$this->weekFunc('$week[0]')\">" : '';
-                $html .= '<img src="' . w2PfindImage('view.week.gif') . '" alt="Week View" />';
+                $weekStart = new w2p_Utilities_Date(substr($week[0], 0, 8));
+                $html .= '<img src="' . w2PfindImage('view.week.gif') . '" alt="' . $this->_AppUI->_('Week View') . ': ' . $weekStart->format($df) . '" />';
                 $html .= $this->weekFunc ? '</a>' : '';
                 $html .= '</td>';
             }
@@ -372,8 +393,12 @@ class w2p_Output_MonthCalendar {
                 $html .= ' onclick="' . $this->dayFunc . '(\'' . $day . '\',\'' . $this_day->format($df) . '\')' . '">';
 
                 if ($this->dayFunc) {
+                    // The day number alone says nothing out of context (WCAG 2.4.9):
+                    // screen readers also hear the month and year.
+                    $dayName = ' ' . $this->_AppUI->_(date('F', mktime(0, 0, 0, (int) $this_day->format('%m'), 1))) . ' ' . $this_day->format('%Y') .
+                        (($ymd == $today) ? ' (' . $this->_AppUI->_('Today') . ')' : '');
                     $html .= "<a href=\"javascript:$this->dayFunc('$day','" . $this_day->format($df) . "')\" class=\"$class\">";
-                    $html .= $d;
+                    $html .= $d . '<span class="visually-hidden">' . htmlspecialchars($dayName, ENT_QUOTES, 'UTF-8') . '</span>';
                     $html .= '</a>';
                 } else {
                     $html .= $d;

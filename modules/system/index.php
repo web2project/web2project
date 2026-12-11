@@ -25,7 +25,7 @@ $titleBlock->show();
             $system = new CSystem();
             if ('admin@web2project.net' == w2PgetConfig('admin_email', 'admin@web2project.net')) {
                 ?><br />
-                <a href="?m=system&a=systemconfig#admin_email"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
+                <a href="?m=system&a=systemconfig#admin_email" class="text-decoration-underline"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
                 <span class="error"><?php echo $AppUI->_('Please set an email address for your Web2project Administrator.'); ?></span>
                 <?php
             }
@@ -56,16 +56,56 @@ $titleBlock->show();
               <?php
             }
             echo '<br />';
-            $availableVersion = w2PgetConfig('available_version', '');
-            if (version_compare($AppUI->getVersion(), $availableVersion, '<')) {
-                ?>
-                <a href="https://github.com/web2project/" target="_new"><?php echo $AppUI->_('Upgrade Available!'); ?></a> -
-                <span class="error"><?php echo $AppUI->_('Your system should be upgraded to v'.$availableVersion.'.  Please upgrade at your earliest convenience.'); ?></span>
-                <?php
+            // The update check's results (#576); see CSystem::hook_cron().
+            $availableVersion = (string) w2PgetConfig('available_version', '');
+            $lastCheck = (string) w2PgetConfig('system_update_last_check', '');
+            if (!w2PgetConfig('system_update_check', true)) {
+                echo $AppUI->_('Update checks are turned off.');
+                ?> <a href="?m=system&a=systemconfig#system_update_check"><?php echo $AppUI->_('Change this'); ?></a><?php
             } else {
-                echo $AppUI->_('Your system is the latest version available.');
+                if ('' != $availableVersion && version_compare($AppUI->getVersion(), $availableVersion, '<')) {
+                    $releaseUrl = CSystem::releaseUrl(array('url' => (string) w2PgetConfig('available_version_url', '')));
+                    if ('' == $releaseUrl) {
+                        $releaseUrl = 'https://github.com/web2project/web2project/releases';
+                    }
+                    $securityRelease = ('1' === (string) w2PgetConfig('available_version_security', '0'));
+                    ?>
+                    <a href="<?php echo htmlspecialchars($releaseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo $AppUI->_('Upgrade Available!'); ?><?php echo w2p_new_window_note(); ?></a> -
+                    <span class="error"><?php
+                        echo $AppUI->_('Your system should be upgraded to version') . ' ' . htmlspecialchars($availableVersion, ENT_QUOTES, 'UTF-8') . '. ';
+                        echo $securityRelease ? $AppUI->_('This release fixes security problems. Please upgrade now.')
+                            : $AppUI->_('Please upgrade at your earliest convenience.');
+                    ?></span>
+                    <?php
+                } elseif ('' != $availableVersion) {
+                    echo $AppUI->_('Your system is the latest version available.');
+                }
+                // 029 seeds the last check with 2001-01-01: no check has worked yet.
+                $checked = strtotime($lastCheck);
+                if (false === $checked || $checked < strtotime('2002-01-01')) {
+                    echo ' ' . $AppUI->_('No update check has completed yet.');
+                } else {
+                    echo ' ' . $AppUI->_('Last checked for updates:') . ' ' . htmlspecialchars(date('Y-m-d H:i', $checked), ENT_QUOTES, 'UTF-8');
+                }
             }
             ?>
+            <div id="w2p-files-exposed" class="error" style="display: none;">
+                <br /><?php echo $AppUI->_('Uploaded files can be downloaded directly from the files folder, without logging in. Block the files folder in your web server configuration.'); ?>
+                <a href="https://docs.web2project.net/docs/server-configuration.html#files-and-folders" target="_blank" rel="noopener"><?php echo $AppUI->_('How to do this'); ?><?php echo w2p_new_window_note(); ?></a>
+            </div>
+            <script type="text/javascript">
+            // The web server must refuse every direct request to files/ (the
+            // .htaccess files do this on Apache; nginx needs its own rule).
+            // The check runs from the browser, so it sees what visitors see.
+            (function () {
+                if (!window.fetch) { return; }
+                ['./files/index.html', './files/temp/index.html'].forEach(function (url) {
+                    fetch(url, {cache: 'no-store', credentials: 'omit', redirect: 'manual'}).then(function (r) {
+                        if (r.ok) { document.getElementById('w2p-files-exposed').style.display = ''; }
+                    }).catch(function () {});
+                });
+            })();
+            </script>
         </div>
     </div>
     <div class="right main">
@@ -112,7 +152,7 @@ $titleBlock->show();
             <span class="subtitle"><?php echo $AppUI->_('Administration'); ?></span><br />
             <a href="?m=system&u=roles"><?php echo $AppUI->_('User Roles'); ?></a><br />
             <a href="?m=system&a=acls_view"><?php echo $AppUI->_('Users Permissions Information'); ?></a><br />
-            <a href="?m=system&a=phpinfo&suppressHeaders=1" target="_blank"><?php echo $AppUI->_('PHP Info'); ?></a>
+            <a href="?m=system&a=phpinfo"><?php echo $AppUI->_('PHP Info'); ?></a>
         </div>
     </div>
     <?php if (w2PgetConfig('budget_info_display', false)) { ?>

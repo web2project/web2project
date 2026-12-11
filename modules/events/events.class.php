@@ -36,7 +36,7 @@ class CEvent extends w2p_Core_BaseObject
 
     /** @deprecated - this has a different method signature than the others */
     public function loadFull($event_id, $notUsed = null) {
-        $this->load($notUsed, $event_id);
+        return $this->load($event_id);
     }
 
     public function canView()
@@ -85,10 +85,8 @@ class CEvent extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->event_start_datetime > $this->event_end_datetime) {
-            $this->_error['start_after_end'] = $baseErrorMsg . 'start date is after end date';
+            $this->fieldError('event_end_datetime', 'startAfterEnd');
         }
 
         return (count($this->_error)) ? false : true;
@@ -242,16 +240,20 @@ class CEvent extends w2p_Core_BaseObject
 			$$query_set->leftJoin('projects', 'p', 'p.project_id =  e.event_project');
 			$$query_set->leftJoin('project_departments', 'project_departments', 'p.project_id = project_departments.project_id OR project_departments.project_id IS NULL');
 			$$query_set->leftJoin('departments', 'departments', 'departments.dept_id = project_departments.department_id OR dept_id IS NULL');
+			// A company's Events tab ($company_id) shows only that company's
+			// project events. The calendar's company filter (CalIdxCompany,
+			// which the day, week and year views default to the user's
+			// company) also keeps the events that have no project: personal
+			// and private events belong to no company, and were hidden.
+			$calendarCompany = (int) $AppUI->getState('CalIdxCompany');
 			if ($company_id) {
 				$$query_set->addWhere('project_company = ' . (int)$company_id);
-			} else {
-				if (($AppUI->getState('CalIdxCompany'))) {
-					$$query_set->addWhere('project_company = ' . $AppUI->getState('CalIdxCompany'));
-				}
+			} elseif ($calendarCompany) {
+				$$query_set->addWhere('(project_company = ' . $calendarCompany . ' OR e.event_project = 0)');
 			}
 
 			if (count($allowedProjects)) {
-				$$query_set->addWhere('( ( ' . implode(' AND ', $allowedProjects) . ' ) ' . (($AppUI->getState('CalIdxCompany')) ? '' : ($project_id ? '' : ' OR event_project = 0 ')) . ')');
+				$$query_set->addWhere('( ( ' . implode(' AND ', $allowedProjects) . ' ) ' . (($project_id || $company_id) ? '' : ' OR event_project = 0 ') . ')');
 			}
 
 			switch ($filter) {
@@ -379,7 +381,7 @@ class CEvent extends w2p_Core_BaseObject
 				}
 			}
 
-			if ($msg = (new w2p_Database_Connection($GLOBALS['db']))->error()) {
+			if ($msg = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('user_events', (int) $this->event_id)) {
 				$this->_AppUI->setMsg($msg, UI_MSG_ERROR);
 			}
 		}
@@ -519,13 +521,19 @@ class CEvent extends w2p_Core_BaseObject
         $this->event_private = (int) $this->event_private;
         $this->event_type = (int) $this->event_type;
         $this->event_cwd = (int) $this->event_cwd;
-        $stored = $this->storedValues(array('event_creator', 'event_owner'));
+        $stored = $this->storedValues(array('event_creator', 'event_owner', 'event_private'));
         if (is_array($stored)) {
-            // An update keeps the creator, and the owner unless the request
-            // names one: before, a save without event_owner made whoever saved
-            // the event its owner (GHSA-67h6-cg3r-w65f).
+            // An update keeps the creator. Only the owner (or a System admin)
+            // hands the event to someone else or changes whether it is
+            // private: anyone with Events edit could reassign a public event
+            // to themselves and make it private, hiding it from its owner.
             $this->event_creator = (int) $stored['event_creator'];
-            $this->event_owner = (int) $this->event_owner ? $this->event_owner : (int) $stored['event_owner'];
+            if ((int) $stored['event_owner'] != (int) $this->_AppUI->user_id && !$this->_perms->checkModule('system', 'edit')) {
+                $this->event_owner = (int) $stored['event_owner'];
+                $this->event_private = (int) $stored['event_private'];
+            } else {
+                $this->event_owner = (int) $this->event_owner ? $this->event_owner : (int) $stored['event_owner'];
+            }
         } else {
             $this->event_creator = (int) $this->event_creator ? $this->event_creator : $this->_AppUI->user_id;
             $this->event_owner = (int) $this->event_owner ? $this->event_owner : $this->_AppUI->user_id;
@@ -545,9 +553,13 @@ class CEvent extends w2p_Core_BaseObject
 
     protected function hook_postStore()
     {
-        $this->updateAssigned(explode(',', $_POST['event_assigned']));
+        // The attendees come from the form; a save without them (from code)
+        // keeps the current ones.
+        if (isset($_POST['event_assigned'])) {
+            $this->updateAssigned(explode(',', $_POST['event_assigned']));
+        }
 
-        if (isset($_POST['mail_invited'])) {
+        if (isset($_POST['mail_invited']) && isset($_POST['event_assigned'])) {
             $this->notify($_POST['event_assigned'], ($this->_event=='Update' ? true : false));
         }
 

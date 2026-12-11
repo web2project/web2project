@@ -56,4 +56,4 @@ echo $listTable->startTable('links');
 echo $listTable->buildHeader($fields);
 echo $listTable->buildRows($items, $customLookups);
 echo $listTable->endTable();
-echo $pageNav;
+echo buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page, 'bottom');

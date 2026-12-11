@@ -126,7 +126,7 @@ class w2p_Utilities_Date extends Date {
     public function addMonths($n) {
         $an = abs($n);
         $years = floor($an / 12);
-        $months = $an % 12;
+        $months = (int) $an % 12;
 
         if ($n < 0) {
             $this->year -= $years;
@@ -484,7 +484,9 @@ class w2p_Utilities_Date extends Date {
 
         $wd = 0;
         $days = $e->dateDiff($this);
-        $start = $this;
+        // Step through a copy: stepping $this moved the caller's date to the
+        // end of the span (the cost reports passed their own period start).
+        $start = clone $this;
 
         for ($i = 0; $i <= $days; $i++) {
             if ($start->isWorkingDay()) {

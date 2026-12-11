@@ -77,7 +77,7 @@ $items = $paginator->getItemsOnPage($page);
 ?>
 
 <form action="./index.php?m=projects" method="post" accept-charset="utf-8">
-    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby)); ?>
+    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'top'); ?>
     <table id="tblProjects-list" class="tbl list">
         <thead>
             <tr>
@@ -86,7 +86,7 @@ $items = $paginator->getItemsOnPage($page);
                     $column = ('project_color_identifier' == $fieldList[$index]) ? 'project_percent_complete' : $fieldList[$index];
                     ?><th>
                         <a href="?m=projects&orderby=<?php echo $column; ?>" class="hdr">
-                            <?php echo $AppUI->_($fieldNames[$index]); ?>
+                            <?php echo w2p_column_title($fieldNames[$index]); ?>
                         </a>
                     </th><?php
                 }
@@ -141,7 +141,6 @@ $items = $paginator->getItemsOnPage($page);
                     $none = false;
                     $end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
                     $actual_end_date = intval($row['project_actual_end_date']) ? new w2p_Utilities_Date($row['project_actual_end_date']) : null;
-                    $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
 
                     $s = '';
                     if ($level) {
@@ -160,22 +159,22 @@ $items = $paginator->getItemsOnPage($page);
                                 $s .= '<td width="40%" class="data _name">';
                                 if ($level) {
                                     $s .= str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', ($level - 1));
-                                    $s .= '<img src="' . w2PfindImage('corner-dots.gif') . '" />&nbsp;';
+                                    $s .= '<img src="' . w2PfindImage('corner-dots.gif') . '" alt="" />&nbsp;';
                                     $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $row["project_id"] . '">';
-                                    $s .= (nl2br($row['project_description']) ? w2PtoolTip($row[$field], nl2br($row['project_description']), true) : w2PtoolTip($row[$field], $AppUI->_('No information available'), true));
-                                    $s .= htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br($row['project_description']) ? w2PendTip() : '') . '</a>';
+                                    $s .= (nl2br((string) $row['project_description']) ? w2PtoolTip($row[$field], nl2br((string) $row['project_description']), true) : w2PtoolTip($row[$field], $AppUI->_('No information available'), true));
+                                    $s .= htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br((string) $row['project_description']) ? w2PendTip() : '') . '</a>';
                                 } elseif ($count_projects > 0 && !$level) {
-                                    $s .= w2PtoolTip($row[$field], nl2br($row['project_description']) .'<br />'.
+                                    $s .= w2PtoolTip($row[$field], nl2br((string) $row['project_description']) .'<br />'.
                                             $AppUI->_('this project is a parent on a multi-project structure').'<br />'.
                                             $AppUI->_('click to show/hide its children'));
                                     $s .= '<a href="javascript: void(0);" onclick="expand_collapse(\'multiproject_tr_' . $row["project_id"] . '_\', \'tblProjects\')">';
-                                    $s .= '<img id="multiproject_tr_' . $row["project_id"] . '__expand" src="' . w2PfindImage('icons/expand.gif') . '" />';
-                                    $s .= '<img id="multiproject_tr_' . $row["project_id"] . '__collapse" src="' . w2PfindImage('icons/collapse.gif') . '" style="display:none" /></a>&nbsp;';
-                                    $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $row["project_id"] . '">' . (nl2br($row['project_description']) ? w2PtoolTip($row[$field], nl2br($row['project_description']), true) : '') . htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br($row['project_description']) ? w2PendTip() : '') . '</a>' . w2PendTip();
+                                    $s .= '<img id="multiproject_tr_' . $row["project_id"] . '__expand" src="' . w2PfindImage('icons/expand.gif') . '" alt="' . $AppUI->_('Expand') . '" />';
+                                    $s .= '<img id="multiproject_tr_' . $row["project_id"] . '__collapse" src="' . w2PfindImage('icons/collapse.gif') . '" alt="' . $AppUI->_('Collapse') . '" style="display:none" /></a>&nbsp;';
+                                    $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $row["project_id"] . '">' . (nl2br((string) $row['project_description']) ? w2PtoolTip($row[$field], nl2br((string) $row['project_description']), true) : '') . htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br((string) $row['project_description']) ? w2PendTip() : '') . '</a>' . w2PendTip();
                                 } else {
                                     $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $row["project_id"] . '">';
-                                    $s .= (nl2br($row['project_description']) ? w2PtoolTip($row[$field], nl2br($row['project_description']), true) : w2PtoolTip($row[$field], $AppUI->_('No information available'), true));
-                                    $s .= htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br($row['project_description']) ? w2PendTip() : '') . '</a>';
+                                    $s .= (nl2br((string) $row['project_description']) ? w2PtoolTip($row[$field], nl2br((string) $row['project_description']), true) : w2PtoolTip($row[$field], $AppUI->_('No information available'), true));
+                                    $s .= htmlspecialchars((string) $row[$field], ENT_QUOTES, 'UTF-8') . (nl2br((string) $row['project_description']) ? w2PendTip() : '') . '</a>';
                                 }
                                 $s .= '</td>';
                                 break;
@@ -198,7 +197,7 @@ $items = $paginator->getItemsOnPage($page);
                         }
                     }
 
-                    $s .= '<td class="center"><input type="checkbox" name="project_ids[]" value="' . $row['project_id'] . '" /></td>';
+                    $s .= '<td class="center"><input type="checkbox" name="project_ids[]" value="' . $row['project_id'] . '" aria-label="' . $AppUI->_('Select') . ' ' . htmlspecialchars((string) $row['project_name'], ENT_QUOTES, 'UTF-8') . '" /></td>';
 
                     if ($level) {
                         $s .= '</div>';
@@ -213,7 +212,7 @@ $items = $paginator->getItemsOnPage($page);
             }
             $pstatus = w2PgetSysVal('ProjectStatus');
             if ($none) {
-                echo '<tr><td colspan="25">' . $AppUI->_('No projects to display for this Company, Owner and Type, or your Search returned no results. Please check the filters above and try again.') . '</td></tr>';
+                echo '<tr><td colspan="25"><div class="w2p-prose">' . $AppUI->_('No projects to display for this Company, Owner and Type, or your Search returned no results. Please check the filters above and try again.') . '</div></td></tr>';
             }
             ?>
         </tbody>
@@ -224,10 +223,10 @@ $items = $paginator->getItemsOnPage($page);
             <input type="hidden" name="dosql" value="do_project_action" />
             <input type="hidden" name="m" value="projects" />
             <?php // Tabs 0 and 1 are All / All Active, so status N is tab N + 2 ($project_status_filter is tab - 1). ?>
-            <?php echo arraySelect($pstatus, 'project_status', 'size="1" class="text"', $project_status_filter - 1, true); ?>
+            <?php echo arraySelect($pstatus, 'project_status', 'size="1" class="text" aria-label="' . $AppUI->_('New status for the selected projects') . '"', $project_status_filter - 1, true); ?>
         </div>
 	<?php } ?>
-    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby)); ?>
+    <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'bottom'); ?>
 </form>
 <?php
 if ($is_tabbed) {

@@ -27,10 +27,10 @@ class CUsersTest extends CommonSetup
       global $AppUI;
       $AppUI->user_id = 1;
 
+      // Set before the object is made: it keeps the permissions it starts with.
+      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
       $this->obj    = new CUser();
       $this->obj->overrideDatabase($this->mockDB);
-
-      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
       $this->post_data = array(
           'dosql'              => 'do_user_aed',
@@ -52,6 +52,50 @@ class CUsersTest extends CommonSetup
     public function testObjectProperties()
     {
         parent::objectPropertiesTest('CUser', 7);
+    }
+
+    /**
+     * loadFull() binds every column it reads (contact, company, department,
+     * feed token). Those aren't users columns: CUser keeps them out of its
+     * properties, so PHP 8.2 has nothing to deprecate and store() never sees
+     * them, and they still read as $user->contact_email.
+     */
+    public function testLoadFullColumnsAreReadableButNotProperties()
+    {
+        $user = new CUser();
+        $q = new w2p_Database_Query();
+        $q->bindHashToObject(array(
+            'user_id'       => 2,
+            'user_username' => 'alice',
+            'contact_email' => 'alice@example.com',
+            'dept_name'     => 'Ops',
+            'feed_token'    => null,
+        ), $user, null, true, true);
+
+        $this->assertSame('2', $user->user_id);
+        $this->assertSame('alice', $user->user_username);
+        $this->assertSame('alice@example.com', $user->contact_email);
+        $this->assertSame('Ops', $user->dept_name);
+        $this->assertTrue(isset($user->contact_email));
+        $this->assertSame('', $user->feed_token);   // bind() decodes null to ''
+        $this->assertFalse(isset($user->contact_phone));
+
+        $properties = get_object_vars($user);
+        $this->assertArrayNotHasKey('contact_email', $properties);
+        $this->assertArrayNotHasKey('dept_name', $properties);
+        $this->assertCount(7, $properties);
+
+        // the user pages set form values the same way
+        $user->_role = 3;
+        $this->assertSame(3, $user->_role);
+        unset($user->_role);
+        $this->assertFalse(isset($user->_role));
+    }
+
+    public function testNonPublicPropertiesStayOutOfReach()
+    {
+        $this->expectException(Error::class);
+        $this->obj->authenticator = null;
     }
 
     /**
@@ -107,7 +151,7 @@ class CUsersTest extends CommonSetup
         $user->user_username = 'admin';
         $this->assertFalse($user->store());
         $errors = $user->getError();
-        $this->assertArrayHasKey('user_exists', $errors);
+        $this->assertSame('A user with this username already exists', $errors['user_username'] ?? null);
         $this->assertArrayNotHasKey('store', $errors);
 
         $q = new w2p_Database_Query();
@@ -121,6 +165,52 @@ class CUsersTest extends CommonSetup
         $this->markTestIncomplete("Unfortunately, we can't test this one because
             the CUser::exists() method is static and we don't have a way
             to override its database call.");
+    }
+
+    /**
+     * Permissions that refuse everything, as for a visitor who isn't signed in.
+     */
+    private function denyAll()
+    {
+        return new class extends w2p_Mocks_Permissions {
+            public function w2Pacl_nuclear($userid, $module, $item, $mod_class = array())
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+            public function w2Pacl_check($application, $op, $user, $userid, $app, $module)
+            {
+                return false;
+            }
+            public function w2Pacl_query($application, $op, $user, $userid, $module, $item)
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+        };
+    }
+
+    /**
+     * Public sign-up (store(null, true)) follows activate_external_user_creation;
+     * users from a directory (storeFromDirectory()) don't (#437).
+     */
+    public function testDirectoryUsersDontNeedSignup()
+    {
+        $GLOBALS['acl'] = $this->denyAll();
+
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'false';
+        $user = new CUser();
+        $user->overrideDatabase($this->mockDB);
+        $user->bind($this->post_data);
+        $this->assertFalse($user->store(null, true), 'sign-up off: public sign-up is refused');
+        $this->assertFalse($user->store(), 'no rights: a plain store is refused');
+        $user->clearErrors();
+        $this->assertTrue($user->storeFromDirectory(), 'sign-up off: a directory user is created');
+        $this->assertNotEquals(0, $user->user_id);
+
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'true';
+        $user = new CUser();
+        $user->overrideDatabase($this->mockDB);
+        $user->bind(array_merge($this->post_data, array('user_username' => 'signedup')));
+        $this->assertTrue($user->store(null, true), 'sign-up on: public sign-up works');
     }
 
     /**

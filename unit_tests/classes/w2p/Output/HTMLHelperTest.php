@@ -149,7 +149,7 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $this->assertEquals('<td class="_budget">$12,345.67</td>', $cell);
 
         $cell = $this->obj->createCell('x_url', 'http://web2project.net');
-        $this->assertEquals('<td class="_url"><a href="http://web2project.net" target="_new">http://web2project.net</a></td>', $cell);
+        $this->assertEquals('<td class="_url"><a href="http://web2project.net" target="_new" rel="noopener">http://web2project.net<span class="visually-hidden"> (opens in a new window)</span></a></td>', $cell);
 
         $cell = $this->obj->createCell('x_email', 'admin@web2project.net');
         $this->assertEquals('<td class="_email"><a href="mailto:admin@web2project.net">admin@web2project.net</a></td>', $cell);
@@ -173,16 +173,16 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $cell = $this->obj->createCell('x_priority', '0');
         $this->assertEquals('<td class="_priority"></td>', $cell);
         $cell = $this->obj->createCell('x_priority', 1);
-        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority+1.gif" width="13" height="16" alt=""></td>', $cell);
+        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority+1.gif" width="13" height="16" alt="Priority: high" /></td>', $cell);
         $cell = $this->obj->createCell('x_priority', -2);
-        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority-2.gif" width="13" height="16" alt=""></td>', $cell);
+        $this->assertEquals('<td class="_priority"><img src="./style/web2project/images/icons/priority-2.gif" width="13" height="16" alt="Priority: low" /></td>', $cell);
 
         $cell = $this->obj->createCell('x_description', 'This is a simple test');
-        $this->assertEquals('<td class="_description">This is a simple test</td>', $cell);
+        $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a simple test</div></td>', $cell);
         $cell = $this->obj->createCell('x_description', 'This is a url test with http://google.com in the middle');
-        $this->assertEquals('<td class="_description">This is a url test ' .
-                'with <a href="http://google.com" target="_blank">http://google.com</a> ' .
-                'in the middle</td>', $cell);
+        $this->assertEquals('<td class="_description"><div class="w2p-prose">This is a url test ' .
+                'with <a href="http://google.com" target="_blank" rel="noopener">http://google.com<span class="visually-hidden"> (opens in a new window)</span></a> ' .
+                'in the middle</div></td>', $cell);
     }
 
     public function testCreateCell_dates()
@@ -212,6 +212,23 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
      *   dependent on doing a $object->load() but we don't have dependency
      *   injection so we need to figure something else out.
      */
+    /**
+     * A late project's actual end date uses the theme's danger colour, an
+     * on-time one its success colour, as classes (inline pure red was 4.0:1
+     * on white, below WCAG AA).
+     */
+    public function testCreateCell_actualEndDate()
+    {
+        $this->obj->stageRowData(array('project_end_date' => '2026-01-10 17:00:00', 'project_actual_end_date' => '2026-01-20 17:00:00', 'project_last_task' => 7));
+        $cell = $this->obj->createCell('project_actual', 'x');
+        $this->assertStringContainsString('class="w2p-late"', $cell);
+        $this->assertStringContainsString('task_id=7', $cell);
+        $this->assertStringNotContainsString('style=', $cell);
+
+        $this->obj->stageRowData(array('project_end_date' => '2026-01-30 17:00:00', 'project_actual_end_date' => '2026-01-20 17:00:00', 'project_last_task' => 7));
+        $this->assertStringContainsString('class="w2p-on-time"', $this->obj->createCell('project_actual', 'x'));
+    }
+
     public function testCreateCell_classes()
     {
         //case '_company':

@@ -13,13 +13,11 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->sysval_key_id == 0) {
-            $this->_error['sysval_key_id'] = $baseErrorMsg . 'key type is not set';
+            $this->fieldError('sysval_key_id', 'fieldRequired', 'Key Type');
 		}
 		if (!$this->sysval_title) {
-			$this->_error['sysval_title'] = $baseErrorMsg . 'key title is not set';
+			$this->fieldError('sysval_title', 'fieldRequired', 'Title');
 		}
 
         return (count($this->_error)) ? false : true;
@@ -52,6 +50,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 
 	public function store($unused = null)
     {
+        $this->clearErrors();
         $this->w2PTrimAll();
 
 		$values = parseFormatSysval($this->sysval_value, $this->sysval_key_id);
@@ -62,8 +61,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addWhere('sysval_key_id = ' . (int)$this->sysval_key_id);
 			$q->addWhere('sysval_title = ' . $q->quote((string) $this->sysval_title));
 			if (!$q->exec()) {
-                $this->_error['store'] = get_class($this) . '::store failed: ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
-                return false;
+                return $this->failDatabase('store');
 			}
 		}
         $q->clear();
@@ -74,8 +72,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addInsert('sysval_value_id', $key);
 			$q->addInsert('sysval_value', $value);
 			if (!$q->exec()) {
-				$this->_error['store'] = get_class($this) . '::store failed: ' . (new w2p_Database_Connection($GLOBALS['db']))->error();
-                return false;
+                return $this->failDatabase('store');
 			}
 			$q->clear();
 		}
@@ -93,7 +90,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 
             $result = $q->exec();
             if(!$result) {
-                $this->_errors[] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_errors[] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('sysvals');
             }
 		}
 		return $result;

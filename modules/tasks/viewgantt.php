@@ -146,25 +146,6 @@ if (!$min_view) {
 }
 ?>
 <script language="javascript" type="text/javascript">
-    var calendarField = "";
-
-    function popCalendar(field) {
-         calendarField = field;
-         idate = eval("document.editFrm." + field + ".value");
-         window.open("index.php?m=public&a=calendar&dialog=1&callback=setCalendar&date=" + idate,
-                     "calwin", "width=250, height=230, scrollbars=no, status=no"); ////chaged height from 220
-    }
-    /**
-     *     @param string Input date in the format YYYYMMDD
-     *     @param string Formatted date
-     */
-    function setCalendar(idate, fdate) {
-         fld_date = eval("document.editFrm." + calendarField);
-         fld_fdate = eval("document.editFrm.show_" + calendarField);
-         fld_date.value = idate;
-         fld_fdate.value = fdate;
-    }
-
     function scrollPrev() {
         f = document.editFrm;
         <?php
@@ -239,19 +220,19 @@ if (!$min_view) {
             </a>
             <?php } ?>
             <em>Date Filter:</em>
-            <span class="text-nowrap"><?php echo $AppUI->_('From'); ?>:</span>
+            <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('From'); ?>:</label>
             <span class="text-nowrap">
                 <input type="hidden" name="project_start_date" id="project_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
-                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="" /></a>
+                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" /></a>
             </span>
-            <span class="text-nowrap"><?php echo $AppUI->_('To'); ?>:</span>
+            <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('To'); ?>:</label>
             <span class="text-nowrap">
                 <input type="hidden" name="project_end_date" id="project_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
-                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="" /></a>
+                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" /></a>
             </span>
             <span class="text-nowrap">
                 <input type="checkbox" name="showLabels" id="showLabels" value="1" <?php echo (($showLabels == 1) ? 'checked="checked"' : ""); ?> /><label for="showLabels"><?php echo $AppUI->_('Show captions'); ?></label>
@@ -321,24 +302,23 @@ if (!$min_view) {
             if ($cnt[0]['N'] > 0) {
 				 // f=all: the project's Gantt tab shows every task, like its Tasks
 				 // tab. The to-do gantt (caller=todo) ignores f.
-				 $src = ('?m=tasks&a=gantt&suppressHeaders=1&f=all&project_id=' . $project_id 
-						 . (($display_option == 'all') ? ''
-						    : ('&start_date=' . $start_date->format('%Y-%m-%d')
-						       . '&end_date=' . $end_date->format('%Y-%m-%d')))
-						 . "&width=' + ((navigator.appName=='Netscape'"
-						 . "?window.innerWidth:document.body.offsetWidth)*0.95) + '"
-						 . '&showLabels=' . $showLabels . '&showWork=' . $showWork
-					     . '&showhgrid=' . $showhgrid . '&showPinned=' . $showPinned
-						 . '&showArcProjs=' . $showArcProjs . '&showHoldProjs=' . $showHoldProjs
-						 . '&showDynTasks=' . $showDynTasks . '&showLowTasks=' . $showLowTasks
-						 . '&caller=' . $a . '&user_id=' . $user_id
-						 . '&showNoMilestones=' . $showNoMilestones . '&showMilestonesOnly=' . $showMilestonesOnly
-						 . '&addLinksToGantt=' . $addLinksToGantt . '&ganttTaskFilter=' . $ganttTaskFilter
-						 . '&monospacefont=' . $monospacefont . '&showWork_days=' . $showWork_days);
-
-                ?>
-                <script language="javascript" type="text/javascript"> document.write('<img alt="Please wait while the Gantt chart is generated... (this might take a minute or two)" src="<?php echo htmlspecialchars($src); ?>" />') </script>
-                <?php
+				 // The width is added in the browser (#544).
+				 $ganttParams = array('m' => 'tasks', 'a' => 'gantt', 'suppressHeaders' => 1, 'f' => 'all',
+						 'project_id' => (int) $project_id);
+				 if ($display_option != 'all') {
+					 $ganttParams['start_date'] = $start_date->format('%Y-%m-%d');
+					 $ganttParams['end_date'] = $end_date->format('%Y-%m-%d');
+				 }
+				 $ganttParams += array(
+						 'showLabels' => $showLabels, 'showWork' => $showWork,
+						 'showhgrid' => $showhgrid, 'showPinned' => $showPinned,
+						 'showArcProjs' => $showArcProjs, 'showHoldProjs' => $showHoldProjs,
+						 'showDynTasks' => $showDynTasks, 'showLowTasks' => $showLowTasks,
+						 'caller' => $a, 'user_id' => (int) $user_id,
+						 'showNoMilestones' => $showNoMilestones, 'showMilestonesOnly' => $showMilestonesOnly,
+						 'addLinksToGantt' => $addLinksToGantt, 'ganttTaskFilter' => $ganttTaskFilter,
+						 'monospacefont' => $monospacefont, 'showWork_days' => $showWork_days);
+				 echo w2p_Output_GanttImage::render($ganttParams, 0.95, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
 
 				 //If we have a problem displaying this we need to display a warning.
 				 //Put it at the bottom just in case

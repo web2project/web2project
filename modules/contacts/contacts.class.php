@@ -8,6 +8,11 @@
 
 class CContact extends w2p_Core_BaseObject
 {
+    /**
+     * Set only while storeFromDirectory() runs.
+     */
+    protected $directory_contact = false;
+
 
     /**
      * @public int
@@ -41,6 +46,14 @@ class CContact extends w2p_Core_BaseObject
     public $contact_private = null;
     public $contact_lastupdate = null;
     public $contact_methods = array();
+
+    /**
+     * The login name findContactByUserid() reads with the contact. Not a
+     * column of the contacts table: the user form posts user_username too,
+     * so bind() leaves it alone and a contact's store() never writes it.
+     */
+    public $user_username = null;
+    protected $_derivedProperties = array('user_username');
 
     public function __construct()
     {
@@ -125,6 +138,25 @@ class CContact extends w2p_Core_BaseObject
     /**
      * This is an ugly bit of code that should handle *both* data structures..
      */
+    /**
+     * What filter_var($value, FILTER_SANITIZE_STRING) did, without the filter
+     * PHP 8.1 deprecates, so stored methods look the same as before: quotes
+     * become &#39; and &#34;, then tags are stripped, counting a < followed
+     * by a space as the start of one, as the filter did (strip_tags() alone
+     * keeps it). Checked against the filter on 600,000 inputs.
+     *
+     * @param mixed $value
+     *
+     * @return string
+     */
+    public static function sanitizeMethodValue($value)
+    {
+        $value = str_replace(array("'", '"'), array('&#39;', '&#34;'), (string) $value);
+        $value = preg_replace('/<(?=\s)/', '<x', $value);
+
+        return strip_tags($value);
+    }
+
     public function setContactMethods(array $methods)
     {
         $q = $this->_getQuery();
@@ -141,7 +173,7 @@ class CContact extends w2p_Core_BaseObject
                     if ('' != $field || '' != $methods['values'][$key]) {
                         $name = preg_replace("/[^A-Za-z0-9_]/", "", $field);
                         $value = $methods['values'][$key];
-                        $value = filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = self::sanitizeMethodValue($value);
 
                         $q->addInsert('method_name', $name);
                         $q->addInsert('method_value', $value);
@@ -152,7 +184,7 @@ class CContact extends w2p_Core_BaseObject
                 foreach ($methods as $name => $value) {
                     if (!empty($value)) {
                         $name = preg_replace("/[^A-Za-z0-9_]/", "", $name);
-                        $value = filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = self::sanitizeMethodValue($value);
 
                         $q->addInsert('method_name', $name);
                         $q->addInsert('method_value', $value);
@@ -192,29 +224,44 @@ class CContact extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
-        if(mb_strlen($this->contact_first_name) <= 1) {
-            $this->_error['contact_first_name'] = $baseErrorMsg . 'contact first name is not set';
+        if(mb_strlen((string) $this->contact_first_name) <= 1) {
+            $this->fieldError('contact_first_name', 'fieldRequired', 'First Name');
         }
-        if(mb_strlen($this->contact_display_name) <= 1) {
-            $this->_error['contact_display_name'] = $baseErrorMsg . 'contact display name is not set';
+        if(mb_strlen((string) $this->contact_display_name) <= 1) {
+            $this->fieldError('contact_display_name', 'fieldRequired', 'Display Name');
         }
-        if (mb_strlen($this->contact_email) && !w2p_check_email($this->contact_email)) {
-            $this->_error['contact_email'] = $baseErrorMsg . 'contact email is not valid';
+        if (mb_strlen((string) $this->contact_email) && !w2p_check_email($this->contact_email)) {
+            $this->fieldError('contact_email', 'fieldInvalid', 'Email');
         }
 
         return (count($this->_error)) ? false : true;
+    }
+
+    /**
+     * Creates the contact for a user a directory (LDAP, PostNuke) has just
+     * authenticated, before CUser::storeFromDirectory(). Like that method it
+     * doesn't depend on public sign-up being on (#437). Only call it after the
+     * directory has verified the user.
+     *
+     * @return bool
+     */
+    public function storeFromDirectory()
+    {
+        $this->directory_contact = true;
+        try {
+            return $this->store();
+        } finally {
+            $this->directory_contact = false;
+        }
     }
 
     public function canCreate()
     {
         $recordCount = $this->loadAll(null, 'contact_email = ' . $this->_query->quote((string) $this->contact_email));
         if (count($recordCount) && $this->contact_email != null) {
-            $this->_error['canCreate'] = 'A contact with this email address already exists';
-            return false;
+            return $this->fail(self::FAILURE_CONFLICT, 'contact_email', $this->_AppUI->_('A contact with this email address already exists'));
         }
-        if ('true' == w2PgetConfig('activate_external_user_creation')) {
+        if ($this->directory_contact || 'true' == w2PgetConfig('activate_external_user_creation')) {
             return true;
         }
 
@@ -471,8 +518,8 @@ class CContact extends w2p_Core_BaseObject
         $q->addWhere('user_id = ' . (int) $userId);
         $result = $q->loadHash();
 
-        $this->user_username = '';
         $this->bind($result);
+        $this->user_username = (is_array($result) && isset($result['user_username'])) ? $result['user_username'] : '';
 
         return $this;
     }

@@ -36,7 +36,7 @@ $working_hours = $w2Pconfig['daily_working_hours'];
 
 $projects = __extract_from_subprojects_gantt($department, $company_id, $original_project_id, $pjobj, $AppUI);
 
-$width = w2PgetParam($_GET, 'width', 600);
+$width = w2p_Output_GanttImage::requestWidth(w2PgetParam($_GET, 'width', 600));
 $start_date = w2PgetParam($_GET, 'start_date', 0);
 $end_date = w2PgetParam($_GET, 'end_date', 0);
 

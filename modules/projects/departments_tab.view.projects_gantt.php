@@ -35,7 +35,8 @@ $addPwOiD = $AppUI->getState('addProjWithOwnerInDep') ? $AppUI->getState('addPro
 $extraGet = '&user_id=' . $user_id;
 ?>
 <div class="text-end mb-2">
-	<form action="?m=departments&amp;tab=<?php echo $tab; ?>" method="post" name="checkPwOiD" accept-charset="utf-8"><input type="checkbox" name="add_pwoid" id="add_pwoid" onclick="document.checkPwOiD.submit()" <?php echo $addPwOiD ? 'checked="checked"' : ''; ?> /><label for="add_pwoid"><?php echo $AppUI->_('Show Projects whose Owner is Member of the Dep.'); ?>?</label><input type="hidden" name="show_form" value="1" /></form>
+	<?php // Applied with the button, not on toggle (WCAG 3.2.2); the form comes back to this department's tab. ?>
+	<form action="?m=departments&amp;a=view&amp;dept_id=<?php echo (int) $dept_id; ?>&amp;tab=<?php echo (int) $tab; ?>" method="post" name="checkPwOiD" accept-charset="utf-8"><input type="checkbox" name="add_pwoid" id="add_pwoid" <?php echo $addPwOiD ? 'checked="checked"' : ''; ?> /><label for="add_pwoid"><?php echo $AppUI->_('Show Projects whose Owner is Member of the Dep.'); ?>?</label><input type="hidden" name="show_form" value="1" /> <input type="submit" class="button btn btn-sm btn-outline-secondary" value="<?php echo $AppUI->_('Apply'); ?>" /></form>
 </div>
 <?php
 $min_view = true;

@@ -31,7 +31,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         $header = parent::buildHeader($fields, $sortable, $m);
 
         if ('projectdesigner' == $m) {
-            $checkAll = '<th width="1"><input type="checkbox" onclick="select_all_rows(this, \'selected_task[]\')" name="multi_check"/></th></tr>';
+            $checkAll = '<th width="1"><input type="checkbox" onclick="select_all_rows(this, \'selected_task[]\')" name="multi_check" aria-label="' . $this->_AppUI->_('Select all') . '"/></th></tr>';
             $header = str_replace('</tr>', $checkAll, $header);
         }
 
@@ -68,6 +68,31 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         return false;
     }
 
+    /**
+     * The row colour's meaning as text, so it doesn't rest on colour alone.
+     * The states that need attention are shown; the rest are for screen
+     * readers only, since the dates and % complete already show them.
+     *
+     * @param string $class the row class from w2pFindTaskComplete()
+     *
+     * @return string
+     */
+    protected function statusText($class)
+    {
+        $states = array(
+            ''           => array('Future Task', false),
+            'active'     => array('Started and on time', false),
+            'done'       => array('Done', false),
+            'notstarted' => array('Should have started', true),
+            'late'       => array('Overdue', true),
+            'inactive'   => array('Inactive', true),
+        );
+        list($label, $visible) = $states[(string) $class] ?? $states[''];
+        $cssClass = $visible ? 'badge rounded-pill text-bg-light border ms-1 w2p-task-status' : 'visually-hidden';
+
+        return ' <span class="' . $cssClass . '">' . $this->_AppUI->_($label) . '</span>';
+    }
+
     public function buildRow($rowData, $customLookups = array())
     {
         if (!$this->showRow($rowData)) {
@@ -98,10 +123,10 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                 $_children = isset($rowData['children']) ? $rowData['children'] : 0;
 
                 if ($_depth > 1) {
-                    $prefix .= str_repeat('&nbsp;', ($_depth - 1) * 4) . '<img src="' . w2PfindImage('corner-dots.gif') . '" />';
+                    $prefix .= str_repeat('&nbsp;', ($_depth - 1) * 4) . '<img src="' . w2PfindImage('corner-dots.gif') . '" alt="" />';
                 }
                 if ($_children > 0) {
-                    $prefix .= '<img src="' . w2PfindImage('icons/collapse.gif') . '" />&nbsp;';
+                    $prefix .= '<img src="' . w2PfindImage('icons/collapse.gif') . '" alt="" />&nbsp;';
                 }
                 if ('' != $rowData['task_description'] ) {
                     // raw: keep the description's own capitalisation
@@ -109,7 +134,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                     $suffix .= w2PendTip();
                 }
                 if ($rowData['task_milestone']) {
-                    $suffix .= '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" />';
+                    $suffix .= '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $this->_AppUI->_('Milestone') . '" />';
                 }
                 // The name is escaped here and the cell built here, because
                 // createCell() escapes _name values (#546) and this one
@@ -119,7 +144,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
                     $name = '<b>' . $name . '</b>';
                 }
 
-                $row .= '<td class="_name"><a href="?m=tasks&a=view&task_id=' . (int) $rowData['task_id'] . '">' . $prefix . $name . $suffix . '</a></td>';
+                $row .= '<td class="_name"><a href="?m=tasks&a=view&task_id=' . (int) $rowData['task_id'] . '">' . $prefix . $name . $suffix . '</a>' . $this->statusText($class) . '</td>';
                 continue;
             }
             if ('task_assignees' == $column) {
@@ -134,7 +159,7 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             $row .= $this->createCell($column, $rowData[$column] ?? '', $customLookups);
         }
         if ('projectdesigner' == $this->module) {
-            $row .= '<td class="data"><input type="checkbox" name="selected_task[]" value="' . $rowData['task_id'] . '"/></td>';
+            $row .= '<td class="data"><input type="checkbox" name="selected_task[]" value="' . $rowData['task_id'] . '" aria-label="' . $this->_AppUI->_('Select') . ' ' . $this->escape($rowData['task_name']) . '"/></td>';
         }
         $row .= '</tr>';
 

@@ -36,7 +36,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
     <input type="hidden" name="datePicker" value="log" />
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+        <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
@@ -44,7 +44,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to'); ?></span>
+        <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to'); ?></label>
         <span class="text-nowrap">
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />

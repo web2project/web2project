@@ -14,6 +14,14 @@ class w2p_System_HookHandler
 
     protected $AppUI = null;
 
+    /**
+     * The calendar links, by date, that calendar_links() adds the modules'
+     * hook_calendar_links() items to.
+     *
+     * @var array
+     */
+    public $links = array();
+
     public function __construct(w2p_Core_CAppUI $AppUI)
     {
         $this->AppUI = $AppUI;

@@ -21,7 +21,7 @@ class w2p_Core_CustomOptionList {
         $q->addWhere('field_id = ' . $this->field_id);
         $q->addOrder('list_value');
         if (!$q->exec()) {
-            return $db->ErrorMsg();
+            return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_lists', (int) $this->field_id);
         }
 
         while ($opt_row = $q->fetchRow()) {
@@ -70,18 +70,23 @@ class w2p_Core_CustomOptionList {
         return $this->options;
     }
 
+    /**
+     * The text of an option, or '' when there is none: a record with no
+     * value saved for the field yet, or whose option has been deleted.
+     */
     public function itemAtIndex($i) {
-        return $this->options[$i];
+        return isset($this->options[$i]) ? $this->options[$i] : '';
     }
 
-    public function getHTML($field_name, $selected) {
-        $html = '<select name="' . $field_name . '" class="text">';
+    public function getHTML($field_name, $selected, $field_id = '') {
+        $id = ('' == $field_id) ? '' : ' id="' . w2PformSafe($field_id) . '"';
+        $html = '<select name="' . $field_name . '"' . $id . ' class="text">';
         foreach ($this->options as $i => $opt) {
-            $html .= "\t" . '<option value="' . $i . '"';
+            $html .= "\t" . '<option value="' . (int) $i . '"';
             if ($i == $selected) {
                 $html .= ' selected="selected" ';
             }
-            $html .= '>' . $opt . '</option>';
+            $html .= '>' . htmlspecialchars((string) $opt, ENT_QUOTES, 'UTF-8', false) . '</option>';
         }
         $html .= '</select>';
         return $html;

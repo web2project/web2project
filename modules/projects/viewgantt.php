@@ -122,7 +122,7 @@ function showFullProject() {
         <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-1 w2p-gantt-filter">
             <?php if ($display_option != "all") { ?>
                 <a href="javascript:scrollPrev()">
-                    <img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous'); ?>" />
+                    <img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('Earlier dates in the Gantt chart'); ?>" />
                 </a>
             <?php } ?>
 
@@ -131,7 +131,7 @@ function showFullProject() {
                 <input type="hidden" name="project_start_date" id="project_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
-                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="" /></a>
+                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" /></a>
             </span>
 
             <label for="end_date"><?php echo $AppUI->_('To'); ?>:</label>
@@ -139,10 +139,10 @@ function showFullProject() {
                 <input type="hidden" name="project_end_date" id="project_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
                 <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
                 <a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
-                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="" /></a>
+                <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" /></a>
             </span>
 
-            <?php echo arraySelect($projFilter, 'proFilter', 'size="1" class="text"', $proFilter, true); ?>
+            <?php echo arraySelect($projFilter, 'proFilter', 'size="1" class="text" aria-label="' . $AppUI->_('Projects') . '"', $proFilter, true); ?>
 
             <span class="text-nowrap">
                 <input type="checkbox" name="showLabels" id="showLabels" value="1" <?php echo (($showLabels == 1) ? 'checked="checked"' : ""); ?> /><label for="showLabels"><?php echo $AppUI->_('Show captions'); ?></label>
@@ -161,7 +161,7 @@ function showFullProject() {
 
             <?php if ($display_option != 'all') { ?>
                 <a href="javascript:scrollNext()">
-                    <img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next'); ?>" />
+                    <img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('Later dates in the Gantt chart'); ?>" />
                 </a>
             <?php } ?>
         </div>
@@ -188,13 +188,8 @@ function showFullProject() {
                 'user_id' => $user_id,
                 'addPwOiD' => $addPwOiD,
             );
-            $src = '?' . http_build_query($ganttParams);
+            echo w2p_Output_GanttImage::render($ganttParams, 0.95, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
             ?>
-            <img id="w2pProjectsGanttChart" alt="<?php echo $AppUI->_('Gantt Chart'); ?>" />
-            <script>
-                document.getElementById('w2pProjectsGanttChart').src = <?php echo json_encode($src, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
-                    + '&width=' + Math.round((window.innerWidth || document.body.offsetWidth) * 0.95);
-            </script>
         </div>
     </div>
 </form>

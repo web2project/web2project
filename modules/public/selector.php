@@ -140,7 +140,7 @@ if (!$ok) {
 	}
 } else {
 	$list = arrayMerge(array(0 => $AppUI->_('[none]')), $query_result ? $query_result : $resultList);
-	echo (new w2p_Database_Connection($GLOBALS['db']))->error();
+	echo w2PformSafe((new w2p_Database_Connection($GLOBALS['db']))->failureDescription($table));
 ?>
 <script language="javascript" type="text/javascript">
 	function setClose(key, val){

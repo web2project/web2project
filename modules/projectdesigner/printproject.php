@@ -18,7 +18,7 @@ if (!$canRead) {
 }
 
 $task = new CTask();
-$tasks = $task->getAllowedRecords($AppUI->user_id, 'task_id,task_name', 'task_name', null, $extra);
+$tasks = $task->getAllowedRecords($AppUI->user_id, 'task_id,task_name', 'task_name');
 $tasks = arrayMerge(array('0' => $AppUI->_('(None)', UI_OUTPUT_RAW)), $tasks);
 $canViewTasks = canView('tasks');
 $canAddTasks = canAdd('tasks');
@@ -59,12 +59,12 @@ $extra = array(0 => '(none)', 1 => 'Milestone', 2 => 'Dynamic Task', 3 => 'Inact
 //For this report.
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo htmlspecialchars(substr($AppUI->user_locale ?: 'en', 0, 2), ENT_QUOTES, 'UTF-8'); ?>">
     <head>
         <meta charset="<?php echo isset($locale_char_set) ? $locale_char_set : 'UTF-8'; ?>" />
         <meta name="Description" content="web2Project Default Style" />
         <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
-        <title><?php echo @w2PgetConfig('page_title'); ?></title>
+        <title><?php echo htmlspecialchars($AppUI->_('Project Report', UI_OUTPUT_RAW) . ': ' . $project->project_name . ' - ' . w2PgetConfig('page_title'), ENT_QUOTES, 'UTF-8'); ?></title>
         <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
         <link rel="stylesheet" type="text/css" href="./style/bootstrap/main.css" media="all" />
     </head>

@@ -45,15 +45,61 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         $cells = '';
         foreach ($this->_fieldNames as $index => $name) {
             $link = ($sortable) ? '<a href="?m=' . $this->module . '&orderby=' . $this->_fieldKeys[$index] . '" class="hdr">' : '';
-            $link .= $this->_AppUI->_($name);
+            // A column configured with no title (the to-do list's percent
+            // column) still gets a name, for screen readers only.
+            if ('' === trim((string) $name)) {
+                $link .= $this->hiddenColumnName($this->_fieldKeys[$index]);
+            } else {
+                $link .= w2p_column_title($name, $this->_AppUI);
+            }
             $link .= ($sortable) ? '</a>' : '';
             $cells .= '<th>' . $link . '</th>';
         }
 
         $this->cellCount = count($this->_before) + count($fields) + count($this->_after);
 
-        return '<thead><tr>' . str_repeat('<th></th>', count($this->_before)) .
-                $cells . str_repeat('<th></th>', count($this->_after)) . '</tr></thead>';
+        return '<thead><tr>' . $this->_buildIconHeaders($this->_before) .
+                $cells . $this->_buildIconHeaders($this->_after) . '</tr></thead>';
+    }
+
+    /**
+     * A visually hidden name for a column with no title, from its field:
+     * task_percent_complete becomes "Percent Complete".
+     *
+     * @param string $field
+     *
+     * @return string
+     */
+    protected function hiddenColumnName($field)
+    {
+        $pieces = explode('_', (string) $field);
+        if (count($pieces) > 1) {
+            array_shift($pieces);
+        }
+
+        return '<span class="visually-hidden">' . $this->_AppUI->_(ucwords(implode(' ', $pieces))) . '</span>';
+    }
+
+    /**
+     * Headers for the icon columns (edit, pin, add log...): their name is
+     * visually hidden, so the column isn't an empty header for screen
+     * readers.
+     *
+     * @param array $columns type => field, as given to addBefore()/addAfter()
+     *
+     * @return string
+     */
+    protected function _buildIconHeaders($columns)
+    {
+        $names = array('edit' => 'Edit', 'pin' => 'Pin', 'log' => 'Add Log', 'select' => 'Select',
+            'url' => 'Link', 'watch' => 'Watch');
+        $headers = '';
+        foreach (array_keys($columns) as $type) {
+            $name = isset($names[$type]) ? $names[$type] : 'Actions';
+            $headers .= '<th><span class="visually-hidden">' . $this->_AppUI->_($name) . '</span></th>';
+        }
+
+        return $headers;
     }
 
     public function buildRows($allRows, $customLookups = array())
@@ -122,7 +168,9 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
             $link = './index.php?m=projects';
             $name = $this->_AppUI->_('Not attached to a project');
         }
-        $content = '<a href="' . $link . '">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8', false) . '</a>';
+        // The link takes the cell's text colour, which bestColor() chose for the
+        // project colour; the theme's link blue can be 2.5:1 on it.
+        $content = '<a href="' . $link . '" class="w2p-divider-link">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8', false) . '</a>';
 
         return '<tr><td colspan="' . $this->cellCount . '" style="' . $style . '">' . $content . '</td></tr>';
     }
@@ -135,6 +183,38 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
     public function addAfter($type, $value = '')
     {
         $this->_after[$type] = $value;
+    }
+
+    /**
+     * The record's name for a row action's accessible name, so that "Edit"
+     * says which record (WCAG 2.4.9): the row's <object>_name, where the
+     * key field is <object>_id. Empty when the row has no such field.
+     *
+     * @param string $keyField
+     *
+     * @return string
+     */
+    protected function _rowName($keyField)
+    {
+        $pieces = explode('_', (string) $keyField);
+        $name = $this->tableRowData[$pieces[0] . '_name'] ?? '';
+
+        return is_scalar($name) ? trim((string) $name) : '';
+    }
+
+    /**
+     * An action's accessible name: the action, then the record's name.
+     *
+     * @param string $action
+     * @param string $keyField
+     *
+     * @return string
+     */
+    protected function _actionLabel($action, $keyField)
+    {
+        $label = trim($this->_AppUI->_($action) . ' ' . $this->_rowName($keyField));
+
+        return htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
     }
 
     protected function _buildCells($array = array())
@@ -152,20 +232,20 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=addedit&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel('Edit', $value) . '">' .
                         w2PshowImage('icons/stock_edit-16.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
                 case 'select':
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<input type="checkbox" value="' . $this->tableRowData[$value] . '" name="' . $value . '[]" />';
+                    $contents .= '<input type="checkbox" value="' . $this->tableRowData[$value] . '" name="' . $value . '[]" aria-label="' . $this->_actionLabel('Select', $value) . '" />';
                     $contents .= '</td>';
                     break;
                 case 'log':
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&a=view&tab=1&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel('Add Log', $value) . '">' .
                         w2PshowImage('icons/edit_add.png', '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -176,7 +256,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $pieces = explode('_', $value);
                     $module    = w2p_pluralize($pieces[0]);
                     $contents  = '<td class="_'.$type.'">';
-                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'">' .
+                    $contents .= '<a href="./index.php?m='.$module.'&pin=' . $pin . '&' . $value . '=' . $this->tableRowData[$value] .'" aria-label="' . $this->_actionLabel($pinned ? 'Unpin' : 'Pin', $value) . '">' .
                         w2PshowImage('icons/' . $image, '16', '16') . '</a>';
                     $contents .= '</td>';
                     break;
@@ -184,15 +264,17 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $contents  = '<td class="_'.$type.'">';
                     $url = w2p_safe_url($this->tableRowData[$value]);
                     if ('' != $url) {
-                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank">' .
+                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
                             w2PshowImage('forward.png', '16', '16') . '</a>';
                     }
                     $contents .= '</td>';
                     break;
                 case 'watch':
                     $contents  = '<td class="_'.$type.'">';
+                    $watchName = trim($this->_AppUI->_('Watch') . ' ' . ($this->tableRowData['forum_name'] ?? ''));
                     $contents .= '<input type="checkbox" name="forum_' .
                         $this->tableRowData[$value] . '"' .
+                        ' aria-label="' . htmlspecialchars($watchName, ENT_QUOTES, 'UTF-8', false) . '" ' .
                         ($this->tableRowData['watch_user'] ? 'checked="checked"' : '') . ' />';
                     $contents .= '</td>';
                     break;

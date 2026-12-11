@@ -32,6 +32,23 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected $_error = array();
 
     /**
+     * Why the last load(), store() or delete() failed (#478), so callers
+     * can tell "no such record" from "not allowed" without parsing
+     * messages. The 6.0 *OrFail() methods (#488) turn it into an exception
+     * and the API into an HTTP status.
+     */
+    const FAILURE_NOT_FOUND = 'not_found';   // load: no such row
+    const FAILURE_FORBIDDEN = 'forbidden';   // no view, edit, add or delete right
+    const FAILURE_INVALID   = 'invalid';     // isValid()/check() failed
+    const FAILURE_CONFLICT  = 'conflict';    // canDelete(): dependent records
+    const FAILURE_DATABASE  = 'database';    // the query failed
+
+    /**
+     * @var string|null one of the FAILURE_* codes, or null
+     */
+    protected $_failure = null;
+
+    /**
      * @var object Query Handler
      */
     protected $_query;
@@ -77,6 +94,16 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      * @var array<string, mixed>|null
      */
     protected $_customFieldValues = null;
+
+    /**
+     * Public properties a class works out itself (a budget, a contact's login
+     * name) instead of reading them from its table. They are declared, as PHP
+     * 8.2 expects, but bind() never fills them from a posted form, so store()
+     * can't be made to write them as columns.
+     *
+     * @var string[]
+     */
+    protected $_derivedProperties = array();
 
     /**
      *     Object constructor to set table and key field. This should be overridden by all submodules
@@ -192,6 +219,54 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Why the last load(), store() or delete() failed: one of the FAILURE_*
+     * codes, or null when nothing has failed since the errors were cleared.
+     *
+     * @return string|null
+     */
+    public function getFailure()
+    {
+        return $this->_failure;
+    }
+
+    /**
+     * Records why an operation failed and, when a key is given, its
+     * message for getError(): the given message, or the key translated.
+     *
+     * @param string      $failure one of the FAILURE_* codes
+     * @param string|null $key     the getError() key
+     * @param string|null $message
+     *
+     * @return false so callers can return $this->fail(...)
+     */
+    protected function fail($failure, $key = null, $message = null)
+    {
+        $this->_failure = $failure;
+        if (null !== $key) {
+            $this->_error[$key] = (null === $message) ? $this->_AppUI->_($key) : $message;
+        }
+
+        return false;
+    }
+
+    /**
+     * Records why a field failed isValid(), for the user. The error is keyed
+     *   by the field's name (the column), so a form can find the field to
+     *   highlight it or show a hint; the message is translated.
+     *
+     * @param string $field   the column, e.g. 'company_name'
+     * @param string $message a locale key, with %s for the label: 'fieldRequired',
+     *                        'fieldInvalid', 'fieldInUse', ...
+     * @param string $label   a locale key for the field, usually the form's
+     *                        label, e.g. 'Name'
+     */
+    protected function fieldError($field, $message = 'fieldRequired', $label = '')
+    {
+        $label = ('' === $label) ? '' : $this->_AppUI->_($label);
+        $this->_error[$field] = str_replace('%s', $label, $this->_AppUI->_($message));
+    }
+
+    /**
      * Sets the custom field values the next store() saves, by field name,
      * instead of taking them from $_POST (for imports, cron jobs, the API).
      * Fields not given keep their values.
@@ -210,6 +285,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     public function clearErrors()
     {
         $this->_error = array();
+        $this->_failure = null;
     }
 
     /**
@@ -228,6 +304,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->_error[] = get_class($this) . '::bind failed.';
             return false;
         } else {
+            foreach ($this->_derivedProperties as $field) {
+                unset($hash[$field], $hash[$prefix . $field]);
+            }
             /**
              * We need to filter out any object values from the array/hash so the bindHashToObject()
              * doesn't die. We also avoid issues such as passing objects to non-object functions
@@ -251,23 +330,36 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     /**
      *     Binds an array/hash to this object
      *
-     * @param int|null $oid     optional argument, if not specified then the value of current key is used
+     * @param int|string|null $oid the id to load. Leave it out (or pass null)
+     *                              to reload the object's own id; any other
+     *                              value that isn't a positive integer is not
+     *                              found.
      * @param bool $strip
      *
      * @return bool
      */
     public function load($oid = null, $strip = true)
     {
+        // A failed load records not_found or forbidden (getFailure()) but no
+        // message: pages treat both alike, so they don't reveal whether a
+        // record they won't show exists.
+        $this->_failure = null;
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
 
         $k = $this->_tbl_key;
-        if ($oid) {
-            $this->$k = (int) $oid;
+        // No id given: reload the object's own (CProject::company() and
+        // CFile::canAdmin() set the id, then call load()). An id that was
+        // given is never swapped for the object's own: load(0) on a loaded
+        // object used to reload that row and return true (#607).
+        $fromObject = (null === $oid);
+        $id = $this->validId($fromObject ? $this->$k : $oid);
+        if (!$id) {
+            // The object is left as it was. Its own id may be '' after
+            // bind(), which used to build "WHERE x_id = " and an SQL error.
+            return $this->fail(self::FAILURE_NOT_FOUND);
         }
-        $oid = $this->$k;
-        if ($oid === null) {
-            return false;
-        }
+        $this->$k = $id;
+        $oid = $id;
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
         $q->addWhere($this->_tbl_key . ' = ' . $oid);
@@ -275,7 +367,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         //If no record was found send false because there is no data
         if (!$hash) {
             $this->$k = null;
-            return false;
+            return $this->fail(self::FAILURE_NOT_FOUND);
         }
         // canView() runs on the stored row. Run before it, it saw only the id,
         // so checks on other fields (a private event's owner, a file's or
@@ -294,11 +386,33 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $this->$field = $value;
             }
             $this->$k = $oid;
-            return false;
+            return $this->fail(self::FAILURE_FORBIDDEN);
         }
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
 
         return true;
+    }
+
+    /**
+     * The id load() should look up: a positive integer, or a string or float
+     *   holding one. Anything else (0, '', '0', 'abc', '5abc', negatives,
+     *   arrays) gives 0.
+     *
+     * @param mixed $value
+     *
+     * @return int
+     */
+    private function validId($value)
+    {
+        if (is_int($value)) {
+            return ($value > 0) ? $value : 0;
+        }
+        if ((is_string($value) || is_float($value)) && is_numeric($value)
+                && (float) $value == (int) $value && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        return 0;
     }
 
     /**
@@ -420,48 +534,154 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $result = false;
         $this->clearErrors();
 
+        // The id must be a single value. bind() copies posted arrays as they
+        // are, so a form that posts "project_id[]" would otherwise reach
+        // updateObject(), which leaves a key that isn't a value out of the
+        // WHERE clause and so updates every row of the table.
+        $k = $this->_tbl_key;
+        if (null !== $this->$k && !is_scalar($this->$k)) {
+            $this->fieldError($k, 'fieldInvalid', 'ID');
+
+            return $this->fail(self::FAILURE_INVALID);
+        }
+
+        // The right is checked first, before any event or hook runs, so a
+        // refused save changes nothing (#478).
+        $update = (0 != (int) $this->$k);
+        if (!$this->checkStoreRight($update)) {
+            return false;
+        }
+
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preStoreEvent'));
 
         $this->w2PTrimAll();
 
         if (!$this->isValid()) {
-            return false;
+            return $this->fail(self::FAILURE_INVALID);
         }
 
-        $k = $this->_tbl_key;
         // NOTE: I don't particularly like this but it wires things properly.
-        $this->_event = ($this->$k) ? 'Update' : 'Create';
+        $this->_event = $update ? 'Update' : 'Create';
         $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'pre' . $this->_event . 'Event'));
 
-        $q = $this->_getQuery();
-
-        /**
-         * Note that we have to check and perform the edit *first* because the
-         *    create/add fills in the id that we're checking. Therefore, if we
-         *    did the create/add first, we'd have a valid id and then we'd
-         *    *always* immediately do an update on the object we just created.
-         */
-        if ($this->$k && $this->canEdit()) {
-            $store_type = 'update';
-            $result = $q->updateObject($this->_tbl, $this, $this->_tbl_key, $updateNulls);
+        // A pre-hook can turn an update into a create (a file's new version
+        // clears file_id) or a create into an update (Project Designer's
+        // options find the user's row). Check the right for what will
+        // actually be written.
+        if ((0 != (int) $this->$k) !== $update) {
+            $update = !$update;
+            if (!$this->checkStoreRight($update)) {
+                return false;
+            }
         }
-        if (0 == (int) $this->$k && $this->canCreate()) {
-            $store_type = 'add';
+
+        $q = $this->_getQuery();
+        if ($update) {
+            $result = $q->updateObject($this->_tbl, $this, $this->_tbl_key, $updateNulls);
+        } else {
             // A new record's key arrives as '' or 0 from forms; leave it out
             // so the database assigns it (insertObject() only skips null).
             $this->$k = null;
             $result = $q->insertObject($this->_tbl, $this, $this->_tbl_key);
         }
 
-        if ($result) {
-            // NOTE: I don't particularly like how the name is generated but it wires things properly.
-            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
-            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
-        } else {
-            $this->_error['store'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+        if (!$result) {
+            return $this->failDatabase('store');
         }
 
+        // NOTE: I don't particularly like how the name is generated but it wires things properly.
+        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
+        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
+
         return $result;
+    }
+
+    /**
+     * Checks the right to save: edit for an update, add for a create. A
+     * refusal records forbidden; canEdit()/canCreate() may have said why
+     * themselves (a duplicate email is a conflict), and otherwise the
+     * generic permission message is added.
+     *
+     * @param bool $update
+     *
+     * @return bool
+     */
+    protected function checkStoreRight($update)
+    {
+        if ($update ? $this->canEdit() : $this->canCreate()) {
+            return true;
+        }
+        if (null === $this->_failure) {
+            if (empty($this->_error)) {
+                $this->fail(self::FAILURE_FORBIDDEN, $update ? 'noEditPermission' : 'noCreatePermission');
+            } else {
+                $this->_failure = self::FAILURE_FORBIDDEN;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Records a failed query. The error log gets the table, the id and the
+     * kind of error only (w2p_Database_Connection::failureDescription()),
+     * never the SQL or the database's own text, which can quote values. The user gets "could not be
+     * saved" or "could not be deleted", plus a message for each field the
+     * database named, keyed by the field as isValid() does. A duplicate
+     * entry is a conflict, not a database failure.
+     *
+     * @param string $action store or delete
+     *
+     * @return false
+     */
+    protected function failDatabase($action)
+    {
+        $connection = new w2p_Database_Connection($GLOBALS['db']);
+        $errno = (int) $connection->errno();
+        $text = (string) $connection->error();
+        error_log(get_class($this) . '::' . $action . ' failed: '
+            . $connection->failureDescription($this->_tbl, $this->{$this->_tbl_key}));
+
+        foreach ($this->databaseFieldErrors($errno, $text) as $field => $message) {
+            $this->_error[$field] = $message;
+        }
+
+        return $this->fail((1062 == $errno) ? self::FAILURE_CONFLICT : self::FAILURE_DATABASE,
+                ('delete' == $action) ? 'deleteFailed' : 'saveFailed');
+    }
+
+    /**
+     * The fields a MySQL error names, as field => readable message. Only
+     *   this object's own properties are named.
+     *
+     * @param int    $errno
+     * @param string $text
+     *
+     * @return array
+     */
+    protected function databaseFieldErrors($errno, $text)
+    {
+        $messages = array(
+            1406 => 'fieldTooLong',     // Data too long for column 'x'
+            1048 => 'fieldRequired',    // Column 'x' cannot be null
+            1364 => 'fieldRequired',    // Field 'x' doesn't have a default value
+            1366 => 'fieldInvalid',     // Incorrect integer value: ... for column 'x'
+            1292 => 'fieldInvalid',     // Incorrect datetime value: ... for column 'x'
+            1265 => 'fieldInvalid',     // Data truncated for column 'x'
+            1264 => 'fieldInvalid',     // Out of range value for column 'x'
+            1062 => 'fieldInUse',       // Duplicate entry 'v' for key 'x' (or 'table.x')
+        );
+        if (!isset($messages[$errno])
+                || !preg_match("/(?:column|Field|key) '(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)'/", $text, $match)) {
+            return array();
+        }
+        $field = $match[1];
+        if ('_' == substr($field, 0, 1) || !property_exists($this, $field)) {
+            return array();
+        }
+        $label = $this->_AppUI->_(ucwords(str_replace('_', ' ', $field)));
+
+        return array($field => str_replace('%s', $label, $this->_AppUI->_($messages[$errno])));
     }
 
     /**
@@ -673,8 +893,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         // First things first.  Are we allowed to delete?
         if (!$this->_perms->checkModuleItem($this->_tbl_module, 'delete', $this->$k)) {
-            $this->_error['noDeletePermission'] = $this->_AppUI->_('noDeletePermission');
-            return false;
+            return $this->fail(self::FAILURE_FORBIDDEN, 'noDeletePermission');
         }
 
         /**
@@ -688,8 +907,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $q->addWhere($table['joinfield'] . ' = \'' . $this->$k . '\'');
                 $records = (int) $q->loadResult();
                 if ($records) {
-                    $this->_error['noDeleteRecord-' . $table['label']] = 
-                            $this->_AppUI->_('You cannot delete this item. It is currently considered a ' . $table['label']);
+                    $this->fail(self::FAILURE_CONFLICT, 'noDeleteRecord-' . $table['label'],
+                            $this->_AppUI->_('You cannot delete this item. It is currently considered a ' . $table['label']));
                 }
             }
         }
@@ -720,7 +939,20 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (!$this->canDelete()) {
             //TODO: no clue why this is required..
             unset($this->_error['store']);
-            $this->_error['delete-check'] = get_class($this) . '::delete-check failed';
+            // canDelete() said why: no right, or dependent records. An
+            // override that refused without a message or a code gets the
+            // generic permission message.
+            if (empty($this->_error)) {
+                return $this->fail(self::FAILURE_FORBIDDEN, 'noDeletePermission');
+            }
+            if (null === $this->_failure) {
+                $this->_failure = self::FAILURE_FORBIDDEN;
+                foreach (array_keys($this->_error) as $key) {
+                    if (0 === strpos((string) $key, 'noDeleteRecord-')) {
+                        $this->_failure = self::FAILURE_CONFLICT;
+                    }
+                }
+            }
             return false;
         }
 
@@ -734,7 +966,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if ($result) {
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postDeleteEvent'));
         } else {
-            $this->_error['delete'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+            $this->failDatabase('delete');
         }
 
         return $result;
@@ -985,10 +1217,14 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         // The history entry is labelled with the object's <prefix>_name. Not
         // every class has one (CUser has no user_name), so only read it when
-        // the property exists or the class provides it through __get().
+        // the property exists or the class provides it through __get(): a
+        // class with __isset() says whether it does (CUser keeps loadFull()'s
+        // columns that way), one without (CContact's contact_name) is read.
         $prefix = $this->_getColumnPrefixFromTableName($this->_tbl);
         $nameProperty = $prefix . '_name';
-        $name = (property_exists($this, $nameProperty) || method_exists($this, '__get')) ? (string) $this->$nameProperty : '';
+        $hasName = property_exists($this, $nameProperty)
+            || (method_exists($this, '__isset') ? isset($this->$nameProperty) : method_exists($this, '__get'));
+        $name = $hasName ? (string) $this->$nameProperty : '';
         addHistory($this->_tbl, $this->{$this->_tbl_key}, $this->_event, $name, $this->getProjectId());
 
         return $this;

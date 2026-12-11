@@ -22,6 +22,11 @@ class w2p_Core_CAppUI
     public $user_id = null;
 
     /**
+     * @var int the user's own contact record
+     */
+    public $user_contact = null;
+
+    /**
      * @var string
      */
     public $user_first_name = null;
@@ -142,6 +147,28 @@ class w2p_Core_CAppUI
     public $__nonce = '';
 
     /**
+     * The project a module last worked with (set by modules and the theme).
+     *
+     * @var int
+     */
+    public $project_id = 0;
+
+    /**
+     * Whether the title block already drew the top of the content box.
+     *
+     * @var bool
+     */
+    public $boxTopRendered = false;
+
+    /**
+     * The attendees (comma-separated user ids) of the event being saved, so
+     * the event form can show them again when the save fails.
+     *
+     * @var string
+     */
+    public $_assigned = '';
+
+    /**
      * Holds an array of additional javascript files to be loaded
      * in the footer of the page
      *
@@ -229,7 +256,7 @@ class w2p_Core_CAppUI
 
         $systemTimezone = new DateTimeZone('UTC');
 
-        $ts = new DateTime($datetime, $userTimezone);
+        $ts = new DateTime((string) $datetime, $userTimezone);
         $ts->setTimezone($systemTimezone);
 
         return $ts->format($format);
@@ -245,7 +272,7 @@ class w2p_Core_CAppUI
         $userTimezone = ('' == $userTimezone) ? 'UTC' : $userTimezone;
         $userTZ = new DateTimeZone($userTimezone);
         $systemTZ = new DateTimeZone('UTC');
-        $ts = new DateTime($datetime, $systemTZ);
+        $ts = new DateTime((string) $datetime, $systemTZ);
         $ts->setTimezone($userTZ);
 
         if ('' == $format) {
@@ -492,7 +519,7 @@ class w2p_Core_CAppUI
 
     public function __($str, $flags = 0)
     {
-        $str = trim($str);
+        $str = trim((string) $str);
         if (empty($str)) {
             return '';
         }
@@ -873,7 +900,7 @@ class w2p_Core_CAppUI
 
         $q = new w2p_Database_Query;
         $q->addTable('users');
-        $q->addQuery('user_id, contact_first_name as user_first_name, ' .
+        $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
             'contact_last_name as user_last_name, ' . 
             'contact_company as user_company, contact_department as user_department, user_type');
         $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');
@@ -906,7 +933,7 @@ class w2p_Core_CAppUI
 
         /* End Hack */
 
-        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = \'' . $username . '\'');
+        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = ' . $q->quote((string) $username));
         $q->loadObject($this);
 
         if (!$this) {

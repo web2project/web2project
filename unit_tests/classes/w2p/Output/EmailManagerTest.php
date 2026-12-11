@@ -97,6 +97,30 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $this->assertEquals($target_body, $actual_body);
     }
 
+    /**
+     * The check read the manager's own (never set) _message, so a deleted
+     * file's email still linked to it and quoted its description.
+     */
+    public function testGetFileNotifyLeavesOutTheLinkForADeletedFile()
+    {
+        $this->_AppUI->user_display_name = 'Admin Person';
+        $file = new CFile();
+        $file->file_id = 1;
+        $file->file_name = 'autoexec.bat';
+        $file->file_description = "Some Description";
+        $file->_message = 'deleted';
+        $project = new CProject();
+        $project->project_name = 'My Project';
+        $project->project_id = -1;
+        $file->_project = $project;
+
+        $body = $this->manager->getFileNotify($file);
+
+        $this->assertStringEndsWith("File autoexec.bat was deleted by Admin Person", $body);
+        $this->assertStringNotContainsString('fileviewer.php', $body);
+        $this->assertStringNotContainsString('Some Description', $body);
+    }
+
     public function testGetTaskNotify()
     {
         $task = new CTask();
@@ -266,5 +290,66 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $actual_body = $this->manager->notifyPasswordReset('admin', 'password');
 
         $this->assertEquals($target_body, $actual_body);
+    }
+
+    public function testNotifyPasswordResetLinkHasTheLinkAndNoPassword()
+    {
+        $link = W2P_BASE_URL . '/index.php?resetpass=1&token=' . str_repeat('c', 64);
+        $body = $this->manager->notifyPasswordResetLink('admin', $link, 60);
+
+        $this->assertStringContainsString(' admin (' . W2P_BASE_URL . ')', $body);
+        $this->assertStringContainsString("\n" . $link . "\n", $body);
+        $this->assertStringContainsString('60 minutes', $body);
+        $this->assertStringContainsString('Your password has not been changed.', $body);
+    }
+
+    /**
+     * load() returns true or false, so reading a name straight off it (as
+     *   these emails did) always gave an empty name.
+     */
+    public function testTaskEmailsNameTheProjectAndTheParentTask()
+    {
+        $q = new w2p_Database_Query();
+        $project = array('project_name' => 'Email Test Project', 'project_company' => 1,
+            'project_owner' => 1, 'project_status' => 0);
+        $projectId = (int) $q->insertArray('projects', $project);
+        $q->clear();
+        $parent = array('task_name' => 'Email Test Parent', 'task_project' => $projectId,
+            'task_owner' => 1, 'task_access' => 0, 'task_path_enumeration' => '');
+        $parentId = (int) $q->insertArray('tasks', $parent);
+        $q->clear();
+
+        // The allow-all mock, so the emails' own load()s can read the rows.
+        //   CommonSetup::tearDown() puts the real permissions back.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+
+        try {
+            $this->assertGreaterThan(0, $projectId);
+            $this->assertGreaterThan(0, $parentId);
+
+            $task = new CTask();
+            $task->task_id = $parentId + 1000;
+            $task->task_parent = $parentId;
+            $task->task_project = $projectId;
+            $task->task_name = 'Task Name';
+            $task->task_type = 1;
+            $log = new CTask_Log();
+            $log->task_log_hours = 1;
+
+            $body = $this->manager->getTaskEmailLog($task, $log);
+            $this->assertStringContainsString("Project: Email Test Project\n", $body);
+            $this->assertStringContainsString("Parent Task: Email Test Parent\n", $body);
+
+            $body = $this->manager->getTaskRemind($task, 'one', '', array());
+            $this->assertStringContainsString("Project: Email Test Project\n", $body);
+        } finally {
+            $q->setDelete('tasks');
+            $q->addWhere('task_id = ' . $parentId);
+            $q->exec();
+            $q->clear();
+            $q->setDelete('projects');
+            $q->addWhere('project_id = ' . $projectId);
+            $q->exec();
+        }
     }
 }

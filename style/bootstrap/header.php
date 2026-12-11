@@ -32,6 +32,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
 
     <body class="<?php echo $w2pDialog ? 'w2p-dialog' : ($AppUI->user_id > 0 ? 'w2p-has-sidebar' : 'w2p-no-sidebar'); ?>">
         <?php if (!$w2pDialog) { ?>
+        <a class="w2p-skip-link visually-hidden-focusable" href="#w2p-main"><?php echo $AppUI->_('Skip to content'); ?></a>
         <script>try { if ('collapsed' === localStorage.getItem('w2p.sidebar')) { document.body.classList.add('w2p-sidebar-collapsed'); } } catch (e) {}</script>
         <header class="w2p-header">
             <div class="w2p-header-left">
@@ -41,7 +42,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                     </button>
                 <?php } ?>
                 <a class="w2p-brand" href="./index.php">
-                    <img src="./style/<?php echo $theme; ?>/images/logo.png" alt="web2Project" width="123" height="28" />
+                    <img src="./style/<?php echo $theme; ?>/images/logo.png" alt="<?php echo $AppUI->_('web2Project home'); ?>" width="123" height="28" />
                 </a>
             </div>
             <?php if ($AppUI->user_id > 0) { ?>
@@ -87,7 +88,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                     <?php } ?>
                     <?php if (canAccess('events')) {
                         $now = new w2p_Utilities_Date(); ?>
-                        <a class="w2p-header-action" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>" aria-label="<?php echo $AppUI->_('Today'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Today'); ?>">
+                        <a class="w2p-header-action" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>" aria-label="<?php echo $AppUI->_('Today\'s Calendar'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Today\'s Calendar'); ?>">
                             <i class="bi bi-calendar-event" aria-hidden="true"></i>
                         </a>
                     <?php } ?>
@@ -96,7 +97,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                             <i class="bi bi-check2-square" aria-hidden="true"></i>
                         </a>
                     <?php } ?>
-                    <a class="w2p-header-action" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')" aria-label="<?php echo $AppUI->_('Help'); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
+                    <a class="w2p-header-action" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')" aria-label="<?php echo $AppUI->_('Help') . ' ' . w2p_new_window_text(); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
                         <i class="bi bi-question-circle" aria-hidden="true"></i>
                     </a>
                     <?php
@@ -122,9 +123,9 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                                 <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=tasks&amp;a=todo"><i class="bi bi-check2-square" aria-hidden="true"></i> <?php echo $AppUI->_('My Tasks'); ?></a></li>
                             <?php } ?>
                             <?php if (canAccess('events')) { ?>
-                                <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today'); ?></a></li>
+                                <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today\'s Calendar'); ?></a></li>
                             <?php } ?>
-                            <li class="w2p-narrow-only"><a class="dropdown-item" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?></a></li>
+                            <li class="w2p-narrow-only"><a class="dropdown-item" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?><?php echo w2p_new_window_note(); ?></a></li>
                             <li><hr class="dropdown-divider" /></li>
                             <li><form method="post" action="./index.php" class="m-0" accept-charset="utf-8"><button type="submit" name="logout" value="-1" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <?php echo $AppUI->_('Logout'); ?></button></form></li>
                         </ul>
@@ -134,6 +135,13 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
         </header>
         <?php if ($AppUI->user_id > 0) { ?>
             <aside class="w2p-sidebar" id="w2p-sidebar" aria-label="<?php echo $AppUI->_('Modules'); ?>">
+                <?php if (canAccess('smartsearch')) { ?>
+                    <?php // Below 768px the header has no room for the search box, so it is here (#595). ?>
+                    <form name="frm_search_sidebar" action="?m=smartsearch" method="post" accept-charset="utf-8" class="w2p-sidebar-search" role="search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="text" id="keyword_sidebar" name="keyword" placeholder="<?php echo $AppUI->_('Global Search') . '...'; ?>" aria-label="<?php echo $AppUI->_('Global Search'); ?>" />
+                    </form>
+                <?php } ?>
                 <?php echo $theme->buildHeaderNavigation(); ?>
             </aside>
             <div class="w2p-sidebar-backdrop" data-w2p-sidebar-toggle></div>

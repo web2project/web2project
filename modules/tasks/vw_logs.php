@@ -63,11 +63,11 @@ $fieldNames = array_values($fields);
 <a name="task_logs-tasks_view"> </a>
 <table class="tbl list">
     <tr>
-        <th></th>
+        <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
         <?php foreach ($fieldNames as $index => $name) { ?>
-            <th><?php echo $AppUI->_($fieldNames[$index]); ?></th>
+            <th><?php echo w2p_column_title($fieldNames[$index]); ?></th>
         <?php } ?>
-        <th></th>
+        <th><span class="visually-hidden"><?php echo $AppUI->_('Actions'); ?></span></th>
     </tr>
 <?php
 // Pull the task comments
@@ -98,7 +98,7 @@ if (count($logs)) {
         if ($canEdit) {
             $s .= '<a href="?m=tasks&a=view&task_id=' . $task_id . '&tab=';
             $s .= ($tab == -1) ? $AppUI->getState('TaskLogVwTab') : '1';
-            $s .= '&task_log_id=' . $row['task_log_id'] . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a>';
+            $s .= '&task_log_id=' . $row['task_log_id'] . '" aria-label="' . $AppUI->_('Edit') . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a>';
         }
         $s .= '<a name="tasklog' . $row['task_log_id'] . '"></a>';
         $s .= '</td>';

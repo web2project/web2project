@@ -7,6 +7,8 @@ if (!defined('W2P_BASE_DIR')) {
 global $project_id;
 
 $project = $obj;
+// The critical task, the actual finish and its late style, for the template.
+extract($project->getActualFinish());
 include $AppUI->getTheme()->resolveTemplate('projects/view');
 
 $module = new w2p_System_Module();
@@ -37,7 +39,8 @@ echo $listTable->endTable();
 <div class="text-center">
     <h2 class="h6"><?php echo $AppUI->_('Gantt Chart'); ?></h2>
     <?php
-    $src = "?m=tasks&a=gantt&suppressHeaders=1&showLabels=1&f=all&project_id=$project_id&width=' + ((navigator.appName=='Netscape'?window.innerWidth:document.body.offsetWidth)*0.90) + '";
-    echo "<script language=\"javascript\" type=\"text/javascript\">document.write('<img src=\"$src\">')</script>";
+    // The width is added in the browser (#543).
+    echo w2p_Output_GanttImage::render(array('m' => 'tasks', 'a' => 'gantt', 'suppressHeaders' => 1, 'showLabels' => 1,
+        'f' => 'all', 'project_id' => (int) $project_id), 0.90, $AppUI->_('Gantt Chart', UI_OUTPUT_RAW));
     ?>
 </div>

@@ -28,6 +28,17 @@ class CFile extends w2p_Core_BaseObject {
     public $file_co_reason = null;
     public $file_indexed = null;
 
+    /*
+     * For the file notification emails (EmailManager): what happened to the
+     * file ('added', 'updated', 'deleted') and its project and task objects.
+     * Not columns: store() skips names that start with _, and bind() leaves
+     * them alone.
+     */
+    public $_message = null;
+    public $_project = null;
+    public $_task = null;
+    protected $_derivedProperties = array('_message', '_project', '_task');
+
     protected $indexer = false;
     protected $_file_id = 0;
     protected $_file_system = null;
@@ -285,25 +296,23 @@ class CFile extends w2p_Core_BaseObject {
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ($this->file_id == 0 && '' == $this->file_real_filename) {
-            $this->_error['file_real_filename'] = $baseErrorMsg . 'file real name is not set';
+            $this->fieldError('file_real_filename', 'fieldRequired', 'File');
         }
         // The stored name is joined to files/<project>/ to find the file on
         // disk, so it must be a plain name (GHSA-pw38-j7w8-hvpc).
         if (!is_null($this->file_real_filename) && '' != $this->file_real_filename
             && !w2p_FileSystem_Local::isPlainName($this->file_real_filename)) {
-            $this->_error['file_real_filename'] = $baseErrorMsg . 'file real name is not a plain file name';
+            $this->fieldError('file_real_filename', 'fieldInvalid', 'File');
         }
         if ($this->file_id == 0 && '' == $this->file_name) {
-            $this->_error['file_name'] = $baseErrorMsg . 'file name is not set';
+            $this->fieldError('file_name', 'fieldRequired', 'File Name');
         }
         if ($this->file_id == 0 && !is_int($this->file_size) && '' == $this->file_size) {
-            $this->_error['file_size'] = $baseErrorMsg . 'file size is not set';
+            $this->fieldError('file_size', 'fieldRequired', 'Size');
         }
         if ($this->file_id == 0 && '' == $this->file_type) {
-            $this->_error['file_type'] = $baseErrorMsg . 'file type is not set';
+            $this->fieldError('file_type', 'fieldRequired', 'Type');
         }
 
         return (count($this->_error)) ? false : true;

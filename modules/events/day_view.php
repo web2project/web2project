@@ -59,8 +59,7 @@ $titleBlock->addCrumb('?m=events&a=year_view&date=' . $this_day->format(FMT_TIME
 $titleBlock->addCrumb('?m=events&date=' . $this_day->format(FMT_TIMESTAMP_DATE), 'month view');
 $titleBlock->addCrumb('?m=events&a=week_view&date=' . $this_week, 'week view');
 $titleBlock->addCrumb('?m=events&a=day_view&date=' . $this_day->format(FMT_TIMESTAMP_DATE), 'day view');
-$titleBlock->addCell(arraySelect($companies, 'company_id', 'onChange="document.pickCompany.submit()" class="text"', $company_id), '', '<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8">', '</form>');
-$titleBlock->addCell($AppUI->_('Company') . ':');
+$titleBlock->addCell('<label>' . $AppUI->_('Company') . ': ' . arraySelect($companies, 'company_id', 'data-w2p-autosubmit class="text"', $company_id) . '</label>', '', '<form action="' . $_SERVER['REQUEST_URI'] . '" method="post" name="pickCompany" accept-charset="utf-8">', '</form>');
 $titleBlock->addButton('New event', '?m=events&a=addedit&date=' . $today);
 $titleBlock->show();
 ?>
@@ -71,13 +70,13 @@ function clickDay( idate, fdate ) {
 </script>
 
 <div class="d-flex flex-wrap flex-lg-nowrap gap-3 std">
-        <div class="flex-grow-1" style="min-width: 0;">
+        <div class="flex-grow-1" style="min-width: 0; overflow-x: auto;">
             <div class="d-flex align-items-center gap-2 motitle">
-                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $prev_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="pre" /></a>
+                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $prev_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('prev.gif'); ?>" alt="<?php echo $AppUI->_('previous day'); ?>" /></a>
                 <div class="flex-grow-1 text-center fw-bold w2p-cal-month">
                     <?php echo $AppUI->_(htmlspecialchars($this_day->format('%A'), ENT_COMPAT, $locale_char_set)) . ', ' . $this_day->format($df); ?>
                 </div>
-                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $next_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="next" /></a>
+                <a href="<?php echo '?m=events&amp;a=day_view&amp;date=' . $next_day->format(FMT_TIMESTAMP_DATE); ?>"><img src="<?php echo w2PfindImage('next.gif'); ?>" alt="<?php echo $AppUI->_('next day'); ?>" /></a>
             </div>
 
             <?php

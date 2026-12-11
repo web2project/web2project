@@ -82,16 +82,16 @@ $df = $AppUI->getPref('SHDATEFORMAT');
             <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Week'); ?>" />
             <input class="button" type="submit" name="period" value="<?php echo $AppUI->_('Next Month'); ?>" />
         </span>
-        <span class="text-nowrap"><input class="text" type="text" size="2" name="pvalue" value="1" /> - <?php echo $AppUI->_('value for the previous buttons'); ?></span>
+        <label class="text-nowrap"><input class="text" type="text" size="2" name="pvalue" value="1" /> - <?php echo $AppUI->_('value for the previous buttons'); ?></label>
         <div class="w-100"></div>
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+        <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
             <a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
-            <?php echo $AppUI->_('to'); ?>
+            <label for="end_date"><?php echo $AppUI->_('to'); ?></label>
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
             <a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
@@ -145,7 +145,13 @@ if ($do_report) {
 
     foreach ($project_ids as $project_id) {
         $taskTree = $obj->getTaskTree($project_id, 0);
+        // The same rule as the Tasks tab: leave out the tasks the user may not
+        // see under their Access setting (Private, Participant, Protected).
+        $hidden = array_flip($obj->getInaccessibleTaskIds($project_id));
         foreach($taskTree as $task) {
+            if (isset($hidden[$task['task_id']])) {
+                continue;
+            }
             $str = '<tr>';
             if (count($project_ids) > 1) {
                 $str .= '<td>' . $task['project_name'] . '</td>';
@@ -153,7 +159,7 @@ if ($do_report) {
             $str .= '<td>';
 
             $indent_count = substr_count($task['task_path_enumeration'], '/') * 3;
-            $str .= ($task['task_id'] == $task['task_parent']) ? '' : str_repeat('&nbsp;', $indent_count) . '<img src="' . w2PfindImage('corner-dots.gif') . '" />';
+            $str .= ($task['task_id'] == $task['task_parent']) ? '' : str_repeat('&nbsp;', $indent_count) . '<img src="' . w2PfindImage('corner-dots.gif') . '" alt="" />';
             $str .= '&nbsp;<a href="?m=tasks&a=view&task_id=' . $task['task_id'] . '">' . $task['task_name'] . '</a></td>';
             $str .= '<td>' . nl2br($task['task_description']) . '</td>';
 

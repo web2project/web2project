@@ -2,6 +2,7 @@
 /** @var w2p_Core_CAppUI $AppUI */
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
+$form->setRequired(array('file_folder_name'));
 
 ?>
 <form name="folderFrm" action="?m=<?php echo $m; ?>" enctype="multipart/form-data" method="post" class="addedit files-folder">
@@ -13,19 +14,20 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
     <div class="std addedit departments">
         <div class="column left">
+            <?php $form->showRequiredLegend(); ?>
             <p>
-                <?php $form->showLabel('Subfolder of'); ?>
+                <?php $form->showLabel('Subfolder of', 'file_folder_parent'); ?>
                 <?php
                 $parent_folder = ($object_id > 0) ? $object->file_folder_parent : $file_folder_parent;
                 echo arraySelect($folders, 'file_folder_parent', 'style="width:175px;" class="text"', $parent_folder);
                 ?>
             </p>
             <p>
-                <?php $form->showLabel('Folder Name'); ?>
+                <?php $form->showLabel('Folder Name', 'file_folder_name'); ?>
                 <?php $form->showField('file_folder_name', $object->file_folder_name, array('maxlength' => 255)); ?>
             </p>
             <p>
-                <?php $form->showLabel('Description'); ?>
+                <?php $form->showLabel('Description', 'file_folder_description'); ?>
                 <?php $form->showField('file_folder_description', $object->file_folder_description); ?>
             </p>
             <?php $form->showCancelButton(); ?>

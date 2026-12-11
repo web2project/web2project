@@ -38,8 +38,9 @@ class CSystem_Role extends w2p_Core_BaseObject {
 
 	public function store($updateNulls = false)
     {
+        $this->clearErrors();
         if (!$this->isValid()) {
-            return false;
+            return $this->fail(self::FAILURE_INVALID);
         }
 
         // NOTE: I don't particularly like this but it wires things properly.
@@ -58,7 +59,8 @@ class CSystem_Role extends w2p_Core_BaseObject {
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'post' . $this->_event . 'Event'));
             $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postStoreEvent'));
 		} else {
-            $this->_error['store'] = get_class($this) . '::store failed';
+            error_log(get_class($this) . '::store failed');
+            $this->fail(self::FAILURE_DATABASE, 'saveFailed');
 		}
         
         return $result;
@@ -111,7 +113,7 @@ class CSystem_Role extends w2p_Core_BaseObject {
         }
         foreach ($roles as $key => $val) {
             // 4.2 and before return NULL on fail, later returns false.
-            if (($k = array_search($k, $from)) !== false && $k !== null) {
+            if (($k = array_search($key, $from)) !== false && $k !== null) {
                 unset($roles[$key]);
                 $roles[$to[$k]] = $val;
             }

@@ -41,7 +41,7 @@ $q->addQuery('billingcode_id, billingcode_name');
 
 $task_log_costcodes[0] = $AppUI->_('None');
 $rows = $q->loadList();
-echo (new w2p_Database_Connection($GLOBALS['db']))->error();
+echo (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('billingcode');
 $nums = 0;
 if ($rows) {
 	$nums = count($rows);
@@ -61,7 +61,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
     <input type="hidden" name="datePicker" value="log" />
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</span>
+        <label for="start_date" class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:</label>
         <span class="text-nowrap">
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
@@ -69,7 +69,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to'); ?></span>
+        <label for="end_date" class="text-nowrap"><?php echo $AppUI->_('to'); ?></label>
         <span class="text-nowrap">
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
@@ -78,7 +78,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
             </a>
         </span>
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <?php echo $AppUI->_('User'); ?>:
             <select name="log_userfilter" class="text" style="width: 200px">
                 <?php
@@ -94,23 +94,23 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                         if ($log_userfilter == $row['user_id']) {
                             $selected = ' selected="selected"';
                         }
-                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
                     }
                 }
                 ?>
             </select>
-        </span>
+        </label>
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <input type="checkbox" name="log_all" <?php if ($log_all) echo "checked" ?> />
             <?php echo $AppUI->_('Log All'); ?>
-        </span>
+        </label>
 
 
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <input type="checkbox" name="log_ignore" />
             <?php echo $AppUI->_('Ignore 0 hours'); ?>
-        </span>
+        </label>
 
         <span class="text-nowrap">
             <input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
@@ -173,7 +173,7 @@ if ($do_report) {
 	$q->addOrder('task_log_date');
 
 	$logs = $q->loadList();
-	echo (new w2p_Database_Connection($GLOBALS['db']))->error();
+	echo (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_log');
 ?>
 	<table cellspacing="1" cellpadding="4" border="0" class="tbl">
 	<tr>

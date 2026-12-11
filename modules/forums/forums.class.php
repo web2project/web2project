@@ -51,10 +51,8 @@ class CForum extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if ('' == trim($this->forum_name)) {
-            $this->_error['forum_name'] = $baseErrorMsg . 'forum name is not set';
+            $this->fieldError('forum_name', 'fieldRequired', 'Name');
         }
 
         return (count($this->_error)) ? false : true;
@@ -152,7 +150,7 @@ class CForum extends w2p_Core_BaseObject
             $q->setDelete('forum_messages');
             $q->addWhere('message_forum = ' . (int) $this->forum_id);
             if (!$q->exec()) {
-                $this->_error['delete-messages'] = (new w2p_Database_Connection($GLOBALS['db']))->error();
+                $this->_error['delete-messages'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('forum_messages', (int) $this->forum_id);
                 return false;
             }
 

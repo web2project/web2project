@@ -14,7 +14,7 @@ $hideNonWd = w2PgetParam($_POST, 'hideNonWd', 0);
 $log_start_date = w2PgetParam($_POST, 'log_start_date', 0);
 $log_end_date = w2PgetParam($_POST, 'log_end_date', 0);
 $use_assigned_percentage = w2PgetParam($_POST, 'use_assigned_percentage', 0);
-$user_id = w2PgetParam($_POST, 'user_id', $AppUI->user_id);
+$user_id = (int) w2PgetParam($_POST, 'user_id', $AppUI->user_id);
 // carried through the form; both were echoed without ever being set
 $report_category = w2PgetParam($_POST, 'report_category', '');
 $log_all_projects = (int) w2PgetParam($_POST, 'log_all_projects', 0);
@@ -34,14 +34,14 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
     <input type="hidden" name="datePicker" value="log" />
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3 std w2p-report-filter">
-        <span class="text-nowrap"><?php echo $AppUI->_('For period'); ?>:
+        <span class="text-nowrap"><label for="start_date"><?php echo $AppUI->_('For period'); ?>:</label>
             <input type="hidden" name="log_start_date" id="log_start_date" value="<?php echo $start_date ? $start_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="start_date" id="start_date" onchange="setDate_new('editFrm', 'start_date');" value="<?php echo $start_date ? $start_date->format($df) : ''; ?>" class="text" />
             <a href="javascript: void(0);" onclick="return showCalendar('start_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
                 <img src="<?php echo w2PfindImage('calendar.gif'); ?>" alt="<?php echo $AppUI->_('Calendar'); ?>" />
             </a>
         </span>
-        <span class="text-nowrap"><?php echo $AppUI->_('to'); ?>
+        <span class="text-nowrap"><label for="end_date"><?php echo $AppUI->_('to'); ?></label>
             <input type="hidden" name="log_end_date" id="log_end_date" value="<?php echo $end_date ? $end_date->format(FMT_TIMESTAMP_DATE) : ''; ?>" />
             <input type="text" name="end_date" id="end_date" onchange="setDate_new('editFrm', 'end_date');" value="<?php echo $end_date ? $end_date->format($df) : ''; ?>" class="text" />
             <a href="javascript: void(0);" onclick="return showCalendar('end_date', '<?php echo $df ?>', 'editFrm', null, true, true)">
@@ -49,18 +49,18 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
             </a>
         </span>
         <span class="text-nowrap">
-           <input type="radio" name="coarseness" value="1" <?php if ($coarseness == 1) echo "checked" ?> />
-           <?php echo $AppUI->_('Days'); ?>
-           <input type="radio" name="coarseness" value="7" <?php if ($coarseness == 7) echo "checked" ?> />
-           <?php echo $AppUI->_('Weeks'); ?>
+           <label><input type="radio" name="coarseness" value="1" <?php if ($coarseness == 1) echo "checked" ?> />
+           <?php echo $AppUI->_('Days'); ?></label>
+           <label><input type="radio" name="coarseness" value="7" <?php if ($coarseness == 7) echo "checked" ?> />
+           <?php echo $AppUI->_('Weeks'); ?></label>
         </span>
-        <span class="text-nowrap">
+        <label class="text-nowrap">
             <?php
             echo $AppUI->_('Tasks created by');
             echo ' ';
             echo getUsersCombo($user_id);
             ?>
-        </span>
+        </label>
         <div class="w-100"></div>
         <span class="text-nowrap">
             <input type="checkbox" name="log_all_projects" id="log_all_projects" <?php if ($log_all_projects) echo 'checked="checked"' ?> />
@@ -70,10 +70,10 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
            <input type="checkbox" name="use_assigned_percentage" id="use_assigned_percentage" <?php if ($use_assigned_percentage) echo 'checked="checked"' ?> />
            <label for="use_assigned_percentage"><?php echo $AppUI->_('Use assigned percentage'); ?></label>
         </span>
-        <span class="text-nowrap">
+        <label class="text-nowrap">
            <input type="checkbox" name="hideNonWd" id="hideNonWd" <?php if ($hideNonWd) echo 'checked="checked"' ?> />
            <?php echo $AppUI->_('Hide non-working days'); ?>
-        </span>
+        </label>
         <span class="text-nowrap">
             <input class="button" type="submit" name="do_report" value="<?php echo $AppUI->_('submit'); ?>" />
         </span>
@@ -120,6 +120,16 @@ if ($do_report) {
 
 	$proj = new CProject();
     $q = $proj->setAllowedSQL($AppUI->user_id, $q, null, 'pr');
+	// Only the tasks the user may see under their ACLs and Access settings.
+	$task = new CTask();
+	$allowedTasks = $task->getAllowedSQL($AppUI->user_id, 't.task_id');
+	if (count($allowedTasks)) {
+		$q->addWhere(implode(' AND ', $allowedTasks));
+	}
+	$accessSQL = $task->getAccessSQL(0, 't');
+	if ('' != $accessSQL) {
+		$q->addWhere($accessSQL);
+	}
 
 
 	$task_list_hash = $q->loadHashList('task_id');

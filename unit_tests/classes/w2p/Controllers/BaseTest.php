@@ -17,6 +17,9 @@
 
 class w2p_Controllers_BaseTest extends CommonSetup
 {
+    /** @var CLink */
+    protected $link;
+
     protected function setUp(): void
     {
       parent::setUp();
@@ -24,9 +27,9 @@ class w2p_Controllers_BaseTest extends CommonSetup
       $this->link    = new CLink();
       $this->link->overrideDatabase($this->mockDB);
 
-      $this->obj = new w2p_Controllers_Base($this->link, false, 'prefix', '/success', '/failure');
-
+      // Set before the object is made: it keeps the permissions it starts with.
       $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+      $this->obj = new w2p_Controllers_Base($this->link, false, 'prefix', '/success', '/failure');
 
       $this->post_data = array(
           'dosql'             => 'do_link_aed',

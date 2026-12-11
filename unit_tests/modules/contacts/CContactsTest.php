@@ -17,10 +17,40 @@
 
 class CContactsTest extends CommonSetup
 {
+    /**
+     * The outputs filter_var($value, FILTER_SANITIZE_STRING) gave, which
+     * contact methods were stored with before PHP 8.1 deprecated it.
+     */
+    public static function sanitizedMethodValues()
+    {
+        return array(
+            array("o'brien", 'o&#39;brien'),
+            array('say "hi"', 'say &#34;hi&#34;'),
+            array('<b>bold</b> text', 'bold text'),
+            array('a < b', 'a '),
+            array('1 < 2 > 0', '1  0'),
+            array('x<y', 'x'),
+            array("a\0b", 'ab'),
+            array('http://x.org/?a=1&b=2', 'http://x.org/?a=1&b=2'),
+            array("<img src=x onerror='a'>z", 'z'),
+            array('tel:+1 (555) 010-2000', 'tel:+1 (555) 010-2000'),
+            array(null, ''),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('sanitizedMethodValues')]
+    public function testSanitizeMethodValueMatchesTheOldFilter($value, $expected)
+    {
+        $this->assertSame($expected, CContact::sanitizeMethodValue($value));
+    }
+
 
     protected function setUp(): void
     {
         parent::setUp();
+        // The records come from the mock database, which the real
+        // permission checks don't see.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
         $this->obj = new CContact();
         $this->obj->overrideDatabase($this->mockDB);
@@ -57,9 +87,49 @@ class CContactsTest extends CommonSetup
 
     public function testObjectProperties()
     {
-        $unset = array('contact_methods');
+        // worked out by the object, not columns of the contacts table
+        $unset = array('contact_methods', 'user_username');
 
         parent::objectPropertiesTest('CContact', 24, $unset);
+    }
+
+    /**
+     * Permissions that refuse everything, as for a visitor who isn't signed in.
+     */
+    private function denyAll()
+    {
+        return new class extends w2p_Mocks_Permissions {
+            public function w2Pacl_nuclear($userid, $module, $item, $mod_class = array())
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+            public function w2Pacl_check($application, $op, $user, $userid, $app, $module)
+            {
+                return false;
+            }
+            public function w2Pacl_query($application, $op, $user, $userid, $module, $item)
+            {
+                return array('access' => 0, 'acl_id' => false);
+            }
+        };
+    }
+
+    /**
+     * The contact for a directory user is created whether or not public
+     * sign-up is on (#437).
+     */
+    public function testDirectoryContactsDontNeedSignup()
+    {
+        $GLOBALS['acl'] = $this->denyAll();
+        $GLOBALS['w2Pconfig']['activate_external_user_creation'] = 'false';
+
+        $contact = new CContact();
+        $contact->overrideDatabase($this->mockDB);
+        $contact->bind($this->post_data);
+        $this->assertFalse($contact->store(), 'sign-up off, no rights: refused');
+        $contact->clearErrors();
+        $this->assertTrue($contact->storeFromDirectory(), 'sign-up off: a directory contact is created');
+        $this->assertNotEquals(0, $contact->contact_id);
     }
 
     public function testStoreCreate()

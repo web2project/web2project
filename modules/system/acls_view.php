@@ -34,9 +34,9 @@ $permissions = getPermissions($perms, $user_id, $module, $action);
 $titleBlock = new w2p_Theme_TitleBlock('Permission Result Table', 'icon.png', $m);
 $titleBlock->addCell('
     <form action="?m=system&a=acls_view" method="post" name="pickUser" accept-charset="utf-8">' .
-        $AppUI->_('View Users Permissions') . ': ' . arraySelect($users, 'user', 'class="text" onchange="javascript:document.pickUser.submit()"', $user_id) .
-        $AppUI->_('View by Module') . ': ' . arraySelect($modules, 'module', 'class="text" onchange="javascript:document.pickUser.submit()"', $module) .
-        $AppUI->_('View by Action') . ': ' . arraySelect($actions, 'action', 'class="text" onchange="javascript:document.pickUser.submit()"', $action) .
+        '<label>' . $AppUI->_('View Users Permissions') . ': ' . arraySelect($users, 'user', 'class="text" data-w2p-autosubmit', $user_id) . '</label>' .
+        '<label>' . $AppUI->_('View by Module') . ': ' . arraySelect($modules, 'module', 'class="text" data-w2p-autosubmit', $module) . '</label>' .
+        '<label>' . $AppUI->_('View by Action') . ': ' . arraySelect($actions, 'action', 'class="text" data-w2p-autosubmit', $action) . '</label>' .
     '</form>', '', '', '');
 
 $titleBlock->addCrumb('?m=system', 'system admin');
@@ -73,7 +73,7 @@ foreach ($permissions as $row) {
                 '<td style="text-align:right;">' . ($row['item_id'] ? $row['item_id'] : '') . '</td>' .
                 '<td>' . ($item ? $item : 'ALL') . '</td>' .
                 $htmlHelper->createCell('action', $row['action']) .
-                '<td ' . (!$row['access'] ? 'style="text-align:right;background-color:red"' : 'style="text-align:right;background-color:green"') . '>' . $row['access'] . '</td>' . '<td ' . ($row['acl_id'] ? '' : 'style="background-color:gray"') . '>' . ($row['acl_id'] ? $row['acl_id'] : 'soft-denial') . '</td>' .
+                '<td class="text-end ' . (!$row['access'] ? 'text-bg-danger' : 'text-bg-success') . '">' . $row['access'] . '</td>' . '<td' . ($row['acl_id'] ? '' : ' class="text-bg-secondary"') . '>' . ($row['acl_id'] ? $row['acl_id'] : 'soft-denial') . '</td>' .
                 '</tr>';
 	}
 }

@@ -76,28 +76,12 @@ if (!$project_id) {
     }
 	$titleBlock->show();
 ?>
-	<script language="javascript" type="text/javascript">
-	function submitIt() {
-		var f = document.prjFrm;
-		var msg ='';
-		if (f.project_id.value == 0) {
-			msg += '<?php echo $AppUI->_('You must select a project first', UI_OUTPUT_JS); ?>';
-			f.project_id.focus();
-		}
-		
-		if (msg.length < 1) {
-			f.submit();
-		} else {
-			alert(msg);
-		}
-	}
-	</script>
 <?php
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
     <form name="prjFrm" action="?m=projectdesigner" method="post" accept-charset="utf-8">
         <div class="std border rounded p-2 projectdesigner">
-            <?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'onchange="submitIt()" class="text"', 0); ?>
+            <label><?php echo $AppUI->_('Project'); ?>: <?php echo arraySelect($projects, 'project_id', 'data-w2p-autosubmit class="text"', 0); ?></label>
         </div>
     </form>
 <?php
@@ -150,7 +134,7 @@ if (!$project_id) {
         $titleBlock->addButton('New file', '?m=files&a=addedit&project_id=' . $project_id);
 		$titleBlock->addCrumb('?m=projects&a=addedit&project_id=' . $project_id, 'edit this project');
 		if ($canDeleteProject) {
-			$titleBlock->addCrumbDelete('delete project', false);
+			$titleBlock->addDeleteButton('delete project', false);
 		}
 	}
     if ($canAddTasks) {
@@ -160,19 +144,19 @@ if (!$project_id) {
 
 	$titleBlock->addCell();
 	$titleBlock->addCell(w2PtoolTip($m, 'print project') . '<a href="javascript: void(0);" onclick ="window.open(\'index.php?m=projectdesigner&a=printproject&dialog=1&suppressHeaders=1&project_id=' . $project_id . '\', \'printproject\',\'width=1200, height=600, menubar=1, scrollbars=1\')">
-      		<img src="' . w2PfindImage('printer.png') . '" />
+      		<img src="' . w2PfindImage('printer.png') . '" alt="' . $AppUI->_('Print') . '" />' . w2p_new_window_note() . '
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'expand all panels') . '<a href="javascript: void(0);" onclick ="expandAll()">
-      		<img src="' . w2PfindImage('down.png', $m) . '" />
+      		<img src="' . w2PfindImage('down.png', $m) . '" alt="' . $AppUI->_('expand all panels') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'collapse all panels') . '<a href="javascript: void(0);" onclick ="collapseAll()">
-      		<img src="' . w2PfindImage('up.png', $m) . '" />
+      		<img src="' . w2PfindImage('up.png', $m) . '" alt="' . $AppUI->_('collapse all panels') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell(w2PtoolTip($m, 'save your workspace') . '<a href="javascript: void(0);" onclick ="document.frmWorkspace.submit()">
-      		<img src="' . w2PfindImage('filesave.png', $m) . '" />
+      		<img src="' . w2PfindImage('filesave.png', $m) . '" alt="' . $AppUI->_('save your workspace') . '" />
       		</a>
       		' . w2PendTip());
 	$titleBlock->addCell();
@@ -256,14 +240,14 @@ function addComponent() {
 	oCell.setAttribute ('align','left');
 	oCell.setAttribute ('width','5');
 	htmltxt = '';
-	htmltxt +='<a href="javascript: void(0);" onclick="removeComponent(\'component'+line_nr+'_\')"><img src="<?php echo w2PfindImage('remove.png', $m); ?>" /></a>';
+	htmltxt +='<a href="javascript: void(0);" onclick="removeComponent(\'component'+line_nr+'_\')"><img src="<?php echo w2PfindImage('remove.png', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Remove', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" /></a>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
 	oCell = document.createElement('td');
 	htmltxt = '';
 	htmltxt +='<input type="hidden" id="add_task_line_'+line_nr+'" name="add_task_line_'+line_nr+'" value="'+line_nr+'" />';
 	htmltxt +='<input type="text" class="text" style="width:200px;" name="add_task_name_'+line_nr+'" value="" />';
-	htmltxt +='&nbsp;<?php echo w2PtoolTip('add tasks panel', 'click here to add a description to this task and/or edit other available options.<br />click again to collapse it.'); ?><a href="javascript: void(0);" onclick="expand_collapse(\'component'+li+'_desc\', \'tblProjects\')"><img id="component'+li+'_desc_expand" src="<?php echo w2PfindImage('icons/expand.gif', $m); ?>" /><img id="component'+li+'_desc_collapse" src="<?php echo w2PfindImage('icons/collapse.gif', $m); ?>" style="display:none" /></a><?php echo w2PendTip(); ?>';
+	htmltxt +='&nbsp;<?php echo w2PtoolTip('add tasks panel', 'click here to add a description to this task and/or edit other available options.<br />click again to collapse it.'); ?><a href="javascript: void(0);" onclick="expand_collapse(\'component'+li+'_desc\', \'tblProjects\')"><img id="component'+li+'_desc_expand" src="<?php echo w2PfindImage('icons/expand.gif', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Expand', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" /><img id="component'+li+'_desc_collapse" src="<?php echo w2PfindImage('icons/collapse.gif', $m); ?>" alt="<?php echo htmlspecialchars($AppUI->_('Collapse', UI_OUTPUT_RAW), ENT_QUOTES, 'UTF-8'); ?>" style="display:none" /></a><?php echo w2PendTip(); ?>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
 	oCell = document.createElement('td');
@@ -271,7 +255,7 @@ function addComponent() {
 	htmltxt +='<input type="hidden" id="add_task_start_date_'+line_nr+'" name="add_task_start_date_'+line_nr+'" value="<?php echo $today->format(FMT_TIMESTAMP); ?>" />';
 	htmltxt +='<input type="text" onchange="setDate(\'editFrm\', \'start_date_'+line_nr+'\');" class="text" style="width:130px;" id="start_date_'+line_nr+'" name="start_date_'+line_nr+'" value="<?php echo $today->format($cf); ?>" />';
 	htmltxt +='<a href="javascript: void(0);" onclick="return showCalendar(\'start_date_'+line_nr+'\', \'<?php echo $cf ?>\', \'editFrm\', \'<?php echo (strpos($cf, '%p') !== false ? '12' : '24') ?>\', true)" >';
-	htmltxt +='&nbsp;<img src="<?php echo w2PfindImage('calendar.gif', $m); ?>" />';
+	htmltxt +='&nbsp;<img src="<?php echo w2PfindImage('calendar.gif', $m); ?>" alt="<?php echo $AppUI->_('Calendar', UI_OUTPUT_JS); ?>" />';
 	htmltxt +='</a>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
@@ -281,7 +265,7 @@ function addComponent() {
 	echo $today->format(FMT_TIMESTAMP); ?>" />';
 	htmltxt +='<input type="text" onchange="setDate(\'editFrm\', \'end_date_'+line_nr+'\');" class="text" style="width:130px;" id="end_date_'+line_nr+'" name="end_date_'+line_nr+'" value="<?php echo $today->format($cf); ?>" />';
 	htmltxt +='<a href="javascript: void(0);" onclick="return showCalendar(\'end_date_'+line_nr+'\', \'<?php echo $cf ?>\', \'editFrm\', \'<?php echo (strpos($cf, '%p') !== false ? '12' : '24') ?>\', true)" >';
-	htmltxt +='&nbsp;<img src="<?php echo w2PfindImage('calendar.gif', $m); ?>" />';
+	htmltxt +='&nbsp;<img src="<?php echo w2PfindImage('calendar.gif', $m); ?>" alt="<?php echo $AppUI->_('Calendar', UI_OUTPUT_JS); ?>" />';
 	htmltxt +='</a>';
 	oCell.innerHTML =htmltxt;
 	newtr.appendChild(oCell);
@@ -429,16 +413,9 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
 <?php
     $project = $obj;
 
-    // get critical tasks (criteria: task_end_date)
-    $criticalTasks = ($project_id > 0) ? $project->getCriticalTasks($project_id) : null;
-    // create Date objects from the datetime fields
+    // The critical task, the actual finish and its late style, for the template.
+    extract($project->getActualFinish());
     $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
-    $actual_end_date = null;
-    // A project with no dated tasks has no critical task.
-    if (!empty($criticalTasks[0]['task_end_date'])) {
-        $actual_end_date = intval($criticalTasks[0]['task_end_date']) ? new w2p_Utilities_Date($criticalTasks[0]['task_end_date']) : null;
-    }
-    $style = (($actual_end_date > $end_date) && !empty($end_date)) ? 'style="color:red; font-weight:bold"' : '';
 
     $projectPriority = w2PgetSysVal('ProjectPriority');
     $projectPriorityColor = w2PgetSysVal('ProjectPriorityColor');
@@ -447,12 +424,13 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     $ptype = w2PgetSysVal('ProjectType');
 
     include $AppUI->getTheme()->resolveTemplate('projects/view');
+    $titleBlock->showDeleteButton();
 
     echo $AppUI->getTheme()->styleRenderBoxBottom();
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('gantt');update_workspace('gantt');">
             <strong><?php echo $AppUI->_('Gantt Chart'); ?></strong>
             <span>
@@ -462,7 +440,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_gantt']) ? ($view_options[0]['pd_option_view_gantt'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="gantt" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_gantt']) && !$view_options[0]['pd_option_view_gantt']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canViewTasks) {
@@ -489,7 +467,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     <input type="hidden" name="pd_option_view_files" value="<?php echo (isset($view_options[0]['pd_option_view_files']) ? $view_options[0]['pd_option_view_files'] : 1); ?>" />
     <input type="hidden" name="bulk_task_hperc_assign" value="" />
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('tasks');update_workspace('tasks');">
             <strong><?php echo $AppUI->_('Tasks'); ?></strong>
             <span>
@@ -499,7 +477,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_tasks']) ? ($view_options[0]['pd_option_view_tasks'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="tasks" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_tasks']) && !$view_options[0]['pd_option_view_tasks']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canViewTasks) {
@@ -515,7 +493,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('actions');update_workspace('actions');">
             <strong><?php echo $AppUI->_('Actions'); ?></strong>
             <span>
@@ -525,7 +503,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_actions']) ? ($view_options[0]['pd_option_view_actions'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="actions" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_actions']) && !$view_options[0]['pd_option_view_actions']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canEditTasks) {
@@ -542,7 +520,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('addtasks');update_workspace('addtasks');">
             <strong><?php echo $AppUI->_('Add Tasks'); ?></strong>
             <span>
@@ -552,7 +530,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_addtasks']) ? ($view_options[0]['pd_option_view_addtasks'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="addtasks" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_addtasks']) && !$view_options[0]['pd_option_view_addtasks']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	if ($canAddTasks) {
@@ -568,7 +546,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     echo $AppUI->getTheme()->styleRenderBoxTop();
 ?>
 <div class="card mb-3 std">
-    <div class="card-header p-0">
+    <h2 class="card-header p-0">
         <a href="javascript: void(0);" name="fg" class="d-flex justify-content-between align-items-center px-2 py-1 text-reset text-decoration-none" onclick="toggle_panel('files');update_workspace('files');">
             <strong><?php echo $AppUI->_('Files'); ?></strong>
             <span>
@@ -578,7 +556,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
                      <?php echo (isset($view_options[0]['pd_option_view_files']) ? ($view_options[0]['pd_option_view_files'] ? 'style="display:"' : 'style="display:none"') : 'style="display:"') ?> />
             </span>
         </a>
-    </div>
+    </h2>
     <div id="files" class="card-body p-2 hilite"<?php echo (isset($view_options[0]['pd_option_view_files']) && !$view_options[0]['pd_option_view_files']) ? ' style="display:none"' : ''; ?>>
 	<?php
 	//Permission check here

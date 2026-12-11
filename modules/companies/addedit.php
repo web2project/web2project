@@ -35,6 +35,7 @@ if (!$object && $object_id > 0) {
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Company' : 'Add Company';
 $titleBlock = new w2p_Theme_TitleBlock($ttl, 'icon.png', $m);
+$titleBlock->setObjectName((string) ($object->company_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 $titleBlock->addViewLink('company', $object_id);
 $titleBlock->show();

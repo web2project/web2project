@@ -23,6 +23,7 @@ $canCreateContacts = $contact->canCreate();
 
 // setup the title block
 $titleBlock = new w2p_Theme_TitleBlock('View Company', 'icon.png', $m);
+$titleBlock->setObjectName((string) ($company->company_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 
 if ($canCreateContacts) {
@@ -37,7 +38,7 @@ if ($canEdit) {
 	$titleBlock->addCrumb('?m=companies&a=addedit&company_id=' . $company_id, 'edit this company');
 
 	if ($canDelete && $deletable) {
-		$titleBlock->addCrumbDelete('delete company', $deletable);
+		$titleBlock->addDeleteButton('delete company', $deletable);
 	}
 }
 $titleBlock->show();
@@ -48,6 +49,7 @@ echo $view->renderDelete();
 $types = w2PgetSysVal('CompanyType');
 
 include $AppUI->getTheme()->resolveTemplate('companies/view');
+$titleBlock->showDeleteButton();
 
 // tabbed information boxes
 $moddir = W2P_BASE_DIR . '/modules/companies/';

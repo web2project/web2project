@@ -62,7 +62,7 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
-	public function loadOtherDepts($notUsed = null, $company_id, $removeDeptId = 0) {
+	public function loadOtherDepts($notUsed, $company_id, $removeDeptId = 0) {
         $results = array();
         $q = $this->_getQuery();
 		$q->addTable('departments', 'dep');
@@ -118,16 +118,14 @@ class CDepartment extends w2p_Core_BaseObject
 
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
         if (0 == (int) $this->dept_company) {
-            $this->_error['dept_company'] = $baseErrorMsg . 'department company is not set';
+            $this->fieldError('dept_company', 'fieldRequired', 'Company');
         }
-        if ('' == trim($this->dept_name)) {
-            $this->_error['dept_name'] = $baseErrorMsg . 'department name is not set';
+        if ('' == trim((string) $this->dept_name)) {
+            $this->fieldError('dept_name', 'fieldRequired', 'Department');
         }
         if (0 != $this->dept_id && $this->dept_id == $this->dept_parent) {
-            $this->_error['parentError'] = $baseErrorMsg . 'a department cannot be its own parent';
+            $this->fieldError('dept_parent', 'deptOwnParent');
         }
 
         return (count($this->_error)) ? false : true;
@@ -343,7 +341,11 @@ class CDepartment extends w2p_Core_BaseObject
     protected function hook_preStore()
     {
         $this->dept_owner = (int) $this->dept_owner ? $this->dept_owner : $this->_AppUI->user_id;
-        $this->dept_url = str_replace(array('"', '"', '<', '>'), '', $this->dept_url);
+        // Quotes and angle brackets would end the link's attribute; a URL left
+        // empty stays null (str_replace() on null is deprecated in PHP 8.1).
+        if (null !== $this->dept_url) {
+            $this->dept_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->dept_url);
+        }
     }
 
     public function hook_search() {
@@ -363,7 +365,7 @@ class CDepartment extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getContactList($AppUI = null, $deptId)
+    public static function getContactList($AppUI, $deptId)
     {
         trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
 
@@ -374,7 +376,7 @@ class CDepartment extends w2p_Core_BaseObject
     /**
      * @deprecated
      */
-    public static function getDepartmentList($AppUI = null, $companyId, $departmentId = 0)
+    public static function getDepartmentList($AppUI, $companyId, $departmentId = 0)
     {
         trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
 

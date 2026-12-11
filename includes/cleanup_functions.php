@@ -230,7 +230,7 @@ function canAccess($mod)
     return getPermission($mod, 'access');
 }
 
-function buildTaskTree($task_data, $depth = 0, $projTasks, $all_tasks, $parents, $task_parent, $task_id)
+function buildTaskTree($task_data, $depth, $projTasks, $all_tasks, $parents, $task_parent, $task_id)
 {
     $output = '';
 
@@ -326,9 +326,9 @@ function __extract_from_showtask2($arr, $level, $today_view, $s, $m, $jsTaskId, 
         $is_parent = false;
     }
     if ($arr['task_milestone'] > 0) {
-        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b>' . $arr['task_name'] . '</b></a>&nbsp;<img src="' . w2PfindImage('icons/milestone.gif') . '" />';
+        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b>' . $arr['task_name'] . '</b></a>&nbsp;<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $AppUI->_('Milestone') . '" />';
     } elseif ($arr['task_dynamic'] == '1' || $is_parent) {
-        $open_link = '<a href="javascript: void(0);"><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_collapse" src="' . w2PfindImage('icons/collapse.gif') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_expand" src="' . w2PfindImage('icons/expand.gif') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>';
+        $open_link = '<a href="javascript: void(0);"><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_collapse" src="' . w2PfindImage('icons/collapse.gif') . '" alt="' . $AppUI->_('Collapse') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_expand" src="' . w2PfindImage('icons/expand.gif') . '" alt="' . $AppUI->_('Expand') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>';
         $s .= $open_link;
 
         if ($arr['task_dynamic'] == '1') {
@@ -520,7 +520,7 @@ function sort_by_item_title($title, $item_name, $item_type, $a = '')
     }
     $s .= '" class="hdr">' . $AppUI->_($title);
     if ($show_icon) {
-        $s .= '&nbsp;<img src="' . w2PfindImage('arrow-' . (($item_order == SORT_ASC) ? 'up' : 'down') . '.gif') . '" />';
+        $s .= '&nbsp;<img src="' . w2PfindImage('arrow-' . (($item_order == SORT_ASC) ? 'up' : 'down') . '.gif') . '" alt="' . $AppUI->_(($item_order == SORT_ASC) ? 'Ascending' : 'Descending') . '" />';
     }
 
     return $s.'</a>';
@@ -645,10 +645,8 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     if ($task->task_milestone == true) {
         $tmp .= '</b>';
     }
-    if ($task->task_priority < 0) {
-        $tmp .= '&nbsp;(<img src="' . w2PfindImage('icons/priority-' . -$task->task_priority . '.gif') . '" width="13" height="16" alt="" />)';
-    } elseif ($task->task_priority > 0) {
-        $tmp .= '&nbsp;(<img src="' . w2PfindImage('icons/priority+' . $task->task_priority . '.gif') . '" width="13" height="16" alt="" />)';
+    if (0 != $task->task_priority) {
+        $tmp .= '&nbsp;(' . w2PpriorityIcon($task->task_priority) . ')';
     }
     $tmp .= '</td>';
     $tmp .= '<td align="left">';
@@ -1019,16 +1017,16 @@ function showRoleRow($role = null)
         $s .= '<input type="hidden" name="del" value="0" />';
         $s .= '<input type="hidden" name="role_id" value="' . $id . '" />';
         $s .= '<tr><td>&nbsp;</td>';
-        $s .= '<td valign="top"><input type="text" size="20" name="role_name" value="' . $name . '" class="text" /></td>';
-        $s .= '<td valign="top"><input type="text" size="50" name="role_description" class="text" value="' . $description . '">' . ($id ? '' : '&nbsp;&nbsp;&nbsp;&nbsp;' . arraySelect($roles_arr, 'copy_role_id', 'class="text"', 0, true));
+        $s .= '<td valign="top"><input type="text" size="20" name="role_name" value="' . $name . '" class="text" aria-label="' . $AppUI->_('Role ID') . '" /></td>';
+        $s .= '<td valign="top"><input type="text" size="50" name="role_description" class="text" aria-label="' . $AppUI->_('Description') . '" value="' . $description . '">' . ($id ? '' : '&nbsp;&nbsp;&nbsp;&nbsp;' . arraySelect($roles_arr, 'copy_role_id', 'class="text" aria-label="' . $AppUI->_('Copy permissions from') . '"', 0, true));
         $s .= '<input type="submit" value="' . $AppUI->_($id ? 'save' : 'add') . '" class="button btn btn-primary btn-mini right" /></td>';
     } else {
         $s .= '<tr><td width="50" valign="top">';
         if ($canEdit) {
-            $s .= '<a href="?m=system&u=roles&role_id=' . $id . '">' . w2PshowImage('icons/stock_edit-16.png') . '</a><a href="?m=system&u=roles&a=viewrole&role_id=' . $id . '" title="">' . w2PshowImage('obj/lock.gif') . '</a>';
+            $s .= '<a href="?m=system&u=roles&role_id=' . $id . '" aria-label="' . $AppUI->_('Edit') . '">' . w2PshowImage('icons/stock_edit-16.png') . '</a><a href="?m=system&u=roles&a=viewrole&role_id=' . $id . '" aria-label="' . $AppUI->_('Permissions') . '">' . w2PshowImage('obj/lock.gif') . '</a>';
         }
         if ($canDelete && strpos($name, 'admin') === false) {
-            $s .= '<a href=\'javascript:delIt(' . $id . ')\'>' . w2PshowImage('icons/stock_delete-16.png') . '</a>';
+            $s .= '<a href=\'javascript:delIt(' . $id . ')\' aria-label="' . $AppUI->_('Delete') . '">' . w2PshowImage('icons/stock_delete-16.png') . '</a>';
         }
         $s .= '</td><td valign="top">' . $name . '</td><td valign="top">' . $AppUI->_($description) . '</td>';
     }
@@ -1489,12 +1487,11 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
     $file_versions = [];//$qv->loadHashList('file_id');
 
     $s  = '<thead><tr>';
-    $s .= '<th></th>';
+    $s .= '<th><span class="visually-hidden">' . $AppUI->_('Edit') . '</span></th>';
     // $s .= '<th>' . $AppUI->_('co') . '</th>';
     foreach ($fieldNames as $index => $name) {
         $s .= '<th>' . $AppUI->_($fieldNames[$index]) . '</th>';
     }
-    $s .= '<th></th>';
     $s .= '</tr></thead><tbody>';
 
     $fp = -1;
@@ -1540,8 +1537,6 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
             $s .= $htmlHelper->createCell($fieldList[$index], $row[$fieldList[$index]], $customLookups);
         }
 
-        $s .= '<td>';
-        $s .= '</td>';
         $s .= '</tr>';
     }
     if (0 == count($files)) {
@@ -1639,7 +1634,7 @@ function file_show_attr($AppUI, $form)
 
     $str_out = '';
     $select_disabled = ' ';
-    $onclick_task = ' onclick="popTask()" ';
+    $onclick_task = ' aria-label="' . $AppUI->_('select task') . '... ' . w2p_new_window_text() . '" onclick="popTask()" ';
     if ($ci && $preserve) {
         $select_disabled = ' disabled="disabled" ';
         $onclick_task = ' ';
@@ -1649,26 +1644,26 @@ function file_show_attr($AppUI, $form)
     }
 
     // Category
-    $str_out .= '<p>' . $form->addLabel('Category');
+    $str_out .= '<p>' . $form->addLabel('Category', 'file_category');
     $fileTypes = w2PgetSysVal('FileType');
     $str_out .= arraySelect($fileTypes, 'file_category', 'class="text"' . $select_disabled, $object->file_category, true) . '</p>';
 
     // ---------------------------------------------------------------------------------
 
-    $str_out .= '<p>' . $form->addLabel('Project');
-    $str_out .= projectSelectWithOptGroup($AppUI->user_id, 'file_project', 'size="1" class="text"' . $select_disabled, $file_project) . '</p>';
+    $str_out .= '<p>' . $form->addLabel('Project', 'file_project');
+    $str_out .= projectSelectWithOptGroup($AppUI->user_id, 'file_project', 'id="file_project" size="1" class="text"' . $select_disabled, $file_project) . '</p>';
 
     // Folder
     if (is_array($folders)) {
-        $str_out .= '<p>' . $form->addLabel('Folder');
+        $str_out .= '<p>' . $form->addLabel('Folder', 'file_folder');
         $str_out .= arraySelect($folders, 'file_folder', 'size="1" class="text"', (int) $file_folder) . '</p>';
     }
 
     // ---------------------------------------------------------------------------------
 
     // Task
-    $str_out .= '<p>' . $form->addLabel('Task');
-    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" value="' . $task_name . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
+    $str_out .= '<p>' . $form->addLabel('Task', 'task_name');
+    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" id="task_name" value="' . $task_name . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
 
     return ($str_out);
 }
@@ -1892,7 +1887,7 @@ function projects_list_data($user_id = false)
     $rows = $q->loadList();
 
     //display the select list
-    $buffer = '<select name="department" id="department" onChange="document.pickCompany.submit()" class="text" style="width: 200px;">';
+    $buffer = '<select name="department" id="department" data-w2p-autosubmit class="text" style="width: 200px;">';
     $company = '';
 
     foreach ($company_array as $key => $c_name) {
@@ -2178,21 +2173,21 @@ function showRow($id = '', $key = 0, $title = '', $value = '')
   if (($sysval_id == $title) && $canEdit) {
     // edit form
     $s .= '<tr><td><input type="hidden" name="sysval_id" value="' . $title . '" />&nbsp;</td>';
-    $s .= '<td valign="top"><a name="'.$title.'"> </a>' . arraySelect($keys, 'sysval_key_id', 'size="1" class="text"', $key) . '</td>';
-    $s .= '<td valign="top"><input type="text" name="sysval_title" value="' . w2PformSafe($title) . '" class="text" /></td>';
-    $s .= '<td valign="top"><textarea name="sysval_value" class="small" rows="5" cols="40">' . $value . '</textarea></td>';
+    $s .= '<td valign="top"><a name="'.$title.'"> </a>' . arraySelect($keys, 'sysval_key_id', 'size="1" class="text" aria-label="' . $AppUI->_('Key Type') . '"', $key) . '</td>';
+    $s .= '<td valign="top"><input type="text" name="sysval_title" value="' . w2PformSafe($title) . '" class="text" aria-label="' . $AppUI->_('Title') . '" /></td>';
+    $s .= '<td valign="top"><textarea name="sysval_value" class="small" rows="5" cols="40" aria-label="' . $AppUI->_('Values') . '">' . $value . '</textarea></td>';
     $s .= '<td><input type="submit" value="' . $AppUI->_($id ? 'save' : 'add') . '" class="button btn btn-primary btn-mini" /></td><td>&nbsp;</td>';
   } else {
     $s = '<tr><td width="12" valign="top">';
     if ($canEdit) {
-      $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
+      $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '" aria-label="' . $AppUI->_('Edit') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
     }
     $s .= '<td valign="top">' . $keys[$key] . '</td>';
     $s .= '<td valign="top">' . w2PformSafe($title) . '</td>';
     $s .= '<td valign="top" colspan="2">' . $value . '</td>';
     $s .= '<td valign="top" width="16">';
     if ($canEdit && !in_array($title, $fixedSysVals)) {
-      $s .= '<a href="javascript:delIt(\'' . $title . '\')" title="' . $AppUI->_('delete') . '">' . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
+      $s .= '<a href="javascript:delIt(\'' . $title . '\')" title="' . $AppUI->_('delete') . '" aria-label="' . $AppUI->_('Delete') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
     }
     $s .= '</td>';
   }
@@ -2213,22 +2208,22 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
         $s .= '<input type="hidden" name="syskey_id" value="' . $id . '" />';
         $s .= '<tr>';
         $s .= '<td>&nbsp;</td>';
-        $s .= '<td><input type="text" name="syskey_name" value="' . $name . '" class="text" /></td>';
-        $s .= '<td><textarea name="syskey_label" class="small" rows="2" cols="40">' . $label . '</textarea></td>';
+        $s .= '<td><input type="text" name="syskey_name" value="' . $name . '" class="text" aria-label="' . $AppUI->_('Name') . '" /></td>';
+        $s .= '<td><textarea name="syskey_label" class="small" rows="2" cols="40" aria-label="' . $AppUI->_('Label') . '">' . $label . '</textarea></td>';
         $s .= '<td><input type="submit" value="' . $AppUI->_($id ? 'edit' : 'add') . '" class="button btn btn-primary btn-mini" /></td>';
         $s .= '<td>&nbsp;</td>';
     } else {
         $s .= '<tr>';
         $s .= '<td width="12">';
         if ($canEdit) {
-            $s .= '<a href="?m=system&u=syskeys&a=keys&syskey_id=' . $id . '"><img src="' . w2PfindImage('icons/pencil.gif') . '" alt="edit" /></a>';
+            $s .= '<a href="?m=system&u=syskeys&a=keys&syskey_id=' . $id . '"><img src="' . w2PfindImage('icons/pencil.gif') . '" alt="' . $AppUI->_('Edit') . ' ' . w2PformSafe($name) . '" /></a>';
             $s .= '</td>' . $CR;
         }
         $s .= '<td>' . $name . '</td>' . $CR;
         $s .= '<td colspan="2">' . $label . '</td>' . $CR;
         $s .= '<td width="16">';
         if ($canEdit) {
-            $s .= '<a href="javascript:delIt(' . $id . ')"><img align="absmiddle" src="' . w2PfindImage('icons/trash.gif') . '" alt="' . $AppUI->_('delete') . '" /></a>';
+            $s .= '<a href="javascript:delIt(' . $id . ')"><img align="absmiddle" src="' . w2PfindImage('icons/trash.gif') . '" alt="' . $AppUI->_('Delete') . ' ' . w2PformSafe($name) . '" /></a>';
         }
         $s .= '</td>' . $CR;
     }
@@ -2242,18 +2237,50 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
 ##
 function bestColor($bg, $lt = '#ffffff', $dk = '#000000')
 {
-    // cross-over color = x
-    $x = 128;
-    $r = hexdec(substr($bg, 0, 2));
-    $g = hexdec(substr($bg, 2, 2));
-    $b = hexdec(substr($bg, 4, 2));
-
-    $y = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
-    if ($y < $x) {
+    // The text colour, light or dark, with the higher WCAG contrast ratio
+    // against the background. The old test (weighted sum of the gamma
+    // encoded values against 128) put white on mid tones such as #CC6633,
+    // 3.8:1 where black gives 5.5:1.
+    $background = w2PrelativeLuminance($bg);
+    if (null === $background) {
         return $lt;
-    } else {
-        return $dk;
     }
+    $light = w2PrelativeLuminance($lt);
+    $dark = w2PrelativeLuminance($dk);
+    $light = (null === $light) ? 1.0 : $light;
+    $dark = (null === $dark) ? 0.0 : $dark;
+
+    $contrast = function ($a, $b) {
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+    };
+
+    return ($contrast($background, $light) > $contrast($background, $dark)) ? $lt : $dk;
+}
+
+/**
+ * WCAG relative luminance (0 black to 1 white) of a hex colour such as
+ *   'CC6633', '#cc6633' or '#c63'. Null when it isn't one.
+ *
+ * @param mixed $color
+ *
+ * @return float|null
+ */
+function w2PrelativeLuminance($color)
+{
+    $hex = ltrim(trim((string) $color), '#');
+    if (3 == strlen($hex)) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    if (!preg_match('/^[0-9a-f]{6}$/i', $hex)) {
+        return null;
+    }
+    $channels = array();
+    foreach (array(0, 2, 4) as $offset) {
+        $c = hexdec(substr($hex, $offset, 2)) / 255;
+        $channels[] = ($c <= 0.03928) ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4);
+    }
+
+    return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
 }
 
 ##
@@ -2535,7 +2562,8 @@ function w2PfindImage($name, $module = null)
  */
 function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '', $module = null)
 {
-    global $m;
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $m, $AppUI;
 
     if ($src == '') {
         return '';
@@ -2554,7 +2582,16 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
     } elseif (!$alt && $title) {
         $result = w2PtoolTip($m, $title);
     }
-    $result .= '<img src="' . $src . '" alt="' . $alt . '" />';
+    // The text alternative is the alt text, or the title when only that is
+    // given: inside an icon-only link it is the link's only name. With
+    // neither the image is decorative (alt="").
+    // Callers pass plain or already escaped text, so it is decoded, then
+    // translated and escaped once.
+    $altText = html_entity_decode((string) (('' != $alt) ? $alt : $title), ENT_QUOTES | ENT_HTML401, 'UTF-8');
+    if ('' != $altText && is_object($AppUI)) {
+        $altText = $AppUI->_($altText, UI_OUTPUT_RAW);
+    }
+    $result .= '<img src="' . $src . '" alt="' . htmlspecialchars($altText, ENT_QUOTES, 'UTF-8') . '" />';
     if ($alt || $title) {
         $result .= w2PendTip();
     }
@@ -2581,7 +2618,12 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
 // $xpg_sqlquery    - SELECT for the SELECT LIMIT
 // $xpg_result      - pointer to results from SELECT LIMIT
 
-function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page)
+/**
+ * @param string $position 'top' or 'bottom': lists show the navigation above
+ *                         and below the table, and the two landmarks need
+ *                         different names.
+ */
+function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page, $position = 'top')
 {
     if ($xpg_totalrecs <= $xpg_pagesize) {
         return '';
@@ -2592,14 +2634,19 @@ function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $pa
     $xpg_next_page = $page + 1;
     $url = './index.php?m=' . $m . '&amp;tab=' . $tab . '&amp;page=';
 
-    $item = function ($href, $label, $state = '') {
-        if ('' != $state) {
-            return '<li class="page-item ' . $state . '"><span class="page-link">' . $label . '</span></li>';
+    $item = function ($href, $label, $state = '', $name = '') {
+        $aria = ('' == $name) ? '' : ' aria-label="' . $name . '"';
+        if ('active' == $state) {
+            $aria .= ' aria-current="page"';
         }
-        return '<li class="page-item"><a class="page-link" href="' . $href . '">' . $label . '</a></li>';
+        if ('' != $state) {
+            return '<li class="page-item ' . $state . '"><span class="page-link"' . $aria . '>' . $label . '</span></li>';
+        }
+        return '<li class="page-item"><a class="page-link" href="' . $href . '"' . $aria . '>' . $label . '</a></li>';
     };
 
-    $s = '<nav class="d-flex flex-wrap align-items-center gap-2 my-2 w2p-pagination" aria-label="' . $AppUI->_('Page(s)') . '">';
+    $navName = $AppUI->_(('bottom' == $position) ? 'Page(s), end of list' : 'Page(s)');
+    $s = '<nav class="d-flex flex-wrap align-items-center gap-2 my-2 w2p-pagination" aria-label="' . $navName . '">';
     $s .= '<ul class="pagination pagination-sm flex-wrap mb-0">';
 
     // left buttons
@@ -2608,7 +2655,7 @@ function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $pa
 
     // Page numbered list, up to 30 pages
     for ($n = $page > 16 ? $page - 16 : 1; $n <= $xpg_total_pages; $n++) {
-        $s .= $item($url . $n, $n, ($n == $page) ? 'active' : '');
+        $s .= $item($url . $n, $n, ($n == $page) ? 'active' : '', $AppUI->_('Page') . ' ' . $n);
         if ($n >= 30 + $page - 15) {
             break;
         }
@@ -2670,6 +2717,34 @@ function addHistory($table, $id, $action = 'modify', $description = '', $project
     $q->addInsert('history_project', (int) $project_id);
     $q->addInsert('history_table', $table);
     $q->exec();
+}
+
+/**
+ * The priority arrow for a task or project, with its level as its text
+ * alternative ("Priority: high"), or '' for normal priority.
+ *
+ * @param int    $priority
+ * @param string $sysval   TaskPriority or ProjectPriority, for the level names
+ *
+ * @return string
+ */
+function w2PpriorityIcon($priority, $sysval = 'TaskPriority')
+{
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $AppUI;
+    static $levels = array();
+
+    $priority = (int) $priority;
+    if (0 == $priority) {
+        return '';
+    }
+    if (!isset($levels[$sysval])) {
+        $levels[$sysval] = w2PgetSysVal($sysval);
+    }
+    $level = isset($levels[$sysval][$priority]) ? $levels[$sysval][$priority] : (($priority > 0) ? 'high' : 'low');
+    $alt = $AppUI->_('Priority') . ': ' . $AppUI->_($level);
+
+    return '<img src="' . w2PfindImage('icons/priority' . (($priority > 0) ? '+' : '-') . abs($priority) . '.gif') . '" width="13" height="16" alt="' . $alt . '" />';
 }
 
 function w2PgetSysVal($title)
@@ -2790,6 +2865,7 @@ function w2PformSafe($txt, $deslash = false)
         }
     } elseif (is_array($txt)) {
         foreach ($txt as $k => $v) {
+            $v = $v ?? '';
             if ($deslash) {
                 $txt[$k] = htmlspecialchars(stripslashes($v), ENT_COMPAT, $locale_char_set);
             } else {
@@ -2797,6 +2873,7 @@ function w2PformSafe($txt, $deslash = false)
             }
         }
     } else {
+        $txt = $txt ?? '';
         if ($deslash) {
             $txt = htmlspecialchars(stripslashes($txt), ENT_COMPAT, $locale_char_set);
         } else {
@@ -2838,7 +2915,7 @@ function formatCurrency($number, $format)
 {
 
     // Even money_format can't be trusted in Windows. It simply does not work on systems that don't have strfmon capabilities. Use number_format as fallback.
-    return function_exists('money_format') ? money_format('%i', $number) : number_format($number, 2);
+    return function_exists('money_format') ? money_format('%i', $number) : number_format((float) $number, 2);
 }
 
 function format_backtrace($bt, $file, $line, $msg)
@@ -2990,6 +3067,26 @@ function formatHours($hours)
  *
  * @param array $requiredFields required field array from SysVals
  */
+/**
+ * The field names in a *RequiredFields sysval, whose keys are JavaScript
+ * tests such as f.project_name.value.length, for marking them required.
+ *
+ * @param array $requiredFields
+ *
+ * @return array
+ */
+function w2PrequiredFieldNames($requiredFields)
+{
+    $names = array();
+    foreach ((array) $requiredFields as $test => $notUsed) {
+        if (preg_match('/^f\.([A-Za-z0-9_]+)/', trim((string) $test), $match)) {
+            $names[] = $match[1];
+        }
+    }
+
+    return $names;
+}
+
 function w2PrequiredFields($requiredFields)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3087,15 +3184,15 @@ function w2PHTMLDecode($txt)
 
     if (is_object($txt)) {
         foreach (get_object_vars($txt) as $k => $v) {
-            $txt->$k = html_entity_decode($v, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+            $txt->$k = html_entity_decode($v ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
         }
     } else {
         if (is_array($txt)) {
             foreach ($txt as $k => $v) {
-                $txt[$k] = (is_array($v)) ? $v : html_entity_decode($v, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+                $txt[$k] = (is_array($v)) ? $v : html_entity_decode($v ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
             }
         } else {
-            $txt = html_entity_decode($txt, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+            $txt = html_entity_decode($txt ?? '', ENT_QUOTES | ENT_HTML401, 'UTF-8');
         }
     }
 
@@ -3162,7 +3259,7 @@ function w2PwriteDebug($s, $t = '', $f = '?', $l = '?')
 
     $debug_file = W2P_BASE_DIR . '/files/debug.log';
     if ($debug && ($fp = fopen($debug_file, "at"))) {
-        fputs($fp, "Debug message from file [$f], line [$l], at: " . strftime('%H:%S'));
+        fputs($fp, "Debug message from file [$f], line [$l], at: " . date('H:s'));
         if ($t) {
             fputs($fp, "\n * * $t * *\n");
         }
@@ -3281,11 +3378,14 @@ function w2PgetTimezonesForInstall()
     return $timezones;
 }
 
-//
-// New password code based oncode from Mambo Open Source Core
-// www.mamboserver.com | mosforge.net
-//
-
+/**
+ * Lost password form (#443): e-mails a link to choose a new password.
+ *
+ * The answer is the same whether or not the username and e-mail address
+ * match an account, so the form can't be used to find out which accounts
+ * exist. Nothing changes until the user opens the link and picks a password
+ * (see resetPassword()).
+ */
 function sendNewPass()
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3296,67 +3396,58 @@ function sendNewPass()
     $checkusername = trim(preg_replace("/[^A-Za-z0-9._@-]/", "", (string) w2PgetParam($_POST, 'checkusername', '')));
     $confirmEmail = strtolower(trim((string) w2PgetParam($_POST, 'checkemail', '')));
     if ('' == $checkusername || !w2p_check_email($confirmEmail)) {
-        $AppUI->setMsg('Invalid username or email.', UI_MSG_ERROR);
+        $AppUI->setMsg('Please enter your username and e-mail address.', UI_MSG_ERROR);
         $AppUI->redirect();
     }
 
-    $q = new w2p_Database_Query;
-    $q->addTable('users');
-    $q->addJoin('contacts', 'con', 'user_contact = contact_id', 'inner');
-    $q->addQuery('user_id');
-    $q->addWhere('user_username = ' . $q->quote($checkusername));
+    $reset = new w2p_Authenticators_PasswordReset();
+    $user_id = $reset->findUser($checkusername, $confirmEmail);
+    $token = $user_id ? $reset->createToken($user_id) : '';
 
-    /* Begin Hack */
-    /*
-     * This is a particularly annoying hack but I don't know of a better
-     *   way to resolve #457. In v2.0, there was a refactoring to allow for
-     *   muliple contact methods which resulted in the contact_email being
-     *   removed from the contacts table. If the user is upgrading from
-     *   v1.x and they try to log in before applying the database, crash.
-     *   Info: http://bugs.web2project.net/view.php?id=457
-     */
-    $qTest = new w2p_Database_Query();
-    $qTest->addTable('w2pversion');
-    $qTest->addQuery('max(db_version)');
-    $dbVersion = $qTest->loadResult();
-    if ($dbVersion >= 21 && $dbVersion < 26) {
-        $q->leftJoin('contacts_methods', 'cm', 'cm.contact_id = con.contact_id');
-        $q->addWhere('LOWER(cm.method_value) = ' . $q->quote($confirmEmail));
-    } else {
-        // the address lives on the user's contact; users has no email column
-        $q->addWhere('LOWER(con.contact_email) = ' . $q->quote($confirmEmail));
-    }
-    /* End Hack */
-
-    $user_id = $q->loadResult();
-    if (!$user_id) {
-        $AppUI->setMsg('Invalid username or email.', UI_MSG_ERROR);
-        $AppUI->redirect();
-    }
-
-    $auth = new w2p_Authenticators_SQL();
-    $newpass = $auth->createNewPassword();
-    $hashed  = $auth->hashPassword($newpass);
-
-    $q->addTable('users');
-    $q->addUpdate('user_password', $hashed);
-    $q->addWhere('user_id=' . $user_id);
-    $cur = $q->exec();
-
-    if ($cur) {
+    if ('' != $token) {
+        $link = W2P_BASE_URL . '/index.php?resetpass=1&token=' . $token;
         $emailManager = new w2p_Output_EmailManager($AppUI);
-        $body = $emailManager->notifyPasswordReset($checkusername, $newpass);
+        $body = $emailManager->notifyPasswordResetLink($checkusername, $link, w2p_Authenticators_PasswordReset::LIFETIME / 60);
 
-        $m = new w2p_Utilities_Mail; // create the mail
+        $m = new w2p_Utilities_Mail;
         $m->To($confirmEmail);
-        $subject = w2PgetConfig('page_title') . ' :: ' . $AppUI->_('sendpass4', UI_OUTPUT_RAW) . ' - ' . $checkusername;
-        $m->Subject($subject);
-        $m->Body($body, isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : ''); // set the body
-        $m->Send(); // send the mail
-
-        $AppUI->setMsg('New User Password created and emailed to you');
-        $AppUI->redirect();
+        $m->Subject(w2PgetConfig('page_title') . ' :: ' . $AppUI->_('Choose a new password', UI_OUTPUT_RAW));
+        $m->Body($body, isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : '');
+        $m->Send();
     }
+
+    $AppUI->setMsg('If the username and e-mail address match an account, a link to choose a new password has been sent to that address.', UI_MSG_OK);
+    $AppUI->redirect();
+}
+
+/**
+ * The page behind the lost password link: shows the form to choose a new
+ * password, and saves it.
+ */
+function resetPassword()
+{
+    /** @var w2p_Core_CAppUI $AppUI */
+    global $AppUI, $theme, $loginFromPage, $w2Pconfig, $locale_char_set;
+
+    $token = (string) w2PgetParam($_REQUEST, 'token', '');
+    $reset = new w2p_Authenticators_PasswordReset();
+
+    if ('POST' == $_SERVER['REQUEST_METHOD']) {
+        // Read the passwords exactly as the login form does (index.php).
+        $error = $reset->resetPassword($token, (string) w2PgetParam($_POST, 'new_pwd1', ''),
+            (string) w2PgetParam($_POST, 'new_pwd2', ''));
+        if ('' == $error) {
+            $AppUI->setMsg('Your password has been changed. Please log in with your new password.', UI_MSG_OK);
+            $AppUI->redirect();
+        }
+        $AppUI->setMsg($error, UI_MSG_ERROR);
+    }
+
+    $tokenValid = $reset->userForToken($token) > 0;
+    if (!$tokenValid) {
+        $AppUI->setMsg('This link is invalid or has expired. Please ask for a new one.', UI_MSG_ERROR);
+    }
+    include $theme->resolveTemplate('resetpass');
 }
 
 // from modules/reports/overall.php
@@ -3558,7 +3649,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                 $row['short_name'] = $row['task_name'];
             }
 
-            $link['text'] = '<span style="color:' . bestColor($row['color']) . ';background-color:#' . htmlspecialchars((string) $row['color'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $row['short_name'], ENT_QUOTES, 'UTF-8') . ($row['task_milestone'] ? '&nbsp;' . w2PshowImage('icons/milestone.gif') : '') . '</span>';
+            $link['text'] = '<span style="color:' . bestColor($row['color']) . ';background-color:#' . htmlspecialchars((string) $row['color'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) $row['short_name'], ENT_QUOTES, 'UTF-8') . ($row['task_milestone'] ? '&nbsp;' . '<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $AppUI->_('Milestone') . '" />' : '') . '</span>';
         }
 
         // determine which day(s) to display the task
@@ -3573,7 +3664,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                 $temp = $link;
                 if ($a != 'day_view') {
                     $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . w2PshowImage('block-start-16.png') . $start->format($tf) . ' ' . $temp['text'] . ' ' . $end->format($tf) . w2PshowImage('block-end-16.png') . w2PendTip();
-                    $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                    $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                 }
             }
             $links[$end->format(FMT_TIMESTAMP_DATE)][] = $temp;
@@ -3586,7 +3677,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                     $temp = $link;
                     if ($a != 'day_view') {
                         $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . w2PshowImage('block-start-16.png') . $start->format($tf) . ' ' . $temp['text'] . w2PendTip();
-                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_start_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_start_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                     }
                 }
                 $links[$start->format(FMT_TIMESTAMP_DATE)][] = $temp;
@@ -3599,7 +3690,7 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
                     $temp = $link;
                     if ($a != 'day_view') {
                         $temp['text'] = w2PtoolTip($row['task_name'], getTaskTooltip($row['task_id']), true) . ' ' . $temp['text'] . ' ' . $end->format($tf) . w2PshowImage('block-end-16.png') . w2PendTip();
-                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
+                        $temp['text'].= '<a href="?m=tasks&amp;a=view&amp;task_id=' . $row['task_id'] . '&amp;tab=1&amp;date=' . $AppUI->formatTZAwareTime($row['task_end_date'], '%Y%m%d'). '" aria-label="' . $AppUI->_('Add Log') . '">' . w2PtoolTip('Add Log', 'create a new log record against this task') . w2PshowImage('edit_add.png') . w2PendTip() . '</a>';
                     }
                 }
                 $links[$end->format(FMT_TIMESTAMP_DATE)][] = $temp;
@@ -3940,11 +4031,14 @@ function __extract_from_tasksperuser($use_period, $ss, $se, $log_userfilter, $pr
         $q->addWhere('ut.user_id = ' . $log_userfilter);
     }
 
-    if ($project_id != 'all') {
-        $q->addWhere('t.task_project=' . (int) $project_id);
+    // "All" reaches here as 'all' or, cast to int by the page, as 0. Filter
+    // only on a real id: on PHP 8, 0 != 'all' is true, which made the
+    // report look for project 0 and company 0 and come back empty.
+    if ((int) $project_id > 0) {
+        $q->addWhere('t.task_project = ' . (int) $project_id);
     }
 
-    if ($company_id != 'all') {
+    if ((int) $company_id > 0) {
         $q->addWhere('pr.project_company = ' . (int) $company_id);
     }
 
@@ -4025,7 +4119,7 @@ function __extract_from_tasks_todo($selected, $task_priority)
                 }
         }
         $q->exec();
-        echo (new w2p_Database_Connection($GLOBALS['db']))->error();
+        echo (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('tasks', (int) $val);
         $q->clear();
     }
 }
@@ -4940,7 +5034,7 @@ function __extract_from_view_messages1($s, $style, $row, $editor, $AppUI, $bbpar
     }
     $s .= '<a name="' . (int) $row['message_id'] . '" href="javascript: void(0);" onclick="toggle(' . (int) $row['message_id'] . ')">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong></a>';
-    $s .= '<div class="message" id="' . (int) $row['message_id'] . '" style="display: none">';
+    $s .= '<div class="message w2p-prose" id="' . (int) $row['message_id'] . '" style="display: none">';
     $s .= w2PforumBody($row['message_body'], $bbparser, false);
     $s .= '</div>';
 
@@ -4977,7 +5071,7 @@ function __extract_from_view_messages3($s, $style, $AppUI, $row, $df, $tf, $edit
     $s .= '<a href="javascript: void(0);" onclick="toggle(' . (int) $row['message_id'] . ')">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong></a>';
     $s .= '</div>';
-    $side .= '<div class="message" id="' . (int) $row['message_id'] . '" style="display: none">';
+    $side .= '<div class="message w2p-prose" id="' . (int) $row['message_id'] . '" style="display: none">';
     $side .= w2PforumBody($row['message_body'], $bbparser);
     $side .= '</div>';
     return array($s, $side);
@@ -5036,7 +5130,7 @@ function __extract_from_view_messages4($s, $style, $row, $hideEmail, $editor, $A
     $s .= '</div>';
     $s .= '<div class="col-md-9">';
     $s .= '<strong>' . w2PforumText($row['message_title']) . '</strong><hr />';
-    $s .= w2PforumBody($row['message_body'], $bbparser);
+    $s .= '<div class="w2p-prose">' . w2PforumBody($row['message_body'], $bbparser) . '</div>';
 
     $s .= '<div class="d-flex justify-content-end gap-2">';
     // Edit and delete: the message's owner (author) or an admin (System

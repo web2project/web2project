@@ -37,9 +37,8 @@ class CSystem_RoleTest extends CommonSetup
         $unset = array('_AppUI');
         $this->obj->role_name = null;
         $this->obj->role_description = null;
-        $this->obj->perms = null;
 
-        parent::objectPropertiesTest('CSystem_Role', 4, $unset);
+        parent::objectPropertiesTest('CSystem_Role', 3, $unset);
     }
 
     public function testBind()
@@ -123,6 +122,14 @@ class CSystem_RoleTest extends CommonSetup
         $result = $this->obj->rename_array($roles, array('one'), array('two'));
 
         $this->assertTrue($result);
+    }
+
+    public function testRename_arrayRenamesTheKeys()
+    {
+        $roles = array('one' => 'first', 'three' => 'third');
+
+        $this->assertTrue($this->obj->rename_array($roles, array('one'), array('two')));
+        $this->assertSame(array('three' => 'third', 'two' => 'first'), $roles);
     }
 
     public function testCopyPermissions()

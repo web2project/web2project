@@ -22,10 +22,10 @@ class CFilesTest extends CommonSetup
     {
       parent::setUp();
 
+      // Set before the object is made: it keeps the permissions it starts with.
+      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
       $this->obj = new CFile();
       $this->obj->overrideDatabase($this->mockDB);
-
-      $GLOBALS['acl'] = new w2p_Mocks_Permissions();
 
       $this->post_data = array(
           'dosql' =>              'do_file_aed',
@@ -52,7 +52,8 @@ class CFilesTest extends CommonSetup
 
     public function testObjectProperties()
     {
-        parent::objectPropertiesTest('CFile', 19);
+        // the notification fields aren't columns of the files table
+        parent::objectPropertiesTest('CFile', 19, array('_message', '_project', '_task'));
     }
 
     /**

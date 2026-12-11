@@ -19,9 +19,26 @@ class CUser extends w2p_Core_BaseObject
     public $user_signature = null;
 
     protected $externally_created_user = false;
+    /**
+     * Set only while storeFromDirectory() runs.
+     */
+    protected $directory_user = false;
     protected $authenticator = null;
 
     private $perm_func = null;    
+
+    /**
+     * Values that aren't columns of the users table: the contact, company,
+     * department and feed token columns loadFull() reads with the user, and
+     * what the user pages add for the form (the contact's fields for a new
+     * user, the first role). PHP 8.2 deprecates creating them as properties,
+     * and as properties store() would try to write them to the users table.
+     * They are kept here, and $user->contact_email and the like read them
+     * through __get().
+     *
+     * @var array
+     */
+    protected $_extra = array();
 
     public function __construct()
     {
@@ -30,18 +47,47 @@ class CUser extends w2p_Core_BaseObject
         $this->authenticator = new w2p_Authenticators_SQL();
     }
 
+    public function __get($name)
+    {
+        if (array_key_exists($name, $this->_extra)) {
+            return $this->_extra[$name];
+        }
+        if (property_exists($this, $name)) {
+            throw new Error('Cannot access non-public property ' . static::class . '::$' . $name);
+        }
+        trigger_error('Undefined property: ' . static::class . '::$' . $name, E_USER_WARNING);
+
+        return null;
+    }
+
+    public function __set($name, $value)
+    {
+        if (property_exists($this, $name)) {
+            throw new Error('Cannot access non-public property ' . static::class . '::$' . $name);
+        }
+        $this->_extra[$name] = $value;
+    }
+
+    public function __isset($name)
+    {
+        return isset($this->_extra[$name]);
+    }
+
+    public function __unset($name)
+    {
+        unset($this->_extra[$name]);
+    }
+
     public function isValid()
     {
-        $baseErrorMsg = get_class($this) . '::store-check failed - ';
-
-        if ('' == trim($this->user_username)) {
-            $this->_error['user_username'] = $baseErrorMsg . 'username is not set';
+        if ('' == trim((string) $this->user_username)) {
+            $this->fieldError('user_username', 'fieldRequired', 'Login Name');
         }
-        if (!$this->user_id && '' == trim($this->user_password)) {
-            $this->_error['user_password'] = $baseErrorMsg . 'user password is not set';
+        if (!$this->user_id && '' == trim((string) $this->user_password)) {
+            $this->fieldError('user_password', 'fieldRequired', 'Password');
         }
         if (!$this->user_id && $this->user_exists($this->user_username)) {
-            $this->_error['user_exists'] = $baseErrorMsg . 'this user already exists';
+            $this->fieldError('user_username', 'A user with this username already exists');
         }
 
         return (count($this->_error)) ? false : true;
@@ -74,22 +120,36 @@ class CUser extends w2p_Core_BaseObject
         parent::hook_preUpdate();
     }
 
+    /**
+     * Creates a user for someone a directory (LDAP, PostNuke) has just
+     * authenticated. Unlike public sign-up (store(null, true)), this doesn't
+     * depend on activate_external_user_creation, so turning sign-up off
+     * doesn't also turn off directory provisioning (#437). Only call it after
+     * the directory has verified the user.
+     *
+     * @return bool
+     */
+    public function storeFromDirectory()
+    {
+        $this->directory_user = true;
+        try {
+            return $this->store();
+        } finally {
+            $this->directory_user = false;
+        }
+    }
+
     public function store($notUsed = null, $externally_created_user = false)
     {
         $this->externally_created_user = $externally_created_user;
 
-        if (!$this->isValid()) {
-            return false;
-        }
-
+        // parent::store() checks the right first, then isValid().
         $result = parent::store();
         // users.user_username is unique (migration 077). Another request can
-        // add the same username between isValid() and the insert; report
-        // that as an existing user rather than a database error.
-        if (!$result && isset($this->_error['store'])
-                && false !== stripos((string) $this->_error['store'], 'Duplicate entry')) {
-            unset($this->_error['store']);
-            $this->_error['user_exists'] = get_class($this) . '::store-check failed - this user already exists';
+        // add the same username between isValid() and the insert; say so in
+        // the same words as canCreate() and isValid() do.
+        if (!$result && self::FAILURE_CONFLICT == $this->getFailure() && isset($this->_error['user_username'])) {
+            $this->_error['user_username'] = $this->_AppUI->_('A user with this username already exists');
         }
 
         return $result;
@@ -153,11 +213,11 @@ class CUser extends w2p_Core_BaseObject
     public function canCreate()
     {
         if ($this->user_exists($this->user_username)) {
-            $this->_error['canCreate'] = 'A user with this username already exists';
-            return false;
-         }
+            return $this->fail(self::FAILURE_CONFLICT, 'user_username', $this->_AppUI->_('A user with this username already exists'));
+        }
 
-        if (parent::canCreate() || ($this->externally_created_user && 'true' == w2PgetConfig('activate_external_user_creation', 'false'))) {
+        if (parent::canCreate() || $this->directory_user
+            || ($this->externally_created_user && 'true' == w2PgetConfig('activate_external_user_creation', 'false'))) {
             return true;
         }
 

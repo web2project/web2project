@@ -9,11 +9,7 @@ $del = (int) w2PgetParam($_POST, 'del', 0);
 $pref_user = (int) w2PgetParam($_POST, 'pref_user', 0);
 
 $perms = &$AppUI->acl();
-if (!canEdit('system') && !$pref_user) {
-	$AppUI->redirect(ACCESS_DENIED);
-}
-
-if ((!($AppUI->user_id == $pref_user) && !canEdit('users')) && $pref_user) {
+if (!w2p_System_Preferences::canEditFor($pref_user)) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 $emails = (isset($_POST['tl_assign'])) ? 1 : 0;

@@ -37,7 +37,7 @@ class CSetupResources extends w2p_System_Setup
 {
     public function install() {
         $q = $this->_getQuery();
-        $q->createTable('resources');
+        $q->createTableIfNotExists('resources');
         $q->createDefinition('(
             resource_id integer not null auto_increment,
             resource_name varchar(255) not null default "",
@@ -53,7 +53,7 @@ class CSetupResources extends w2p_System_Setup
         if (!$q->exec()) { return false; }
 
         $q->clear();
-        $q->createTable('resource_tasks');
+        $q->createTableIfNotExists('resource_tasks');
         $q->createDefinition('(
             resource_id integer not null default 0,
             task_id integer not null default 0,

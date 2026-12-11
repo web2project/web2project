@@ -73,6 +73,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
 
         $begin = '<td '.$additional.'class="'.$suffix.'">';
         $end = '</td>';
+        // Long text wraps at a readable width, however wide the table is.
+        if ('_description' == $suffix) {
+            $cell = '<div class="w2p-prose">' . $cell . '</div>';
+        }
 
         return $begin . $cell . $end;
     }
@@ -158,7 +162,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $obj = new CFile_Folder();
                 $obj->load($value);
                 $foldername = ($value) ? $obj->file_folder_name : 'Root';
-                $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" />';
+                $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" alt="" />';
                 $link = '?m=files&tab=4&folder=' . (int) $value;
                 $cell = '<a href="'.$link.'">' . $image . ' ' . $this->escape($foldername) . '</a>';
                 $suffix .= ' _name';
@@ -187,7 +191,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $link  .= $prefix.'_id='.$this->tableRowData[$prefix.'_id'];
                 $link  .= ($prefix == 'task_log') ? '&tab=1&task_id='.$this->tableRowData['task_id'] : '';
                 $icon   = ($fieldName == 'file_name') ? '<img src="' . 
-                    w2PfindImage(getIcon($this->tableRowData['file_type']), 'files') . '" />&nbsp;' : '';
+                    w2PfindImage(getIcon($this->tableRowData['file_type']), 'files') . '" alt="" />&nbsp;' : '';
                 $cell   = '<a href="'.$link.'">'.$icon.$this->escape($value).'</a>';
 //TODO: task_logs are another oddball..
                 $cell = ($prefix == 'task_log') ? str_replace('task_logs', 'tasks', $cell) : $cell;
@@ -251,10 +255,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 if (!empty($end_date)) {
                     if (($actual_end_date > $end_date)) {
                         // overdue
-                        $style  ='style="color:red; font-weight:bold"' ;
+                        $style = 'class="w2p-late"';
                     } else {
                         // on time
-                        $style  ='style="color:green; font-weight:bold"';
+                        $style = 'class="w2p-on-time"';
                     }
                 }
 
@@ -280,9 +284,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $cell = w2p_textarea($value);
                 break;
             case '_priority':
-                $mod = ($value > 0) ? '+' : '-';
-                $image = '<img src="' . w2PfindImage('icons/priority' . $mod . abs($value) . '.gif') . '" width="13" height="16" alt="">';
-                $cell = ($value != 0) ? $image : '';
+                $cell = w2PpriorityIcon($value, ('project' == $prefix) ? 'ProjectPriority' : 'TaskPriority');
                 break;
             case '_complete':
             case '_assignment':
@@ -329,7 +331,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 break;
             default:
                 $value = (isset($custom[$fieldName])) ? $custom[$fieldName][$value] : $value;
-                $cell = htmlspecialchars($value, ENT_QUOTES);
+                $cell = htmlspecialchars((string) $value, ENT_QUOTES);
         }
 
         return array($cell, $suffix, $additional);

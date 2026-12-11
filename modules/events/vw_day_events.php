@@ -70,19 +70,19 @@ $event = new CEvent();
 $event_filter_list = array('my' => 'My Events', 'own' => 'Events I Created', 'all' => 'All Events');
 
 $html = '<form action="'.$_SERVER['REQUEST_URI'].'" method="post" name="pickFilter" accept-charset="utf-8" class="d-flex flex-wrap align-items-center gap-2 mb-2">';
-$html .= $AppUI->_('Event Filter') . ':' . arraySelect($event_filter_list, 'event_filter', 'onChange="document.pickFilter.submit()" class="text"', $event_filter, true);
+$html .= '<label>' . $AppUI->_('Event Filter') . ': ' . arraySelect($event_filter_list, 'event_filter', 'data-w2p-autosubmit class="text"', $event_filter, true) . '</label>';
 if ($other_users) {
-	$html .= $AppUI->_('Show Events for') . ':' . '<select name="show_user_events" onchange="document.pickFilter.submit()" class="text">';
+	$html .= '<label>' . $AppUI->_('Show Events for') . ': ' . '<select name="show_user_events" data-w2p-autosubmit class="text">';
 
 	if (($rows = w2PgetUsersList())) {
 		foreach ($rows as $row) {
 			if ($user_id == $row['user_id'])
-				$html .= '<option value="' . $row['user_id'] . '" selected="selected">' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+				$html .= '<option value="' . $row['user_id'] . '" selected="selected">' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
 			else
-				$html .= '<option value="' . $row['user_id'] . '">' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+				$html .= '<option value="' . $row['user_id'] . '">' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
 		}
 	}
-	$html .= '</select>';
+	$html .= '</select></label>';
 
 }
 

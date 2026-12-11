@@ -11,10 +11,9 @@ if (!defined('W2P_BASE_DIR')) {
 
 $user_id = (int) w2PgetParam($_GET, 'user_id', '0');
 $perms = &$AppUI->acl();
-// check permissions for this record
+// System edit shows the System Admin crumbs.
 $canEdit = canEdit('system');
-// Check permissions
-if (!$canEdit && $user_id != $AppUI->user_id) {
+if (!w2p_System_Preferences::canEditFor($user_id)) {
 	$AppUI->redirect(ACCESS_DENIED);
 }
 
@@ -81,7 +80,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
     <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('User Preferences'); ?>: <?php echo $user_id ? $user : $AppUI->_('Default'); ?></h2>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Locale'); ?>:</label>
+	<label for="pref_name[LOCALE]"><?php echo $AppUI->_('Locale'); ?>:</label>
 	<div>
         <?php
             // read the installed languages
@@ -104,7 +103,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Timezone'); ?>:</label>
+	<label for="pref_name[TIMEZONE]"><?php echo $AppUI->_('Timezone'); ?>:</label>
 	<div>
         <?php
             $timezones = w2PgetSysVal('Timezones');
@@ -120,7 +119,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
 <?php if ($user_id && $prefs['TABVIEW'] != 1) { ?>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Tabbed Box View'); ?>:</label>
+	<label for="pref_name[TABVIEW]"><?php echo $AppUI->_('Tabbed Box View'); ?>:</label>
 	<div>
 <?php
 $tabview = array('either', 'tabbed', 'flat');
@@ -133,7 +132,7 @@ echo arraySelect($tabview, 'pref_name[TABVIEW]', 'class=text size=1', $prefs['TA
 <?php } ?>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Short Date Format'); ?>:</label>
+	<label for="pref_name[SHDATEFORMAT]"><?php echo $AppUI->_('Short Date Format'); ?>:</label>
 	<div>
 <?php
 // exmample date
@@ -164,7 +163,7 @@ echo arraySelect($dates, 'pref_name[SHDATEFORMAT]', 'class=text size=1', $prefs[
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Time Format'); ?>:</label>
+	<label for="pref_name[TIMEFORMAT]"><?php echo $AppUI->_('Time Format'); ?>:</label>
 	<div>
 <?php
 // exmample date
@@ -181,7 +180,7 @@ echo arraySelect($times, 'pref_name[TIMEFORMAT]', 'class=text size=1', $prefs['T
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Currency Format'); ?>:</label>
+	<label for="pref_name[CURRENCYFORM]"><?php echo $AppUI->_('Currency Format'); ?>:</label>
 	<div>
 <?php
 $currencies = array();
@@ -197,7 +196,7 @@ echo arraySelect($currencies, 'pref_name[CURRENCYFORM]', 'class=text size=1', $p
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('User Task Assignment Maximum'); ?>:</label>
+	<label for="pref_name[TASKASSIGNMAX]"><?php echo $AppUI->_('User Task Assignment Maximum'); ?>:</label>
 	<div>
 <?php
 $tam = ($prefs['TASKASSIGNMAX'] > 0) ? $prefs['TASKASSIGNMAX'] : 100;
@@ -211,7 +210,7 @@ echo arraySelect($taskAssMax, 'pref_name[TASKASSIGNMAX]', 'class=text size=1', $
 	</div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Default Event Filter'); ?>:</label>
+	<label for="pref_name[EVENTFILTER]"><?php echo $AppUI->_('Default Event Filter'); ?>:</label>
 	<div>
 <?php
 $event_filter_list = array('my' => 'My Events', 'own' => 'Events I Created', 'all' => 'All Events');
@@ -220,7 +219,7 @@ echo arraySelect($event_filter_list, 'pref_name[EVENTFILTER]', 'class=text size=
 	</div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Task Notification Method'); ?>:</label>
+	<label for="pref_name[MAILALL]"><?php echo $AppUI->_('Task Notification Method'); ?>:</label>
 	<div>
 <?php
 $notify_filter = array(0 => 'Do not include task/event owner', 1 => 'Include task/event owner');
@@ -260,13 +259,13 @@ echo ' /></p>';
 	</div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Task Log Email Subject'); ?>:</label>
+	<label for="pref_name[TASKLOGSUBJ]"><?php echo $AppUI->_('Task Log Email Subject'); ?>:</label>
 	<div>
-		<input type="text" class="text" name="pref_name[TASKLOGSUBJ]" value="<?php echo htmlspecialchars((string) $prefs['TASKLOGSUBJ'], ENT_QUOTES, 'UTF-8'); ?>" />
+		<input type="text" class="text" name="pref_name[TASKLOGSUBJ]" id="pref_name[TASKLOGSUBJ]" value="<?php echo htmlspecialchars((string) $prefs['TASKLOGSUBJ'], ENT_QUOTES, 'UTF-8'); ?>" />
 	</div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Task Log Email Recording Method'); ?>:</label>
+	<label for="pref_name[TASKLOGNOTE]"><?php echo $AppUI->_('Task Log Email Recording Method'); ?>:</label>
 	<div>
         <?php
             $record_method['0'] = $AppUI->_('None');
@@ -276,11 +275,11 @@ echo ' /></p>';
 	</div>
 </div>
 <div class="d-flex flex-wrap gap-2 mb-2">
-	<label><?php echo $AppUI->_('Show Parent Tasks Expanded by Default'); ?>:</label>
+	<label for="expanded"><?php echo $AppUI->_('Show Parent Tasks Expanded by Default'); ?>:</label>
 	<div>
 		<input type="hidden" name="pref_name[TASKSEXPANDED]" id="tasks_expanded" value="<?php echo $prefs['TASKSEXPANDED']; ?>" />
         <?php
-		echo '<input type="checkbox" name="expanded"';
+		echo '<input type="checkbox" name="expanded" id="expanded"';
 		if ($prefs['TASKSEXPANDED']) {
 			echo ' checked="checked"';
 		}

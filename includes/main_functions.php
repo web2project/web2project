@@ -312,6 +312,7 @@ function convert2days($durn, $units)
 
 function filterCurrency($number)
 {
+    $number = (string) $number;
 
     if (substr($number, -3, 1) == ',') {
         // This is the European format, so convert it to the US decimal format.
@@ -327,8 +328,8 @@ function filterCurrency($number)
 
 function w2pFindTaskComplete($start_date, $end_date, $percent)
 {
-    $start = strtotime($start_date);
-    $end   = strtotime($end_date);
+    $start = strtotime((string) $start_date);
+    $end   = strtotime((string) $end_date);
     $now   = time();
 
     if ($percent >= 100) { return 'done'; }
@@ -388,6 +389,69 @@ function w2p_safe_url($url)
     return 'http://' . ltrim($url, '/');
 }
 
+/**
+ * A list column's title, translated. A title that is an abbreviation (P, U,
+ * Ref) also gets its full word (WCAG 3.1.4): as a tooltip for pointer users
+ * and as the name screen readers announce.
+ *
+ * @param string          $name  the untranslated title
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string HTML
+ */
+function w2p_column_title($name, $AppUI = null)
+{
+    if (null === $AppUI) {
+        $AppUI = $GLOBALS['AppUI'];
+    }
+    $abbreviations = array(
+        'P'   => 'Priority',
+        'U'   => 'User specific Task Priority',
+        'Ref' => 'Reference',
+    );
+
+    $title = $AppUI->_($name);
+    if (!isset($abbreviations[$name])) {
+        return $title;
+    }
+    $full = $AppUI->_($abbreviations[$name]);
+
+    return '<abbr title="' . htmlspecialchars($full, ENT_QUOTES, 'UTF-8', false) . '" aria-hidden="true">' . $title . '</abbr>' .
+        '<span class="visually-hidden">' . $full . '</span>';
+}
+
+/**
+ * Visually hidden text for a link that opens a new window, so screen reader
+ * users know before they follow it (WCAG 3.2.5, technique G201). Put it
+ * inside the link, after its text.
+ *
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string HTML
+ */
+function w2p_new_window_note($AppUI = null)
+{
+    return '<span class="visually-hidden"> ' . w2p_new_window_text($AppUI) . '</span>';
+}
+
+/**
+ * The same warning as plain text, for an aria-label: a button whose text
+ * is its value can't hold the hidden span. Start the label with the
+ * button's visible text (WCAG 2.5.3).
+ *
+ * @param w2p_Core_CAppUI $AppUI defaults to the global one
+ *
+ * @return string
+ */
+function w2p_new_window_text($AppUI = null)
+{
+    if (null === $AppUI) {
+        $AppUI = isset($GLOBALS['AppUI']) ? $GLOBALS['AppUI'] : null;
+    }
+
+    return is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
+}
+
 function w2p_url($link, $text = '')
 {
     $result = '';
@@ -396,7 +460,8 @@ function w2p_url($link, $text = '')
     if ($link != '') {
         $text = ('' != $text) ? $text : $link;
         // Don't double-encode values that were stored HTML-encoded.
-        $result = '<a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8', false) . '" target="_new">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8', false) . '</a>';
+        $result = '<a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8', false) . '" target="_new" rel="noopener">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8', false) .
+            w2p_new_window_note() . '</a>';
     }
 
     return $result;
@@ -432,8 +497,9 @@ function w2p_textarea($content)
          *   links all linky.  This code is based on her work here:
          *   http://www.snipe.net/2009/09/php-twitter-clickable-links
          */
-        $result = preg_replace("#(^|[\n ])([\w]+?://[\w]+[^ \"\n\r\t< ]*)#", "\\1<a href=\"\\2\" target=\"_blank\">\\2</a>", $result);
-        $result = preg_replace("#(^|[\n ])((www|ftp)\.[^ \"\t\n\r< ]*)#", "\\1<a href=\"http://\\2\" target=\"_blank\">\\2</a>", $result);
+        $note = str_replace(array('\\', '$'), array('\\\\', '\\$'), w2p_new_window_note());
+        $result = preg_replace("#(^|[\n ])([\w]+?://[\w]+[^ \"\n\r\t< ]*)#", "\\1<a href=\"\\2\" target=\"_blank\" rel=\"noopener\">\\2" . $note . "</a>", $result);
+        $result = preg_replace("#(^|[\n ])((www|ftp)\.[^ \"\t\n\r< ]*)#", "\\1<a href=\"http://\\2\" target=\"_blank\" rel=\"noopener\">\\2" . $note . "</a>", $result);
         $result = nl2br($result);
     }
 
