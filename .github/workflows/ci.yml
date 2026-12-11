@@ -1,0 +1,113 @@
+# Lint and unit tests on every push and pull request to master and the
+# dev-* branches (#634). Later jobs: Keycloak sign-in (#459), the OpenAPI
+# diff gate (#489) and the Rector dry run for the PSR-4 move (#635).
+name: CI
+
+on:
+  push:
+    branches: [master, 'dev-*']
+  pull_request:
+    branches: [master, 'dev-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: php -l (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Lint every tracked PHP file outside lib/ and vendor/
+        run: |
+          set -o pipefail
+          git ls-files -z -- '*.php' ':!:lib/**' ':!:vendor/**' \
+            | xargs -0 -n 50 -P 4 php -n -l > lint.log 2>&1 \
+            || { grep -v '^No syntax errors detected' lint.log; exit 1; }
+          echo "$(grep -c '^No syntax errors detected' lint.log) files, no syntax errors"
+
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }}, MariaDB ${{ matrix.mariadb }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            mariadb: '10.11'
+          - php: '8.4'
+            mariadb: '10.11'
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.mariadb }}
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: w2p
+          MARIADB_USER: w2p
+          MARIADB_PASSWORD: w2p
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      # The tests use their own database (see unit_tests/test-db.php);
+      # root can create it.
+      W2P_TEST_DBHOST: 127.0.0.1
+      W2P_TEST_DBNAME: w2p_test
+      W2P_TEST_DBUSER: root
+      W2P_TEST_DBPASS: root
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring, gd, intl, xml, sodium
+          coverage: none
+          tools: composer
+
+      - name: Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: includes/config.php
+        run: |
+          sed -e 's/\[DBTYPE\]/mysqli/' -e 's/\[DBCHAR\]/utf8/' \
+              -e 's/\[DBHOST\]/127.0.0.1/' -e 's/\[DBNAME\]/w2p/' \
+              -e 's/\[DBUSER\]/w2p/' -e 's/\[DBPASS\]/w2p/' \
+              includes/config-dist.php > includes/config.php
+
+      - name: Build the test database
+        run: php unit_tests/build-test-db.php
+
+      - name: PHPUnit
+        working-directory: unit_tests
+        run: ../vendor/bin/phpunit --do-not-cache-result
