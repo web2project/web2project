@@ -293,6 +293,9 @@ class w2p_QueryBehaviour_Recorder
         // comes from aren't behaviour, so a recording works in any checkout.
         $s = str_replace(rtrim(W2P_BASE_DIR, '/') . '/', '<W2P_BASE_DIR>/', $s);
         $s = preg_replace('/([A-Za-z_]+\.class\.php)\(\d+\)/', '$1(<LINE>)', $s);
+        // PHP 8.4 names closures by file and line ({closure:file.php:12});
+        // earlier versions write {closure}.
+        $s = preg_replace('/\{closure:[^}]*\}/', '{closure}', $s);
 
         return $s;
     }
