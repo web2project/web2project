@@ -2326,6 +2326,12 @@ a.w2p-divider-link:hover {
     max-width: 58ch;
     white-space: normal;
 }
+/* In a grid row (<dl class="row w2p-details">) each dd is a column: capping
+ * it shrinks the column, and the next dt moves up beside it. Keep the column
+ * width; put long text in a .w2p-prose block inside the dd instead. */
+.row.w2p-details > dd {
+    max-width: 100%;
+}
 
 /* Reduced motion (WCAG 2.3.3): Bootstrap already turns its own transitions
  * off when the system asks for less motion; this does the same for the
