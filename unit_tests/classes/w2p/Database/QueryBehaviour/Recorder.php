@@ -291,6 +291,9 @@ class w2p_QueryBehaviour_Recorder
         $s = preg_replace('/\b\d+\.\d{3,}\b/', '<SECONDS>', $s);
         // Where in the class a message comes from isn't behaviour.
         $s = preg_replace('/([A-Za-z_]+\.class\.php)\(\d+\)/', '$1(<LINE>)', $s);
+        // PHP 8.4 names closures by file and line ({closure:file.php:12});
+        // earlier versions write {closure}.
+        $s = preg_replace('/\{closure:[^}]*\}/', '{closure}', $s);
 
         return $s;
     }
