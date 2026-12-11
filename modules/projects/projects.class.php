@@ -249,7 +249,7 @@ class CProject extends w2p_Core_BaseObject
             && $this->_perms->checkModuleItem('projects', 'view', $from_project_id);
     }
 
-    public function importTasks($from_project_id, CTask $newTask = null)
+    public function importTasks($from_project_id, ?CTask $newTask = null)
     {
         if (!$this->canImportTasksFrom($from_project_id)) {
             return array('importTasks' => 'You may not import the tasks of that project');

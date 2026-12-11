@@ -23,7 +23,7 @@ class w2p_Output_EmailManager
     protected $_AppUI = null;
     protected $templater = null;
 
-    public function __construct(w2p_Core_CAppUI $AppUI = null)
+    public function __construct(?w2p_Core_CAppUI $AppUI = null)
     {
         if (is_null($AppUI)) {
             trigger_error('The w2p_Output_EmailManager constructor should receive $AppUI (an w2p_Core_CAppUI object) for proper usage.', E_USER_NOTICE);
@@ -71,7 +71,7 @@ class w2p_Output_EmailManager
         return $body;
     }
 
-    public function getFileUpdateNotify(w2p_Core_CAppUI $AppUI = null, CFile $file)
+    public function getFileUpdateNotify(?w2p_Core_CAppUI $AppUI, CFile $file)
     {
         $this->_AppUI = (!is_null($AppUI)) ? $AppUI : $this->_AppUI;
 
