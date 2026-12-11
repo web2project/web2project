@@ -26,5 +26,10 @@
         "tedivm/jshrink": "^1.7",
         "pear/archive_tar": "^1.5",
         "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Web2project\\": "src/"
+        }
     }
 }
