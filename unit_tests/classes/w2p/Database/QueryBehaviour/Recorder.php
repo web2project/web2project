@@ -289,7 +289,9 @@ class w2p_QueryBehaviour_Recorder
     {
         $s = preg_replace('/\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/', '<DATETIME>', $s);
         $s = preg_replace('/\b\d+\.\d{3,}\b/', '<SECONDS>', $s);
-        // Where in the class a message comes from isn't behaviour.
+        // Where web2project is installed and where in the class a message
+        // comes from aren't behaviour, so a recording works in any checkout.
+        $s = str_replace(rtrim(W2P_BASE_DIR, '/') . '/', '<W2P_BASE_DIR>/', $s);
         $s = preg_replace('/([A-Za-z_]+\.class\.php)\(\d+\)/', '$1(<LINE>)', $s);
 
         return $s;
