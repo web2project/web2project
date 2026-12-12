@@ -60,6 +60,21 @@ class CProject extends w2p_Core_BaseObject
         parent::__construct('projects', 'project_id');
     }
 
+    /**
+     * Public filter and sort names supported by listAllowed().
+     *
+     * @return array<string, string>
+     */
+    protected function getListAllowedFieldMap(): array
+    {
+        return array(
+            'name' => 'project_name',
+            'company' => 'project_company',
+            'active' => 'project_active',
+            'status' => 'project_status',
+        );
+    }
+
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);

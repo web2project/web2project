@@ -19,3 +19,17 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 ### Stateless user contexts
 
 `w2p_Core_CAppUI::forUser($userId, $timezone)` loads a user's profile and preferences without authenticating or writing session/login state. The request authenticator must establish the user first, then set the returned context as `$GLOBALS['AppUI']` and initialize `$GLOBALS['acl']` before constructing model objects.
+
+### ACL-filtered model lists
+
+`w2p_Core_BaseObject::listAllowed($filters, $sort, $limit, $cursor)` runs one
+query with the model's `setAllowedSQL()` restrictions applied in SQL. It
+returns `items` and an opaque `nextCursor` (or `null` at the end). The base
+class exposes only the `id` field; a model opts into other filter and sort
+fields by overriding `getListAllowedFieldMap()` with public names mapped to
+database columns. Filters use exact matches, and a `null` value matches SQL
+`NULL`. Sort by a public field name in ascending order, or prefix it with `-`
+for descending order; a missing sort defaults to ascending `id`. The projects
+model currently allows `name`, `company`, `active` and `status`. Limits must
+be from 1 through 200; API callers should apply their documented default of
+50. A cursor can only be reused with the same filters and sort.

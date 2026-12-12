@@ -1188,6 +1188,238 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $query;
     }
 
+    /**
+     * API filter and sort names mapped to database columns. Subclasses should
+     * expose only fields that are safe and useful to query.
+     *
+     * @return array<string, string>
+     */
+    protected function getListAllowedFieldMap(): array
+    {
+        return array();
+    }
+
+    /**
+     * Lists ACL-visible records using allow-listed filters and a stable cursor.
+     *
+     * @param array<array-key, mixed> $filters
+     * @param string|null          $sort API field, prefixed with "-" for descending
+     * @param int                  $limit
+     * @param string|null          $cursor
+     *
+     * @return array{items: list<array<string, mixed>>, nextCursor: string|null}
+     */
+    public function listAllowed(array $filters, ?string $sort, int $limit, ?string $cursor): array
+    {
+        if ($limit < 1 || $limit > 200) {
+            throw new \Web2project\Exceptions\Validation(array('limit' => 'Must be between 1 and 200.'));
+        }
+
+        $fields = array('id' => $this->_tbl_key) + $this->getListAllowedFieldMap();
+        foreach ($fields as $name => $column) {
+            if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name)
+                    || !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $column)) {
+                throw new \LogicException('The list field map contains an invalid identifier.');
+            }
+        }
+
+        $normalizedFilters = array();
+        foreach ($filters as $field => $value) {
+            if (!is_string($field) || !array_key_exists($field, $fields)) {
+                throw new \Web2project\Exceptions\Validation(array('filters' => 'A filter field is not allowed.'));
+            }
+            if (null !== $value && !is_scalar($value)) {
+                throw new \Web2project\Exceptions\Validation(array($field => 'A filter value must be scalar or null.'));
+            }
+            $normalizedFilters[$field] = $value;
+        }
+        ksort($normalizedFilters, SORT_STRING);
+
+        $sortField = 'id';
+        $direction = 'ASC';
+        if (null !== $sort) {
+            $descending = '' !== $sort && '-' === $sort[0];
+            $sortField = $descending ? substr($sort, 1) : $sort;
+            if ('' === $sortField || !array_key_exists($sortField, $fields)) {
+                throw new \Web2project\Exceptions\Validation(array('sort' => 'A sort field is not allowed.'));
+            }
+            $direction = $descending ? 'DESC' : 'ASC';
+        }
+
+        $sortColumn = $fields[$sortField];
+        $filterHash = hash('sha256', serialize($normalizedFilters));
+        $cursorState = null === $cursor ? null
+            : $this->decodeListAllowedCursor($cursor, $sortField, $direction, $filterHash);
+        /** @var w2p_Core_CAppUI $appUI */
+        $appUI = $this->_AppUI;
+        $userId = (int) $appUI->user_id;
+        if ($userId < 1) {
+            return array('items' => array(), 'nextCursor' => null);
+        }
+
+        $query = $this->_getQuery();
+        $query->addQuery('DISTINCT pr.*');
+        $query->addTable($this->_tbl, 'pr');
+        $this->setAllowedSQL($userId, $query);
+
+        foreach ($normalizedFilters as $field => $value) {
+            $column = 'pr.' . $fields[$field];
+            $query->addWhere(null === $value ? $column . ' IS NULL'
+                : $column . ' = ' . $this->quoteListAllowedValue($query, $value));
+        }
+
+        $idColumn = 'pr.' . $this->_tbl_key;
+        $sortExpression = 'pr.' . $sortColumn;
+        if (null !== $cursorState) {
+            $idOperator = 'ASC' === $direction ? '>' : '<';
+            $cursorId = $this->quoteListAllowedValue($query, $cursorState['id']);
+            if ($sortColumn === $this->_tbl_key) {
+                $query->addWhere($idColumn . ' ' . $idOperator . ' ' . $cursorId);
+            } elseif (null === $cursorState['value']) {
+                $query->addWhere('(' . $sortExpression . ' IS NULL AND ' . $idColumn . ' '
+                    . $idOperator . ' ' . $cursorId . ')');
+            } else {
+                $value = $this->quoteListAllowedValue($query, $cursorState['value']);
+                $query->addWhere('(' . $sortExpression . ' IS NULL OR ' . $sortExpression . ' '
+                    . $idOperator . ' ' . $value . ' OR (' . $sortExpression . ' = ' . $value . ' AND '
+                    . $idColumn . ' ' . $idOperator . ' ' . $cursorId . '))');
+            }
+        }
+
+        if ($sortColumn !== $this->_tbl_key) {
+            $query->addOrder('(' . $sortExpression . ' IS NULL) ASC');
+        }
+        $query->addOrder($sortExpression . ' ' . $direction);
+        if ($sortColumn !== $this->_tbl_key) {
+            $query->addOrder($idColumn . ' ' . $direction);
+        }
+        $query->setLimit($limit + 1);
+
+        /** @var list<array<string, mixed>> $items */
+        $items = array();
+        try {
+            if (!$query->exec(ADODB_FETCH_ASSOC)) {
+                error_log(get_class($this) . '::listAllowed failed.');
+                throw new \RuntimeException('The list query failed.');
+            }
+            while (false !== ($row = $query->fetchRow())) {
+                if (!is_array($row)) {
+                    throw new \RuntimeException('The list query returned an invalid row.');
+                }
+                $associativeRow = array();
+                foreach ($row as $column => $value) {
+                    if (!is_string($column)) {
+                        throw new \RuntimeException('The list query returned a non-associative row.');
+                    }
+                    $associativeRow[$column] = $value;
+                }
+                $items[] = $associativeRow;
+            }
+        } finally {
+            $query->clear();
+        }
+
+        $hasMore = count($items) > $limit;
+        if ($hasMore) {
+            array_pop($items);
+        }
+        $nextCursor = null;
+        if ($hasMore) {
+            $last = $items[count($items) - 1];
+            $nextCursor = $this->encodeListAllowedCursor(
+                $sortField,
+                $direction,
+                $filterHash,
+                $last[$sortColumn],
+                $last[$this->_tbl_key]
+            );
+        }
+
+        return array('items' => $items, 'nextCursor' => $nextCursor);
+    }
+
+    /**
+     * @param w2p_Database_Query $query
+     * @param mixed              $value
+     *
+     * @return string
+     */
+    private function quoteListAllowedValue(w2p_Database_Query $query, $value): string
+    {
+        $quoted = $query->quote($value);
+        if (!is_string($quoted) && !is_int($quoted)) {
+            throw new \RuntimeException('The query could not quote a list value.');
+        }
+
+        return (string) $quoted;
+    }
+
+    /**
+     * @param string $sortField
+     * @param string $direction
+     * @param string $filterHash
+     * @param mixed  $value
+     * @param mixed  $id
+     *
+     * @return string
+     */
+    private function encodeListAllowedCursor($sortField, $direction, $filterHash, $value, $id): string
+    {
+        $json = json_encode(array(
+            'sort' => $sortField,
+            'direction' => $direction,
+            'filters' => $filterHash,
+            'value' => $value,
+            'id' => $id,
+        ), JSON_THROW_ON_ERROR);
+
+        return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+    }
+
+    /**
+     * @param string $cursor
+     * @param string $sortField
+     * @param string $direction
+     * @param string $filterHash
+     *
+     * @return array{value: mixed, id: int|string}
+     */
+    private function decodeListAllowedCursor($cursor, $sortField, $direction, $filterHash): array
+    {
+        $invalid = static function () {
+            throw new \Web2project\Exceptions\Validation(array('cursor' => 'The cursor is invalid.'));
+        };
+        if ('' === $cursor || strlen($cursor) > 4096) {
+            $invalid();
+        }
+
+        $encoded = strtr($cursor, '-_', '+/');
+        $encoded .= str_repeat('=', (4 - strlen($encoded) % 4) % 4);
+        $json = base64_decode($encoded, true);
+        if (false === $json) {
+            $invalid();
+        }
+
+        try {
+            $state = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            $invalid();
+        }
+        if (!is_array($state)
+                || ($state['sort'] ?? null) !== $sortField
+                || ($state['direction'] ?? null) !== $direction
+                || ($state['filters'] ?? null) !== $filterHash
+                || !array_key_exists('value', $state)
+                || (null !== $state['value'] && !is_scalar($state['value']))
+                || !isset($state['id'])
+                || !(is_int($state['id']) || (is_string($state['id']) && ctype_digit($state['id'])))
+                || (int) $state['id'] < 1) {
+            $invalid();
+        }
+
+        return array('value' => $state['value'], 'id' => $state['id']);
+    }
+
     /*
      * Decode HTML entities in object vars
      */
