@@ -78,6 +78,14 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertSame(array(), $this->obj->getError());
     }
 
+    public function testLoadOrFailThrowsNotFound()
+    {
+        $company = new CCompany();
+        $this->expectException(\Web2project\Exceptions\NotFound::class);
+
+        $company->loadOrFail(99999999);
+    }
+
     public function testLoadWithoutAnIdIsNotFound()
     {
         $this->assertFalse($this->obj->load());
@@ -173,6 +181,16 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertSame(array(), $loaded[2], 'no message, so the page reveals nothing');
     }
 
+    public function testLoadOrFailThrowsForbidden()
+    {
+        $id = $this->storedCompany()->company_id;
+        $this->expectException(\Web2project\Exceptions\Forbidden::class);
+
+        $this->asUserWithNoRights(function () use ($id) {
+            (new CCompany())->loadOrFail($id);
+        });
+    }
+
     public function testASuccessfulLoadClearsTheFailure()
     {
         $id = $this->storedCompany()->company_id;
@@ -180,6 +198,17 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertFalse($this->obj->load(99999999));
         $this->assertTrue($this->obj->load($id));
         $this->assertNull($this->obj->getFailure());
+    }
+
+    public function testOrFailMethodsReturnTrueOnSuccess()
+    {
+        $company = new CCompany();
+        $company->bind(array('company_name' => 'OrFail Test Co', 'company_owner' => 1,
+            'company_type' => 1, 'company_primary_url' => ''));
+
+        $this->assertTrue($company->storeOrFail());
+        $this->assertTrue($company->loadOrFail((int) $company->company_id));
+        $this->assertTrue($company->deleteOrFail());
     }
 
     public function testRefusedDeleteIsForbiddenWithAReadableMessage()
@@ -215,6 +244,19 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $department->delete();
         $this->assertTrue((bool) $company->delete());
         $this->assertNull($company->getFailure());
+    }
+
+    public function testDeleteOrFailThrowsConflict()
+    {
+        /** @var CCompany $company */
+        $company = $this->storedCompany();
+        $department = new CDepartment();
+        $department->bind(array('dept_name' => 'OrFail Test Dept', 'dept_company' => $company->company_id));
+        $this->assertTrue((bool) $department->store());
+
+        $this->expectException(\Web2project\Exceptions\Conflict::class);
+
+        $company->deleteOrFail();
     }
 
     public function testAnOverrideThatRefusesSilentlyGetsTheGenericMessage()
@@ -307,6 +349,20 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertArrayHasKey('company_name', $company->getError());
     }
 
+    public function testStoreOrFailThrowsValidationWithFieldErrors()
+    {
+        $company = new CCompany();
+        $company->bind(array('company_name' => '', 'company_primary_url' => ''));
+
+        try {
+            $company->storeOrFail();
+            $this->fail('Expected validation to throw.');
+        } catch (\Web2project\Exceptions\Validation $exception) {
+            $this->assertSame($company->getError(), $exception->getErrors());
+            $this->assertArrayHasKey('company_name', $exception->getErrors());
+        }
+    }
+
     /**
      * A posted "company_id[]" binds an array as the id. Saving it must not
      *   reach the database: the update would have no WHERE on the id and
@@ -353,6 +409,18 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
         $this->assertSame('Company Name is too long.', $errors['company_name']);
         $this->assertStringStartsWith('The item could not be saved.', $errors['saveFailed']);
         $this->assertStringNotContainsString('Data too long', implode(' ', $errors));
+    }
+
+    public function testStoreOrFailDoesNotHideDatabaseFailures()
+    {
+        $company = new CCompany();
+        $company->bind(array('company_name' => str_repeat('x', 300), 'company_owner' => 1,
+            'company_type' => 1, 'company_primary_url' => ''));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Store failed (database).');
+
+        $company->storeOrFail();
     }
 
     /**

@@ -250,6 +250,30 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Converts a failed legacy operation into a typed exception.
+     *
+     * @param string $operation
+     *
+     * @return never
+     */
+    private function throwFailure($operation)
+    {
+        switch ($this->_failure) {
+            case self::FAILURE_NOT_FOUND:
+                throw new \Web2project\Exceptions\NotFound('The requested record was not found.');
+            case self::FAILURE_FORBIDDEN:
+                throw new \Web2project\Exceptions\Forbidden('You are not allowed to perform this operation.');
+            case self::FAILURE_INVALID:
+                throw new \Web2project\Exceptions\Validation($this->_error);
+            case self::FAILURE_CONFLICT:
+                throw new \Web2project\Exceptions\Conflict('The operation conflicts with the current state.');
+            default:
+                $failure = null === $this->_failure ? 'unclassified' : $this->_failure;
+                throw new \RuntimeException(sprintf('%s failed (%s).', ucfirst($operation), $failure));
+        }
+    }
+
+    /**
      * Records why a field failed isValid(), for the user. The error is keyed
      *   by the field's name (the column), so a form can find the field to
      *   highlight it or show a hint; the message is translated.
@@ -328,7 +352,24 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Binds an array/hash to this object
+     * Loads this object or throws a typed exception on failure.
+     *
+     * @param int|string|null $oid
+     * @param bool            $strip
+     *
+     * @return bool
+     */
+    public function loadOrFail($oid = null, $strip = true)
+    {
+        if (false === $this->load($oid, $strip)) {
+            $this->throwFailure('load');
+        }
+
+        return true;
+    }
+
+    /**
+     * Loads this object from the database.
      *
      * @param int|string|null $oid the id to load. Leave it out (or pass null)
      *                              to reload the object's own id; any other
@@ -523,7 +564,23 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Inserts a new row if id is zero or updates an existing row in the database table
+     * Inserts a new row or updates an existing row, throwing on failure.
+     *
+     * @param bool $updateNulls
+     *
+     * @return bool
+     */
+    public function storeOrFail($updateNulls = false)
+    {
+        if (false === $this->store($updateNulls)) {
+            $this->throwFailure('store');
+        }
+
+        return true;
+    }
+
+    /**
+     * Inserts a new row if id is zero or updates an existing row in the database table.
      *
      * @param bool $updateNulls
      *
@@ -917,11 +974,27 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Default delete method
+     * Deletes this object or throws a typed exception on failure.
      *
      * @param int|null $oid
      *
-     * @return ADORecordSet|false
+     * @return bool
+     */
+    public function deleteOrFail($oid = null)
+    {
+        if (false === $this->delete($oid)) {
+            $this->throwFailure('delete');
+        }
+
+        return true;
+    }
+
+    /**
+     * Default delete method.
+     *
+     * @param int|null $oid
+     *
+     * @return bool
      */
     public function delete($oid = null)
     {

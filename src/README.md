@@ -11,3 +11,7 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 - Inside a namespaced file, refer to global classes with a leading backslash: `\w2p_Core_BaseObject`, `\CProject`, `\Exception`.
 - Module classes (`CProject`, `CTask`, `CFile`, …) stay in `modules/` with their current names; `w2p_old_autoload()` loads them. New module classes follow the module convention.
 - Adding a class here needs no extra step. A git checkout made before this folder existed needs `composer dump-autoload` (or `composer install`) once; release packages already include it.
+
+### BaseObject operation exceptions
+
+`loadOrFail()`, `storeOrFail()` and `deleteOrFail()` throw `Web2project\Exceptions\NotFound`, `Forbidden`, `Validation` or `Conflict` for those failures. `Validation::getErrors()` returns the field errors. Other failures, including database errors, throw `RuntimeException`. The existing `load()`, `store()` and `delete()` methods keep their boolean behavior for current callers.
