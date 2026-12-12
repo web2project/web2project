@@ -15,3 +15,7 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 ### BaseObject operation exceptions
 
 `loadOrFail()`, `storeOrFail()` and `deleteOrFail()` throw `Web2project\Exceptions\NotFound`, `Forbidden`, `Validation` or `Conflict` for those failures. `Validation::getErrors()` returns the field errors. Other failures, including database errors, throw `RuntimeException`. The existing `load()`, `store()` and `delete()` methods keep their boolean behavior for current callers.
+
+### Stateless user contexts
+
+`w2p_Core_CAppUI::forUser($userId, $timezone)` loads a user's profile and preferences without authenticating or writing session/login state. The request authenticator must establish the user first, then set the returned context as `$GLOBALS['AppUI']` and initialize `$GLOBALS['acl']` before constructing model objects.

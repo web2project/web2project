@@ -154,6 +154,51 @@ class w2p_Core_CAppUITest extends CommonSetup
         $this->assertEquals('',   $AppUI->getPref('NotGonnaBeThere'));
     }
 
+    public function testForUserLoadsAContextWithoutLoginSideEffects()
+    {
+        global $AppUI;
+
+        $originalAppUI = $AppUI;
+        $originalAcl = $GLOBALS['acl'];
+        $hadSession = array_key_exists('_SESSION', $GLOBALS);
+        $session = $GLOBALS['_SESSION'] ?? null;
+        $hadLocaleCharset = array_key_exists('locale_char_set', $GLOBALS);
+        $localeCharset = $GLOBALS['locale_char_set'] ?? null;
+        $accessLogCount = $this->userAccessLogCount(1);
+
+        $context = w2p_Core_CAppUI::forUser(1, 'UTC');
+
+        $this->assertInstanceOf(w2p_Core_CAppUI::class, $context);
+        $this->assertNotSame($originalAppUI, $context);
+        $this->assertSame(1, (int) $context->user_id);
+        $this->assertNotEmpty($context->user_prefs);
+        $this->assertSame('UTC', $context->getPref('TIMEZONE'));
+        $this->assertSame($originalAppUI, $AppUI);
+        $this->assertSame($originalAcl, $GLOBALS['acl']);
+        $this->assertSame($hadSession, array_key_exists('_SESSION', $GLOBALS));
+        $this->assertSame($session, $GLOBALS['_SESSION'] ?? null);
+        $this->assertSame($hadLocaleCharset, array_key_exists('locale_char_set', $GLOBALS));
+        $this->assertSame($localeCharset, $GLOBALS['locale_char_set'] ?? null);
+        $this->assertSame($accessLogCount, $this->userAccessLogCount(1));
+    }
+
+    public function testForUserRejectsAnUnknownUser()
+    {
+        $this->expectException(\Web2project\Exceptions\NotFound::class);
+
+        w2p_Core_CAppUI::forUser(99999999);
+    }
+
+    private function userAccessLogCount(int $userId): int
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('user_access_log');
+        $q->addQuery('COUNT(*)');
+        $q->addWhere('user_id = ' . $userId);
+
+        return (int) $q->loadResult();
+    }
+
     /**
      * Tests setting a preference
      */

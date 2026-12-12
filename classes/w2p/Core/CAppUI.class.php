@@ -850,54 +850,58 @@ class w2p_Core_CAppUI
     }
 
     /**
-     * Login function
+     * Builds a user context without authenticating or changing session state.
      *
-     * A number of things are done in this method to prevent illegal entry:
-     * <ul>
-     * <li>The username and password are trimmed and escaped to prevent malicious
-     *     SQL being executed
-     * </ul>
-     * The schema previously used the MySQL PASSWORD function for encryption.  This
-     * Method has been deprecated in favour of PHP's MD5() function for database independance.
-     * The check_legacy_password option is no longer valid
+     * The caller is responsible for authenticating the user and installing this
+     * context as the request's AppUI before constructing model objects.
      *
-     * Upon a successful username and password match, several fields from the user
-     * table are loaded in this object for convenient reference.  The style, locales
-     * and preferences are also loaded at this time.
+     * @param int         $userId
+     * @param string|null $timezone
      *
-     * @param string $username The user login name
-     * @param string $password The user password
-     *
-     * @return bool True if successful, false if not
+     * @return self
      */
-    public function login($username, $password)
+    public static function forUser(int $userId, ?string $timezone = null): self
     {
-        $auth_method = w2PgetConfig('auth_method', 'sql');
-        if ($_POST['login'] != 'login' && $_POST['login'] != $this->_('login', UI_OUTPUT_RAW) && $_REQUEST['login'] != $auth_method) {
-            die('You have chosen to log in using an unsupported or disabled login method');
+        if ($userId < 1) {
+            throw new \Web2project\Exceptions\NotFound('The requested user was not found.');
         }
-        $auth = &getauth($auth_method);
-
-        $username = preg_replace("/[^A-Za-z0-9._@-]/", "", $username);
-        $username = trim($username);
-        $password = trim($password);
-
-        if (!$auth->authenticate($username, $password)) {
-            return false;
+        if (null !== $timezone) {
+            new \DateTimeZone($timezone);
         }
 
-        $user_id = $auth->userId($username);
-        $username = $auth->username; // Some authentication schemes may collect username in various ways.
-        // Now that the password has been checked, see if they are allowed to
-        // access the system
-        if (!isset($GLOBALS['acl'])) {
-            $GLOBALS['acl'] = new w2p_Extensions_Permissions();
-        }
-        if (!$GLOBALS['acl']->checkLogin($user_id)) {
-            dprint(__file__, __line__, 1, 'Permission check failed');
-            return false;
-        }
+        $hadLocaleCharset = array_key_exists('locale_char_set', $GLOBALS);
+        $localeCharset = $GLOBALS['locale_char_set'] ?? null;
+        try {
+            $context = new self();
+            if (!$context->loadUserFields($userId)) {
+                throw new \Web2project\Exceptions\NotFound('The requested user was not found.');
+            }
 
+            $context->loadUserPreferences();
+            if (null !== $timezone) {
+                $context->setPref('TIMEZONE', $timezone);
+            }
+
+            return $context;
+        } finally {
+            if ($hadLocaleCharset) {
+                $GLOBALS['locale_char_set'] = $localeCharset;
+            } else {
+                unset($GLOBALS['locale_char_set']);
+            }
+        }
+    }
+
+    /**
+     * Loads the profile fields shared by password login and stateless contexts.
+     *
+     * @param int         $userId
+     * @param string|null $username
+     *
+     * @return bool
+     */
+    private function loadUserFields(int $userId, ?string $username = null): bool
+    {
         $q = new w2p_Database_Query;
         $q->addTable('users');
         $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
@@ -933,10 +937,62 @@ class w2p_Core_CAppUI
 
         /* End Hack */
 
-        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = ' . $q->quote((string) $username));
-        $q->loadObject($this);
+        $where = 'user_id = ' . $userId;
+        if (null !== $username) {
+            $where .= ' AND user_username = ' . $q->quote($username);
+        }
+        $q->addWhere($where);
 
-        if (!$this) {
+        return $q->loadObject($this);
+    }
+
+    /**
+     * Loads the preferences and presentation settings for the current user.
+     */
+    private function loadUserPreferences(): void
+    {
+        $this->loadPrefs((int) $this->user_id);
+        $this->setUserLocale();
+        $this->setStyle();
+    }
+
+    /**
+     * Login function
+     *
+     * @param string $username The user login name
+     * @param string $password The user password
+     *
+     * @return bool True if successful, false if not
+     */
+    public function login($username, $password)
+    {
+        $auth_method = w2PgetConfig('auth_method', 'sql');
+        if ($_POST['login'] != 'login' && $_POST['login'] != $this->_('login', UI_OUTPUT_RAW) && $_REQUEST['login'] != $auth_method) {
+            die('You have chosen to log in using an unsupported or disabled login method');
+        }
+        $auth = &getauth($auth_method);
+
+        $username = preg_replace("/[^A-Za-z0-9._@-]/", "", $username);
+        $username = trim($username);
+        $password = trim($password);
+
+        if (!$auth->authenticate($username, $password)) {
+            return false;
+        }
+
+        $user_id = $auth->userId($username);
+        $username = $auth->username; // Some authentication schemes may collect username in various ways.
+        // Now that the password has been checked, see if they are allowed to
+        // access the system
+        if (!isset($GLOBALS['acl'])) {
+            $GLOBALS['acl'] = new w2p_Extensions_Permissions();
+        }
+        if (!$GLOBALS['acl']->checkLogin($user_id)) {
+            dprint(__file__, __line__, 1, 'Permission check failed');
+            return false;
+        }
+
+        if (!$this->loadUserFields((int) $user_id, (string) $username)) {
             dprint(__file__, __line__, 1, 'Failed to load user information');
             return false;
         }
@@ -947,10 +1003,7 @@ class w2p_Core_CAppUI
             session_regenerate_id(true);
         }
 
-        // load the user preferences
-        $this->loadPrefs($this->user_id);
-        $this->setUserLocale();
-        $this->setStyle();
+        $this->loadUserPreferences();
 
         return true;
     }
