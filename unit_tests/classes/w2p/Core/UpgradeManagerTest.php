@@ -60,6 +60,7 @@ class w2p_Core_UpgradeManagerTest extends CommonSetup
         $this->assertMatchesRegularExpression('/'.$w2Pconfig['dbuser'].'/', $configString);
         $this->assertMatchesRegularExpression('/dbpass/', $configString);
         $this->assertMatchesRegularExpression('/'.$w2Pconfig['dbpass'].'/', $configString);
+        $this->assertMatchesRegularExpression("/W2P_APP_KEY'\\] = '[A-Za-z0-9+\\/]+=*';/", $configString);
     }
 
     public function testGetMaxFileUpload()
@@ -243,7 +244,7 @@ class w2p_Core_UpgradeManagerTest extends CommonSetup
     {
         $checks = $this->obj->getExtensionChecks();
 
-        foreach (array('ctype', 'filter', 'gd', 'json', 'session') as $required) {
+        foreach (array('ctype', 'filter', 'gd', 'json', 'session', 'sodium') as $required) {
             $this->assertTrue($checks[$required]['required'], $required);
         }
         foreach (array('mbstring', 'iconv', 'zlib', 'curl', 'ldap') as $optional) {

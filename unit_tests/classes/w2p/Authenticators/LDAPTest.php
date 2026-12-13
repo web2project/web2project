@@ -5,6 +5,14 @@
  * @package    web2project
  * @subpackage unit_tests
  */
+class w2p_TestableLDAP extends w2p_Authenticators_LDAP
+{
+    public function readSearchPassword()
+    {
+        return $this->loadLdapSearchPassword();
+    }
+}
+
 class w2p_Authenticators_LDAPTest extends CommonSetup
 {
     /**
@@ -36,5 +44,66 @@ class w2p_Authenticators_LDAPTest extends CommonSetup
         $q->addTable('contacts');
         $q->addQuery('COUNT(*)');
         $this->assertSame($contactsBefore, (int) $q->loadResult(), 'the contact made for it is removed');
+    }
+
+    public function testLegacySearchPasswordMovesToEncryptedStorage()
+    {
+        global $w2Pconfig;
+
+        $q = new w2p_Database_Query();
+        $q->addTable('config');
+        $q->addQuery('config_value');
+        $q->addWhere("config_name = 'ldap_search_pass'");
+        $originalConfigValue = (string) $q->loadResult();
+        $originalEnvironmentKey = getenv('W2P_APP_KEY');
+        $testPassword = 'legacy-ldap-secret-for-test';
+        putenv('W2P_APP_KEY=' . base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+
+        try {
+            $w2Pconfig['ldap_search_pass'] = $testPassword;
+            $q->clear();
+            $q->addTable('config');
+            $q->addUpdate('config_value', $testPassword);
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $this->assertNotFalse($q->exec());
+            $q->clear();
+
+            $ldap = new w2p_TestableLDAP();
+            $this->assertSame($testPassword, $ldap->readSearchPassword());
+
+            $q->addTable('config');
+            $q->addQuery('config_value');
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $this->assertSame('secret:auth.ldap.search_password', $q->loadResult());
+            $this->assertSame('secret:auth.ldap.search_password', $w2Pconfig['ldap_search_pass']);
+
+            require_once W2P_BASE_DIR . '/src/Security/SecretScope.php';
+            require_once W2P_BASE_DIR . '/src/Security/SecretProvider.php';
+            require_once W2P_BASE_DIR . '/src/Security/DatabaseSecretProvider.php';
+            require_once W2P_BASE_DIR . '/src/Security/SecretStore.php';
+            $store = new \Web2project\Security\SecretStore();
+            $this->assertSame(
+                $testPassword,
+                $store->get(\Web2project\Security\SecretScope::application(), 'auth.ldap.search_password')
+            );
+        } finally {
+            $q->clear();
+            $q->addTable('config');
+            $q->addUpdate('config_value', $originalConfigValue);
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $q->exec();
+            $q->clear();
+            $q->setDelete('app_secrets');
+            $q->addWhere("secret_scope = 'application'");
+            $q->addWhere("secret_name = 'auth.ldap.search_password'");
+            $q->exec();
+            $q->clear();
+            $w2Pconfig['ldap_search_pass'] = $originalConfigValue;
+            if (false === $originalEnvironmentKey) {
+                putenv('W2P_APP_KEY');
+            } else {
+                putenv('W2P_APP_KEY=' . $originalEnvironmentKey);
+            }
+        }
     }
 }

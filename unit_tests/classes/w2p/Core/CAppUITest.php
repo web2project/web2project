@@ -171,6 +171,8 @@ class w2p_Core_CAppUITest extends CommonSetup
         $this->assertInstanceOf(w2p_Core_CAppUI::class, $context);
         $this->assertNotSame($originalAppUI, $context);
         $this->assertSame(1, (int) $context->user_id);
+        $this->assertSame('active', $context->user_status);
+        $this->assertGreaterThanOrEqual(0, (int) $context->user_auth_epoch);
         $this->assertNotEmpty($context->user_prefs);
         $this->assertSame('UTC', $context->getPref('TIMEZONE'));
         $this->assertSame($originalAppUI, $AppUI);

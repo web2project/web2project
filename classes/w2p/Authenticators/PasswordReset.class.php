@@ -86,7 +86,8 @@ class w2p_Authenticators_PasswordReset
     {
         $perms = new w2p_Extensions_Permissions();
 
-        return (bool) $perms->isUserPermitted((int) $userId);
+        return (new CUser())->isLocalLoginAllowed((int) $userId)
+            && (bool) $perms->isUserPermitted((int) $userId);
     }
 
     /**
@@ -192,6 +193,7 @@ class w2p_Authenticators_PasswordReset
         $q->clear();
         $q->addTable('users');
         $q->addUpdate('user_password', $auth->hashPassword($password));
+        $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
         $q->addWhere('user_id = ' . (int) $userId);
         $ok = $q->exec();
         $q->clear();

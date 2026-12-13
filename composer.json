@@ -15,7 +15,8 @@
     "require": {
         "php": ">=8.3",
         "adodb/adodb-php": "^5.22",
-        "nesbot/carbon": "^3.8"
+        "nesbot/carbon": "^3.8",
+        "ext-sodium": "*"
     },
     "require-dev": {
         "phing/phing": "3.*",

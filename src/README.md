@@ -5,7 +5,23 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 | Class | File |
 |---|---|
 | `Web2project\Security\SecretStore` | `src/Security/SecretStore.php` |
+| `Web2project\Security\SecretScope` | `src/Security/SecretScope.php` |
+| `Web2project\Security\SecretProvider` | `src/Security/SecretProvider.php` |
+| `Web2project\Security\DatabaseSecretProvider` | `src/Security/DatabaseSecretProvider.php` |
 | `Web2project\Auth\Provider\Oidc` | `src/Auth/Provider/Oidc.php` |
+
+### Secret storage
+
+`Web2project\Security\SecretStore` encrypts secrets with libsodium secretbox.
+Its database provider stores application-wide or user-scoped values in
+`app_secrets`; callers can inject another `SecretProvider` later. Configure
+`W2P_APP_KEY` as a base64-encoded 32-byte key, preferably through the process
+environment. New installations generate one during setup. Keep a secure backup:
+secrets cannot be decrypted without the key. Settings may use `env:NAME` to
+resolve a value from the process environment. The LDAP bind password is moved
+from its legacy config setting into the encrypted store on first LDAP use.
+
+### Project conventions
 
 - Don't add new `w2p_*` classes or new files under `classes/w2p/`. The existing ones keep their names, and `web2project_autoload()` keeps loading them, until 6.0 moves them here (#635). Old `w2p_*` names will keep working through 6.x.
 - Inside a namespaced file, refer to global classes with a leading backslash: `\w2p_Core_BaseObject`, `\CProject`, `\Exception`.

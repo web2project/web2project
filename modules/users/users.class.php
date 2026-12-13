@@ -104,7 +104,10 @@ class CUser extends w2p_Core_BaseObject
         $this->perm_func = 'updateLogin';
         $tmpUser = new CUser();
         $tmpUser->overrideDatabase($this->_query);
-        $tmpUser->load($this->user_id);
+        $storedUserLoaded = $tmpUser->load($this->user_id);
+        if (!$storedUserLoaded) {
+            throw new \RuntimeException('The existing user password could not be verified.');
+        }
 
         // An empty password, or the stored hash itself (the object was loaded
         // and stored again), keeps the existing hash. Anything else is a new
@@ -114,6 +117,7 @@ class CUser extends w2p_Core_BaseObject
         if ('' == trim($password) || $password === (string) $tmpUser->user_password) {
             $this->user_password = $tmpUser->user_password;
         } else {
+            $this->incrementAuthEpoch((int) $this->user_id);
             $this->user_password = $this->authenticator->hashPassword($password);
         }
 
@@ -356,8 +360,92 @@ class CUser extends w2p_Core_BaseObject
         if ($userId && !$this->isActive($userId)) {
             return 0;
         }
+        if ($userId && !$this->isLoginEnabled($userId)) {
+            return 0;
+        }
 
         return $userId;
+    }
+
+    /**
+     * Whether an account is enabled for authentication.
+     */
+    public function isLoginEnabled(int $userId): bool
+    {
+        $state = $this->loadAuthenticationState($userId);
+
+        return null !== $state && 'active' === $state['user_status'];
+    }
+
+    public function isLocalLoginAllowed(int $userId): bool
+    {
+        $state = $this->loadAuthenticationState($userId);
+
+        return null !== $state
+            && 'active' === $state['user_status']
+            && 1 === (int) $state['user_allow_local_login'];
+    }
+
+    /**
+     * Whether a session's saved account status and authentication epoch are current.
+     */
+    public function isSessionCurrent(int $userId, string $status, int $authEpoch): bool
+    {
+        $state = $this->loadAuthenticationState($userId);
+
+        return null !== $state
+            && 'active' === $state['user_status']
+            && $status === $state['user_status']
+            && $authEpoch === (int) $state['user_auth_epoch'];
+    }
+
+    /**
+     * Invalidates every session for a user after a password change.
+     */
+    protected function incrementAuthEpoch(int $userId): void
+    {
+        if ($userId < 1) {
+            throw new \InvalidArgumentException('A user id is required to invalidate sessions.');
+        }
+
+        $query = $this->_getQuery();
+        $query->addTable('users');
+        $query->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+        $query->addWhere('user_id = ' . $userId);
+        if (!$query->exec()) {
+            $query->clear();
+            throw new \RuntimeException('The user authentication epoch could not be updated.');
+        }
+        $query->clear();
+    }
+
+    /**
+     * @return array{user_status: string, user_auth_epoch: int, user_allow_local_login: int}|null
+     */
+    private function loadAuthenticationState(int $userId): ?array
+    {
+        if ($userId < 1) {
+            return null;
+        }
+
+        $query = new w2p_Database_Query();
+        $query->addTable('users');
+        $query->addQuery('user_status, user_auth_epoch, user_allow_local_login');
+        $query->addWhere('user_id = ' . $userId);
+        $result = $query->exec(ADODB_FETCH_ASSOC);
+        if (!$result) {
+            $query->clear();
+            throw new \RuntimeException('The user authentication state could not be read.');
+        }
+
+        $row = $query->fetchRow();
+        $query->clear();
+
+        return $row ? array(
+            'user_status' => (string) $row['user_status'],
+            'user_auth_epoch' => (int) $row['user_auth_epoch'],
+            'user_allow_local_login' => (int) $row['user_allow_local_login'],
+        ) : null;
     }
 
     /**

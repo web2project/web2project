@@ -16,12 +16,15 @@ class w2p_Authenticators_SQL extends w2p_Authenticators_Base
 
         $q = $this->query;
         $q->addTable('users');
-        $q->addQuery('user_id, user_password');
+        $q->addQuery('user_id, user_password, user_status, user_allow_local_login');
         $q->addWhere('user_username = ' . $q->quote((string) $username));
         $result = $q->loadHash();
+        if (!$result || 'active' !== $result['user_status'] || !(int) $result['user_allow_local_login']) {
+            return false;
+        }
 
         // This detects and updates legacy passwords automatically
-        if (32 == strlen($result['user_password'])) {
+        if (32 == strlen((string) $result['user_password'])) {
             if (hash_equals($result['user_password'], md5($password))) {
                 $q->clear();
                 $q->addTable('users');

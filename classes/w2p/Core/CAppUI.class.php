@@ -62,6 +62,18 @@ class w2p_Core_CAppUI
     public $user_type = null;
 
     /**
+     * The authentication state copied into this user's session at login.
+     *
+     * @var string|null
+     */
+    public $user_status = null;
+
+    /**
+     * @var int|null
+     */
+    public $user_auth_epoch = null;
+
+    /**
      * @var array
      */
     public $user_prefs = null;
@@ -905,8 +917,9 @@ class w2p_Core_CAppUI
         $q = new w2p_Database_Query;
         $q->addTable('users');
         $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
-            'contact_last_name as user_last_name, ' . 
-            'contact_company as user_company, contact_department as user_department, user_type');
+            'contact_last_name as user_last_name, ' .
+            'contact_company as user_company, contact_department as user_department, user_type, ' .
+            'user_status, user_auth_epoch');
         $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');
 
         /* Begin Hack */
@@ -943,7 +956,7 @@ class w2p_Core_CAppUI
         }
         $q->addWhere($where);
 
-        return $q->loadObject($this);
+        return $q->loadObject($this) && 'active' === $this->user_status;
     }
 
     /**
@@ -1022,10 +1035,23 @@ class w2p_Core_CAppUI
         $q->addInsert('user_id', '' . $userId);
         $q->addInsert('date_time_in', "'" . $q->dbfnNowWithTZ() . "'", false, true);
         $q->addInsert('user_ip', $_SERVER['REMOTE_ADDR']);
-        $q->exec();
+        if (!$q->exec()) {
+            $q->clear();
+            throw new RuntimeException('The user login could not be recorded.');
+        }
         // The session and "last action" tracking use this id (it was lost
         // when db_insert_id() was removed).
         $this->last_insert_id = (int) $q->_db->insert_id();
+
+        $q->clear();
+        $q->addTable('users');
+        $q->addUpdate('user_last_login', "'" . $q->dbfnNowWithTZ() . "'", false, true);
+        $q->addWhere('user_id = ' . (int) $userId);
+        if (!$q->exec()) {
+            $q->clear();
+            throw new RuntimeException('The user last-login time could not be updated.');
+        }
+        $q->clear();
     }
 
     /**

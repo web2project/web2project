@@ -338,6 +338,7 @@ class w2p_System_UpgradeManager {
         $configFile = str_replace('[DBNAME]', $dbConfig['dbname'], $configFile);
         $configFile = str_replace('[DBUSER]', $dbConfig['dbuser'], $configFile);
         $configFile = str_replace('[DBPASS]', $dbConfig['dbpass'], $configFile);
+        $configFile = str_replace('[APPKEY]', base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), $configFile);
         //TODO: add support for configurable persistent connections
         $configFile = trim($configFile);
 
@@ -359,6 +360,7 @@ class w2p_System_UpgradeManager {
             'gd'       => array(true,  'Gantt charts'),
             'json'     => array(true,  'Ajax responses and stored settings'),
             'session'  => array(true,  'Logging in'),
+            'sodium'   => array(true,  'Encrypting stored application secrets'),
             'mbstring' => array(false, 'Faster multi-byte text handling (a slower fallback that needs iconv is used without it)'),
             'iconv'    => array(false, 'The multi-byte fallback when mbstring is missing'),
             'zlib'     => array(false, 'Output compression; some add-on modules need it'),

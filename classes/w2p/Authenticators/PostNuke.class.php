@@ -76,6 +76,9 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
             $q->clear();
             $q->addTable('users');
             $q->addUpdate('user_password', $passwd);
+            if (!hash_equals((string) $row['user_password'], (string) $passwd)) {
+                $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+            }
             $q->addWhere('user_id = ' . $this->user_id);
             if (!$q->exec()) {
                 die($this->AppUI->_('Could not update user credentials'));

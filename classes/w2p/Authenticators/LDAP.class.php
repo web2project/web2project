@@ -5,6 +5,9 @@
  * @package web2project\authenticators
  */
 
+use Web2project\Security\SecretScope;
+use Web2project\Security\SecretStore;
+
 class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
 {
     public $ldap_host;
@@ -32,10 +35,61 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $this->ldap_version = $this->w2Pconfig['ldap_version'];
         $this->base_dn = $this->w2Pconfig['ldap_base_dn'];
         $this->ldap_search_user = $this->w2Pconfig['ldap_search_user'];
-        $this->ldap_search_pass = $this->w2Pconfig['ldap_search_pass'];
+        $this->ldap_search_pass = '';
         $this->filter = $this->w2Pconfig['ldap_user_filter'];
 
         $this->ldap_complete_string = $this->w2Pconfig['ldap_complete_string'];
+    }
+
+    protected function loadLdapSearchPassword()
+    {
+        $store = new SecretStore();
+        $scope = SecretScope::application();
+        $name = 'auth.ldap.search_password';
+        $configured = (string) ($this->w2Pconfig['ldap_search_pass'] ?? '');
+
+        if (0 === strpos($configured, 'secret:')) {
+            $secret = $store->get($scope, substr($configured, strlen('secret:')));
+            if (null === $secret) {
+                throw new RuntimeException('The configured LDAP secret reference does not exist.');
+            }
+
+            return $secret;
+        }
+
+        if (0 === strpos($configured, 'env:')) {
+            return $store->resolve($configured);
+        }
+
+        if ('' === $configured) {
+            return '';
+        }
+
+        $secret = $store->get($scope, $name);
+        if (null === $secret) {
+            $secret = $configured;
+            $store->put($scope, $name, $secret, 'ldap_bind');
+        }
+
+        $this->replaceLegacyLdapPassword();
+
+        return $secret;
+    }
+
+    private function replaceLegacyLdapPassword()
+    {
+        $query = new w2p_Database_Query();
+        $query->addTable('config');
+        $query->addUpdate('config_value', 'secret:auth.ldap.search_password');
+        $query->addWhere("config_name = 'ldap_search_pass'");
+        if (!$query->exec()) {
+            $query->clear();
+            throw new RuntimeException('The legacy LDAP password setting could not be migrated.');
+        }
+        $query->clear();
+
+        $this->w2Pconfig['ldap_search_pass'] = 'secret:auth.ldap.search_password';
+        $GLOBALS['w2Pconfig']['ldap_search_pass'] = 'secret:auth.ldap.search_password';
     }
 
     public function authenticate($username, $password)
@@ -48,6 +102,7 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             return false;
         }
 
+        $this->ldap_search_pass = $this->loadLdapSearchPassword();
         $rs = ldap_connect($this->ldap_host, $this->ldap_port);
         if ($rs) {
             ldap_set_option($rs, LDAP_OPT_PROTOCOL_VERSION, $this->ldap_version);
@@ -144,10 +199,12 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $q->addWhere('user_username = ' . $q->quote($username));
         $hash = (string) $q->loadResult();
 
-        if (!password_verify($password, $hash)) {
+        $matchesLegacyHash = 32 === strlen($hash) && hash_equals($hash, md5($password));
+        if (!$matchesLegacyHash && !password_verify($password, $hash)) {
             $q->clear();
             $q->addTable('users');
             $q->addUpdate('user_password', $this->hashPassword($password));
+            $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
             $q->addWhere('user_username = ' . $q->quote($username));
             $q->exec();
         }
@@ -248,6 +305,16 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         }
 
         $this->user_id = $u->user_id;
+        $query = new w2p_Database_Query();
+        $query->addTable('users');
+        $query->addUpdate('user_source', 'ldap');
+        $query->addUpdate('user_allow_local_login', 0);
+        $query->addWhere('user_id = ' . (int) $this->user_id);
+        if (!$query->exec()) {
+            $query->clear();
+            throw new RuntimeException('The directory account settings could not be saved.');
+        }
+        $query->clear();
 
         // No role, so user will be created as 'Inactive'
         return true;

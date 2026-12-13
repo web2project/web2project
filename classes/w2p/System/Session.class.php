@@ -195,6 +195,9 @@ class w2p_System_Session
         if (ini_get('session.auto_start') > 0) {
             session_write_close();
         }
+        if (false === ini_set('session.use_strict_mode', '1') || '1' !== ini_get('session.use_strict_mode')) {
+            throw new RuntimeException('The session strict mode setting could not be enabled.');
+        }
         if (w2PgetConfig('session_handling') == 'app') {
             register_shutdown_function('session_write_close');
             session_set_save_handler(

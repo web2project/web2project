@@ -1,5 +1,7 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+use Web2project\Security\SecretStore;
+
 if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly.');
 }
@@ -23,6 +25,12 @@ $titleBlock->show();
             <a href="?m=system&a=systemconfig"><?php echo $AppUI->_('System Configuration'); ?></a>
             <?php
             $system = new CSystem();
+            if (!SecretStore::hasValidKey()) {
+                ?>
+                <br />
+                <span class="error"><?php echo $AppUI->_('W2P_APP_KEY is missing or invalid. Configure a base64-encoded 32-byte key in the process environment or includes/config.php before using stored secrets.'); ?></span>
+                <?php
+            }
             if ('admin@web2project.net' == w2PgetConfig('admin_email', 'admin@web2project.net')) {
                 ?><br />
                 <a href="?m=system&a=systemconfig#admin_email" class="text-decoration-underline"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -

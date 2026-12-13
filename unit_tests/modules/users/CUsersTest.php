@@ -230,6 +230,10 @@ class CUsersTest extends CommonSetup
         $this->assertNotEquals(0,                   $contact->contact_id);
 
         $this->obj->user_contact = $contact->contact_id;
+        $this->mockDB->stageHash(array(
+            'user_id' => $this->obj->user_id,
+            'user_password' => $this->obj->user_password,
+        ));
         $result = $this->obj->store();
 
         $this->assertTrue($result);
