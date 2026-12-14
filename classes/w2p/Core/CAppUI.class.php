@@ -74,6 +74,13 @@ class w2p_Core_CAppUI
     public $user_auth_epoch = null;
 
     /**
+     * Whether the database has the authentication-state migration.
+     *
+     * @var bool
+     */
+    public $user_auth_state_available = false;
+
+    /**
      * @var array
      */
     public $user_prefs = null;
@@ -918,8 +925,7 @@ class w2p_Core_CAppUI
         $q->addTable('users');
         $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
             'contact_last_name as user_last_name, ' .
-            'contact_company as user_company, contact_department as user_department, user_type, ' .
-            'user_status, user_auth_epoch');
+            'contact_company as user_company, contact_department as user_department, user_type');
         $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');
 
         /* Begin Hack */
@@ -937,6 +943,16 @@ class w2p_Core_CAppUI
         $qTest->addTable('w2pversion');
         $qTest->addQuery('max(db_version)');
         $dbVersion = $qTest->loadResult();
+        if (false === $dbVersion) {
+            throw new \RuntimeException('The database version could not be read.');
+        }
+
+        $this->user_status = 'active';
+        $this->user_auth_epoch = 0;
+        $this->user_auth_state_available = $dbVersion >= 81;
+        if ($this->user_auth_state_available) {
+            $q->addQuery('user_status, user_auth_epoch');
+        }
         if ($dbVersion >= 21 && $dbVersion < 26) {
             $q->leftJoin('contacts_methods', 'cm', 'cm.contact_id = con.contact_id');
             $q->addWhere("cm.method_name = 'email_primary'");
@@ -1044,6 +1060,10 @@ class w2p_Core_CAppUI
         $this->last_insert_id = (int) $q->_db->insert_id();
 
         $q->clear();
+        if (!$this->user_auth_state_available) {
+            return;
+        }
+
         $q->addTable('users');
         $q->addUpdate('user_last_login', "'" . $q->dbfnNowWithTZ() . "'", false, true);
         $q->addWhere('user_id = ' . (int) $userId);

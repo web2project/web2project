@@ -11,6 +11,11 @@ class w2p_TestableLDAP extends w2p_Authenticators_LDAP
     {
         return $this->loadLdapSearchPassword();
     }
+
+    public function syncSqlPassword($username, $password)
+    {
+        $this->updateSqlPassword($username, $password);
+    }
 }
 
 class w2p_Authenticators_LDAPTest extends CommonSetup
@@ -49,6 +54,10 @@ class w2p_Authenticators_LDAPTest extends CommonSetup
     public function testLegacySearchPasswordMovesToEncryptedStorage()
     {
         global $w2Pconfig;
+
+        if (!(new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $this->markTestSkipped('Encrypted LDAP password storage requires migration 081.');
+        }
 
         $q = new w2p_Database_Query();
         $q->addTable('config');
@@ -104,6 +113,77 @@ class w2p_Authenticators_LDAPTest extends CommonSetup
             } else {
                 putenv('W2P_APP_KEY=' . $originalEnvironmentKey);
             }
+        }
+    }
+
+    public function testLegacySearchPasswordRemainsUsableBeforeMigration()
+    {
+        global $w2Pconfig;
+
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $this->markTestSkipped('This compatibility path is for databases before migration 081.');
+        }
+
+        $q = new w2p_Database_Query();
+        $q->addTable('config');
+        $q->addQuery('config_value');
+        $q->addWhere("config_name = 'ldap_search_pass'");
+        $originalConfigValue = (string) $q->loadResult();
+        $testPassword = 'legacy-ldap-secret-for-test';
+
+        try {
+            $q->addTable('config');
+            $q->addUpdate('config_value', $testPassword);
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $this->assertNotFalse($q->exec());
+            $q->clear();
+
+            $w2Pconfig['ldap_search_pass'] = $testPassword;
+            $ldap = new w2p_TestableLDAP();
+            $this->assertSame($testPassword, $ldap->readSearchPassword());
+
+            $q->addTable('config');
+            $q->addQuery('config_value');
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $this->assertSame($testPassword, $q->loadResult());
+        } finally {
+            $q->clear();
+            $q->addTable('config');
+            $q->addUpdate('config_value', $originalConfigValue);
+            $q->addWhere("config_name = 'ldap_search_pass'");
+            $q->exec();
+            $q->clear();
+            $w2Pconfig['ldap_search_pass'] = $originalConfigValue;
+        }
+    }
+
+    public function testLdapPasswordSyncWorksBeforeMigration()
+    {
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $this->markTestSkipped('This compatibility path is for databases before migration 081.');
+        }
+
+        $q = new w2p_Database_Query();
+        $q->addTable('users');
+        $q->addQuery('user_password');
+        $q->addWhere("user_username = 'admin'");
+        $originalPassword = (string) $q->loadResult();
+        $testPassword = 'preupgrade-ldap-password';
+
+        try {
+            (new w2p_TestableLDAP())->syncSqlPassword('admin', $testPassword);
+
+            $q->addTable('users');
+            $q->addQuery('user_password');
+            $q->addWhere("user_username = 'admin'");
+            $this->assertTrue(password_verify($testPassword, (string) $q->loadResult()));
+        } finally {
+            $q->clear();
+            $q->addTable('users');
+            $q->addUpdate('user_password', $originalPassword);
+            $q->addWhere("user_username = 'admin'");
+            $q->exec();
+            $q->clear();
         }
     }
 }

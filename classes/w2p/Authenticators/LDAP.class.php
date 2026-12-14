@@ -65,6 +65,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             return '';
         }
 
+        if (!(new CUser())->isAuthenticationStateSchemaAvailable()) {
+            return $configured;
+        }
+
         $secret = $store->get($scope, $name);
         if (null === $secret) {
             $secret = $configured;
@@ -204,7 +208,9 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             $q->clear();
             $q->addTable('users');
             $q->addUpdate('user_password', $this->hashPassword($password));
-            $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+            if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+                $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+            }
             $q->addWhere('user_username = ' . $q->quote($username));
             $q->exec();
         }
@@ -305,16 +311,18 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         }
 
         $this->user_id = $u->user_id;
-        $query = new w2p_Database_Query();
-        $query->addTable('users');
-        $query->addUpdate('user_source', 'ldap');
-        $query->addUpdate('user_allow_local_login', 0);
-        $query->addWhere('user_id = ' . (int) $this->user_id);
-        if (!$query->exec()) {
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $query = new w2p_Database_Query();
+            $query->addTable('users');
+            $query->addUpdate('user_source', 'ldap');
+            $query->addUpdate('user_allow_local_login', 0);
+            $query->addWhere('user_id = ' . (int) $this->user_id);
+            if (!$query->exec()) {
+                $query->clear();
+                throw new RuntimeException('The directory account settings could not be saved.');
+            }
             $query->clear();
-            throw new RuntimeException('The directory account settings could not be saved.');
         }
-        $query->clear();
 
         // No role, so user will be created as 'Inactive'
         return true;

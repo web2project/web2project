@@ -13,13 +13,14 @@ class w2p_Authenticators_SQL extends w2p_Authenticators_Base
     public function authenticate($username, $password)
     {
         $this->username = $username;
+        $this->user_id = null;
 
         $q = $this->query;
         $q->addTable('users');
-        $q->addQuery('user_id, user_password, user_status, user_allow_local_login');
+        $q->addQuery('user_id, user_password');
         $q->addWhere('user_username = ' . $q->quote((string) $username));
         $result = $q->loadHash();
-        if (!$result || 'active' !== $result['user_status'] || !(int) $result['user_allow_local_login']) {
+        if (!$result || !(new CUser())->isLocalLoginAllowed((int) $result['user_id'])) {
             return false;
         }
 

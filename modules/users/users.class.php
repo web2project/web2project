@@ -26,6 +26,7 @@ class CUser extends w2p_Core_BaseObject
     protected $authenticator = null;
 
     private $perm_func = null;    
+    private ?bool $authenticationStateSchemaAvailable = null;
 
     /**
      * Values that aren't columns of the users table: the contact, company,
@@ -389,9 +390,21 @@ class CUser extends w2p_Core_BaseObject
     /**
      * Whether a session's saved account status and authentication epoch are current.
      */
-    public function isSessionCurrent(int $userId, string $status, int $authEpoch): bool
+    public function isSessionCurrent(
+        int $userId,
+        string $status,
+        int $authEpoch,
+        bool $authenticationStateAvailable = true
+    ): bool
     {
-        $state = $this->loadAuthenticationState($userId);
+        $state = $this->loadAuthenticationState(
+            $userId,
+            $authenticationStateAvailable ? true : null
+        );
+        if (!$authenticationStateAvailable) {
+            $status = 'active';
+            $authEpoch = 0;
+        }
 
         return null !== $state
             && 'active' === $state['user_status']
@@ -406,6 +419,9 @@ class CUser extends w2p_Core_BaseObject
     {
         if ($userId < 1) {
             throw new \InvalidArgumentException('A user id is required to invalidate sessions.');
+        }
+        if (!$this->isAuthenticationStateSchemaAvailable()) {
+            return;
         }
 
         $query = $this->_getQuery();
@@ -422,15 +438,26 @@ class CUser extends w2p_Core_BaseObject
     /**
      * @return array{user_status: string, user_auth_epoch: int, user_allow_local_login: int}|null
      */
-    private function loadAuthenticationState(int $userId): ?array
+    private function loadAuthenticationState(
+        int $userId,
+        ?bool $authenticationStateAvailable = null
+    ): ?array
     {
         if ($userId < 1) {
             return null;
         }
 
+        if (null === $authenticationStateAvailable) {
+            $authenticationStateAvailable = $this->isAuthenticationStateSchemaAvailable();
+        }
+
         $query = new w2p_Database_Query();
         $query->addTable('users');
-        $query->addQuery('user_status, user_auth_epoch, user_allow_local_login');
+        if ($authenticationStateAvailable) {
+            $query->addQuery('user_status, user_auth_epoch, user_allow_local_login');
+        } else {
+            $query->addQuery('user_id');
+        }
         $query->addWhere('user_id = ' . $userId);
         $result = $query->exec(ADODB_FETCH_ASSOC);
         if (!$result) {
@@ -441,11 +468,41 @@ class CUser extends w2p_Core_BaseObject
         $row = $query->fetchRow();
         $query->clear();
 
-        return $row ? array(
+        if (!$row) {
+            return null;
+        }
+        if (!$authenticationStateAvailable) {
+            return array(
+                'user_status' => 'active',
+                'user_auth_epoch' => 0,
+                'user_allow_local_login' => 1,
+            );
+        }
+
+        return array(
             'user_status' => (string) $row['user_status'],
             'user_auth_epoch' => (int) $row['user_auth_epoch'],
             'user_allow_local_login' => (int) $row['user_allow_local_login'],
-        ) : null;
+        );
+    }
+
+    public function isAuthenticationStateSchemaAvailable(): bool
+    {
+        if (null !== $this->authenticationStateSchemaAvailable) {
+            return $this->authenticationStateSchemaAvailable;
+        }
+
+        $query = new w2p_Database_Query();
+        $query->addTable('w2pversion');
+        $query->addQuery('MAX(db_version)');
+        $version = $query->loadResult();
+        if (false === $version) {
+            throw new \RuntimeException('The database version could not be read.');
+        }
+
+        $this->authenticationStateSchemaAvailable = (int) $version >= 81;
+
+        return $this->authenticationStateSchemaAvailable;
     }
 
     /**

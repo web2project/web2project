@@ -9,6 +9,10 @@ class UserAuthenticationStateTest extends CommonSetup
     {
         parent::setUp();
 
+        if (!(new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $this->markTestSkipped('Authentication-state tests require migration 081.');
+        }
+
         $query = new w2p_Database_Query();
         $query->addTable('users');
         $query->addQuery('user_id, user_status, user_auth_epoch, user_allow_local_login, user_password, user_last_login');
@@ -19,7 +23,9 @@ class UserAuthenticationStateTest extends CommonSetup
 
     protected function tearDown(): void
     {
-        $this->saveState($this->originalState);
+        if (is_array($this->originalState)) {
+            $this->saveState($this->originalState);
+        }
         parent::tearDown();
     }
 
@@ -104,6 +110,7 @@ class UserAuthenticationStateTest extends CommonSetup
         try {
             $app = new w2p_Core_CAppUI();
             $app->user_id = $this->userId;
+            $app->user_auth_state_available = true;
             $app->registerLogin();
 
             $query->clear();

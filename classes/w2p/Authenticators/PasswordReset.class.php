@@ -193,7 +193,9 @@ class w2p_Authenticators_PasswordReset
         $q->clear();
         $q->addTable('users');
         $q->addUpdate('user_password', $auth->hashPassword($password));
-        $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+        }
         $q->addWhere('user_id = ' . (int) $userId);
         $ok = $q->exec();
         $q->clear();

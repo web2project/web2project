@@ -75,7 +75,12 @@ $AppUI = &$_SESSION['AppUI'];
 if (!$logout && (int) $AppUI->user_id > 0) {
     $userId = (int) $AppUI->user_id;
     $user = new CUser();
-    if (!$user->isSessionCurrent($userId, (string) $AppUI->user_status, (int) $AppUI->user_auth_epoch)) {
+    if (!$user->isSessionCurrent(
+        $userId,
+        (string) $AppUI->user_status,
+        (int) $AppUI->user_auth_epoch,
+        (bool) $AppUI->user_auth_state_available
+    )) {
         $loginLogId = (int) $AppUI->last_insert_id;
         if ($loginLogId > 0) {
             $AppUI->registerLogout($userId, $loginLogId);
@@ -84,6 +89,10 @@ if (!$logout && (int) $AppUI->user_id > 0) {
         session_regenerate_id(true);
         $_SESSION['AppUI'] = new w2p_Core_CAppUI();
         $AppUI = &$_SESSION['AppUI'];
+    } elseif (!$AppUI->user_auth_state_available && $user->isAuthenticationStateSchemaAvailable()) {
+        $AppUI->user_status = 'active';
+        $AppUI->user_auth_epoch = 0;
+        $AppUI->user_auth_state_available = true;
     }
 }
 $last_insert_id = $AppUI->last_insert_id;
