@@ -431,4 +431,22 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
         }
         $this->assertGreaterThan(20, $checked);
     }
+
+    public function testMigration075OnlyUpdatesEventLocationWhenColumnExists()
+    {
+        $statements = $this->manager->split(
+            file_get_contents(W2P_BASE_DIR . '/install/sql/075_decode_apostrophes.sql')
+        );
+        $guards = array_values(array_filter($statements, function ($statement) {
+            return preg_match('/^\s*SET\s+@w2p_sql\s*=\s*IF\(/i', $statement)
+                && false !== strpos($statement, "column_name = 'event_location'");
+        }));
+
+        $this->assertCount(1, $guards);
+        $this->assertStringContainsString(
+            "'UPDATE `events` SET `event_location` = REPLACE(`event_location`",
+            $guards[0]
+        );
+        $this->assertStringContainsString("'DO 0'", $guards[0]);
+    }
 }
