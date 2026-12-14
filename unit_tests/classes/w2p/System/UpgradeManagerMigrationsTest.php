@@ -449,4 +449,24 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
         );
         $this->assertStringContainsString("'DO 0'", $guards[0]);
     }
+
+    public function testMigration077ClearsLegacyBirthdayBeforeAlteringUserIndexes()
+    {
+        $statements = $this->manager->split(
+            file_get_contents(W2P_BASE_DIR . '/install/sql/077_unique_username.sql')
+        );
+        $migration = implode("\n", $statements);
+        $alterIndex = strpos($migration, 'ALTER TABLE `users` DROP INDEX `idx_uid`');
+
+        $this->assertNotFalse(strpos($migration, 'SET SESSION sql_mode = \'\''));
+        $this->assertNotFalse(strpos($migration, 'column_name = \'user_birthday\''));
+        $this->assertNotFalse(strpos($migration, 'column_type'));
+        $this->assertNotFalse(strpos($migration, 'SET SESSION sql_mode = @w2p_saved_sql_mode'));
+        $this->assertNotFalse(strpos($migration, 'CAST(`user_birthday` AS CHAR(20)) LIKE'));
+        $this->assertNotFalse($alterIndex);
+        $this->assertLessThan(
+            $alterIndex,
+            strpos($migration, 'UPDATE `users` SET `user_birthday` = NULL')
+        );
+    }
 }

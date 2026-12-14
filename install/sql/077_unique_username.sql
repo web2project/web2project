@@ -36,6 +36,32 @@ UPDATE `users` `u`
     ON `u`.`user_username` = `d`.`name` AND `u`.`user_id` <> `d`.`keep_id`
   SET `u`.`user_username` = CONCAT(`u`.`user_username`, '-', `u`.`user_id`);
 
+-- Converted databases can still have zero dates in this obsolete column.
+-- MySQL validates every date in users when an index change rebuilds the table.
+-- Make the column nullable while zero dates are allowed, restore the normal
+-- mode, then clear invalid values before the index changes.
+SET @w2p_saved_sql_mode = @@SESSION.sql_mode;
+SET SESSION sql_mode = '';
+SET @w2p_user_birthday_type = (
+    SELECT column_type FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'user_birthday'
+    LIMIT 1
+);
+SET @w2p_sql = IF(@w2p_user_birthday_type IS NOT NULL,
+    CONCAT('ALTER TABLE `users` MODIFY `user_birthday` ', @w2p_user_birthday_type, ' NULL DEFAULT NULL'),
+    'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+SET SESSION sql_mode = @w2p_saved_sql_mode;
+
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'user_birthday') > 0,
+    'UPDATE `users` SET `user_birthday` = NULL WHERE CAST(`user_birthday` AS CHAR(20)) LIKE ''0000-00-00%''',
+    'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
+
 ALTER TABLE `users` DROP INDEX `idx_uid`;
 
 ALTER TABLE `users` DROP INDEX `user_username`;
