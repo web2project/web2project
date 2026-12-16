@@ -31,7 +31,8 @@
  * - find_anchor()
  * - Row collapsing: saved_rows, toggle_collapse(), collapse_all()
  * - Tabs: show_tab(), hide_tabs(), show_tab_function, hide_tab_function
- *   (the Bootstrap theme has its own tabs)
+ *   (the Bootstrap theme has its own tabs). js/base.php, which defined
+ *   gt_hide_tabs() and gt_show_tab() for them, is removed too.
  * - expandAll() and collapseAll() (Project Designer defines its own)
  * - addOption() and emptyCombo()
  * - AllByTag, with AllByTag.setStyleDisplay(), AllByTag.show() and

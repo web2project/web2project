@@ -92,9 +92,6 @@ abstract class w2p_Theme_Base
     {
         global $m, $a;
 
-        // load the js base.php
-        include w2PgetConfig('root_dir') . '/js/base.php';
-
         // Search for the javascript files to load.
         if (!isset($m)) {
             return;
