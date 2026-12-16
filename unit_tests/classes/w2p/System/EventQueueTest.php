@@ -1,6 +1,6 @@
 <?php
 /**
- * Class for testing w2p_System_EventQueue rescheduling
+ * Class for testing w2p_System_EventQueue: running and rescheduling entries
  *
  * LICENSE: This source file is subject to Clear BSD License. Please see the
  *   LICENSE file in root of site for further details
@@ -91,4 +91,104 @@ class w2p_System_EventQueueTest extends CommonSetup
         $this->assertSame($now + 3600 - 5, $fields['queue_start']);
         $this->assertEquals(1, $fields['queue_repeat_count']);
     }
+
+    private function entry($callback, $args = null)
+    {
+        return array(
+            'queue_id' => 7,
+            'queue_callback' => $callback,
+            'queue_data' => serialize($args),
+            'queue_module' => 'tests',
+            'queue_type' => 'test',
+            'queue_origin_id' => 3,
+            'queue_owner' => 1,
+            'queue_start' => 1000,
+            'queue_repeat_interval' => 0,
+            'queue_repeat_count' => 1,
+        );
+    }
+
+    public function testExecuteRunsAFunctionAndReturnsItsResult()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_event_queue_test_echo', array('x' => 1));
+
+        $this->assertSame('tests/test/3/1/1', $queue->execute($fields));
+        $this->assertSame(array(), $queue->failures);
+    }
+
+    public function testExecuteRunsAMethod()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::succeed');
+
+        $this->assertTrue($queue->execute($fields));
+    }
+
+    public function testMissingClassIsAFailureNotAnError()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_No_Such_Class::run');
+
+        $this->assertFalse($queue->execute($fields));
+        $this->assertStringContainsString('w2p_No_Such_Class::run does not exist', $queue->failures[0]);
+    }
+
+    public function testMissingMethodIsAFailureNotAnError()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::noSuchMethod');
+
+        $this->assertFalse($queue->execute($fields));
+        $this->assertStringContainsString('does not exist', $queue->failures[0]);
+    }
+
+    public function testMissingFunctionIsAFailureNotAnError()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_no_such_function');
+
+        $this->assertFalse($queue->execute($fields));
+        $this->assertStringContainsString('w2p_no_such_function does not exist', $queue->failures[0]);
+    }
+
+    public function testCallbackThatThrowsAnErrorIsAFailure()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::throwError');
+
+        $this->assertFalse($queue->execute($fields));
+        $this->assertStringContainsString('TypeError in w2p_System_EventQueueTest_Callbacks::throwError', $queue->failures[0]);
+    }
+}
+
+/**
+ * Collects failures instead of writing them to the error log.
+ */
+class w2p_System_EventQueueTest_Queue extends w2p_System_EventQueue
+{
+    public $failures = array();
+
+    protected function logFailure(array $fields, $reason)
+    {
+        $this->failures[] = $reason;
+    }
+}
+
+class w2p_System_EventQueueTest_Callbacks
+{
+    public function succeed($module, $type, $originId, $owner, $args)
+    {
+        return true;
+    }
+
+    public function throwError($module, $type, $originId, $owner, $args)
+    {
+        throw new TypeError('wrong type');
+    }
+}
+
+function w2p_event_queue_test_echo($module, $type, $originId, $owner, $args)
+{
+    return $module . '/' . $type . '/' . $originId . '/' . $owner . '/' . $args['x'];
 }

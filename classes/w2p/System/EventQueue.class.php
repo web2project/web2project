@@ -106,29 +106,46 @@ class w2p_System_EventQueue {
     /**
      * Execute a queue entry.  This involves resolving the
      * method to execute and passing the arguments to it.
+     *
+     * A callback that no longer exists (a removed module, a renamed method)
+     * and a callback that throws anything, Error included, count as a failed
+     * run: the failure is logged and the scan goes on to the next entry.
+     *
+     * @return mixed the callback's result; false when it could not run
      */
     public function execute(&$fields) {
+        $callback = (string) $fields['queue_callback'];
         $args = unserialize($fields['queue_data']);
-        if (strpos($fields['queue_callback'], '::') !== false) {
-            list($class, $method) = explode('::', $fields['queue_callback']);
 
-            try {
+        if (strpos($callback, '::') !== false) {
+            list($class, $method) = explode('::', $callback, 2);
+            if (!class_exists($class) || !method_exists($class, $method)) {
+                $this->logFailure($fields, 'the callback ' . $callback . ' does not exist');
+                return false;
+            }
+        } elseif (!function_exists($callback)) {
+            $this->logFailure($fields, 'the callback ' . $callback . ' does not exist');
+            return false;
+        }
+
+        try {
+            if (isset($class)) {
                 $object = new $class;
                 return $object->$method($fields['queue_module'], $fields['queue_type'], $fields['queue_origin_id'], $fields['queue_owner'], $args);
-            } catch (Exception $exc) {
-                dprint(__file__, __line__, 2, 'Cannot process event: ' . $class . '::' . $method . ' does not exist');
-                return false;
             }
-        } else {
-            $method = $fields['queue_callback'];
 
-            try {
-                return $method($fields['queue_module'], $fields['queue_type'], $fields['queue_origin_id'], $fields['queue_owner'], $args);
-            } catch (Exception $exc) {
-                dprint(__file__, __line__, 2, 'Cannot process event: ' . $method . ' does not exist');
-                return false;
-            }
+            return $callback($fields['queue_module'], $fields['queue_type'], $fields['queue_origin_id'], $fields['queue_owner'], $args);
+        } catch (Throwable $exc) {
+            $this->logFailure($fields, get_class($exc) . ' in ' . $callback . ': ' . $exc->getMessage());
+            return false;
         }
+    }
+
+    /**
+     * Writes one line about a failed entry to the error log.
+     */
+    protected function logFailure(array $fields, $reason) {
+        error_log('Event queue: entry ' . (int) $fields['queue_id'] . ' failed: ' . $reason);
     }
 
     /**
