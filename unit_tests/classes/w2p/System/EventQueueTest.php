@@ -163,6 +163,34 @@ class w2p_System_EventQueueTest extends CommonSetup
         $this->assertFalse($queue->last_failure['permanent']);
     }
 
+    public function testQueuedObjectsAreNotRebuilt()
+    {
+        $args = w2p_System_EventQueue::unserializeArgs(serialize(array('to' => 'a@example.com', 'obj' => new ArrayObject(array(1)))));
+
+        $this->assertSame('a@example.com', $args['to']);
+        $this->assertInstanceOf('__PHP_Incomplete_Class', $args['obj']);
+    }
+
+    public function testArgumentsThatAreFalseStillRun()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::succeed', false);
+
+        $this->assertTrue($queue->execute($fields));
+    }
+
+    public function testUnreadableDataIsMarkedDead()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::succeed');
+        $fields['queue_data'] = 'a:1:{s:3:"bad';
+
+        $this->assertFalse($queue->execute($fields));
+        $queue->record_failure($fields, 5000);
+        $this->assertSame(w2p_System_EventQueue::STATUS_DEAD, $fields['queue_status']);
+        $this->assertSame('its queued data could not be read', $fields['queue_last_error']);
+    }
+
     public function testFailedRunWaitsBeforeTheNextTry()
     {
         $queue = new w2p_System_EventQueueTest_Queue();

@@ -362,7 +362,11 @@ class w2p_Utilities_Mail extends PHPMailer
     private function QueueMail()
     {
         $ec = new w2p_System_EventQueue();
-        $vars = get_object_vars($this);
+        // The queue stores plain data only; objects (such as an open SMTP
+        // connection) aren't restored when the mail is sent.
+        $vars = array_filter(get_object_vars($this), function ($value) {
+            return !is_object($value);
+        });
         return $ec->add(array('w2p_Utilities_Mail', 'SendQueuedMail'), $vars, 'w2p_Utilities_Mail', true);
     }
 
@@ -433,7 +437,9 @@ class w2p_Utilities_Mail extends PHPMailer
     {
 
         foreach ($args as $key => $value) {
-            if ('queuedRecipients' != $key) {
+            // Entries queued before 5.1 can hold objects, which come back as
+            // __PHP_Incomplete_Class; keep this mailer's own instead.
+            if ('queuedRecipients' != $key && !is_object($value)) {
                 $this->$key = $value;
             }
         }

@@ -50,7 +50,8 @@ class w2p_System_EventQueue {
      * name of a class
      *
      * @param mixed $callback function to call when this event is due.
-     * @param mixed $args Arguments to pass to the callback
+     * @param mixed $args Arguments to pass to the callback: plain data only.
+     *                    Objects are not restored when the entry runs.
      * @param string $module module, or originator of the event
      * @param string $type type of event (to allow searching)
      * @param int $id id of originating event.
@@ -143,7 +144,10 @@ class w2p_System_EventQueue {
     public function execute(&$fields) {
         $this->last_failure = null;
         $callback = (string) $fields['queue_callback'];
-        $args = unserialize($fields['queue_data']);
+        $args = self::unserializeArgs((string) $fields['queue_data']);
+        if (false === $args && serialize(false) !== $fields['queue_data']) {
+            return $this->fail($fields, 'its queued data could not be read', true);
+        }
 
         if (strpos($callback, '::') !== false) {
             list($class, $method) = explode('::', $callback, 2);
@@ -164,6 +168,18 @@ class w2p_System_EventQueue {
         } catch (Throwable $exc) {
             return $this->fail($fields, get_class($exc) . ' in ' . $callback, false, $exc->getMessage());
         }
+    }
+
+    /**
+     * Reads an entry's arguments. Queued arguments are plain data (arrays,
+     * strings, numbers), so objects are never rebuilt from the table: one
+     * that was stored anyway comes back as __PHP_Incomplete_Class and its
+     * methods can't run.
+     *
+     * @return mixed the arguments; false when the data can't be read
+     */
+    public static function unserializeArgs($data) {
+        return @unserialize($data, array('allowed_classes' => false));
     }
 
     /**
