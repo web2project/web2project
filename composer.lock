@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ffec00ff165c3c19798d236c60259a6",
+    "content-hash": "777ec2c6bdc7f6355200bde8e21d44c3",
     "packages": [
         {
             "name": "adodb/adodb-php",
@@ -4396,7 +4396,8 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.3"
+        "php": ">=8.3",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
