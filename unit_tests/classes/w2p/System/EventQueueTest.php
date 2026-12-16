@@ -249,6 +249,73 @@ class w2p_System_EventQueueTest extends CommonSetup
         $this->assertSame('the callback w2p_No_Such_Class::run does not exist', $fields['queue_last_error']);
     }
 
+    /**
+     * A second connection to the test database, as another process would have.
+     */
+    private function otherConnection()
+    {
+        $other = new mysqli(w2PgetConfig('dbhost'), w2PgetConfig('dbuser'), w2PgetConfig('dbpass'), w2PgetConfig('dbname'));
+        $this->assertSame(0, $other->connect_errno);
+
+        return $other;
+    }
+
+    private function otherTakes(mysqli $other, $name)
+    {
+        $row = $other->query("SELECT GET_LOCK(CONCAT('w2p_" . $name . "_', MD5(DATABASE())), 0)")->fetch_row();
+
+        return '1' === (string) $row[0];
+    }
+
+    public function testLockIsHeldUntilReleased()
+    {
+        $other = $this->otherConnection();
+
+        $this->assertTrue(w2p_System_EventQueue::tryLock('eqtest_lock'));
+        try {
+            $this->assertFalse($this->otherTakes($other, 'eqtest_lock'));
+        } finally {
+            w2p_System_EventQueue::releaseLock('eqtest_lock');
+        }
+        $this->assertTrue($this->otherTakes($other, 'eqtest_lock'));
+        $this->assertFalse(w2p_System_EventQueue::tryLock('eqtest_lock'));
+        $other->close();
+        $this->assertTrue(w2p_System_EventQueue::tryLock('eqtest_lock'));
+        w2p_System_EventQueue::releaseLock('eqtest_lock');
+    }
+
+    public function testLockNamesAreChecked()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        w2p_System_EventQueue::tryLock("x', 0); DROP TABLE users; --");
+    }
+
+    public function testScanRunsNothingWhileAnotherScanRuns()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $args = null;
+        $queue->add('w2p_event_queue_test_ok', $args, 'eqtest', true, 1, 'waiting', time() - 60);
+        $other = $this->otherConnection();
+
+        try {
+            $this->assertTrue($this->otherTakes($other, 'event_queue'));
+            $queue->scan();
+            $this->assertSame(0, $queue->event_count);
+            $this->assertCount(1, $queue->find('eqtest', 'waiting'));
+
+            $other->close();
+            $queue->scan();
+            $this->assertSame(1, $queue->event_count);
+            $this->assertCount(0, $queue->find('eqtest', 'waiting'));
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->setDelete('event_queue');
+            $q->addWhere("queue_module = 'eqtest'");
+            $q->exec();
+        }
+    }
+
     public function testScanRunsGoodEntriesRetriesFailuresAndSkipsDeadOnes()
     {
         $queue = new w2p_System_EventQueueTest_Queue();

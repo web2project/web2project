@@ -211,8 +211,58 @@ class w2p_System_EventQueue {
      * If it fails, the entry waits longer before each new try and is
      * marked dead after MAX_ATTEMPTS failures (see record_failure()).
      * Dead entries stay in the table and are skipped.
+     *
+     * Only one scan runs at a time for a database; a scan that starts while
+     * another is running returns at once and runs nothing.
      */
     public function scan() {
+        // Two scans at once (cron starting while a slow run still sends
+        // mail, or a session clean-up scan) would run the same entries.
+        if (!self::tryLock('event_queue')) {
+            $this->event_count = 0;
+            return;
+        }
+        try {
+            $this->scanUnlocked();
+        } finally {
+            self::releaseLock('event_queue');
+        }
+    }
+
+    /**
+     * Takes a named lock for this database without waiting, so only one
+     * process runs the work it guards. Locks are per database, so installs
+     * that share a database server don't block each other, and the server
+     * frees a lock if its process dies.
+     *
+     * @param string $name lowercase letters and underscores
+     *
+     * @return bool true when this process now holds the lock
+     */
+    public static function tryLock($name) {
+        return '1' === (string) $GLOBALS['db']->GetOne('SELECT GET_LOCK(' . self::lockName($name) . ', 0)');
+    }
+
+    /**
+     * Releases a lock taken with tryLock().
+     */
+    public static function releaseLock($name) {
+        $GLOBALS['db']->GetOne('SELECT RELEASE_LOCK(' . self::lockName($name) . ')');
+    }
+
+    /**
+     * The SQL expression for a lock's name: w2p_<name>_ and the MD5 of the
+     * database's name, which keeps it under MySQL's 64 characters.
+     */
+    private static function lockName($name) {
+        if (!preg_match('/^[a-z_]{1,24}$/', $name)) {
+            throw new InvalidArgumentException('Lock names are lowercase letters and underscores.');
+        }
+
+        return "CONCAT('w2p_" . $name . "_', MD5(DATABASE()))";
+    }
+
+    private function scanUnlocked() {
         $q = new w2p_Database_Query;
         $q->addTable($this->table);
         $now = time();
