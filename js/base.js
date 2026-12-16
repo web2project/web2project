@@ -44,10 +44,10 @@
 /*
  * navigator.family
  *
- * Older scripts (Project Designer's index.js) test this value to choose
- * between the standard DOM and old Internet Explorer workarounds. Every
- * browser web2project supports follows the standards, so it is always
- * 'gecko', the value those scripts check for.
+ * Older scripts tested this value to choose between the standard DOM and
+ * old Internet Explorer workarounds. Core no longer does; it stays for
+ * add-ons that might. Every browser web2project supports follows the
+ * standards, so it is always 'gecko', the value those scripts check for.
  */
 if (typeof navigator.family === 'undefined') {
     navigator.family = 'gecko';
