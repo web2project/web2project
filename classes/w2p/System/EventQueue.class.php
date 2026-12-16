@@ -107,26 +107,35 @@ class w2p_System_EventQueue {
     }
 
     /**
-     * Remove the event from the queue. 
+     * Remove the event from the queue.
+     *
+     * @param int $id the entry's queue_id
      */
     public function remove($id) {
         $q = new w2p_Database_Query;
         $q->setDelete($this->table);
-        $q->addWhere("queue_id = $id");
+        $q->addWhere('queue_id = ' . (int) $id);
         $q->exec();
         $q->clear();
     }
 
     /**
-     * Find a queue record (or records) based upon the
+     * Find the queue entries for a module and type, and optionally for one
+     * originating record.
+     *
+     * @param string $module the module, or originator, the entries were queued for
+     * @param string $type   the entries' type
+     * @param int    $id     the originating record's id; 0 for any
+     *
+     * @return array the entries, keyed by queue_id
      */
     public function find($module, $type, $id = 0) {
         $q = new w2p_Database_Query;
         $q->addTable($this->table);
-        $q->addWhere("queue_module = '$module'");
-        $q->addWhere("queue_type = '$type'");
-        if ($id) {
-            $q->addWhere("queue_origin_id = $id");
+        $q->addWhere('queue_module = ' . $q->quote((string) $module));
+        $q->addWhere('queue_type = ' . $q->quote((string) $type));
+        if ((int) $id) {
+            $q->addWhere('queue_origin_id = ' . (int) $id);
         }
         return $q->loadHashList('queue_id');
     }
@@ -364,7 +373,7 @@ class w2p_System_EventQueue {
         $q = new w2p_Database_Query;
         if (count($this->delete_list)) {
             $q->setDelete($this->table);
-            $q->addWhere('queue_id IN (' . implode(',', $this->delete_list) . ')');
+            $q->addWhere('queue_id IN (' . implode(',', array_map('intval', $this->delete_list)) . ')');
             $q->exec();
             $q->clear();
         }

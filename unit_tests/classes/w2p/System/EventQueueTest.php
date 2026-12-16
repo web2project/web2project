@@ -316,6 +316,32 @@ class w2p_System_EventQueueTest extends CommonSetup
         }
     }
 
+    public function testFindAndRemoveTreatTheirArgumentsAsValues()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $args = null;
+        $queue->add('w2p_event_queue_test_ok', $args, 'eqtest', true, 5, "it's", time() + 3600);
+        $queue->add('w2p_event_queue_test_ok', $args, 'eqtest', true, 6, 'other', time() + 3600);
+
+        try {
+            $found = $queue->find('eqtest', "it's");
+            $this->assertCount(1, $found);
+            $this->assertCount(1, $queue->find('eqtest', "it's", '5'));
+            $this->assertCount(0, $queue->find('eqtest', "x' OR '1'='1"));
+            $this->assertCount(0, $queue->find("eqtest' OR '1'='1", 'other'));
+
+            $otherId = array_keys($queue->find('eqtest', 'other'))[0];
+            $queue->remove($otherId . ' OR 1=1');
+            $this->assertCount(0, $queue->find('eqtest', 'other'));
+            $this->assertCount(1, $queue->find('eqtest', "it's"));
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->setDelete('event_queue');
+            $q->addWhere("queue_module = 'eqtest'");
+            $q->exec();
+        }
+    }
+
     public function testScanRunsGoodEntriesRetriesFailuresAndSkipsDeadOnes()
     {
         $queue = new w2p_System_EventQueueTest_Queue();
