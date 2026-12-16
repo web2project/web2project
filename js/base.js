@@ -3,6 +3,41 @@
  *
  * Written for web2project 5.1 from what the pages that call these functions
  * need. It holds only what core still uses.
+ *
+ * Removed on purpose in 5.1. These were in the old base.js; nothing in core
+ * or in web2project's add-on modules used them any more, and most were
+ * workarounds for browsers web2project no longer supports. Add-ons that
+ * still call one should use the standard DOM instead.
+ *
+ * - Browser detection: getInternetExplorerVersion(), the global `ver`, and
+ *   setting `undefined` to null in Internet Explorer. navigator.family is
+ *   kept (below) but is always 'gecko'; 'ie', 'ie8' and 'opera' are gone.
+ * - center_window()
+ * - The Comparable list: Comparable, CompItem, comp_keys(), comp_equal(),
+ *   ca_add(), ca_find(), ca_search(), ca_length(), ca_get()
+ * - HTMLex's other methods: addTable(), addRow(), addHeader(),
+ *   addHeaderNode(), addCell(), addCellNode(), addSpan(), addTextInput(),
+ *   addTextNode() and addNode(), and the global functions behind every
+ *   HTMLex method: _HTMLaddTable(), _HTMLaddRow(), _HTMLaddHeaderNode(),
+ *   _HTMLaddHeader(), _HTMLaddCell(), _HTMLaddSpan(), _HTMLaddCellNode(),
+ *   _HTMLaddTextNode(), _HTMLaddNode(), _HTMLaddTextInput(),
+ *   _HTMLaddHidden(), _HTMLaddSelect(), _HTMLaddOption().
+ *   HTMLex keeps addHidden(), addSelect() and addOption().
+ * - CommonEvent()
+ * - ucfirst()
+ * - Message helpers: clear_span(), show_message(), show_instruction(),
+ *   display_message(), clear_message(), clear_instruction(),
+ *   reset_message()
+ * - find_anchor()
+ * - Row collapsing: saved_rows, toggle_collapse(), collapse_all()
+ * - Tabs: show_tab(), hide_tabs(), show_tab_function, hide_tab_function
+ *   (the Bootstrap theme has its own tabs)
+ * - expandAll() and collapseAll() (Project Designer defines its own)
+ * - addOption() and emptyCombo()
+ * - AllByTag, with AllByTag.setStyleDisplay(), AllByTag.show() and
+ *   AllByTag.hide()
+ * - expand_collapse() no longer takes a tree level or root mode (its fourth
+ *   and fifth arguments are ignored).
  */
 
 /*
