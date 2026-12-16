@@ -290,63 +290,6 @@ function __extract_from_showtask(&$arr, $level, $today_view, $listTable, $fields
     return '';
 }
 
-/**
- * @param mixed $arr
- * @param mixed $level
- * @param mixed $today_view
- * @param mixed $s
- * @param mixed $m
- * @param mixed $jsTaskId
- * @param mixed $expanded
- *
- * @return string
- */
-function __extract_from_showtask2($arr, $level, $today_view, $s, $m, $jsTaskId, $expanded)
-{
-    $s .= '<td style="width: ' . (($today_view) ? '50%' : '90%') . '" class="data _name">';
-    //level
-    if ($level == -1) {
-        $s .= '...';
-    }
-    for ($y = 0; $y < $level; $y++) {
-        if ($y + 1 == $level) {
-            $image = w2PfindImage('corner-dots.gif', $m);
-        } else {
-            $image = w2PfindImage('shim.gif', $m);
-        }
-        $s .= '<img src="' . $image . '" width="16" height="12"  border="0" alt=""/>';
-    }
-    if ($arr['task_description'] && !$arr['task_milestone']) {
-        $s .= w2PtoolTip('Task Description', substr($arr['task_description'], 0, 1000), true);
-    }
-
-    if (isset($arr['task_nr_of_children']) && $arr['task_nr_of_children']) {
-        $is_parent = true;
-    } else {
-        $is_parent = false;
-    }
-    if ($arr['task_milestone'] > 0) {
-        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b>' . $arr['task_name'] . '</b></a>&nbsp;<img src="' . w2PfindImage('icons/milestone.gif') . '" alt="' . $AppUI->_('Milestone') . '" />';
-    } elseif ($arr['task_dynamic'] == '1' || $is_parent) {
-        $open_link = '<a href="javascript: void(0);"><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_collapse" src="' . w2PfindImage('icons/collapse.gif') . '" alt="' . $AppUI->_('Collapse') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'' . $jsTaskId . '\', \'tblProjects\',\'\',' . ($level++) . ');" id="' . $jsTaskId . '_expand" src="' . w2PfindImage('icons/expand.gif') . '" alt="' . $AppUI->_('Expand') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>';
-        $s .= $open_link;
-
-        if ($arr['task_dynamic'] == '1') {
-            $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" ><b><i>' . $arr['task_name'] . '</i></b></a>';
-        } else {
-            $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" >' . $arr['task_name'] . '</a>';
-        }
-    } else {
-        $s .= '&nbsp;<a href="./index.php?m=tasks&amp;a=view&amp;task_id=' . $arr['task_id'] . '" >' . $arr['task_name'] . '</a>';
-    }
-    if ($arr['task_description'] && !$arr['task_milestone']) {
-        $s .= w2PendTip();
-    }
-    $s .= '</td>';
-
-    return $s;
-}
-
 function showtask_new(&$arr, $level = 0, $today_view = false, $listTable = null, $fields = array())
 {
     return __extract_from_showtask($arr, $level, $today_view, $listTable, $fields);
