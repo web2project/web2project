@@ -158,7 +158,105 @@ class w2p_System_EventQueueTest extends CommonSetup
         $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::throwError');
 
         $this->assertFalse($queue->execute($fields));
-        $this->assertStringContainsString('TypeError in w2p_System_EventQueueTest_Callbacks::throwError', $queue->failures[0]);
+        $this->assertStringContainsString('TypeError in w2p_System_EventQueueTest_Callbacks::throwError: wrong type', $queue->failures[0]);
+        $this->assertSame('TypeError in w2p_System_EventQueueTest_Callbacks::throwError', $queue->last_failure['reason']);
+        $this->assertFalse($queue->last_failure['permanent']);
+    }
+
+    public function testFailedRunWaitsBeforeTheNextTry()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::fail');
+        $queue->execute($fields);
+
+        $queue->record_failure($fields, 5000);
+
+        $this->assertSame(1, $fields['queue_attempts']);
+        $this->assertSame(5000 + 300, $fields['queue_start']);
+        $this->assertArrayNotHasKey('queue_status', $fields);
+        $this->assertSame('the callback reported a failure', $fields['queue_last_error']);
+        $this->assertCount(1, $queue->failure_list);
+    }
+
+    public function testEachFailureWaitsLongerUpToADay()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $waits = array();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::fail');
+        for ($i = 1; $i < w2p_System_EventQueue::MAX_ATTEMPTS; $i++) {
+            $queue->execute($fields);
+            $queue->record_failure($fields, 0);
+            $waits[] = $fields['queue_start'];
+        }
+
+        $this->assertSame(array(300, 900, 3600, 10800, 21600, 43200, 86400), $waits);
+        $this->assertArrayNotHasKey('queue_status', $fields);
+    }
+
+    public function testEntryIsMarkedDeadAfterTheLastAttempt()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_System_EventQueueTest_Callbacks::fail');
+        $fields['queue_attempts'] = (string) (w2p_System_EventQueue::MAX_ATTEMPTS - 1);
+        $queue->execute($fields);
+
+        $queue->record_failure($fields, 5000);
+
+        $this->assertSame(w2p_System_EventQueue::MAX_ATTEMPTS, $fields['queue_attempts']);
+        $this->assertSame(w2p_System_EventQueue::STATUS_DEAD, $fields['queue_status']);
+        $this->assertSame(1000, $fields['queue_start']);
+        $this->assertStringContainsString('marked dead after 8 failed runs', end($queue->failures));
+    }
+
+    public function testMissingCallbackIsMarkedDeadAtOnce()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $fields = $this->entry('w2p_No_Such_Class::run');
+        $queue->execute($fields);
+
+        $queue->record_failure($fields, 5000);
+
+        $this->assertSame(1, $fields['queue_attempts']);
+        $this->assertSame(w2p_System_EventQueue::STATUS_DEAD, $fields['queue_status']);
+        $this->assertSame('the callback w2p_No_Such_Class::run does not exist', $fields['queue_last_error']);
+    }
+
+    public function testScanRunsGoodEntriesRetriesFailuresAndSkipsDeadOnes()
+    {
+        $queue = new w2p_System_EventQueueTest_Queue();
+        $args = null;
+        $past = time() - 60;
+        $queue->add('w2p_event_queue_test_ok', $args, 'eqtest', true, 1, 'good', $past);
+        $queue->add(array('w2p_System_EventQueueTest_Callbacks', 'fail'), $args, 'eqtest', true, 2, 'failing', $past);
+        $queue->add(array('w2p_No_Such_Class', 'run'), $args, 'eqtest', true, 3, 'missing', $past);
+
+        try {
+            $queue->scan();
+            $rows = $queue->find('eqtest', 'good') + $queue->find('eqtest', 'failing') + $queue->find('eqtest', 'missing');
+            $byType = array();
+            foreach ($rows as $row) {
+                $byType[$row['queue_type']] = $row;
+            }
+
+            $this->assertSame(1, $queue->event_count);
+            $this->assertArrayNotHasKey('good', $byType);
+            $this->assertEquals(1, $byType['failing']['queue_attempts']);
+            $this->assertEquals('pending', $byType['failing']['queue_status']);
+            $this->assertGreaterThan(time(), (int) $byType['failing']['queue_start']);
+            $this->assertEquals('dead', $byType['missing']['queue_status']);
+            $this->assertEquals('the callback w2p_No_Such_Class::run does not exist', $byType['missing']['queue_last_error']);
+
+            // Neither runs again on the next scan: one isn't due, one is dead.
+            $queue->failures = array();
+            $queue->scan();
+            $this->assertSame(0, $queue->event_count);
+            $this->assertSame(array(), $queue->failures);
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->setDelete('event_queue');
+            $q->addWhere("queue_module = 'eqtest'");
+            $q->exec();
+        }
     }
 }
 
@@ -182,6 +280,11 @@ class w2p_System_EventQueueTest_Callbacks
         return true;
     }
 
+    public function fail($module, $type, $originId, $owner, $args)
+    {
+        return false;
+    }
+
     public function throwError($module, $type, $originId, $owner, $args)
     {
         throw new TypeError('wrong type');
@@ -191,4 +294,9 @@ class w2p_System_EventQueueTest_Callbacks
 function w2p_event_queue_test_echo($module, $type, $originId, $owner, $args)
 {
     return $module . '/' . $type . '/' . $originId . '/' . $owner . '/' . $args['x'];
+}
+
+function w2p_event_queue_test_ok($module, $type, $originId, $owner, $args)
+{
+    return true;
 }
