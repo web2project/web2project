@@ -288,4 +288,25 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(w2PvalidTimezone(''), $AppUI->getPref('TIMEZONE'));
         $AppUI->user_prefs['TIMEZONE'] = $saved;
     }
+
+    /**
+     * Download names from stored data: a safe quoted ASCII fallback, and
+     *   the full name in filename*.
+     */
+    public function testContentDisposition()
+    {
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="JoSmith.vcf"; filename*=UTF-8\'\'JoSmith.vcf',
+            w2p_content_disposition('JoSmith.vcf'));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="A_B_C_.vcf"; filename*=UTF-8\'\'A%20B%3BC%22.vcf',
+            w2p_content_disposition('A B;C".vcf'));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="Ren_Mu_ller.vcf"; filename*=UTF-8\'\'Ren%C3%A9Mu%CC%88ller.vcf',
+            w2p_content_disposition("Ren\u{e9}Mu\u{308}ller.vcf"));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="download.vcf"; filename*=UTF-8\'\'.vcf',
+            w2p_content_disposition('.vcf'));
+        $this->assertStringNotContainsString("\n", w2p_content_disposition("a\r\nSet-Cookie: x=1.vcf"));
+    }
 }

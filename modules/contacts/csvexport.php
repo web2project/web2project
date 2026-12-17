@@ -115,5 +115,5 @@ header('Cache-Control: post-check=0, pre-check=0', false);
 
 header('MIME-Version: 1.0');
 header('Content-Type: text/x-csv');
-header('Content-Disposition: attachment; filename="'.$w2Pconfig['company_name'].'Contacts.csv"');
+header(w2p_content_disposition($w2Pconfig['company_name'] . 'Contacts.csv'));
 print_r($text);

@@ -111,7 +111,7 @@ if ($contact_id) {
 
 	header('MIME-Version: 1.0');
 	header('Content-Type: text/x-vcard');
-	header('Content-Disposition: attachment; filename=' . $contact->contact_first_name . $contact->contact_last_name . '.vcf');
+	header(w2p_content_disposition($contact->contact_first_name . $contact->contact_last_name . '.vcf'));
 	print_r($text);
 } else {
 	$AppUI->setMsg('contactIdError', UI_MSG_ERROR);

@@ -479,6 +479,27 @@ function w2p_email($email, $name = '')
     return $result;
 }
 
+/**
+ * The Content-Disposition header for a download whose name comes from
+ * stored data (a contact's or the company's name). The quoted filename is
+ * an ASCII fallback with anything else replaced by _; filename* (RFC 6266,
+ * RFC 5987) carries the full UTF-8 name for browsers that read it.
+ *
+ * @param string $filename the name the download should have
+ *
+ * @return string the whole header line
+ */
+function w2p_content_disposition($filename)
+{
+    $filename = str_replace(array("\r", "\n", "\0"), '', (string) $filename);
+    $fallback = trim(preg_replace('/[^A-Za-z0-9._-]+/', '_', $filename), '_');
+    if ('' === $fallback || '.' === $fallback[0]) {
+        $fallback = 'download' . $fallback;
+    }
+
+    return 'Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($filename);
+}
+
 function w2p_check_email($email)
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL);
