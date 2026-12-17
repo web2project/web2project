@@ -53,7 +53,7 @@ foreach ($rs as $c) {
                 // Find the detail relating to this entry.
                 $children = $w2Pcfg->getChildren($c['config_id']);
                 foreach ($children as $child) {
-                    $entry .= '<option value="' . $child['config_list_name'] . '"';
+                    $entry .= '<option value="' . htmlspecialchars((string) $child['config_list_name'], ENT_QUOTES, 'UTF-8') . '"';
                     if ($child['config_list_name'] == $c['config_value']) {
                         $entry .= ' selected="selected"';
                     }
@@ -79,7 +79,7 @@ foreach ($rs as $c) {
                 $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="" placeholder="' . w2PformSafe($placeholder) . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
                 $entry .= '<input type="hidden" name="'.$c['config_name'].'_mod" id="'.$c['config_name'].'_mod" value="" />';
             } else {
-                $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . '/>';
+                $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '" ' . $extra . '/>';
             }
 			break;
 	}
