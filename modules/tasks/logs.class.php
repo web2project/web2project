@@ -165,6 +165,11 @@ class CTask_Log extends w2p_Core_BaseObject
 
         $this->task_log_creator = (int) $this->task_log_creator ? $this->task_log_creator : $this->currentUserId();
 
+        // The billing code is a billingcode_id, or empty or 0 for none: the
+        // form offers nothing else. Anything else posted is stored as 0.
+        $costcode = trim((string) $this->task_log_costcode);
+        $this->task_log_costcode = ('' === $costcode || ctype_digit($costcode)) ? $costcode : '0';
+
 		if ($this->task_log_date) {
 			$date = new w2p_Utilities_Date($this->task_log_date);
 			$this->task_log_date = $date->format(FMT_DATETIME_MYSQL);
