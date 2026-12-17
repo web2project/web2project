@@ -229,7 +229,7 @@ function chPriority(user_id) {
 			</span>
 			<label class="text-nowrap">
 				<?php echo $AppUI->_('Levels to display'); ?>
-				<input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo $max_levels; ?>" />
+				<input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo htmlspecialchars((string) $max_levels, ENT_QUOTES, 'UTF-8'); ?>" />
 			</label>
 		<div class="w-100"></div>
 			<span class="text-nowrap"><?php echo $AppUI->_('UP') . "&nbsp;=&nbsp;" . $AppUI->_('User specific Task Priority'); ?></span>
