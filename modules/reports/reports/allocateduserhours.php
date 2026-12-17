@@ -218,11 +218,11 @@ if ($do_report) {
 		echo '<b>' . $user_names[$user_id] . '</b><br /><blockquote>';
 		echo '<table width="50%" border="1" class="std">';
 		foreach ($project_information as $project_id => $task_information) {
-			echo '<tr><th colspan="3"><span style="font-weight:bold; font-size:110%">' . $fetched_projects[$project_id] . '</span></th></tr>';
+			echo '<tr><th colspan="3"><span style="font-weight:bold; font-size:110%">' . htmlspecialchars((string) $fetched_projects[$project_id], ENT_QUOTES, 'UTF-8') . '</span></th></tr>';
 
 			$project_total = 0;
 			foreach ($task_information as $task_id => $hours_assigned) {
-				echo '<tr><td>&nbsp;</td><td>' . $task_list_hash[$task_id]['task_name'] . '</td><td style="text-align:right;">' . number_format(round($hours_assigned, 2), 2) . ' hrs</td></tr>';
+				echo '<tr><td>&nbsp;</td><td>' . htmlspecialchars((string) $task_list_hash[$task_id]['task_name'], ENT_QUOTES, 'UTF-8') . '</td><td style="text-align:right;">' . number_format(round($hours_assigned, 2), 2) . ' hrs</td></tr>';
 				$project_total += round($hours_assigned, 2);
 			}
 			echo '<tr><td colspan="2" align="right"><b>' . $AppUI->_('Total assigned') . '</b></td><td style="text-align:right;"><b>' . number_format($project_total, 2) . ' hrs</b></td></tr>';

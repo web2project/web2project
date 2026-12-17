@@ -23,7 +23,7 @@ $companyList = $company->loadAll();
 
 foreach ($projectList as $pr) {
     if ($pr['project_id'] == $project_id) {
-        $display_project_name = '(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name'];
+        $display_project_name = htmlspecialchars((string) ('(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name']), ENT_QUOTES, 'UTF-8');
     }
     $project_list[$pr['project_id']] = '(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name'];
 }

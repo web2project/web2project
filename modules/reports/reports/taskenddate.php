@@ -123,7 +123,7 @@ if ($do_report) {
 	$hrs = $AppUI->_('hrs'); // To avoid calling $AppUI each row
 	foreach ($tasks as $task) {
 		if ($actual_project_id != $task['task_project']) {
-			echo '<tr><td colspan="6"><b>' . $task['project_name'] . '</b></td>';
+			echo '<tr><td colspan="6"><b>' . htmlspecialchars((string) $task['project_name'], ENT_QUOTES, 'UTF-8') . '</b></td>';
 			$actual_project_id = $task['task_project'];
 		}
 		$q->addTable('task_log');
@@ -135,7 +135,7 @@ if ($do_report) {
 		$q->clear();
 
 		$done_img = $task['task_percent_complete'] == 100 ? 'Yes' : 'No';
-		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . $task['task_name'] . '</td><td>' . $task['user_username'] . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . ($task_log ? $task_log['task_log_date'] : '') . '</td><td align="center">' . $done_img . '</td></tr>';
+		echo '<tr><td>&nbsp;&nbsp;&nbsp;' . htmlspecialchars((string) $task['task_name'], ENT_QUOTES, 'UTF-8') . '</td><td>' . htmlspecialchars((string) $task['user_username'], ENT_QUOTES, 'UTF-8') . '</td><td align="right">' . ($task['task_duration'] * $task['task_duration_type']) . ' ' . $hrs . '</td><td align="center">' . $task['task_end_date'] . '</td><td align="center">' . ($task_log ? $task_log['task_log_date'] : '') . '</td><td align="center">' . $done_img . '</td></tr>';
 	}
 	echo '</table>';
 	echo '</div>';

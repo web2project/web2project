@@ -68,7 +68,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                             if ($log_userfilter == $row['user_id']) {
                                 $selected = ' selected="selected"';
                             }
-                            echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+                            echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
                         }
                     }
                     ?>
@@ -222,7 +222,7 @@ if ($do_report) {
 
 		foreach ($user_list as $user_id => $user_data) {
 
-			$tmpuser = "<tr><td align='left' nowrap='nowrap' bgcolor='#D0D0D0'><span style='color: black;'><B>" . $user_data["contact_first_name"] . ' ' . $user_data['contact_last_name'] . '</b></span></td>';
+			$tmpuser = "<tr><td align='left' nowrap='nowrap' bgcolor='#D0D0D0'><span style='color: black;'><B>" . htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</b></span></td>';
 			for ($w = 0, $w_cmp = (1 + ($project_id == 0 ? 1 : 0) + weekCells_r($display_week_hours, $sss, $sse)); $w <= $w_cmp; $w++) {
 				$tmpuser .= '<td bgcolor="#D0D0D0">&nbsp;</td>';
 			}

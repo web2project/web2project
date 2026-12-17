@@ -19,7 +19,7 @@ $form->setRequired(array('task_name'));
             <p>
                 <label>&nbsp;</label>
                 <span style="padding: 5px; border: outset #eeeeee 1px;background-color:#<?php echo $project->project_color_identifier; ?>; color: <?php echo bestColor($project->project_color_identifier); ?>;">
-                    <strong><?php echo $AppUI->_('Project'); ?>: <?php echo $project->project_name; ?></strong>
+                    <strong><?php echo $AppUI->_('Project'); ?>: <?php echo htmlspecialchars((string) $project->project_name, ENT_QUOTES, 'UTF-8'); ?></strong>
                 </span>
             </p>
             <p>

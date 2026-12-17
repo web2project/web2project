@@ -584,7 +584,7 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     if ($level >= 1) {
         $tmp .= '<img src="' . w2PfindImage('corner-dots.gif') . '" width="16" height="12" alt="" style="float: left;">';
     }
-    $tmp .= '<a href="?m=tasks&a=view&task_id=' . $task->task_id . '">' . $task->task_name . '</a>';
+    $tmp .= '<a href="?m=tasks&a=view&task_id=' . $task->task_id . '">' . htmlspecialchars((string) $task->task_name, ENT_QUOTES, 'UTF-8') . '</a>';
     if ($task->task_milestone == true) {
         $tmp .= '</b>';
     }
@@ -593,7 +593,7 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     }
     $tmp .= '</td>';
     $tmp .= '<td align="left">';
-    $tmp .= '<a href="?m=projects&a=view&project_id=' . $task->task_project . '" style="background-color:#' . $project['project_color_identifier'] . '; color:' . bestColor($project['project_color_identifier']) . '">' . $project['project_name'] . '</a>';
+    $tmp .= '<a href="?m=projects&a=view&project_id=' . $task->task_project . '" style="background-color:#' . $project['project_color_identifier'] . '; color:' . bestColor($project['project_color_identifier']) . '">' . htmlspecialchars((string) $project['project_name'], ENT_QUOTES, 'UTF-8') . '</a>';
     $tmp .= '</td>';
     $tmp .= $htmlHelper->createCell('task_duration', $task->task_duration . ' ' . mb_substr($AppUI->_($durnTypes[$task->task_duration_type]), 0, 1));
     $tmp .= $htmlHelper->createCell('task_start_date', $task->task_start_date);
@@ -605,7 +605,7 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     $sep = $us = '';
     foreach ($users as $notUsed => $row) {
         if ($row['user_id']) {
-            $us .= '<a href="?m=users&a=view&user_id=' . $row[0] . '">' . $sep . $row['contact_name'] . '&nbsp;(' . $row['perc_assignment'] . '%)</a>';
+            $us .= '<a href="?m=users&a=view&user_id=' . $row[0] . '">' . $sep . htmlspecialchars((string) $row['contact_name'], ENT_QUOTES, 'UTF-8') . '&nbsp;(' . $row['perc_assignment'] . '%)</a>';
             $sep = ', ';
         }
     }
@@ -617,7 +617,7 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     $tmp .= '<td valign="top" align="center" nowrap="nowrap">';
     $tmp .= '<select name="add_users" style="width:200px" size="'.$size.'" class="text" multiple="multiple" ondblclick="javascript:chAssignment(' . $user_id . ', 0, false)">';
     foreach ($active_users as $id => $name) {
-        $tmp .= '<option value="' . $id . '">' . $name . '</option>';
+        $tmp .= '<option value="' . $id . '">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</option>';
     }
     $tmp .= '</select>';
     $tmp .= '</td>';
@@ -645,7 +645,7 @@ function displayTask_r($list, $task, $level, $display_week_hours, $fromPeriod, $
     } elseif ($level == 1) {
         $tmp .= '<i>';
     }
-    $tmp .= $task->task_name;
+    $tmp .= htmlspecialchars((string) $task->task_name, ENT_QUOTES, 'UTF-8');
     if ($level == 0) {
         $tmp .= '</b>';
     } elseif ($level == 1) {
@@ -658,7 +658,7 @@ function displayTask_r($list, $task, $level, $display_week_hours, $fromPeriod, $
         $tmp .= '<td nowrap="nowrap">';
         if (!isChildTask($task)) {
             //However only show the name on parent tasks and not the children to make it a bit cleaner
-            $tmp .= $project['project_name'];
+            $tmp .= htmlspecialchars((string) $project['project_name'], ENT_QUOTES, 'UTF-8');
         }
         $tmp .= '</td>';
     }
@@ -1041,9 +1041,9 @@ function showcodes(&$a)
 
     $s .= '
     </td>
-    <td align="left">&nbsp;' . $a['billingcode_name'] . ($a['billingcode_status'] == 1 ? ' (deleted)' : '') . '</td>
+    <td align="left">&nbsp;' . htmlspecialchars((string) $a['billingcode_name'], ENT_QUOTES, 'UTF-8') . ($a['billingcode_status'] == 1 ? ' (deleted)' : '') . '</td>
     <td nowrap="nowrap" align="center">' . $a['billingcode_value'] . '</td>
-    <td nowrap="nowrap">' . $a['billingcode_desc'] . '</td>
+    <td nowrap="nowrap">' . htmlspecialchars((string) $a['billingcode_desc'], ENT_QUOTES, 'UTF-8') . '</td>
 </tr>';
 
     return $s;
@@ -1200,7 +1200,7 @@ function showchilddept(&$a, $level = 1)
         }
     }
 
-    $s .= '&nbsp;&nbsp;' . $a['dept_name'] . '</option>';
+    $s .= '&nbsp;&nbsp;' . htmlspecialchars((string) $a['dept_name'], ENT_QUOTES, 'UTF-8') . '</option>';
 
     return $s;
 }
@@ -1461,7 +1461,7 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
                     $href = './index.php?m=projects';
                 }
                 $s .= '<a href="' . $href . '">';
-                $s .= '<span style="' . $style . '">' . $row['project_name'] . '</span></a>';
+                $s .= '<span style="' . $style . '">' . htmlspecialchars((string) $row['project_name'], ENT_QUOTES, 'UTF-8') . '</span></a>';
                 $s .= '</td></tr>';
             }
         }
@@ -1606,7 +1606,7 @@ function file_show_attr($AppUI, $form)
 
     // Task
     $str_out .= '<p>' . $form->addLabel('Task', 'task_name');
-    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" id="task_name" value="' . $task_name . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
+    $str_out .= '<input type="hidden" name="file_task" value="' . $file_task . '" /><input type="text" class="text" name="task_name" id="task_name" value="' . htmlspecialchars((string) $task_name, ENT_QUOTES, 'UTF-8') . '" size="40" disabled /><input type="button" class="button btn btn-primary btn-mini" value="' . $AppUI->_('select task') . '..."' . $onclick_task . '/></p>';
 
     return ($str_out);
 }
@@ -1834,7 +1834,7 @@ function projects_list_data($user_id = false)
     $company = '';
 
     foreach ($company_array as $key => $c_name) {
-        $buffer .= '<option value="' . $company_prefix . $key . '" style="font-weight:bold;"' . ($company_id == $key ? 'selected="selected"' : '') . '>' . $c_name . '</option>' . "\n";
+        $buffer .= '<option value="' . $company_prefix . $key . '" style="font-weight:bold;"' . ($company_id == $key ? 'selected="selected"' : '') . '>' . htmlspecialchars((string) $c_name, ENT_QUOTES, 'UTF-8') . '</option>' . "\n";
         foreach ($rows as $row) {
             if ($row['dept_parent'] == 0) {
                 if ($key == $row['company_id']) {
@@ -1895,7 +1895,7 @@ function getDepartmentSelectionList($company_id, $checked_array = array(), $dept
         foreach ($depts_list as $dept_id => $dept_info) {
             $selected = in_array($dept_id, $checked_array) ? ' selected="selected"' : '';
 
-            $parsed .= '<option value="' . $dept_id . '"' . $selected . '>' . str_repeat('&nbsp;', $spaces) . $dept_info['dept_name'] . '</option>';
+            $parsed .= '<option value="' . $dept_id . '"' . $selected . '>' . str_repeat('&nbsp;', $spaces) . htmlspecialchars((string) $dept_info['dept_name'], ENT_QUOTES, 'UTF-8') . '</option>';
             $parsed .= getDepartmentSelectionList($company_id, $checked_array, $dept_id, $spaces + 5);
         }
     }
@@ -1987,9 +1987,9 @@ function showWeeks()
     $table_rows = '';
 
     foreach ($user_list as $user_id => $user_data) {
-        $user_names[$user_id] = $user_data['contact_first_name'] . ' ' . $user_data['contact_last_name'];
+        $user_names[$user_id] = htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8');
         if (isset($user_usage[$user_id])) {
-            $table_rows .= '<tr><td nowrap="nowrap">(' . $user_data['user_username'] . ') ' . $user_data['contact_first_name'] . ' ' . $user_data['contact_last_name'] . '</td>';
+            $table_rows .= '<tr><td nowrap="nowrap">(' . htmlspecialchars((string) $user_data['user_username'], ENT_QUOTES, 'UTF-8') . ') ' . htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</td>';
             $array_sum = array_sum($user_usage[$user_id]);
 
             $average_user_usage = number_format(($array_sum / ($week_difference * count(explode(',', w2PgetConfig('cal_working_days'))) * w2PgetConfig('daily_working_hours'))) * 100, 2);
@@ -2083,9 +2083,9 @@ function showDays()
     $table_rows = '';
 
     foreach ($user_list as $user_id => $user_data) {
-        $user_names[$user_id] = $user_data['contact_first_name'] . ' ' . $user_data['contact_last_name'];
+        $user_names[$user_id] = htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8');
         if (isset($user_usage[$user_id])) {
-            $table_rows .= '<tr><td nowrap="nowrap">(' . $user_data['user_username'] . ') ' . $user_data['contact_first_name'] . ' ' . $user_data['contact_last_name'] . '</td>';
+            $table_rows .= '<tr><td nowrap="nowrap">(' . htmlspecialchars((string) $user_data['user_username'], ENT_QUOTES, 'UTF-8') . ') ' . htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</td>';
             $array_sum = array_sum($user_usage[$user_id]);
             $average_user_usage = number_format(($array_sum / ($working_days_count * w2PgetConfig('daily_working_hours'))) * 100, 2);
             $allocated_hours_sum += $array_sum;
@@ -2960,7 +2960,7 @@ function getUsersCombo($default_user_id = 0, $first_option = 'All users')
     }
     foreach (getUsersArray() as $user_id => $user) {
         $selected = $user_id == $default_user_id ? ' selected="selected"' : '';
-        $parsed .= '<option value="' . $user_id . '"' . $selected . '>' . $user['contact_first_name'] . ' ' . $user['contact_last_name'] . '</option>';
+        $parsed .= '<option value="' . $user_id . '"' . $selected . '>' . htmlspecialchars((string) ($user['contact_first_name'] . ' ' . $user['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</option>';
     }
     $parsed .= '</select>';
 
@@ -3409,7 +3409,7 @@ function showcompany($company_id, $restricted = false)
     $company->load($company_id);
     $company_name = $company->company_name;
 
-    $table = '<h2>Company: ' . $company_name . '</h2>
+    $table = '<h2>Company: ' . htmlspecialchars((string) $company_name, ENT_QUOTES, 'UTF-8') . '</h2>
         <table cellspacing="1" cellpadding="4" border="0" class="tbl">';
     $project_row = '
         <tr>
@@ -3422,7 +3422,7 @@ function showcompany($company_id, $restricted = false)
 
     foreach ($projects as $project => $name) {
         $project_hours = 0;
-        $project_row = '<tr><td>' . $name . '</td>';
+        $project_row = '<tr><td>' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</td>';
 
         $q->addTable('projects');
         $q->addTable('tasks');

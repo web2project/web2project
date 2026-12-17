@@ -63,9 +63,9 @@ if (is_array($st_projects_arr)) {
                 if ('project_name' == $field) {
                     $s .= '<td class="_name">';
                     if ($level) {
-                        $s .= str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', ($level - 1)) . w2PshowImage('corner-dots.gif', 16, 12) . '&nbsp;' . '<a href="./index.php?m=projects&a=view&project_id=' . $s_project->project_id . '">' . $s_project->project_name . '</a>';
+                        $s .= str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', ($level - 1)) . w2PshowImage('corner-dots.gif', 16, 12) . '&nbsp;' . '<a href="./index.php?m=projects&a=view&project_id=' . $s_project->project_id . '">' . htmlspecialchars((string) $s_project->project_name, ENT_QUOTES, 'UTF-8') . '</a>';
                     } else {
-                        $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $s_project->project_id . '">' . $s_project->project_name . '</a>';
+                        $s .= '<a href="./index.php?m=projects&a=view&project_id=' . $s_project->project_id . '">' . htmlspecialchars((string) $s_project->project_name, ENT_QUOTES, 'UTF-8') . '</a>';
                     }
                     $s .= '</td>';
                 } else {

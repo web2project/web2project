@@ -223,7 +223,7 @@ if ($task_id) {
                         </a>
                     <span style="color:<?php echo bestColor($p['project_color_identifier']); ?>;text-decoration:none;">
                         <strong>
-                            <?php echo $p['company_name'] . ' :: ' . $p['project_name']; ?>
+                            <?php echo htmlspecialchars((string) $p['company_name'], ENT_QUOTES, 'UTF-8') . ' :: ' . htmlspecialchars((string) $p['project_name'], ENT_QUOTES, 'UTF-8'); ?>
                         </strong>
                         <span style="float: right;">
                             <?php echo (int) $p['project_percent_complete']; ?>%

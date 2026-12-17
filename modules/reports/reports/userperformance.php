@@ -170,7 +170,7 @@ if ($do_report) {
 				}
 ?>
 				<tr>
-					<td><?php echo '(' . $user['user_username'] . ') </td><td> ' . $user['contact_first_name'] . ' ' . $user['contact_last_name']; ?></td>
+					<td><?php echo '(' . htmlspecialchars((string) $user['user_username'], ENT_QUOTES, 'UTF-8') . ') </td><td> ' . htmlspecialchars((string) ($user['contact_first_name'] . ' ' . $user['contact_last_name']), ENT_QUOTES, 'UTF-8'); ?></td>
 					<td align='right'><?php echo $total_hours_allocated; ?> </td>
 					<td align='right'><?php echo $total_hours_worked; ?> </td>
 					<td align='right'><?php echo number_format($percentage, 0); ?>% </td>

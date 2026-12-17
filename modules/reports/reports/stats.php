@@ -220,7 +220,7 @@ $ontime = $taskCount ? round(100 * (1 - ($tasks['overdue'] / $taskCount) - ($tas
                 </tr>
                 <?php foreach ($users as $user => $stats) { ?>
                 <tr>
-                    <td><?php echo (strlen($stats['name']) > 0) ? $stats['name'] : $AppUI->_('No Assignee'); ?></td>
+                    <td><?php echo (strlen($stats['name']) > 0) ? htmlspecialchars((string) $stats['name'], ENT_QUOTES, 'UTF-8') : $AppUI->_('No Assignee'); ?></td>
                     <td align="right"><?php echo $stats['overdue']; ?></td>
                     <td align="right"><?php echo $stats['inprogress']; ?></td>
                     <td align="right"><?php echo $stats['pending']; ?></td>
