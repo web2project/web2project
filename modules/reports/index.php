@@ -6,6 +6,9 @@ if (!defined('W2P_BASE_DIR')) {
 
 $project_id = (int) w2PgetParam($_REQUEST, 'project_id', 0);
 $report_type = w2PgetParam($_REQUEST, 'report_type', '');
+// A report's file name (tasklogs, overall...): it is also written into the
+// form's action, so nothing else is accepted.
+$report_type = (is_string($report_type) && preg_match('/^[A-Za-z0-9_ -]+$/', $report_type)) ? $report_type : '';
 
 $canReport = canView('reports');
 $canRead = canView('projects', $project_id);
@@ -50,7 +53,7 @@ if (!$suppressHeaders) {
 
 $report_type_var = w2PgetParam($_GET, 'report_type', '');
 if (!empty($report_type_var)) {
-	$report_type_var = '&amp;report_type=' . $report_type;
+	$report_type_var = '&amp;report_type=' . htmlspecialchars(rawurlencode($report_type), ENT_QUOTES, 'UTF-8');
 }
 if (!$suppressHeaders) {
 	if (!isset($display_project_name)) {
