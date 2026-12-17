@@ -149,7 +149,7 @@ $spercent = arrayMerge(array('' => '('.$AppUI->_('Progress').')'), $percent);
             <?php echo arraySelect($spriority, 'bulk_task_priority', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
-            <label class="fw-semibold me-1" for="bulk_task_user_priority"><?php echo $AppUI->_('User Priority for')." '".$AppUI->user_display_name."' (".$AppUI->_('if assigned').")"; ?></label>
+            <label class="fw-semibold me-1" for="bulk_task_user_priority"><?php echo $AppUI->_('User Priority for')." '" . htmlspecialchars((string) $AppUI->user_display_name, ENT_QUOTES, 'UTF-8') . "' (".$AppUI->_('if assigned').")"; ?></label>
             <?php echo arraySelect($spriority, 'bulk_task_user_priority', 'class="text"', ''); ?>
         </div>
         <div class="col-md-6 col-xl-4 d-flex flex-wrap align-items-center gap-1">
