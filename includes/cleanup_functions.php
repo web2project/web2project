@@ -960,8 +960,8 @@ function showRoleRow($role = null)
         $s .= '<input type="hidden" name="del" value="0" />';
         $s .= '<input type="hidden" name="role_id" value="' . $id . '" />';
         $s .= '<tr><td>&nbsp;</td>';
-        $s .= '<td valign="top"><input type="text" size="20" name="role_name" value="' . $name . '" class="text" aria-label="' . $AppUI->_('Role ID') . '" /></td>';
-        $s .= '<td valign="top"><input type="text" size="50" name="role_description" class="text" aria-label="' . $AppUI->_('Description') . '" value="' . $description . '">' . ($id ? '' : '&nbsp;&nbsp;&nbsp;&nbsp;' . arraySelect($roles_arr, 'copy_role_id', 'class="text" aria-label="' . $AppUI->_('Copy permissions from') . '"', 0, true));
+        $s .= '<td valign="top"><input type="text" size="20" name="role_name" value="' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '" class="text" aria-label="' . $AppUI->_('Role ID') . '" /></td>';
+        $s .= '<td valign="top"><input type="text" size="50" name="role_description" class="text" aria-label="' . $AppUI->_('Description') . '" value="' . htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8') . '">' . ($id ? '' : '&nbsp;&nbsp;&nbsp;&nbsp;' . arraySelect($roles_arr, 'copy_role_id', 'class="text" aria-label="' . $AppUI->_('Copy permissions from') . '"', 0, true));
         $s .= '<input type="submit" value="' . $AppUI->_($id ? 'save' : 'add') . '" class="button btn btn-primary btn-mini right" /></td>';
     } else {
         $s .= '<tr><td width="50" valign="top">';
@@ -971,7 +971,7 @@ function showRoleRow($role = null)
         if ($canDelete && strpos($name, 'admin') === false) {
             $s .= '<a href=\'javascript:delIt(' . $id . ')\' aria-label="' . $AppUI->_('Delete') . '">' . w2PshowImage('icons/stock_delete-16.png') . '</a>';
         }
-        $s .= '</td><td valign="top">' . $name . '</td><td valign="top">' . $AppUI->_($description) . '</td>';
+        $s .= '</td><td valign="top">' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</td><td valign="top">' . $AppUI->_($description) . '</td>';
     }
     $s .= '</tr>';
 
@@ -2118,16 +2118,16 @@ function showRow($id = '', $key = 0, $title = '', $value = '')
     $s .= '<tr><td><input type="hidden" name="sysval_id" value="' . $title . '" />&nbsp;</td>';
     $s .= '<td valign="top"><a name="'.$title.'"> </a>' . arraySelect($keys, 'sysval_key_id', 'size="1" class="text" aria-label="' . $AppUI->_('Key Type') . '"', $key) . '</td>';
     $s .= '<td valign="top"><input type="text" name="sysval_title" value="' . w2PformSafe($title) . '" class="text" aria-label="' . $AppUI->_('Title') . '" /></td>';
-    $s .= '<td valign="top"><textarea name="sysval_value" class="small" rows="5" cols="40" aria-label="' . $AppUI->_('Values') . '">' . $value . '</textarea></td>';
+    $s .= '<td valign="top"><textarea name="sysval_value" class="small" rows="5" cols="40" aria-label="' . $AppUI->_('Values') . '">' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '</textarea></td>';
     $s .= '<td><input type="submit" value="' . $AppUI->_($id ? 'save' : 'add') . '" class="button btn btn-primary btn-mini" /></td><td>&nbsp;</td>';
   } else {
     $s = '<tr><td width="12" valign="top">';
     if ($canEdit) {
       $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '" aria-label="' . $AppUI->_('Edit') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
     }
-    $s .= '<td valign="top">' . $keys[$key] . '</td>';
+    $s .= '<td valign="top">' . htmlspecialchars((string) $keys[$key] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
     $s .= '<td valign="top">' . w2PformSafe($title) . '</td>';
-    $s .= '<td valign="top" colspan="2">' . $value . '</td>';
+    $s .= '<td valign="top" colspan="2">' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '</td>';
     $s .= '<td valign="top" width="16">';
     if ($canEdit && !in_array($title, $fixedSysVals)) {
       $s .= '<a href="javascript:delIt(\'' . $title . '\')" title="' . $AppUI->_('delete') . '" aria-label="' . $AppUI->_('Delete') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';
@@ -2151,8 +2151,8 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
         $s .= '<input type="hidden" name="syskey_id" value="' . $id . '" />';
         $s .= '<tr>';
         $s .= '<td>&nbsp;</td>';
-        $s .= '<td><input type="text" name="syskey_name" value="' . $name . '" class="text" aria-label="' . $AppUI->_('Name') . '" /></td>';
-        $s .= '<td><textarea name="syskey_label" class="small" rows="2" cols="40" aria-label="' . $AppUI->_('Label') . '">' . $label . '</textarea></td>';
+        $s .= '<td><input type="text" name="syskey_name" value="' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '" class="text" aria-label="' . $AppUI->_('Name') . '" /></td>';
+        $s .= '<td><textarea name="syskey_label" class="small" rows="2" cols="40" aria-label="' . $AppUI->_('Label') . '">' . htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') . '</textarea></td>';
         $s .= '<td><input type="submit" value="' . $AppUI->_($id ? 'edit' : 'add') . '" class="button btn btn-primary btn-mini" /></td>';
         $s .= '<td>&nbsp;</td>';
     } else {
@@ -2162,8 +2162,8 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
             $s .= '<a href="?m=system&u=syskeys&a=keys&syskey_id=' . $id . '"><img src="' . w2PfindImage('icons/pencil.gif') . '" alt="' . $AppUI->_('Edit') . ' ' . w2PformSafe($name) . '" /></a>';
             $s .= '</td>' . $CR;
         }
-        $s .= '<td>' . $name . '</td>' . $CR;
-        $s .= '<td colspan="2">' . $label . '</td>' . $CR;
+        $s .= '<td>' . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</td>' . $CR;
+        $s .= '<td colspan="2">' . htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') . '</td>' . $CR;
         $s .= '<td width="16">';
         if ($canEdit) {
             $s .= '<a href="javascript:delIt(' . $id . ')"><img align="absmiddle" src="' . w2PfindImage('icons/trash.gif') . '" alt="' . $AppUI->_('Delete') . ' ' . w2PformSafe($name) . '" /></a>';
