@@ -79,7 +79,8 @@ for ($i = 0; $i <= $sizeof; $i++) {
 			//check if OverAssignment occured, database has not been updated in this case
 			if ($overAssignment) {
 				$AppUI->setMsg('The following Users have not been assigned in order to prevent from Over-Assignment:', UI_MSG_ERROR);
-				$AppUI->setMsg('<br>' . $overAssignment, UI_MSG_ERROR, true);
+				// the names come from contacts, so print them as text
+				$AppUI->setMsg('<br>' . htmlspecialchars((string) $overAssignment, ENT_QUOTES, 'UTF-8'), UI_MSG_ERROR, true);
 			} else {
 				$AppUI->setMsg('User(s) assigned to Task', UI_MSG_OK);
 			}
