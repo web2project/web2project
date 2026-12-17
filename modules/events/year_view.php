@@ -26,6 +26,8 @@ $event_filter = $AppUI->checkPrefState('CalIdxFilter', w2PgetParam($_REQUEST, 'e
 
 // get the passed timestamp (today if none)
 $date = w2PgetParam($_GET, 'date', '');
+// A YYYYMMDD date; it is also written into the view links.
+$date = (is_string($date) && preg_match('/^\d{8}$/', $date)) ? $date : '';
 
 $today = new w2p_Utilities_Date();
 $today = $today->format(FMT_TIMESTAMP_DATE);
