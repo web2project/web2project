@@ -77,7 +77,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
 <div class="std addedit preference">
 <div class="column left w2p-wide">
-    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('User Preferences'); ?>: <?php echo $user_id ? $user : $AppUI->_('Default'); ?></h2>
+    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('User Preferences'); ?>: <?php echo $user_id ? htmlspecialchars((string) $user, ENT_QUOTES, 'UTF-8') : $AppUI->_('Default'); ?></h2>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
 	<label for="pref_name[LOCALE]"><?php echo $AppUI->_('Locale'); ?>:</label>

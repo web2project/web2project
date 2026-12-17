@@ -68,10 +68,10 @@ foreach ($permissions as $row) {
 		$table .= '<tr>' .
                 $htmlHelper->createCell('user_id', $row['user_id']) .
                 $htmlHelper->createCell('na', $row['user_name']) .
-                '<td>' . $users[$row['user_id']] . '</td>' .
+                '<td>' . htmlspecialchars((string) ($users[$row['user_id']] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>' .
                 $htmlHelper->createCell('module', $row['module']) .
                 '<td style="text-align:right;">' . ($row['item_id'] ? $row['item_id'] : '') . '</td>' .
-                '<td>' . ($item ? $item : 'ALL') . '</td>' .
+                '<td>' . ($item ? htmlspecialchars((string) $item, ENT_QUOTES, 'UTF-8') : 'ALL') . '</td>' .
                 $htmlHelper->createCell('action', $row['action']) .
                 '<td class="text-end ' . (!$row['access'] ? 'text-bg-danger' : 'text-bg-success') . '">' . $row['access'] . '</td>' . '<td' . ($row['acl_id'] ? '' : ' class="text-bg-secondary"') . '>' . ($row['acl_id'] ? $row['acl_id'] : 'soft-denial') . '</td>' .
                 '</tr>';
