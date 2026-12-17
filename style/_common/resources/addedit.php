@@ -7,7 +7,7 @@ $form->setRequired(array('resource_name'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit resources">
     <input type="hidden" name="dosql" value="do_resource_aed" />
-    <input type="hidden" name="resource_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="resource_id" value="<?php echo (int) $object->getId(); ?>" />
     <?php echo $form->addNonce(); ?>
 
     <div class="std addedit resources">

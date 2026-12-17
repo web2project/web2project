@@ -120,6 +120,9 @@ class w2p_Theme_TitleBlock {
      */
     public function addViewLink($module, $key, $a = 'view')
     {
+        // The key is a record id. After a failed save it can come from the
+        // posted form, so only a number goes into the link.
+        $key = (int) $key;
         if ($key) {
             $this->addCrumb('?m=' . w2p_pluralize($module) . '&a=' . $a .
                     '&' . $module . '_id=' . $key, 'view this ' . $module);

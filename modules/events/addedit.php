@@ -31,7 +31,7 @@ $assigned = [];
 $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
-    $object_id = $object->getId();
+    $object_id = (int) $object->getId();
     $_assignees = explode(',', $AppUI->_assigned);
     $_user = new CUser();
     foreach($_assignees as $key) {

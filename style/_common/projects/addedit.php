@@ -7,7 +7,7 @@ $form->setRequired(w2PrequiredFieldNames(w2PgetSysVal('ProjectRequiredFields')))
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit projects">
     <input type="hidden" name="dosql" value="do_project_aed" />
-    <input type="hidden" name="project_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="project_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="project_creator" value="<?php echo is_null($object->project_creator) ? $AppUI->user_id : $object->project_creator; ?>" />
     <input type="hidden" name="project_contacts" id="project_contacts" value="<?php echo implode(',', $selected_contacts); ?>" />
     <input type="hidden" name="datePicker" value="project" />

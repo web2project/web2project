@@ -23,7 +23,7 @@ if (!$canAddEdit) {
 $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
-    $object_id = $object->getId();
+    $object_id = (int) $object->getId();
 } else {
     $object->loadFull(null, $object_id);
 }

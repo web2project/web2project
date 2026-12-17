@@ -7,7 +7,7 @@ $viewHelper = new w2p_Output_HTML_ViewHelper($AppUI);
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit links">
     <input type="hidden" name="dosql" value="do_link_aed" />
-    <input type="hidden" name="link_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="link_id" value="<?php echo (int) $object->getId(); ?>" />
     <?php echo $form->addNonce(); ?>
 
     <div class="std addedit links">

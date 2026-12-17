@@ -7,7 +7,7 @@ $form->setRequired(array('event_name', 'start_datetime', 'end_datetime'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit events">
     <input type="hidden" name="dosql" value="do_event_aed" />
-    <input type="hidden" name="event_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="event_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="event_assigned" value="" />
     <input type="hidden" name="datePicker" value="event" />
     <?php echo $form->addNonce(); ?>

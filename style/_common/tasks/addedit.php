@@ -7,9 +7,9 @@ $form->setRequired(array('task_name'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>&project_id=<?php echo $task_project; ?>" method="post" onSubmit="return submitIt(document.editFrm);" accept-charset="utf-8" class="addedit tasks">
     <input name="dosql" type="hidden" value="do_task_aed" />
-    <input name="task_id" type="hidden" value="<?php echo $object->getId(); ?>" />
+    <input name="task_id" type="hidden" value="<?php echo (int) $object->getId(); ?>" />
     <input name="task_project" type="hidden" value="<?php echo $task_project; ?>" />
-    <input name="old_task_parent" type="hidden" value="<?php echo $object->task_parent; ?>" />
+    <input name="old_task_parent" type="hidden" value="<?php echo (int) $object->task_parent; ?>" />
     <input name='task_contacts' id='task_contacts' type='hidden' value="<?php echo implode(',', $selected_contacts); ?>" />
     <?php echo $form->addNonce(); ?>
 

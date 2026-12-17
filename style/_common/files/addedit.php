@@ -9,7 +9,7 @@ $view = new w2p_Output_HTML_ViewHelper($AppUI);
     <input type="hidden" name="dosql" value="do_file_aed" />
     <input type="hidden" name="cancel" value="0" />
     <input type="hidden" name="del" value="0" />
-    <input type="hidden" name="file_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="file_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="file_parent" value="<?php echo ($object->file_parent) ? $object->file_parent : $file_parent; ?>" />
     <input type="hidden" name="file_version_id" value="<?php echo $object->file_version_id; ?>" />
     <input type="hidden" name="redirect" value="<?php echo $referrer; ?>" />

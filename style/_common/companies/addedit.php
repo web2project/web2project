@@ -7,7 +7,7 @@ $form->setRequired(array('company_name'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="form-horizontal addedit companies">
 	<input type="hidden" name="dosql" value="do_company_aed" />
-	<input type="hidden" name="company_id" value="<?php echo $object->getId(); ?>" />
+	<input type="hidden" name="company_id" value="<?php echo (int) $object->getId(); ?>" />
     <?php echo $form->addNonce(); ?>
 
     <div class="std addedit companies">
