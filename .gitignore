@@ -9,3 +9,4 @@
 composer.phar
 unit_tests/.phpunit.result.cache
 /Claude outputs/
+.DS_Store
