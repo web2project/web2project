@@ -267,6 +267,27 @@ class w2p_System_EventQueueTest extends CommonSetup
         return '1' === (string) $row[0];
     }
 
+    /**
+     * Closes the other connection and waits until the server has freed its
+     * locks. close() returns before the server has ended that session, so a
+     * lock it held can still look taken for a moment, more so under load.
+     */
+    private function closeAndWaitForLocks(mysqli $other, array $names)
+    {
+        $other->close();
+        foreach ($names as $name) {
+            $deadline = microtime(true) + 5;
+            do {
+                $free = (string) $GLOBALS['db']->GetOne("SELECT IS_FREE_LOCK(CONCAT('w2p_" . $name . "_', MD5(DATABASE())))");
+                if ('1' === $free) {
+                    break;
+                }
+                usleep(10000);
+            } while (microtime(true) < $deadline);
+            $this->assertSame('1', $free, 'the server should free ' . $name . ' when the connection closes');
+        }
+    }
+
     public function testLockIsHeldUntilReleased()
     {
         $other = $this->otherConnection();
@@ -279,7 +300,7 @@ class w2p_System_EventQueueTest extends CommonSetup
         }
         $this->assertTrue($this->otherTakes($other, 'eqtest_lock'));
         $this->assertFalse(w2p_System_EventQueue::tryLock('eqtest_lock'));
-        $other->close();
+        $this->closeAndWaitForLocks($other, array('eqtest_lock'));
         $this->assertTrue(w2p_System_EventQueue::tryLock('eqtest_lock'));
         w2p_System_EventQueue::releaseLock('eqtest_lock');
     }
@@ -304,7 +325,7 @@ class w2p_System_EventQueueTest extends CommonSetup
             $this->assertSame(0, $queue->event_count);
             $this->assertCount(1, $queue->find('eqtest', 'waiting'));
 
-            $other->close();
+            $this->closeAndWaitForLocks($other, array('event_queue'));
             $queue->scan();
             $this->assertSame(1, $queue->event_count);
             $this->assertCount(0, $queue->find('eqtest', 'waiting'));
