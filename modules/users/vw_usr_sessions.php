@@ -92,7 +92,8 @@ if (isset($_POST['out_user_id']) && $_POST['out_user_id']
 
 	} while ($boot_query_row);
 
-	$msg = $boot_user_name . ' logged out by ' . $AppUI->user_first_name . ' ' . $AppUI->user_last_name;
+	// The name comes from the posted form; the message is shown as HTML.
+	$msg = htmlspecialchars((string) $boot_user_name, ENT_QUOTES, 'UTF-8') . ' logged out by ' . $AppUI->user_first_name . ' ' . $AppUI->user_last_name;
 	$AppUI->setMsg($msg, UI_MSG_OK);
 	$AppUI->redirect('m=users&tab=3');
 }
