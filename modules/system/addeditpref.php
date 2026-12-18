@@ -53,14 +53,6 @@ function submitIt() {
 		mask += 4;
 	}
 	defs.value = mask;
-	var expanded = document.getElementById('tasks_expanded');
-	var mask = 0;
-	if (form.expanded.checked) {
-		mask += 1;
-	}
-	expanded.value = mask;
-
-	defs.value = mask;
 	form.submit();
 }
 </script>
@@ -271,19 +263,6 @@ echo ' /></p>';
             $record_method['0'] = $AppUI->_('None');
             $record_method['1'] = $AppUI->_('Append to Log');
             echo arraySelect($record_method, 'pref_name[TASKLOGNOTE]', 'class="text" size="1"', $prefs['TASKLOGNOTE'], false);
-        ?>
-	</div>
-</div>
-<div class="d-flex flex-wrap gap-2 mb-2">
-	<label for="expanded"><?php echo $AppUI->_('Show Parent Tasks Expanded by Default'); ?>:</label>
-	<div>
-		<input type="hidden" name="pref_name[TASKSEXPANDED]" id="tasks_expanded" value="<?php echo $prefs['TASKSEXPANDED']; ?>" />
-        <?php
-		echo '<input type="checkbox" name="expanded" id="expanded"';
-		if ($prefs['TASKSEXPANDED']) {
-			echo ' checked="checked"';
-		}
-		echo ' />';
         ?>
 	</div>
 </div>

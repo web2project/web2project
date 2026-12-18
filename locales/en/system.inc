@@ -129,7 +129,6 @@
 'Separator',
 'Server',
 'Short Date Format',
-'Show Parent Tasks Expanded by Default',
 'Status',
 'String',
 'System Administration',
