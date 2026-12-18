@@ -353,7 +353,38 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             $query->clear();
         }
 
-        // No role, so user will be created as 'Inactive'
+        // Without a role the user can't sign in until an administrator adds
+        // one, unless System Configuration names a role for directory users.
+        $this->addDefaultRole((int) $this->user_id);
+
         return true;
+    }
+
+    /**
+     * Gives a user that LDAP sign-in has just created the role set in System
+     * Configuration (ldap_default_role, a role's id name). Nothing happens
+     * when it is empty, isn't a role, or is the Administrator role. It is a
+     * setting the administrator chose, so it isn't checked against the
+     * rights of the (not yet signed in) user.
+     *
+     * @param int $user_id
+     *
+     * @return bool whether a role was added
+     */
+    protected function addDefaultRole($user_id)
+    {
+        $value = trim((string) ($this->w2Pconfig['ldap_default_role'] ?? ''));
+        if ('' === $value || 'admin' === $value || $user_id < 1) {
+            return false;
+        }
+
+        $acl = new w2p_Extensions_Permissions();
+        $role_id = (int) $acl->get_group_id($value);
+        $role = $role_id ? $acl->getRole($role_id) : false;
+        if (!$role || (int) $role['parent_id'] !== (int) $acl->get_group_id('role')) {
+            return false;
+        }
+
+        return (bool) $acl->insertUserRole($role_id, $user_id);
     }
 }

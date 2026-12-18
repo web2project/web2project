@@ -48,6 +48,16 @@ foreach ($rs as $c) {
             if ($c['config_name'] == 'system_timezone') {
                 $timezones = w2PgetSysVal('Timezones');
                 $entry = arraySelect($timezones, 'w2Pcfg[system_timezone]', 'class=text size=1', w2PgetConfig('system_timezone'), true);
+            } elseif ($c['config_name'] == 'ldap_default_role') {
+                // The roles, by their id name; Administrator is not offered.
+                $acl = &$AppUI->acl();
+                $roleOptions = array('' => $AppUI->_('None (an administrator adds one)'));
+                foreach ((array) $acl->getChildren($acl->get_group_id('role')) as $role) {
+                    if ('admin' != $role['value']) {
+                        $roleOptions[$role['value']] = $role['name'];
+                    }
+                }
+                $entry = arraySelect($roleOptions, 'w2Pcfg[ldap_default_role]', 'class="text" size="1" id="w2Pcfg[ldap_default_role]"', (string) $c['config_value'], false);
             } else {
                 $entry = '<select class="text" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']">';
                 // Find the detail relating to this entry.

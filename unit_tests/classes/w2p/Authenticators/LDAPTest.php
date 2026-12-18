@@ -29,6 +29,77 @@ class w2p_TestableLDAP extends w2p_Authenticators_LDAP
 class w2p_Authenticators_LDAPTest extends CommonSetup
 {
     /**
+     * A user that LDAP sign-in creates gets the role named in
+     *   ldap_default_role, and no role when it is empty, isn't a role, or
+     *   is the Administrator role.
+     */
+    public function testNewDirectoryUserGetsTheDefaultRole()
+    {
+        global $w2Pconfig;
+
+        $cases = array(
+            'normal'     => 'normal',
+            ''           => null,
+            'admin'      => null,
+            'role'       => null,
+            'nosuchrole' => null,
+        );
+        foreach ($cases as $setting => $expected) {
+            $w2Pconfig['ldap_default_role'] = $setting;
+            $username = 'ldaprole' . substr(md5(uniqid('', true)), 0, 10);
+            $ldap = new w2p_Authenticators_LDAP();
+            $userId = 0;
+            try {
+                $this->assertTrue($ldap->createsqluser($username, 'secret-' . $username), 'setting ' . var_export($setting, true));
+                $userId = (int) $ldap->userId($username);
+                $this->assertGreaterThan(0, $userId);
+
+                $acl = new w2p_Extensions_Permissions();
+                $roles = array_map(function ($role) {
+                    return $role['value'];
+                }, $acl->getUserRoles($userId));
+                if (null === $expected) {
+                    $this->assertSame(array(), $roles, 'setting ' . var_export($setting, true));
+                } else {
+                    $this->assertSame(array($expected), $roles, 'setting ' . var_export($setting, true));
+                    $this->assertTrue((bool) $acl->checkLogin($userId), 'the new user can sign in');
+                }
+            } finally {
+                $this->removeUser($userId);
+            }
+        }
+    }
+
+    private function removeUser($userId)
+    {
+        if ($userId < 1) {
+            return;
+        }
+        $acl = new w2p_Extensions_Permissions();
+        foreach ($acl->getUserRoles($userId) as $role) {
+            $acl->deleteUserRole($role['id'], $userId);
+        }
+        $acl->deleteLogin($userId);
+
+        $q = new w2p_Database_Query();
+        $q->addTable('users');
+        $q->addQuery('user_contact');
+        $q->addWhere('user_id = ' . (int) $userId);
+        $contactId = (int) $q->loadResult();
+        $q->clear();
+        $q->setDelete('users');
+        $q->addWhere('user_id = ' . (int) $userId);
+        $q->exec();
+        $q->clear();
+        foreach (array('contacts_methods', 'contacts') as $table) {
+            $q->setDelete($table);
+            $q->addWhere('contact_id = ' . $contactId);
+            $q->exec();
+            $q->clear();
+        }
+    }
+
+    /**
      * ldap_connect() gets one URI (its host-and-port form is deprecated
      *   since PHP 8.3); LDAP Host and LDAP Port are combined into it.
      */
