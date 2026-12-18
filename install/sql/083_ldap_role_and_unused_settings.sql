@@ -9,11 +9,17 @@ INSERT INTO `config` (`config_name`, `config_value`, `config_group`, `config_typ
   SELECT 'ldap_default_role', '', 'ldap', 'select' FROM DUAL
   WHERE NOT EXISTS (SELECT 1 FROM `config` WHERE `config_name` = 'ldap_default_role');
 
--- A setting that did nothing, removed with its stored values: the "Show
--- Parent Tasks Expanded by Default" preference (TASKSEXPANDED, default
--- added by migration 039) was saved but never used to show the task list,
--- and the code that read it is gone.
+-- Two settings that did nothing, removed with their stored values:
+--
+-- "Full LDAP Connect String" (ldap_complete_string, added by migration 034)
+-- was meant to override the other LDAP settings, but the code stopped
+-- reading it in web2Project 3.0.
+--
+-- The "Show Parent Tasks Expanded by Default" preference (TASKSEXPANDED,
+-- default added by migration 039) was saved but never used to show the
+-- task list, and the code that read it is gone.
 
+DELETE FROM `config` WHERE `config_name` = 'ldap_complete_string';
 DELETE FROM `user_preferences` WHERE `pref_name` = 'TASKSEXPANDED';
 
 -- Running this again changes nothing.

@@ -18,7 +18,6 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
     public $ldap_search_pass;
     public $filter;
     public $fallback;
-    public $ldap_complete_string;
 
     public $user_id;
     public $username;
@@ -37,8 +36,6 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $this->ldap_search_user = $this->w2Pconfig['ldap_search_user'];
         $this->ldap_search_pass = '';
         $this->filter = $this->w2Pconfig['ldap_user_filter'];
-
-        $this->ldap_complete_string = $this->w2Pconfig['ldap_complete_string'];
     }
 
     protected function loadLdapSearchPassword()

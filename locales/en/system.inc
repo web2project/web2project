@@ -286,8 +286,6 @@
 'ldap_allow_login_tooltip'=>'web2Project database based users will also be allowed to login',
 'ldap_base_dn_title'=>'LDAP Base DN',
 'ldap_base_dn_tooltip'=>'The Base Distinguished Name (DN) to use for LDAP queries.',
-'ldap_complete_string_title'=>'Full LDAP Connect String',
-'ldap_complete_string_tooltip'=>'If used, this setting overrides most other LDAP settings above.',
 'ldap_default_role_title'=>'Role for New LDAP Users',
 'ldap_default_role_tooltip'=>'The role given to a user the first time they sign in with LDAP. With None, they can sign in only after an administrator adds a role.',
 'ldap_group_title'=>'LDAP Settings',
