@@ -52,6 +52,14 @@ function safe_get_env($name)
     }
 }
 
+// Behind a reverse proxy or load balancer that ends TLS, take the scheme,
+// host, port and client address from its X-Forwarded-* headers, but only
+// when the request comes from an address listed in the W2P_TRUSTED_PROXIES
+// environment variable (IP addresses and CIDR ranges, comma-separated). It
+// is read from the environment because config.php isn't loaded yet.
+require_once $baseDir . '/src/Http/TrustedProxies.php';
+$_SERVER = \Web2project\Http\TrustedProxies::fromEnvironment($_SERVER)->apply($_SERVER);
+
 // automatically define the base url
 $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') ? 'https://' :
     'http://';

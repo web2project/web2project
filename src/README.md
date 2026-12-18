@@ -8,6 +8,7 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 | `Web2project\Security\SecretScope` | `src/Security/SecretScope.php` |
 | `Web2project\Security\SecretProvider` | `src/Security/SecretProvider.php` |
 | `Web2project\Security\DatabaseSecretProvider` | `src/Security/DatabaseSecretProvider.php` |
+| `Web2project\Http\TrustedProxies` | `src/Http/TrustedProxies.php` |
 | `Web2project\Auth\Provider\Oidc` | `src/Auth/Provider/Oidc.php` |
 
 ### Secret storage
@@ -20,6 +21,17 @@ environment. New installations generate one during setup. Keep a secure backup:
 secrets cannot be decrypted without the key. Settings may use `env:NAME` to
 resolve a value from the process environment. The LDAP bind password is moved
 from its legacy config setting into the encrypted store on first LDAP use.
+
+### Trusted proxies
+
+`Web2project\Http\TrustedProxies` lets web2project run behind a reverse proxy
+or load balancer that ends HTTPS. `base.php` loads it directly (the Composer
+autoloader isn't loaded yet) and applies it to `$_SERVER` before
+`W2P_BASE_URL` is set. Only when `REMOTE_ADDR` is in the `W2P_TRUSTED_PROXIES`
+environment variable (IP addresses and CIDR ranges) are `X-Forwarded-Proto`,
+`-Host`, `-Port` and `-For` honoured; the proxy's own address is kept in
+`$_SERVER['W2P_PROXY_ADDR']`. The trusted-header sign-in (#458) is meant to use
+the same list.
 
 ### Project conventions
 

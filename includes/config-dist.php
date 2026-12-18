@@ -25,6 +25,16 @@ $w2Pconfig['dbpass'] = '[DBPASS]'; // Your MySQL Password
 $w2Pconfig['dbprefix'] = ''; // Table prefixes are not supported: leave this empty
 $w2Pconfig['W2P_APP_KEY'] = '[APPKEY]';
 
+// Behind a reverse proxy or load balancer that ends HTTPS, set the
+// W2P_TRUSTED_PROXIES environment variable on the web server to the proxy's
+// addresses (IP addresses and CIDR ranges, comma-separated), for example
+//   SetEnv W2P_TRUSTED_PROXIES "10.0.0.0/8"                      (Apache)
+//   fastcgi_param W2P_TRUSTED_PROXIES "10.0.0.0/8";              (nginx)
+// Requests from those addresses then use the proxy's X-Forwarded-Proto,
+// -Host, -Port and -For headers, so links and the secure session cookie use
+// https and the login log records the client's address. It can't be set
+// here: it is needed before this file is read.
+
 // set this value to true to use persistent database connections
 $w2Pconfig['dbpersist'] = false;
 
