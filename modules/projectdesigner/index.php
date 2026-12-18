@@ -1,24 +1,22 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
 /*  Copyright (c) 2007 Pedro A. (web2Project Development Team Member)
-THIS MODULE WAS SPONSORED BY DUSTIN OF PURYEAR-IT.COM
+THIS MODULE WAS SPONSORED BY DUSTIN OF PURYEAR-IT.COM (see sponsor.txt)
 
 This file is part of the web2Project ProjectDesigner module.
 
 The ProjectDesigner module is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
-(at your option) any later version, as long as you keep this copyright notice as well as
-the sponsor.txt file which is also part of this module.
+it under the terms of the Clear BSD License as published by MetaCarta.
 
-The Project Designer module is distributed in the hope that it will be useful,
+Its author, Pedro A., relicensed it from the GNU General Public License
+(version 2 or later) to the Clear BSD License on 26 August 2010.
+
+The ProjectDesigner module is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+Clear BSD License for more details.
 
-You should have received a copy of the GNU General Public License
-along with web2Project; if not, write to the Free Software
-Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+The full text of the Clear BSD License is in the COPYING file.
 */
 if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly');
