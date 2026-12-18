@@ -16,10 +16,37 @@ class w2p_TestableLDAP extends w2p_Authenticators_LDAP
     {
         $this->updateSqlPassword($username, $password);
     }
+
+    public function uriFor($host, $port)
+    {
+        $this->ldap_host = $host;
+        $this->ldap_port = $port;
+
+        return $this->connectionUri();
+    }
 }
 
 class w2p_Authenticators_LDAPTest extends CommonSetup
 {
+    /**
+     * ldap_connect() gets one URI (its host-and-port form is deprecated
+     *   since PHP 8.3); LDAP Host and LDAP Port are combined into it.
+     */
+    public function testConnectionUri()
+    {
+        $ldap = new w2p_TestableLDAP();
+        $this->assertSame('ldap://ldap.example.com:389', $ldap->uriFor('ldap.example.com', '389'));
+        $this->assertSame('ldap://ldap.example.com:3389', $ldap->uriFor(' ldap.example.com ', 3389));
+        $this->assertSame('ldap://ldap.example.com', $ldap->uriFor('ldap.example.com', ''));
+        $this->assertSame('ldap://10.0.0.5:389', $ldap->uriFor('10.0.0.5', '389'));
+        $this->assertSame('ldap://[2001:db8::5]:389', $ldap->uriFor('2001:db8::5', '389'));
+        $this->assertSame('ldap://[2001:db8::5]:389', $ldap->uriFor('[2001:db8::5]', '389'));
+        $this->assertSame('ldaps://ldap.example.com:636', $ldap->uriFor('ldaps://ldap.example.com:636', '389'), 'a URI is used as given');
+        $this->assertSame('ldapi:///var/run/slapd/ldapi', $ldap->uriFor('ldapi:///var/run/slapd/ldapi', '389'));
+        $this->assertSame('ldap://a.example.com:389 ldap://b.example.com:389', $ldap->uriFor('a.example.com b.example.com', '389'));
+        $this->assertSame('ldap://a.example.com:389 ldaps://b.example.com', $ldap->uriFor('a.example.com ldaps://b.example.com', '389'));
+    }
+
     /**
      * Two logins for the same new directory user at once: the second finds
      *   the user already created and must use it. CUser reports that under

@@ -96,6 +96,35 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $GLOBALS['w2Pconfig']['ldap_search_pass'] = 'secret:auth.ldap.search_password';
     }
 
+    /**
+     * The LDAP URI for ldap_connect(), which since PHP 8.3 takes the server
+     * as one URI instead of a host and a port. LDAP Host may already be a
+     * URI (ldap://, ldaps://, ldapi://) or a list of them, which is used as
+     * given; otherwise each host it names (separated by spaces) gets
+     * ldap:// and the LDAP Port.
+     *
+     * @return string
+     */
+    protected function connectionUri()
+    {
+        $hosts = preg_split('/\s+/', trim((string) $this->ldap_host), -1, PREG_SPLIT_NO_EMPTY);
+        $port = (int) $this->ldap_port;
+        $uris = array();
+        foreach ($hosts as $host) {
+            if (preg_match('#^ldap[si]?://#i', $host)) {
+                $uris[] = $host;
+                continue;
+            }
+            // A bare IPv6 address needs brackets in a URI.
+            if (false !== strpos($host, ':') && '[' !== $host[0]) {
+                $host = '[' . $host . ']';
+            }
+            $uris[] = 'ldap://' . $host . ($port > 0 ? ':' . $port : '');
+        }
+
+        return implode(' ', $uris);
+    }
+
     public function authenticate($username, $password)
     {
         $this->username = $username;
@@ -107,7 +136,7 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         }
 
         $this->ldap_search_pass = $this->loadLdapSearchPassword();
-        $rs = ldap_connect($this->ldap_host, $this->ldap_port);
+        $rs = ldap_connect($this->connectionUri());
         if ($rs) {
             ldap_set_option($rs, LDAP_OPT_PROTOCOL_VERSION, $this->ldap_version);
             ldap_set_option($rs, LDAP_OPT_REFERRALS, 0);
