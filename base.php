@@ -46,7 +46,7 @@ function safe_get_env($name)
     if (isset($_SERVER[$name])) {
         return $_SERVER[$name];
     } elseif (strpos(php_sapi_name(), 'apache') === false) {
-        getenv($name);
+        return (string) getenv($name);
     } else {
         return '';
     }
