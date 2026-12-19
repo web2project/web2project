@@ -72,6 +72,14 @@ class CTask extends w2p_Core_BaseObject
      */
     public $task_assigned_users = null;
 
+    /**
+     * The viewing user's priority for the task, filled by Tasks per User;
+     * not a column.
+     *
+     * @var int|null
+     */
+    public $userPriority = null;
+
     /*
      * TASK DYNAMIC VALUE:
      * 0  = default(OFF), no dep tracking of others, others do track

@@ -30,7 +30,7 @@ $filter = array($module->permissions_item_field, 'user_password', 'user_parent',
         'task_notify', 'task_departments', 'task_contacts', 'task_custom',
         'task_allow_other_user_tasklogs', 'tracked_dynamics', 'tracking_dynamics',
         'task_target_budget', 'task_project', 'task_parent', 'task_milestone',
-        'task_access', 'project_contacts', 'task_assigned_users');
+        'task_access', 'project_contacts', 'task_assigned_users', 'userPriority');
 
 if ('CProjectDesigner' == $module->mod_main_class) {
     $module->mod_main_class = 'CTask';

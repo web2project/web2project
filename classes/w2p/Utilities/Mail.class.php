@@ -531,6 +531,8 @@ class w2p_Utilities_Mail extends PHPMailer
 
     public function ValidEmail($address)
     {
+        // A missing address (a contact or setting without one) isn't valid.
+        $address = (string) $address;
         if (preg_match('/^(.*)\<(.+)\>$/D', $address, $regs)) {
             $address = $regs[2];
         }

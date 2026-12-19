@@ -216,8 +216,11 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $cell = $value;
                 break;
             case '_duration':
+                // The unit comes from the row (a caller without row data
+                // passes it in the value).
                 $durnTypes = w2PgetSysVal('TaskDurationType');
-                $cell = $value . ' ' . $this->AppUI->_($durnTypes[$this->tableRowData['task_duration_type']]);
+                $type = $this->tableRowData['task_duration_type'] ?? null;
+                $cell = $value . ' ' . $this->AppUI->_((null !== $type && isset($durnTypes[$type])) ? $durnTypes[$type] : '');
                 break;
             case '_size':
                 $cell = file_size($value);

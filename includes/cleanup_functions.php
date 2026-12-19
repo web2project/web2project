@@ -605,7 +605,7 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
     $sep = $us = '';
     foreach ($users as $notUsed => $row) {
         if ($row['user_id']) {
-            $us .= '<a href="?m=users&a=view&user_id=' . $row[0] . '">' . $sep . htmlspecialchars((string) $row['contact_name'], ENT_QUOTES, 'UTF-8') . '&nbsp;(' . $row['perc_assignment'] . '%)</a>';
+            $us .= '<a href="?m=users&a=view&user_id=' . (int) $row['user_id'] . '">' . $sep . htmlspecialchars((string) $row['contact_name'], ENT_QUOTES, 'UTF-8') . '&nbsp;(' . $row['perc_assignment'] . '%)</a>';
             $sep = ', ';
         }
     }
