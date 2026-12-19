@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "777ec2c6bdc7f6355200bde8e21d44c3",
+    "content-hash": "086da74a0aa67f9da6041388c47c22f5",
     "packages": [
         {
             "name": "adodb/adodb-php",
