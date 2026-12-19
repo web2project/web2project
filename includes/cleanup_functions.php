@@ -4877,6 +4877,22 @@ function __extract_from_tasks_pinning($AppUI, $task_id)
 }
 
 /**
+ * Whether a task date is missing: NULL or empty (what migrations 056 and 070
+ *  leave where 4.x stored a zero date) or a zero date. A missing date that
+ *  reached JpGraph made the chart loop without end.
+ *
+ * @param mixed $date
+ *
+ * @return bool
+ */
+function __gantt_date_missing($date)
+{
+    $date = trim((string) $date);
+
+    return '' === $date || 0 === strpos($date, '0000-00-00');
+}
+
+/**
  * Check if start date exists, if not try giving it the end date. If the end date does not exist then set it for
  *   today. This avoids jpgraphs internal errors that render the gantt completely useless
  *
@@ -4886,8 +4902,8 @@ function __extract_from_tasks_pinning($AppUI, $task_id)
  */
 function __extract_from_projects_gantt3($row)
 {
-    if ($row['task_start_date'] == '0000-00-00 00:00:00') {
-        if ($row['task_end_date'] == '0000-00-00 00:00:00') {
+    if (__gantt_date_missing($row['task_start_date'] ?? null)) {
+        if (__gantt_date_missing($row['task_end_date'] ?? null)) {
             $todaydate = new w2p_Utilities_Date();
             $row['task_start_date'] = $todaydate->format(FMT_TIMESTAMP_DATE);
         } else {
@@ -4907,8 +4923,8 @@ function __extract_from_projects_gantt3($row)
  */
 function __extract_from_projects_gantt4($row)
 {
-    if ($row['task_end_date'] == '0000-00-00 00:00:00') {
-        if ($row['task_duration']) {
+    if (__gantt_date_missing($row['task_end_date'] ?? null)) {
+        if ($row['task_duration'] && !__gantt_date_missing($row['task_start_date'] ?? null)) {
             $date = new w2p_Utilities_Date($row['task_start_date']);
             $date->addDuration($row['task_duration'], $row['task_duration_type']);
         } else {

@@ -212,4 +212,41 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('Re: &lt;b&gt; &amp; &quot;co&quot;', w2PforumText('Re: <b> & "co"'));
         $this->assertSame('Re: &lt;b&gt; &amp; &quot;co&quot;', w2PforumText('Re: &lt;b&gt; &amp; &quot;co&quot;'));
     }
+
+    /**
+     * NULL, empty and zero task dates are missing (RC2 test pass: a task with
+     *  a NULL end date, as migrations 056 and 070 leave them, hung the Gantt).
+     */
+    public function testGanttDateMissing()
+    {
+        foreach (array(null, '', '  ', '0000-00-00', '0000-00-00 00:00:00') as $date) {
+            $this->assertTrue(__gantt_date_missing($date), var_export($date, true));
+        }
+        $this->assertFalse(__gantt_date_missing('2012-05-01 09:00:00'));
+    }
+
+    public function testGanttTaskDatesFilledWhenMissing()
+    {
+        $row = array('task_start_date' => '2012-05-01 09:00:00', 'task_end_date' => null,
+            'task_duration' => 3, 'task_duration_type' => 24);
+        $this->assertSame('20120504', __extract_from_projects_gantt4($row));
+
+        $row['task_end_date'] = '';
+        $this->assertSame('20120504', __extract_from_projects_gantt4($row));
+
+        $row = array('task_start_date' => null, 'task_end_date' => '2012-06-01 17:00:00',
+            'task_duration' => 0, 'task_duration_type' => 1);
+        $this->assertSame('2012-06-01 17:00:00', __extract_from_projects_gantt3($row));
+
+        $row = array('task_start_date' => null, 'task_end_date' => null,
+            'task_duration' => 5, 'task_duration_type' => 24);
+        // FMT_TIMESTAMP_DATE (Ymd), as for zero dates
+        $today = date('Ymd');
+        $this->assertSame($today, __extract_from_projects_gantt3($row));
+        $this->assertSame($today, __extract_from_projects_gantt4($row));
+
+        $row = array('task_start_date' => '2012-05-01 09:00:00', 'task_end_date' => '2012-05-09 17:00:00');
+        $this->assertSame('2012-05-01 09:00:00', __extract_from_projects_gantt3($row));
+        $this->assertSame('2012-05-09 17:00:00', __extract_from_projects_gantt4($row));
+    }
 }

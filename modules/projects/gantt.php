@@ -62,16 +62,21 @@ if (!$start_date || !$end_date) {
     // find out DateRange from $projects array
     $projectCount = count($projects);
     for ($i = 0, $i_cmp = $projectCount; $i < $i_cmp; $i++) {
-        $start = substr($projects[$i]['project_start_date'], 0, 10);
+        $start = substr((string) $projects[$i]['project_start_date'], 0, 10);
         if (0 == strlen($start) || '1000-01-01' == $start) {
             $start = date('Y-m-d');
         }
-        $end = substr($projects[$i]['project_end_date'], 0, 10);
+        $end = substr((string) $projects[$i]['project_end_date'], 0, 10);
         if (0 == strlen($end)) {
+            // The last task's end; a project whose tasks have none ends today.
             $lastTask = $pjobj->getCriticalTasks($projects[$i]['project_id']);
-            $projects[$i]['project_actual_end_date'] = $lastTask[0]['task_end_date'];
-            $projects[$i]['project_end_date'] = $lastTask[0]['task_end_date'];
-            $end = substr($lastTask[0]['task_end_date'], 0, 10);
+            $lastEnd = (string) ($lastTask[0]['task_end_date'] ?? '');
+            if (__gantt_date_missing($lastEnd)) {
+                $lastEnd = date('Y-m-d H:i:s');
+            }
+            $projects[$i]['project_actual_end_date'] = $lastEnd;
+            $projects[$i]['project_end_date'] = $lastEnd;
+            $end = substr($lastEnd, 0, 10);
         }
 
         $d_start = new w2p_Utilities_Date($start);

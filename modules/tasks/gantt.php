@@ -106,10 +106,10 @@ if (!$start_date) {
 if (!$end_date) {
     $end_date = $end_max;
 }
-if ('0000-00-00' == substr($start_date, 0, 10)) {
+if (__gantt_date_missing($start_date)) {
     $start_date = date('Y-m-d', time() - 60 * 60 * 24 * 7);
 }
-if ('0000-00-00' == substr($end_date, 0, 10)) {
+if (__gantt_date_missing($end_date)) {
     $end_date = date('Y-m-d', time() + 60 * 60 * 24 * 7);
 }
 $gantt = new w2p_Output_GanttRenderer($AppUI, $width);
