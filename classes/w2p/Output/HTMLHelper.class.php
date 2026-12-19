@@ -330,7 +330,9 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 }
                 break;
             default:
-                $value = (isset($custom[$fieldName])) ? $custom[$fieldName][$value] : $value;
+                // A value that isn't in the field's list (old data, or a list that
+                // changed) shows empty, without a warning.
+                $value = (isset($custom[$fieldName])) ? ($custom[$fieldName][$value] ?? '') : $value;
                 $cell = htmlspecialchars((string) $value, ENT_QUOTES);
         }
 

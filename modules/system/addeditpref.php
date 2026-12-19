@@ -21,6 +21,10 @@ if (!w2p_System_Preferences::canEditFor($user_id)) {
 // A user without a saved value for a preference (e.g. created outside the
 // user form) sees the system default.
 $prefs = getPreferences($user_id) + ($user_id ? getPreferences(0) : array());
+// A site converted from dotProject may have no default at all for some of
+// them; the form shows those empty.
+$prefs += array_fill_keys(array('CURRENCYFORM', 'EVENTFILTER', 'LOCALE', 'MAILALL', 'SHDATEFORMAT',
+    'TABVIEW', 'TASKASSIGNMAX', 'TASKLOGEMAIL', 'TASKLOGNOTE', 'TASKLOGSUBJ', 'TIMEFORMAT', 'TIMEZONE'), '');
 
 // get the user name
 if ($user_id) {

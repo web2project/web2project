@@ -60,7 +60,6 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 $log_date = new w2p_Utilities_Date($log->task_log_date);
 
 $tl = (int) $AppUI->getPref('TASKLOGEMAIL');
-error_log($tl);
 $ta = $tl & 1;
 $tt = $tl & 2;
 $tp = $tl & 4;

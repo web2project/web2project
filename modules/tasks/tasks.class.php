@@ -65,6 +65,13 @@ class CTask extends w2p_Core_BaseObject
     public $task_path_enumeration = null;
     public $task_represents_project = null;
 
+    /**
+     * The task's assignees, filled by the Tasks per User views; not a column.
+     *
+     * @var array|null
+     */
+    public $task_assigned_users = null;
+
     /*
      * TASK DYNAMIC VALUE:
      * 0  = default(OFF), no dep tracking of others, others do track

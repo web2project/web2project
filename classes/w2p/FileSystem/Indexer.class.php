@@ -31,7 +31,8 @@ class w2p_FileSystem_Indexer
             if (!$parser) {
                 return false;
             }
-            // buffer the file
+            // buffer the file; a file missing from disk indexes no words
+            $words = array();
             $filepath = w2p_FileSystem_Local::path($file->file_project, $file->file_real_filename);
             if (false !== $filepath && is_file($filepath)) {
                 $x = file_get_contents($filepath);
@@ -72,7 +73,7 @@ class w2p_FileSystem_Indexer
         $file->file_indexed = 1;
         $file->store();
 
-        return count($words);
+        return isset($words) ? count($words) : 0;
     }
 
     public function clear($file_id)

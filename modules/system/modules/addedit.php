@@ -30,7 +30,7 @@ $filter = array($module->permissions_item_field, 'user_password', 'user_parent',
         'task_notify', 'task_departments', 'task_contacts', 'task_custom',
         'task_allow_other_user_tasklogs', 'tracked_dynamics', 'tracking_dynamics',
         'task_target_budget', 'task_project', 'task_parent', 'task_milestone',
-        'task_access', 'project_contacts');
+        'task_access', 'project_contacts', 'task_assigned_users');
 
 if ('CProjectDesigner' == $module->mod_main_class) {
     $module->mod_main_class = 'CTask';
@@ -38,7 +38,9 @@ if ('CProjectDesigner' == $module->mod_main_class) {
 if ('CProject' == $module->mod_main_class && 'tasklist' == $view) {
     $module->mod_main_class = 'CTask';
 }
-$properties = get_class_vars($module->mod_main_class);
+// History, Public and Help have no class; an add-on's may be missing.
+$properties = ('' != $module->mod_main_class && class_exists($module->mod_main_class))
+    ? get_class_vars($module->mod_main_class) : array();
 
 //TODO: Figure out a way to auto-load subclasses. Applicable for: Tasks, Files, Forum
 if ('CTask' == $module->mod_main_class) {
