@@ -141,6 +141,102 @@ class w2p_System_EventQueue {
     }
 
     /**
+     * The dead entries, oldest due first, for System Admin's Event Queue
+     * page. Their queued data is never read: deferred mail holds message
+     * bodies and addresses.
+     *
+     * @return array the entries, keyed by queue_id; none before migration 082
+     */
+    public function deadEntries() {
+        if (!$this->retriesAvailable()) {
+            return array();
+        }
+        $q = new w2p_Database_Query;
+        $q->addTable($this->table);
+        $q->addQuery('queue_id, queue_start, queue_module, queue_module_type, queue_type, queue_callback,'
+            . ' queue_origin_id, queue_owner, queue_attempts, queue_last_error');
+        $q->addWhere("queue_status = '" . self::STATUS_DEAD . "'");
+        $q->addOrder('queue_start, queue_id');
+
+        return $q->loadHashList('queue_id');
+    }
+
+    /**
+     * How many entries are dead; 0 before migration 082.
+     *
+     * @return int
+     */
+    public function countDead() {
+        if (!$this->retriesAvailable()) {
+            return 0;
+        }
+        $q = new w2p_Database_Query;
+        $q->addTable($this->table);
+        $q->addQuery('COUNT(*)');
+        $q->addWhere("queue_status = '" . self::STATUS_DEAD . "'");
+
+        return (int) $q->loadResult();
+    }
+
+    /**
+     * Puts a dead entry back in the queue: pending, no failed runs, due now,
+     * so the next scan runs it.
+     *
+     * @param int $id the entry's queue_id
+     *
+     * @return bool false when no dead entry has that id
+     */
+    public function retry($id) {
+        if (!$this->isDead($id)) {
+            return false;
+        }
+        $q = new w2p_Database_Query;
+        $q->addTable($this->table);
+        $q->addUpdate('queue_status', 'pending');
+        $q->addUpdate('queue_attempts', 0);
+        $q->addUpdate('queue_last_error', '');
+        // scan() runs entries whose start is before now.
+        $q->addUpdate('queue_start', time() - 1);
+        $q->addWhere('queue_id = ' . (int) $id);
+        $q->addWhere("queue_status = '" . self::STATUS_DEAD . "'");
+
+        return (bool) $q->exec();
+    }
+
+    /**
+     * Deletes a dead entry. Entries that are still pending can't be deleted
+     * this way.
+     *
+     * @param int $id the entry's queue_id
+     *
+     * @return bool false when no dead entry has that id
+     */
+    public function removeDead($id) {
+        if (!$this->isDead($id)) {
+            return false;
+        }
+        $q = new w2p_Database_Query;
+        $q->setDelete($this->table);
+        $q->addWhere('queue_id = ' . (int) $id);
+        $q->addWhere("queue_status = '" . self::STATUS_DEAD . "'");
+
+        return (bool) $q->exec();
+    }
+
+    private function isDead($id) {
+        if ((int) $id < 1 || !$this->retriesAvailable()) {
+            return false;
+        }
+        $q = new w2p_Database_Query;
+        $q->addTable($this->table);
+        $q->addQuery('COUNT(*)');
+        $q->addWhere('queue_id = ' . (int) $id);
+        $q->addWhere("queue_status = '" . self::STATUS_DEAD . "'");
+
+        return 1 === (int) $q->loadResult();
+    }
+
+    /**
      * Execute a queue entry.  This involves resolving the
      * method to execute and passing the arguments to it.
      *
