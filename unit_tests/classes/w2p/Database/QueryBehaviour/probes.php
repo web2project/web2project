@@ -907,6 +907,41 @@ $p['alter: addField array'] = function ($h) {
     $q->addField(array('a', 'b'), 'int');
     return $h->sql($q);
 };
+// A definition given as text after alterTable() is one change to ADD, as
+//   add-ons' setup classes use it (5.0.1, observed from outside).
+foreach (array(
+    'string' => 'f1 int',
+    'string with COLUMN' => 'COLUMN `f1` int AFTER `f0`',
+    'index string' => 'index i1 (a, b)',
+    'empty string' => '',
+) as $label => $definition) {
+    $p['alter: createDefinition ' . $label] = function ($h) use ($definition) {
+        $q = $h->q();
+        $q->alterTable('t1');
+        $q->createDefinition($definition);
+        return array($h->sql($q), $h->state($q));
+    };
+}
+$p['alter: createDefinition string with a prefix'] = function ($h) {
+    $q = $h->q('pfx_');
+    $q->alterTable('t1');
+    $q->createDefinition('f1 int');
+    return $h->sql($q);
+};
+$p['alter: createDefinition string then addField'] = function ($h) {
+    $q = $h->q();
+    $q->alterTable('t1');
+    $q->createDefinition('f1 int');
+    $q->addField('f2', 'int');
+    return $h->sql($q);
+};
+$p['alter: createDefinition string then dropField'] = function ($h) {
+    $q = $h->q();
+    $q->alterTable('t1');
+    $q->createDefinition('f1 int');
+    $q->dropField('f2');
+    return $h->sql($q);
+};
 $p['DDcreateTable'] = function ($h) {
     $q = $h->q();
     $r = $q->DDcreateTable('t1', 'id I NOTNULL PRIMARY, name C(20)', array());

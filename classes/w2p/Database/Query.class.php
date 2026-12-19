@@ -485,7 +485,8 @@ class w2p_Database_Query
 
     private function startAlterations()
     {
-        if (!isset($this->create_definition)) {
+        // A text definition from createDefinition() is replaced, not added to.
+        if (!is_array($this->create_definition)) {
             $this->create_definition = array();
         }
     }
@@ -497,6 +498,7 @@ class w2p_Database_Query
 
     private function addAlteration($action, $type, $spec)
     {
+        $this->startAlterations();
         $this->addClause('create_definition', array('action' => $action, 'type' => $type, 'spec' => $spec), false);
     }
 
@@ -699,12 +701,22 @@ class w2p_Database_Query
      */
     public function prepareAlter()
     {
+        $alter = 'ALTER TABLE ' . $this->nameQuoted($this->_table_prefix . $this->create_table) . ' ';
+        if (!isset($this->create_definition)) {
+            return $alter;
+        }
+        // A definition given to createDefinition() as text is one column or
+        //   index to add, as in 5.0: alterTable('t'), createDefinition('c int').
+        if (!is_array($this->create_definition)) {
+            return $alter . 'ADD ' . $this->create_definition;
+        }
+
         $changes = array();
-        foreach (is_array($this->create_definition) ? $this->create_definition : array() as $change) {
+        foreach ($this->create_definition as $change) {
             $changes[] = $change['action'] . ' ' . $change['type'] . ' ' . $change['spec'];
         }
 
-        return 'ALTER TABLE ' . $this->nameQuoted($this->_table_prefix . $this->create_table) . ' ' . implode(', ', $changes);
+        return $alter . implode(', ', $changes);
     }
 
     /**
