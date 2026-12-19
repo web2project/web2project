@@ -32,6 +32,11 @@ class CLink extends w2p_Core_BaseObject
         $task = new CTask();
         $task->overrideDatabase($this->_query);
 
+        // Before the list query: getAccessSQL() runs its own query on the
+        // shared query object, which cleared the list query for every user
+        // but an admin (the Links list was empty, with an error).
+        $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
+
         // SETUP FOR LINK LIST
         $q = $this->_getQuery();
         $q->addQuery('links.*');
@@ -59,7 +64,6 @@ class CLink extends w2p_Core_BaseObject
         $q = $project->setAllowedSQL($this->_AppUI->user_id, $q, 'link_project');
         $q = $task->setAllowedSQL($this->_AppUI->user_id, $q, 'link_task');
         // and leave out the links of tasks hidden by their access setting
-        $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
         if ('' != $accessSQL) {
             $q->addWhere('(link_task IS NULL OR link_task NOT IN (SELECT tx.task_id FROM tasks tx WHERE NOT ' . $accessSQL . '))');
         }
