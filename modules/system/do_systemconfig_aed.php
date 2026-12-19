@@ -19,6 +19,12 @@ if ($errors) {
     $AppUI->setMsg($errors, UI_MSG_ERROR);
     $AppUI->redirect('m=system&a=systemconfig');
 }
+// The numbers are saved without surrounding spaces; they go into queries.
+foreach (array('cal_day_start', 'cal_day_end', 'daily_working_hours', 'cal_day_increment') as $name) {
+    if (isset($posted[$name])) {
+        $_POST['w2Pcfg'][$name] = trim((string) $posted[$name]);
+    }
+}
 if (isset($posted['cal_working_days'])) {
     // Saved sorted and without spaces, for example 1,2,3,4,5.
     $_POST['w2Pcfg']['cal_working_days'] = implode(',', w2p_Utilities_Date::parseWorkingDays($posted['cal_working_days']));

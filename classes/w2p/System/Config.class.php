@@ -33,9 +33,14 @@ class w2p_System_Config extends w2p_Core_BaseObject
      * - cal_working_days: one or more days from 0 (Sunday) to 6 (Saturday),
      *   separated by commas, each once;
      * - cal_day_start and cal_day_end: whole hours from 0 to 24, the start
-     *   before the end.
+     *   before the end;
+     * - daily_working_hours: a number from 1 to 24 (it is put into queries
+     *   and scripts as a number);
+     * - cal_day_increment: whole minutes from 1 to 60.
      * The date code loops over working days, so a value without one made
-     * every task save hang (#648).
+     * every task save hang (#648); it divides by the whole daily working
+     * hours and the minute increment, so 0 (or less than one hour) failed
+     * with a division by zero.
      *
      * @param array $values the posted settings, by name
      *
@@ -68,6 +73,20 @@ class w2p_System_Config extends w2p_Core_BaseObject
         if ($hours && (in_array(null, $hours, true)
                 || (isset($hours['cal_day_start'], $hours['cal_day_end']) && $hours['cal_day_start'] >= $hours['cal_day_end']))) {
             $errors[] = 'Calendar Start Hour and Calendar End Hour must be whole hours from 0 to 24, and the start must be before the end.';
+        }
+
+        if (array_key_exists('daily_working_hours', $values)) {
+            $value = trim((string) $values['daily_working_hours']);
+            if (1 !== preg_match('/^\d{1,2}(\.\d+)?$/D', $value) || (float) $value < 1 || (float) $value > 24) {
+                $errors[] = 'Daily Working Hours must be a number from 1 to 24, for example 8 or 7.5.';
+            }
+        }
+
+        if (array_key_exists('cal_day_increment', $values)) {
+            $value = trim((string) $values['cal_day_increment']);
+            if (!ctype_digit($value) || (int) $value < 1 || (int) $value > 60) {
+                $errors[] = 'Calendar Minute Increment must be a whole number of minutes from 1 to 60, for example 15.';
+            }
         }
 
         return $errors;
