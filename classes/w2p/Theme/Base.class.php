@@ -28,14 +28,43 @@ abstract class w2p_Theme_Base
         return $this->_uistyle;
     }
 
+    /**
+     * The file to include for a template such as 'companies/view'. The theme's
+     *   copy comes first, then the module's own templates/ folder (so an add-on
+     *   can ship its templates inside modules/<module>/ and a theme can still
+     *   override them), then style/_common/:
+     *
+     *      style/<theme>/notebook/view.php
+     *      modules/notebook/templates/view.php
+     *      style/_common/notebook/view.php
+     *
+     * A name with no folder, such as 'list' or 'header', skips the module step.
+     *
+     * @throws InvalidArgumentException for a name that isn't letters, digits,
+     *   underscores and dashes in folders separated by '/' (no '..', no
+     *   leading '/', no extension)
+     */
     public function resolveTemplate($template)
     {
-        $filepath = W2P_BASE_DIR . '/style/' . $this->_uistyle . '/' . $template . '.php';
-        if (!file_exists($filepath)) {
-            $filepath = W2P_BASE_DIR . '/style/_common/' . $template . '.php';
+        $template = (string) $template;
+        if (!preg_match('#^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$#', $template)) {
+            throw new InvalidArgumentException('Invalid template name: ' . $template);
         }
 
-        return $filepath;
+        $filepath = W2P_BASE_DIR . '/style/' . $this->_uistyle . '/' . $template . '.php';
+        if (file_exists($filepath)) {
+            return $filepath;
+        }
+
+        $parts = explode('/', $template, 2);
+        if (2 === count($parts)) {
+            $filepath = W2P_BASE_DIR . '/modules/' . $parts[0] . '/templates/' . $parts[1] . '.php';
+            if (file_exists($filepath)) {
+                return $filepath;
+            }
+        }
+
+        return W2P_BASE_DIR . '/style/_common/' . $template . '.php';
     }
 
     public function buildHeaderNavigation($rootTag = '', $innerTag = '', $dividingToken = '') {
