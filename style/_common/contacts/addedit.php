@@ -1,5 +1,8 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 // The user's own contact record: let the browser fill it in (WCAG 1.3.5)

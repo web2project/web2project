@@ -1,4 +1,7 @@
 <?php
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 // @note Not sure why this is necessary as it's not in the other addedit.php templates.. maybe because this is a sub-template?
 global $m, $a;

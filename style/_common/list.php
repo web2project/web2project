@@ -12,6 +12,9 @@
  *   This is on purpose in case you just want to customize some of the list
  *   screens in certain modules instead of all of them at once.
  */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 global $m, $customLookups, $tab;
 

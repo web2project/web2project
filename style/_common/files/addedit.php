@@ -1,5 +1,8 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 $view = new w2p_Output_HTML_ViewHelper($AppUI);
