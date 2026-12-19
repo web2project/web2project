@@ -1053,7 +1053,16 @@ class w2p_Core_CAppUI
         $q->addInsert('user_ip', $_SERVER['REMOTE_ADDR']);
         if (!$q->exec()) {
             $q->clear();
-            throw new RuntimeException('The user login could not be recorded.');
+            if ($this->user_auth_state_available) {
+                throw new RuntimeException('The user login could not be recorded.');
+            }
+            // Before the upgrade (db_version < 81) a failed record doesn't
+            // stop the login, or the admin couldn't reach Apply System
+            // Updates. 3.x's migration 056 dropped this table's
+            // AUTO_INCREMENT, and 4.0's 058 puts it back.
+            error_log('web2project: the login could not be recorded in user_access_log; run Apply System Updates.');
+            $this->last_insert_id = 0;
+            return;
         }
         // The session and "last action" tracking use this id (it was lost
         // when db_insert_id() was removed).

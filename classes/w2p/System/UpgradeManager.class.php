@@ -36,6 +36,10 @@ class w2p_System_UpgradeManager {
             if (!file_exists($this->configFile) || filesize($this->configFile) == 0) {
                 $this->action = 'install';
             } else {
+                // A dotProject config.php reads these, which dotProject set
+                // before including it.
+                $baseDir = W2P_BASE_DIR;
+                $baseUrl = defined('W2P_BASE_URL') ? W2P_BASE_URL : '';
                 require_once $this->configFile;
                 if (isset($dPconfig)) {
                     $this->configOptions = $dPconfig;
@@ -174,6 +178,18 @@ class w2p_System_UpgradeManager {
     const STRICT_FROM_MIGRATION = 56;
 
     /**
+     * 3.3 and 3.4 shipped an earlier 056 that changed the defaults but left
+     * the zero dates in place. A site that ran it starts above 056 with zero
+     * dates still in its tables, and 4.0's migrations (058 to 062, written for
+     * MySQL 5 too) rebuild some of those tables: under MySQL 8 they failed
+     * ("Incorrect date value: '0000-00-00'"), so a 3.x site stopped at 058.
+     * For a run that starts at or above STRICT_FROM_MIGRATION, migrations
+     * before this number run without the strict and zero-date flags as well.
+     * 070 then cleans the zero dates that pages depend on.
+     */
+    const STRICT_FROM_MIGRATION_AFTER_OLD_056 = 63;
+
+    /**
      * The sql_mode flags that migrations before STRICT_FROM_MIGRATION run
      * without: the ones MySQL 5 did not set by default.
      *
@@ -198,15 +214,18 @@ class w2p_System_UpgradeManager {
     }
 
     /*
-     * Runs a migration before STRICT_FROM_MIGRATION without the strict and
-     * zero-date flags, and a later one in the server's mode.
+     * Runs a migration before STRICT_FROM_MIGRATION (or, for a site that ran
+     * 3.x's 056, before STRICT_FROM_MIGRATION_AFTER_OLD_056) without the
+     * strict and zero-date flags, and a later one in the server's mode.
      */
     protected function _setMigrationSqlMode($dbConn, $migrationNumber, $serverSqlMode) {
         if (null === $serverSqlMode) {
             return;
         }
         $mode = $serverSqlMode;
-        if ($migrationNumber < self::STRICT_FROM_MIGRATION) {
+        $strictFrom = ($this->startVersion >= self::STRICT_FROM_MIGRATION)
+            ? self::STRICT_FROM_MIGRATION_AFTER_OLD_056 : self::STRICT_FROM_MIGRATION;
+        if ($migrationNumber < $strictFrom) {
             $flags = array_filter(explode(',', strtoupper($serverSqlMode)));
             $mode = implode(',', array_diff($flags, self::$legacyOffModes));
         }

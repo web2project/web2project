@@ -327,6 +327,46 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
         $this->assertSame($serverMode, $this->conn->sqlMode);
     }
 
+    /**
+     * A 3.x site ran an earlier 056 that left its zero dates in place, so 4.0's
+     * migrations (058 to 062) run in MySQL 5's mode for it; 063 and later, and
+     * every migration on a site that runs today's 056, use the server's mode.
+     */
+    public function testFourOhMigrationsRunWithoutStrictModesAfterOld056()
+    {
+        $serverMode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+        $files = array('058_a.sql' => 'ALTER TABLE a ADD x INT;', '062_b.sql' => 'ALTER TABLE b ADD x INT;',
+            '063_c.sql' => 'ALTER TABLE c ADD x INT;');
+
+        // A 3.4 site (db_version 57)
+        $this->conn->sqlMode = $serverMode;
+        $this->conn->dbVersion = 57;
+        $this->manager->files = $files;
+        $this->assertEquals(array(), $this->manager->run(array_keys($files), 57, $this->conn));
+        $ran = array();
+        foreach ($this->conn->modes as $entry) {
+            $ran[$entry[0]] = $entry[1];
+        }
+        $this->assertSame('NO_ENGINE_SUBSTITUTION', $ran['ALTER TABLE a ADD x INT']);
+        $this->assertSame('NO_ENGINE_SUBSTITUTION', $ran['ALTER TABLE b ADD x INT']);
+        $this->assertSame($serverMode, $ran['ALTER TABLE c ADD x INT']);
+        $this->assertSame($serverMode, $this->conn->sqlMode);
+
+        // A 2.x site runs today's 056 first, so 058 on use the server's mode.
+        $this->conn = new w2p_FakeUpgradeConnection();
+        $this->conn->sqlMode = $serverMode;
+        $this->conn->dbVersion = 40;
+        $files = array('056_z.sql' => 'ALTER TABLE z ADD x INT;') + $files;
+        $this->manager->files = $files;
+        $this->assertEquals(array(), $this->manager->run(array_keys($files), 40, $this->conn));
+        $ran = array();
+        foreach ($this->conn->modes as $entry) {
+            $ran[$entry[0]] = $entry[1];
+        }
+        $this->assertSame($serverMode, $ran['ALTER TABLE a ADD x INT']);
+        $this->assertSame($serverMode, $ran['ALTER TABLE b ADD x INT']);
+    }
+
     public function testServerModeIsRestoredWhenALegacyMigrationFails()
     {
         $serverMode = 'STRICT_TRANS_TABLES,NO_ZERO_DATE';
