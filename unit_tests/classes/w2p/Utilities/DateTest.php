@@ -2391,4 +2391,154 @@ class w2p_Utilities_DateTest extends CommonSetup
         $start = new w2p_Utilities_Date($from);
         $this->assertSame($expected, $start->workingDaysInSpan(new w2p_Utilities_Date($to)));
     }
+
+    /*
+     * cal_working_days is read through one helper, and the searches for a
+     * working day stop after a year instead of running until PHP's time
+     * limit (#648).
+     */
+
+    public static function workingDaysSettings(): array
+    {
+        return array(
+            'Monday to Friday'  => array('1,2,3,4,5', array(1, 2, 3, 4, 5)),
+            'empty'             => array('', array(1, 2, 3, 4, 5)),
+            'spaces only'       => array('  ', array(1, 2, 3, 4, 5)),
+            'no day 0-6 (7)'    => array('7', array(1, 2, 3, 4, 5)),
+            'not a number'      => array('x', array(1, 2, 3, 4, 5)),
+            'one good, one bad' => array('0,8', array(0)),
+            'one day'           => array('6', array(6)),
+            'spaces, unsorted'  => array(' 5, 6 ,0', array(0, 5, 6)),
+            'repeats'           => array('1,1,2', array(1, 2)),
+            'two digits'        => array('12', array(1, 2, 3, 4, 5)),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('workingDaysSettings')]
+    public function testWorkingDaysOfWeek($setting, $expected)
+    {
+        global $w2Pconfig;
+
+        $w2Pconfig['cal_working_days'] = $setting;
+        $this->assertSame($expected, w2p_Utilities_Date::workingDaysOfWeek());
+    }
+
+    public function testParseWorkingDaysSaysWhenNoDayIsNamed()
+    {
+        $this->assertNull(w2p_Utilities_Date::parseWorkingDays('7'));
+        $this->assertNull(w2p_Utilities_Date::parseWorkingDays(''));
+        $this->assertSame(array(1, 3), w2p_Utilities_Date::parseWorkingDays('3,1,9'));
+    }
+
+    /** With no usable weekday, Monday to Friday are working days, so nothing hangs. */
+    public function testUnusableWorkingDaysMeanMondayToFriday()
+    {
+        global $w2Pconfig;
+
+        $w2Pconfig['cal_working_days'] = '7';
+        $monday = new w2p_Utilities_Date('2026-02-02 12:00:00');
+        $sunday = new w2p_Utilities_Date('2026-02-01 12:00:00');
+        $this->assertTrue($monday->isWorkingDay());
+        $this->assertFalse($sunday->isWorkingDay());
+
+        $sunday->next_working_day();
+        $this->assertSame('2026-02-02 09:00:00', $sunday->format(FMT_DATETIME_MYSQL));
+    }
+
+    /**
+     * Runs $callback with PHP's error log sent to a temporary file, and
+     *   returns what it logged.
+     */
+    private function captureErrorLog(callable $callback)
+    {
+        $file = tempnam(sys_get_temp_dir(), 'w2plog');
+        $previous = ini_set('error_log', $file);
+        try {
+            $callback();
+        } finally {
+            ini_set('error_log', (string) $previous);
+        }
+        $logged = (string) file_get_contents($file);
+        unlink($file);
+
+        return $logged;
+    }
+
+    public static function searchesForAWorkingDay(): array
+    {
+        return array(
+            'next_working_day' => array('next_working_day'),
+            'prev_working_day' => array('prev_working_day'),
+            'calcFinish'       => array('calcFinish'),
+            'calcDuration'     => array('calcDuration'),
+            'addDuration'      => array('addDuration'),
+        );
+    }
+
+    /**
+     * When no day is ever a working day (here a date that says so for every
+     *   day, as the Holiday module could), each search stops after
+     *   WORKING_DAY_SEARCH_LIMIT days, logs which method gave up, and leaves
+     *   the date where it started.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('searchesForAWorkingDay')]
+    public function testSearchForAWorkingDayGivesUpAfterAYear($method)
+    {
+        $date = new w2p_TestNeverWorkingDate('2026-02-02 10:00:00');
+        $result = null;
+        $logged = $this->captureErrorLog(function () use ($date, $method, &$result) {
+            switch ($method) {
+                case 'next_working_day':
+                case 'prev_working_day':
+                    $result = $date->$method();
+                    break;
+                case 'calcFinish':
+                    $result = $date->calcFinish(4, 1);
+                    break;
+                case 'calcDuration':
+                    $result = $date->calcDuration(new w2p_Utilities_Date('2026-02-10 10:00:00'));
+                    break;
+                case 'addDuration':
+                    $result = $date->addDuration(2, 24);
+                    break;
+            }
+        });
+
+        $this->assertStringContainsString('w2p_Utilities_Date::' . $method . '() found no working day within 366 days', $logged);
+        if ('calcDuration' === $method) {
+            $this->assertSame(0.0, $result);
+        } elseif ('addDuration' !== $method) {
+            $this->assertSame('2026-02-02 10:00:00', $result->format(FMT_DATETIME_MYSQL));
+        }
+        if (in_array($method, array('calcFinish', 'calcDuration'), true)) {
+            $this->assertSame('2026-02-02 10:00:00', $date->format(FMT_DATETIME_MYSQL), 'the start date is left alone');
+        }
+        $this->assertSame(366, w2p_Utilities_Date::WORKING_DAY_SEARCH_LIMIT);
+    }
+
+    /** A gap of non-working days shorter than the limit is still crossed. */
+    public function testALongGapIsStillCrossed()
+    {
+        $date = new w2p_TestWorkingFromDate('2026-01-01 10:00:00');
+        $date->next_working_day();
+        $this->assertSame('2026-12-01 09:00:00', $date->format(FMT_DATETIME_MYSQL));
+    }
+}
+
+/** A date for which no day is a working day. */
+class w2p_TestNeverWorkingDate extends w2p_Utilities_Date
+{
+    public function isWorkingDay()
+    {
+        return false;
+    }
+}
+
+/** A date for which only days from 1 December 2026 on are working days. */
+class w2p_TestWorkingFromDate extends w2p_Utilities_Date
+{
+    public function isWorkingDay()
+    {
+        return $this->format('%Y-%m-%d') >= '2026-12-01';
+    }
 }

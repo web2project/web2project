@@ -22,6 +22,8 @@
 'Billing Code Table',
 'Bind Name',
 'Bind Password',
+'Calendar Start Hour and Calendar End Hour must be whole hours from 0 to 24, and the start must be before the end.',
+'Calendar Working Days must list one or more days from 0 (Sunday) to 6 (Saturday), each once, separated by commas, for example 1,2,3,4,5.',
 'Checkbox',
 'Copy Role',
 'Could not open locales file to save.',

@@ -16,6 +16,76 @@ use Carbon\CarbonTimeZone;
  */
 class w2p_Utilities_Date extends Date {
 
+    /**
+     * How many days the methods that look for a working day step through
+     * before they give up: with no working day in a year (every weekday off,
+     * or the Holiday module marking every day), they stop and log instead of
+     * running until PHP's time limit.
+     */
+    const WORKING_DAY_SEARCH_LIMIT = 366;
+
+    /**
+     * The working days of the week from cal_working_days, 0 (Sunday) to 6
+     * (Saturday), sorted and without repeats. An empty setting, or one that
+     * names no day from 0 to 6, gives Monday to Friday; the second case is
+     * logged once per request, since System Configuration refuses it.
+     *
+     * Use this instead of reading cal_working_days directly.
+     *
+     * @return int[]
+     */
+    public static function workingDaysOfWeek()
+    {
+        static $warned = false;
+
+        $setting = (string) w2PgetConfig('cal_working_days');
+        $days = self::parseWorkingDays($setting);
+        if (null === $days) {
+            if ('' !== trim($setting) && !$warned) {
+                $warned = true;
+                error_log('web2project: cal_working_days "' . $setting . '" names no day from 0 to 6; using Monday to Friday.');
+            }
+            $days = array(1, 2, 3, 4, 5);
+        }
+
+        return $days;
+    }
+
+    /**
+     * The days 0 to 6 in a cal_working_days value, sorted and without
+     * repeats, or null when it names none. Other entries are ignored.
+     *
+     * @param string $setting
+     *
+     * @return int[]|null
+     */
+    public static function parseWorkingDays($setting)
+    {
+        $days = array();
+        foreach (explode(',', (string) $setting) as $part) {
+            $part = trim($part);
+            if (1 === strlen($part) && ctype_digit($part) && (int) $part <= 6) {
+                $days[(int) $part] = (int) $part;
+            }
+        }
+        ksort($days);
+
+        return $days ? array_values($days) : null;
+    }
+
+    /**
+     * Logs that a search for a working day gave up.
+     *
+     * @param string             $method
+     * @param w2p_Utilities_Date $from
+     */
+    protected static function logNoWorkingDay($method, $from)
+    {
+        error_log('web2project: w2p_Utilities_Date::' . $method . '() found no working day within '
+            . self::WORKING_DAY_SEARCH_LIMIT . ' days of ' . $from->format(FMT_DATETIME_MYSQL)
+            . '. Check the working days in System Configuration and the Holiday module.');
+    }
+
     public function __construct($datetime = null, $tz = '') {
 
         if ($tz == '')
@@ -201,9 +271,7 @@ class w2p_Utilities_Date extends Date {
             return false;
         }
 
-        $working_days = w2PgetConfig('cal_working_days');
-        $working_days = ('' === trim((string) $working_days)) ? array('1', '2', '3', '4', '5') : explode(',', $working_days);
-        return in_array($this->getDayOfWeek(), $working_days);
+        return in_array((int) $this->getDayOfWeek(), self::workingDaysOfWeek(), true);
     }
 
     public function findDaysInRangeOverlap($rangeA_start, $rangeA_end, $rangeB_start, $rangeB_end) {
@@ -262,7 +330,13 @@ class w2p_Utilities_Date extends Date {
         $do = clone $this;
         $end = (int) w2PgetConfig('cal_day_end');
         $start = (int) w2PgetConfig('cal_day_start');
+        $days = 0;
         while (!$this->isWorkingDay() || $this->getHour() > $end || ($preserveHours == false && $this->getHour() == $end && $this->getMinute() == '0')) {
+            if (++$days > self::WORKING_DAY_SEARCH_LIMIT) {
+                self::logNoWorkingDay('next_working_day', $do);
+                $this->copy($do);
+                return $this;
+            }
             $this->addDays(1);
             $this->setTime($start, '0', '0');
         }
@@ -285,7 +359,13 @@ class w2p_Utilities_Date extends Date {
         $do = clone $this;
         $end = (int) w2PgetConfig('cal_day_end');
         $start = (int) w2PgetConfig('cal_day_start');
+        $days = 0;
         while (!$this->isWorkingDay() || ($this->getHour() < $start) || ($this->getHour() == $start && $this->getMinute() == '0')) {
+            if (++$days > self::WORKING_DAY_SEARCH_LIMIT) {
+                self::logNoWorkingDay('prev_working_day', $do);
+                $this->copy($do);
+                return $this;
+            }
             $this->addDays(-1);
             $this->setTime($end, '0', '0');
         }
@@ -384,11 +464,18 @@ class w2p_Utilities_Date extends Date {
 
         // proceeding the full days finally which is easy
         // Full days
+        $skipped = 0;
         for ($i = 0; $i < $full_working_days; $i++) {
             $this->addDays($sgn);
             if (!$this->isWorkingDay()) {
                 // just 'ignore' this non-working day
                 $full_working_days++;
+                if (++$skipped > self::WORKING_DAY_SEARCH_LIMIT) {
+                    self::logNoWorkingDay('addDuration', $this);
+                    break;
+                }
+            } else {
+                $skipped = 0;
             }
         }
         //end of proceeding the fulldays
@@ -410,7 +497,7 @@ class w2p_Utilities_Date extends Date {
     public function calcDuration($endDate) {
 
         // since one will alter the date ($this) one better copies it to a new instance
-        $startDate = new w2p_Utilities_Date();
+        $startDate = new static();
         $startDate->copy($this);
 
         // get w2P time constants
@@ -444,7 +531,12 @@ class w2p_Utilities_Date extends Date {
             $startDate->addDays(1);
         } else {
             // Jump to the first working day
+            $days = 0;
             while(!$startDate->isWorkingDay()) {
+                if (++$days > self::WORKING_DAY_SEARCH_LIMIT) {
+                    self::logNoWorkingDay('calcDuration', $this);
+                    return 0.0;
+                }
                 $startDate->addDays(1);
             }
         }
@@ -527,7 +619,7 @@ class w2p_Utilities_Date extends Date {
     public function calcFinish($duration, $durationType) {
 
         // since one will alter the date ($this) one better copies it to a new instance
-        $finishDate = new w2p_Utilities_Date();
+        $finishDate = new static();
         $finishDate->copy($this);
 
         // get w2P time constants
@@ -539,7 +631,13 @@ class w2p_Utilities_Date extends Date {
         $duration_in_minutes = ($durationType == 24) ? $duration*$work_hours*60 : $duration*60;
 
         // Jump to the first working day
+        $days = 0;
         while(!$finishDate->isWorkingDay()) {
+            if (++$days > self::WORKING_DAY_SEARCH_LIMIT) {
+                self::logNoWorkingDay('calcFinish', $this);
+                $finishDate->copy($this);
+                return $finishDate;
+            }
             $finishDate->addDays(1);
         }
 
@@ -564,7 +662,12 @@ class w2p_Utilities_Date extends Date {
             $finishDate->setTime($day_start_hour);
             
             // Jump all non-working days
+            $days = 0;
             while(!$finishDate->isWorkingDay()) {
+                if (++$days > self::WORKING_DAY_SEARCH_LIMIT) {
+                    self::logNoWorkingDay('calcFinish', $this);
+                    return $finishDate;
+                }
                 $finishDate->addDays(1);
             }
             

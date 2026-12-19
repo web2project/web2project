@@ -1845,7 +1845,7 @@ class CTask extends w2p_Core_BaseObject
             $number_assigned_users = count($assigned_users);
         }
 
-        $number_of_weeks_worked = $task_finish_date->workingDaysInSpan($task_start_date) / count(explode(',', w2PgetConfig('cal_working_days')));
+        $number_of_weeks_worked = $task_finish_date->workingDaysInSpan($task_start_date) / count(w2p_Utilities_Date::workingDaysOfWeek());
         $number_of_weeks_worked = (($number_of_weeks_worked < 1) ? ceil($number_of_weeks_worked) : $number_of_weeks_worked);
 
         // zero adjustment

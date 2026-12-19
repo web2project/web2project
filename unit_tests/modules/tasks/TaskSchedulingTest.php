@@ -273,9 +273,9 @@ class TaskSchedulingTest extends CommonSetup
 
     /**
      * Hand-checked: 99917, standard calendar: 24 hours over 10 working days
-     *   is 2 weeks, so 12 hours a week. The empty calendar gives 2.4 there:
-     *   it divides the 10 working days by one working day a week instead of
-     *   five (#648).
+     *   is 2 weeks, so 12 hours a week. An empty cal_working_days means
+     *   Monday to Friday, so it gives the same figures as the standard
+     *   calendar (before #648 it divided by one working day a week: 2.4).
      */
     public static function perWeekCases(): array
     {
@@ -292,10 +292,10 @@ class TaskSchedulingTest extends CommonSetup
             array('sunThu', 99917, 'none', true, 11.6666666667),
             array('sunThu', 99918, 'none', false, 4),
             array('sunThu', 99918, 'none', true, 4),
-            array('empty', 99916, 'none', false, 5.3333333333),
-            array('empty', 99916, 'none', true, 5.3333333333),
-            array('empty', 99917, 'none', false, 2.4),
-            array('empty', 99917, 'none', true, 2.4),
+            array('empty', 99916, 'none', false, 16),
+            array('empty', 99916, 'none', true, 16),
+            array('empty', 99917, 'none', false, 12),
+            array('empty', 99917, 'none', true, 12),
             array('empty', 99918, 'none', false, 4),
             array('empty', 99918, 'none', true, 4),
             array('standard', 99916, 'one', false, 16),
@@ -310,10 +310,10 @@ class TaskSchedulingTest extends CommonSetup
             array('sunThu', 99917, 'one', true, 11.6666666667),
             array('sunThu', 99918, 'one', false, 4),
             array('sunThu', 99918, 'one', true, 4),
-            array('empty', 99916, 'one', false, 5.3333333333),
-            array('empty', 99916, 'one', true, 5.3333333333),
-            array('empty', 99917, 'one', false, 2.4),
-            array('empty', 99917, 'one', true, 2.4),
+            array('empty', 99916, 'one', false, 16),
+            array('empty', 99916, 'one', true, 16),
+            array('empty', 99917, 'one', false, 12),
+            array('empty', 99917, 'one', true, 12),
             array('empty', 99918, 'one', false, 4),
             array('empty', 99918, 'one', true, 4),
             array('standard', 99916, 'two', false, 8),
@@ -328,10 +328,10 @@ class TaskSchedulingTest extends CommonSetup
             array('sunThu', 99917, 'two', true, 7.7777777778),
             array('sunThu', 99918, 'two', false, 2),
             array('sunThu', 99918, 'two', true, 2.6666666667),
-            array('empty', 99916, 'two', false, 2.6666666667),
-            array('empty', 99916, 'two', true, 3.5555555556),
-            array('empty', 99917, 'two', false, 1.2),
-            array('empty', 99917, 'two', true, 1.6),
+            array('empty', 99916, 'two', false, 8),
+            array('empty', 99916, 'two', true, 10.6666666667),
+            array('empty', 99917, 'two', false, 6),
+            array('empty', 99917, 'two', true, 8),
             array('empty', 99918, 'two', false, 2),
             array('empty', 99918, 'two', true, 2.6666666667),
         );

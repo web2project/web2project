@@ -11,6 +11,19 @@ if (!canEdit('system')) {
 
 $obj = new w2p_System_Config();
 
+// Refuse working-calendar settings the date code can't use, before anything
+// is saved (the next step resets every checkbox).
+$posted = (isset($_POST['w2Pcfg']) && is_array($_POST['w2Pcfg'])) ? $_POST['w2Pcfg'] : array();
+$errors = w2p_System_Config::calendarSettingErrors($posted);
+if ($errors) {
+    $AppUI->setMsg($errors, UI_MSG_ERROR);
+    $AppUI->redirect('m=system&a=systemconfig');
+}
+if (isset($posted['cal_working_days'])) {
+    // Saved sorted and without spaces, for example 1,2,3,4,5.
+    $_POST['w2Pcfg']['cal_working_days'] = implode(',', w2p_Utilities_Date::parseWorkingDays($posted['cal_working_days']));
+}
+
 __extract_from_systemconfig_aed();
 
 

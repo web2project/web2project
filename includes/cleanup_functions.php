@@ -1916,7 +1916,7 @@ function userUsageWeeks()
     // stepping $start_date itself left the next task (and showWeeks())
     // starting from where this one stopped.
     $span_end = new w2p_Utilities_Date($end_date);
-    $week_difference = $span_end->workingDaysInSpan(new w2p_Utilities_Date($start_date)) / count(explode(',', w2PgetConfig('cal_working_days')));
+    $week_difference = $span_end->workingDaysInSpan(new w2p_Utilities_Date($start_date)) / count(w2p_Utilities_Date::workingDaysOfWeek());
 
     $actual_date = new w2p_Utilities_Date($start_date);
 
@@ -1973,14 +1973,14 @@ function showWeeks()
     $ed = new w2p_Utilities_Date(Date_Calc::endOfWeek($end_date->day, $end_date->month, $end_date->year));
     $sd = new w2p_Utilities_Date(Date_Calc::beginOfWeek($start_date->day, $start_date->month, $start_date->year));
 
-    $week_difference = ceil($ed->workingDaysInSpan($sd) / count(explode(',', w2PgetConfig('cal_working_days'))));
+    $week_difference = ceil($ed->workingDaysInSpan($sd) / count(w2p_Utilities_Date::workingDaysOfWeek()));
 
     $actual_date = $sd;
 
     $table_header = '<tr><th>' . $AppUI->_('User') . '</th>';
     for ($i = 0; $i < $week_difference; $i++) {
         $actual_date->addDays(7); // + one week (168 hours drifts across DST)
-        $working_days_count = $working_days_count + count(explode(',', w2PgetConfig('cal_working_days')));
+        $working_days_count = $working_days_count + count(w2p_Utilities_Date::workingDaysOfWeek());
     }
     $table_header .= '<th nowrap="nowrap" colspan="2">' . $AppUI->_('Allocated') . '</th></tr>';
 
@@ -1992,7 +1992,7 @@ function showWeeks()
             $table_rows .= '<tr><td nowrap="nowrap">(' . htmlspecialchars((string) $user_data['user_username'], ENT_QUOTES, 'UTF-8') . ') ' . htmlspecialchars((string) ($user_data['contact_first_name'] . ' ' . $user_data['contact_last_name']), ENT_QUOTES, 'UTF-8') . '</td>';
             $array_sum = array_sum($user_usage[$user_id]);
 
-            $average_user_usage = number_format(($array_sum / ($week_difference * count(explode(',', w2PgetConfig('cal_working_days'))) * w2PgetConfig('daily_working_hours'))) * 100, 2);
+            $average_user_usage = number_format(($array_sum / ($week_difference * count(w2p_Utilities_Date::workingDaysOfWeek()) * w2PgetConfig('daily_working_hours'))) * 100, 2);
             $allocated_hours_sum += $array_sum;
 
             $bar_color = 'blue';
@@ -3482,7 +3482,7 @@ function getEventLinks($startPeriod, $endPeriod, $links, $notUsed = null, $minic
 {
     global $event_filter;
     $events = CEvent::getEventsForPeriod($startPeriod, $endPeriod, $event_filter);
-    $cwd = explode(',', w2PgetConfig('cal_working_days'));
+    $cwd = w2p_Utilities_Date::workingDaysOfWeek();
 
     // assemble the links for the events
     foreach ($events as $row) {

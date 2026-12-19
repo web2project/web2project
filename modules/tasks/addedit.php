@@ -172,8 +172,8 @@ var task_end_msg = '<?php echo $AppUI->_('taskValidEndDate'); ?>';
 var task_move_msg = '<?php echo $AppUI->_('Move this task and its subtasks to the selected project?', UI_OUTPUT_JS); ?>';
 
 var workHours = <?php echo w2PgetConfig('daily_working_hours'); ?>;
-//working days array from config.php
-var working_days = new Array(<?php echo w2PgetConfig('cal_working_days'); ?>);
+// the working days of the week, 0 (Sunday) to 6 (Saturday)
+var working_days = <?php echo json_encode(w2p_Utilities_Date::workingDaysOfWeek()); ?>;
 var cal_day_start = <?php echo (int) w2PgetConfig('cal_day_start'); ?>;
 var cal_day_end = <?php echo (int) w2PgetConfig('cal_day_end'); ?>;
 var task_time_12h = <?php echo stristr($AppUI->getPref('TIMEFORMAT'), '%p') ? 'true' : 'false'; ?>;
