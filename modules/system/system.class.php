@@ -78,7 +78,7 @@ class CSystem
      */
     const STATS_HOST = 'https://stats.web2project.net';
     /** The PostHog project token. It is public by design; empty turns the check off. */
-    const STATS_TOKEN = '';
+    const STATS_TOKEN = 'phc_r6vUDoG9qXvMhuNgRrzHzCURKETKckdwDZMME3EpakoG';
     const STATS_EVENT = 'w2p_update_check';
     const STATS_RELEASE_FLAG = 'latest-release';
     const STATS_TIMEOUT = 5;
