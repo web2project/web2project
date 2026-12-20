@@ -115,12 +115,13 @@ class w2p_Theme_ResolveTemplateTest extends CommonSetup
     }
 
     // Every template that core includes has to exist where it resolves to.
+    //   Core's modules only; an Add On module's templates are its own.
     public function testEveryCoreTemplateNameResolvesToAFile(): void
     {
         $files = array_merge(
             glob(W2P_BASE_DIR . '/*.php'),
             glob(W2P_BASE_DIR . '/includes/*.php'),
-            glob(W2P_BASE_DIR . '/modules/*/*.php'),
+            self::coreModuleFiles('*.php'),
             glob(W2P_BASE_DIR . '/style/_common/*/*.php')
         );
         $names = array();
@@ -137,13 +138,14 @@ class w2p_Theme_ResolveTemplateTest extends CommonSetup
     }
 
     // A template run on its own, by a request straight to its file, must stop.
+    //   Core's templates only, including any in core's modules.
     public function testEveryTemplateRefusesADirectRequest(): void
     {
         $files = array_merge(
             glob(W2P_BASE_DIR . '/style/_common/*.php'),
             glob(W2P_BASE_DIR . '/style/_common/*/*.php'),
             glob(W2P_BASE_DIR . '/style/' . W2P_UISTYLE . '/*.php'),
-            glob(W2P_BASE_DIR . '/modules/*/templates/*.php') ?: array()
+            self::coreModuleFiles('templates/*.php')
         );
         $this->assertGreaterThan(40, count($files));
         foreach ($files as $file) {

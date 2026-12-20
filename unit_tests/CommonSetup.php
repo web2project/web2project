@@ -102,9 +102,10 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
 
     /**
      * Files in core's modules only, for a pattern inside a module's folder
-     *   ('*.php', 'templates/*.php').
+     *   ('*.php', 'templates/*.php'). Public so tests that don't extend
+     *   this class can use it too (it is the suite's bootstrap).
      */
-    protected static function coreModuleFiles(string $pattern): array
+    public static function coreModuleFiles(string $pattern): array
     {
         $files = array();
         foreach (self::CORE_MODULES as $module) {
