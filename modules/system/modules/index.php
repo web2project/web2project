@@ -32,6 +32,27 @@ $fieldNames = array('Module', 'Status', 'Customize', 'Type', 'Version',
     'Menu Text', 'Menu Icon', 'Menu Status', 'Order');
 
 $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
+
+/**
+ * A button that posts one module action to domodsql (#677). These were links
+ * with the form token in the address, so anything that followed links while
+ * an admin was signed in (a crawler, a prefetcher) could move, disable or
+ * remove modules. The token is added to the form like every other form's.
+ */
+$moduleAction = function (array $fields, $content, $confirm = '') {
+    $s = '<form action="?m=system&amp;u=modules&amp;a=domodsql" method="post" accept-charset="utf-8" class="d-inline"';
+    if ('' != $confirm) {
+        $s .= ' onsubmit="return window.confirm(' . htmlspecialchars(json_encode($confirm), ENT_QUOTES, 'UTF-8') . ');"';
+    }
+    $s .= '>';
+    foreach ($fields as $name => $value) {
+        $s .= '<input type="hidden" name="' . $name . '" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '" />';
+    }
+    $s .= '<button type="submit" class="btn btn-link p-0 border-0 align-baseline w2p-module-action">' . $content . '</button>';
+    $s .= '</form>';
+
+    return $s;
+};
 ?>
 
 <table class="tbl list modules">
@@ -48,29 +69,26 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         if (isset($modFiles[$row['mod_directory']])) {
             $modFiles[$row['mod_directory']] = '';
         }
-        $query_string = '?m=' . $m . '&u=' . $u . '&a=domodsql&__nonce=' . $AppUI->getFormToken() . '&mod_id=' . $row['mod_id'];
+        $modId = (int) $row['mod_id'];
         $s = '';
-        $s .= '<td width="64" align="center">';
+        $s .= '<td width="64" align="center" class="text-nowrap">';
         if ($canEdit) {
-            $s .= '<a href="' . $query_string . '&cmd=movefirst"><img src="' . w2PfindImage('icons/2uparrow.png') . '" alt="' . $AppUI->_('Move to top') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=moveup"><img src="' . w2PfindImage('icons/1uparrow.png') . '" alt="' . $AppUI->_('Move up') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=movedn"><img src="' . w2PfindImage('icons/1downarrow.png') . '" alt="' . $AppUI->_('Move down') . '" /></a>';
-            $s .= '<a href="' . $query_string . '&cmd=movelast"><img src="' . w2PfindImage('icons/2downarrow.png') . '" alt="' . $AppUI->_('Move to bottom') . '" /></a>';
+            foreach (array('movefirst' => array('icons/2uparrow.png', 'Move to top'), 'moveup' => array('icons/1uparrow.png', 'Move up'),
+                'movedn' => array('icons/1downarrow.png', 'Move down'), 'movelast' => array('icons/2downarrow.png', 'Move to bottom')) as $cmd => $button) {
+                $s .= $moduleAction(array('cmd' => $cmd, 'mod_id' => $modId),
+                    '<img src="' . w2PfindImage($button[0]) . '" alt="' . $AppUI->_($button[1]) . ': ' . htmlspecialchars($AppUI->_($row['mod_name']), ENT_QUOTES, 'UTF-8') . '" />');
+            }
         }
         $s .= '</td>';
 
         $s .= $htmlHelper->createCell('na', $row['mod_name']);
         $s .= '<td>';
         $s .= '<img src="' . w2PfindImage('obj/dot' . ($row['mod_active'] ? 'green' : 'yellowanim') . '.gif') . '" alt="" />&nbsp;';
-        if ($canEdit) {
-            $s .= '<a href="' . $query_string . '&cmd=toggle&">';
-        }
-        $s .= ($row['mod_active'] ? $AppUI->_('active') : $AppUI->_('disabled'));
-        if ($canEdit) {
-            $s .= '</a>';
-        }
+        $status = ($row['mod_active'] ? $AppUI->_('active') : $AppUI->_('disabled'));
+        $s .= $canEdit ? $moduleAction(array('cmd' => 'toggle', 'mod_id' => $modId), $status) : $status;
         if ($row['mod_type'] != 'core' && $canEdit) {
-            $s .= ' | <a href="' . $query_string . '&cmd=remove" onclick="return window.confirm(' . "'" . $AppUI->_('This will delete all data associated with the module!') . "\\n\\n" . $AppUI->_('Are you sure?') . "\\n" . "'" . ');">' . $AppUI->_('remove') . '</a>';
+            $s .= ' | ' . $moduleAction(array('cmd' => 'remove', 'mod_id' => $modId), $AppUI->_('remove'),
+                $AppUI->_('This will delete all data associated with the module!') . "\n\n" . $AppUI->_('Are you sure?'));
         }
 
         //check for a setup file
@@ -80,11 +98,11 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
 
             // check for upgrades
             if (version_compare($config['mod_version'], $row['mod_version']) == 1  && $canEdit) {
-                $s .= ' | <a href="' . $query_string . '&cmd=upgrade" onclick="return window.confirm(' . "'" . $AppUI->_('Are you sure?') . "'" . ');" >' . $AppUI->_('upgrade') . '</a>';
+                $s .= ' | ' . $moduleAction(array('cmd' => 'upgrade', 'mod_id' => $modId), $AppUI->_('upgrade'), $AppUI->_('Are you sure?'));
             }
             // check for configuration
             if (isset($config['mod_config']) && $config['mod_config'] == true && $canEdit) {
-                $s .= ' | <a href="' . $query_string . '&cmd=configure">' . $AppUI->_('configure') . '</a>';
+                $s .= ' | ' . $moduleAction(array('cmd' => 'configure', 'mod_id' => $modId), $AppUI->_('configure'));
             }
         }
         $s .= '</td>';
@@ -107,13 +125,8 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         
         $s .= '<td class="data _status">';
         $s .= '<img src="' . w2PfindImage('/obj/' . ($row['mod_ui_active'] ? 'dotgreen.gif' : 'dotredanim.gif')) . '" alt="" />&nbsp;';
-        if ($canEdit) {
-            $s .= '<a href="' . $query_string . '&cmd=toggleMenu">';
-        }
-        $s .= ($row['mod_ui_active'] ? $AppUI->_('visible') : $AppUI->_('hidden'));
-        if ($canEdit) {
-            $s .= '</a>';
-        }
+        $menuStatus = ($row['mod_ui_active'] ? $AppUI->_('visible') : $AppUI->_('hidden'));
+        $s .= $canEdit ? $moduleAction(array('cmd' => 'toggleMenu', 'mod_id' => $modId), $menuStatus) : $menuStatus;
         $s .= '</td>';
 
         $s .= $htmlHelper->createCell('_count', $row['mod_ui_order']);
@@ -132,13 +145,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
             $s .= '<td>' . $AppUI->_($v) . '</td>';
             $s .= '<td>';
             $s .= '<img src="' . w2PfindImage('obj/dotgrey.gif') . '" alt="" />&nbsp;';
-            if ($canEdit) {
-                $s .= '<a href="?m=' . $m . '&u=modules&a=domodsql&__nonce=' . $AppUI->getFormToken() . '&cmd=install&mod_directory=' . $v . '">';
-            }
-            $s .= $AppUI->_('install');
-            if ($canEdit) {
-                $s .= '</a>';
-            }
+            $s .= $canEdit ? $moduleAction(array('cmd' => 'install', 'mod_directory' => $v), $AppUI->_('install')) : $AppUI->_('install');
             $s .= '</td>';
             echo '<tr>' . $s . '</tr>';
         }
