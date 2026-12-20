@@ -86,6 +86,34 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     private $_savedAcl = null;
     private $_savedConfig = null;
 
+    /**
+     * The modules that ship with core. Add On modules installed in modules/
+     *   aren't core's to test: they may support older versions of core on
+     *   purpose (an addCrumbDelete() fallback for 5.0, say). Add a module
+     *   here when core gains one; testCoreModulesAreAllPresent() fails when
+     *   one listed here is missing.
+     */
+    public const CORE_MODULES = array(
+        'admin', 'calendar', 'companies', 'contacts', 'departments', 'events',
+        'files', 'forums', 'help', 'history', 'links', 'projectdesigner',
+        'projects', 'public', 'reports', 'resources', 'smartsearch', 'system',
+        'tasks', 'users',
+    );
+
+    /**
+     * Files in core's modules only, for a pattern inside a module's folder
+     *   ('*.php', 'templates/*.php').
+     */
+    protected static function coreModuleFiles(string $pattern): array
+    {
+        $files = array();
+        foreach (self::CORE_MODULES as $module) {
+            $files = array_merge($files, glob(W2P_BASE_DIR . '/modules/' . $module . '/' . $pattern) ?: array());
+        }
+
+        return $files;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
