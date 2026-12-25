@@ -185,13 +185,13 @@ class CFile extends w2p_Core_BaseObject {
         $project = new CProject();
         $deny1 = $project->getDeniedRecords($this->_AppUI->user_id);
         if (count($deny1) > 0) {
-            $q->addWhere('file_project NOT IN (' . implode(',', $deny1) . ')');
+            $q->addWhere('file_project NOT IN (' . implode(',', array_map('intval', $deny1)) . ')');
         }
         // Remove disallowed tasks
         $task = new CTask();
         $deny2 = $task->getDeniedRecords($this->_AppUI->user_id);
         if (count($deny2) > 0) {
-            $q->addWhere('file_task NOT IN (' . implode(',', $deny2) . ')');
+            $q->addWhere('file_task NOT IN (' . implode(',', array_map('intval', $deny2)) . ')');
         }
         // and the files of tasks hidden by their access setting
         $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
