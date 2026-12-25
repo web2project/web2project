@@ -478,7 +478,7 @@ class CContact extends w2p_Core_BaseObject
         }
         $q->addWhere('
 			(contact_private=0
-				OR (contact_private=1 AND contact_owner=' . $this->_AppUI->user_id . ')
+				OR (contact_private=1 AND contact_owner=' . (int) $this->_AppUI->user_id . ')
 				OR contact_owner IS NULL OR contact_owner = 0
 			)');
 
