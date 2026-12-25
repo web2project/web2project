@@ -1085,10 +1085,10 @@ class CProject extends w2p_Core_BaseObject
     /**
      * The project's task logs, with the filters chosen.
      *
-     * @param int  $user_id
-     * @param bool $hide_inactive
-     * @param bool $hide_complete
-     * @param int  $cost_code
+     * @param int|string $user_id       only this user's logs; 0 for everyone's
+     * @param bool       $hide_inactive
+     * @param bool       $hide_complete
+     * @param int|string $cost_code     only this billing code's logs; 0 for all
      */
     public function getTaskLogs($notUsed, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
     {
@@ -1109,8 +1109,12 @@ class CProject extends w2p_Core_BaseObject
 		$q->addJoin('billingcode', 'b', 'task_log.task_log_costcode = billingcode_id');
 
 		$q->addWhere('task_project = ' . (int) $projectId);
+		// The user and billing code come from the Task Logs tab's filters
+		// (the request and the session): only their ids go into the SQL.
+		$user_id = (int) $user_id;
+		$cost_code = (int) $cost_code;
 		if ($user_id > 0) {
-			$q->addWhere('task_log_creator=' . $user_id);
+			$q->addWhere('task_log_creator = ' . $user_id);
 		}
 		if ($hide_inactive) {
 			$q->addWhere('task_status>=0');
@@ -1119,7 +1123,7 @@ class CProject extends w2p_Core_BaseObject
 			$q->addWhere('task_percent_complete < 100');
 		}
 		if ($cost_code > 0) {
-			$q->addWhere("billingcode_id = $cost_code");
+			$q->addWhere('billingcode_id = ' . $cost_code);
 		}
 		$q->addOrder('task_log_date');
 		$q->addOrder('task_log_created');
