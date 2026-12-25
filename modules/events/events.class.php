@@ -197,8 +197,12 @@ class CEvent extends w2p_Core_BaseObject
     /**
      * Utility function to return an array of events with a period
      *
-     * @param Date $start_date Start date of the period
-     * @param Date $end_date End date of the period
+     * @param Date     $start_date Start date of the period
+     * @param Date     $end_date   End date of the period
+     * @param string   $filter     'all', 'my' (invited to) or 'own' (owned), as the calendar's event filter
+     * @param int|null $user_id    The user whose events these are; the signed-in user when null
+     * @param int      $project_id Only events on this project
+     * @param int      $company_id Only events on this company's projects
      *
      * @return array A list of events
      */

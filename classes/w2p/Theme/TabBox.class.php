@@ -69,7 +69,9 @@ class w2p_Theme_TabBox {
      * Adds a tab to the object
      *
      * @param string $file File to include
-     * @param string $title The display title/name of the tab
+     * @param string $title      The display title/name of the tab
+     * @param bool   $translated Whether $title is already translated
+     * @param int|string|null $key Where the tab goes; added at the end when null
      */
     public function add($file, $title, $translated = false, $key = null) {
         $t = array($file, $title, $translated);

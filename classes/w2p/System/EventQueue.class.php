@@ -53,8 +53,9 @@ class w2p_System_EventQueue {
      * @param mixed $args Arguments to pass to the callback: plain data only.
      *                    Objects are not restored when the entry runs.
      * @param string $module module, or originator of the event
-     * @param string $type type of event (to allow searching)
+     * @param bool $sysmodule whether $module is a system module (its class is loaded from classes/)
      * @param int $id id of originating event.
+     * @param string $type type of event (to allow searching)
      * @param int $date Seconds since 1970 to trigger event.
      * @param int $repeat_interval seconds to repeat
      * @param int $repeat_count number of times to repeat

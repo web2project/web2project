@@ -16,6 +16,8 @@ class w2p_Actions_BulkTasks extends CTask
      * Import tasks from another project
      *
      * 	@param int $from_project_id Project ID of the tasks come from.
+     * 	@param int $to_project_id Project ID the copies go into.
+     * 	@param string $project_start_date The target project's start date: the tasks move so the first starts then.
      *
      * 	@return array<mixed> Errors raised while importing; empty on success
      *

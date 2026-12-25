@@ -2566,6 +2566,14 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
 // $xpg_result      - pointer to results from SELECT LIMIT
 
 /**
+ * The page links under (or over) a paged list.
+ *
+ * @param w2p_Core_CAppUI $AppUI
+ * @param string $m             the module the list belongs to
+ * @param int|string $tab       the tab the list is on
+ * @param int $xpg_totalrecs    the number of records in the list
+ * @param int $xpg_pagesize     records per page
+ * @param int $page             the page shown, from 1
  * @param string $position 'top' or 'bottom': lists show the navigation above
  *                         and below the table, and the two landmarks need
  *                         different names.
@@ -3483,7 +3491,8 @@ function showcompany($company_id, $restricted = false)
  * @param Date $startPeriod the starting date of the period
  * @param Date $endPeriod the ending date of the period
  * @param array $links by-ref an array of links to append new items to
- * @param int $notUsed the length to truncate entries by
+ * @param int $notUsed the length to truncate entries by (not used)
+ * @param bool $minical whether the links are for the small month calendar
  *
  * @author Andrew Eddie <eddieajau@users.sourceforge.net>
  */
@@ -3573,6 +3582,8 @@ function getEventTooltip($event_id)
  * @param array $links by-ref an array of links to append new items to
  * @param int $strMaxLen the length to truncate entries by
  * @param int $company_id the company id to filter by
+ * @param bool $minical whether the links are for the small month calendar
+ * @param int $userid only tasks this user is assigned to (0 for all)
  *
  * @author Andrew Eddie <eddieajau@users.sourceforge.net>
  */
@@ -3953,6 +3964,7 @@ function __extract_from_todo($user_id, $showArcProjs, $showLowTasks, $showInProg
  * @param mixed $company_id
  * @param mixed $proj
  * @param mixed $AppUI
+ * @param string $all_proj_status 'off': only projects in progress (status 3); otherwise every project but templates
  *
  * @return mixed
  */

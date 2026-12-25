@@ -17,11 +17,10 @@ class w2p_Core_CustomFieldsParser {
     protected $visible_keys = array();
 
     /**
+     * Reads the custom fields of one record type.
+     *
      * @param string $custom_record_type Field type: TaskCustomFields, CompanyCustomFields
-     *
-     * @return w2p_Core_CustomFieldsParser
-     *
-     * @desc Constructor
+     * @param int    $row_id             The record the values belong to
      */
     public function __construct($custom_record_type, $row_id = 0) {
         $this->custom_record_type = $custom_record_type;

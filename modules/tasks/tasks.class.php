@@ -450,6 +450,7 @@ class CTask extends w2p_Core_BaseObject
      * Copy the current task
      *
      * @param int $destProject_id ID of the destination project
+     * @param int $destTask_id    ID of the destination parent task (-1 keeps the parent)
      *
      * @author handco <handco@users.sourceforge.net>
      *
@@ -1367,9 +1368,12 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
-     * @param Date $start_date Start date of the period
-     * @param Date $end_date End date of the period
-     * @param int $company_id The target company
+     * The tasks that run during a period, for the calendars.
+     *
+     * @param Date     $start_date Start date of the period
+     * @param Date     $end_date   End date of the period
+     * @param int      $company_id The target company
+     * @param int|null $user_id    Only tasks this user is assigned to
      *
      * WARNING: This is actually called staticly so $this is not available.
      */
@@ -2084,6 +2088,7 @@ class CTask extends w2p_Core_BaseObject
      *
      * 	@param string $hash	 a hash for the returned hashList
      * 	@param array $users	 an array of user_ids calculating their assignment capacity
+     * 	@param bool $get_user_list also return the users' names and contact details
      *
      * 	@return array		 returns hashList of extent of utilization for assignment of the users
      */
@@ -2560,7 +2565,7 @@ class CTask extends w2p_Core_BaseObject
      * @param string  $notUsed2   Type of event (not used)
      * @param int $id         ID of task being reminded
      * @param int $owner      Originator of event
-     * @param mixed   $notUsed    event-specific arguments.
+     * @param mixed   $notUsed3   event-specific arguments (not used)
      *
      * @return mixed   true, dequeue event, false, event stays in queue.
      * -1, event is destroyed.

@@ -480,6 +480,7 @@ class CTask_Log extends w2p_Core_BaseObject
 	 * @param string $orderby optional sort order for the query
 	 * @param string|null $index optional name of field to index the returned array
 	 * @param array<mixed>|null $extra optional array of additional sql parameters (from and where supported)
+	 * @param string $unused not used
 	 *
 	 * @return array
 	 */

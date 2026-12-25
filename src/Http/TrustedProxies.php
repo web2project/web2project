@@ -185,7 +185,12 @@ final class TrustedProxies
         return $client;
     }
 
-    /** @param array<string, mixed> $server */
+    /**
+     * The first value of a header that may hold a comma-separated list.
+     *
+     * @param array<string, mixed> $server
+     * @param string               $name   the $_SERVER key, such as HTTP_X_FORWARDED_PROTO
+     */
     private static function firstValue(array $server, string $name): string
     {
         $value = $server[$name] ?? '';

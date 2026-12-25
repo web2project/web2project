@@ -116,7 +116,10 @@ class w2p_Utilities_Mail extends PHPMailer
     /**
      *    Set the sender of the mail
      *
-     *    @param string $from should be an email address
+     *    @param string $from     should be an email address
+     *    @param string $fromname the sender's name
+     *
+     *    @return bool false when $from isn't a string
      */
     public function From($from, $fromname = '')
     {

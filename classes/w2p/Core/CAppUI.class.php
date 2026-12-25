@@ -379,6 +379,10 @@ class w2p_Core_CAppUI
      * Looks in the user preferences first.  If this value has not been set by the user it uses the system default set in config.php.
      *
      * @param string $loc Locale abbreviation corresponding to the sub-directory name in the locales directory (usually the abbreviated language code).
+     * @param bool   $set Whether to apply it to the session; when false the
+     *   locale is only worked out and returned
+     *
+     * @return array<int, string>|null the locale details when $set is false
      */
     public function setUserLocale($loc = '', $set = true)
     {

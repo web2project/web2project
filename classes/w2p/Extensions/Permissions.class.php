@@ -1320,6 +1320,7 @@ class w2p_Extensions_Permissions extends gacl_api
      * @param mixed $user_aro_id
      * @param mixed $role_id
      * @param mixed $module
+     * @param mixed $notUsed not used
      *
      * @return bool
      */
