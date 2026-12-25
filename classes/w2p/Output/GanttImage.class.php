@@ -23,6 +23,9 @@ class w2p_Output_GanttImage
     private static $count = 0;
 
     /**
+     * An <img> for a Gantt chart script, sized by a script to the space it
+     * has.
+     *
      * @param array  $params        the chart script's query parameters
      * @param float  $widthFraction the part of the available width the chart takes, e.g. 0.95
      * @param string $alt           the image's text alternative

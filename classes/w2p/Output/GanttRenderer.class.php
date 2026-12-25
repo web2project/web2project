@@ -22,6 +22,7 @@ class w2p_Output_GanttRenderer {
     private $rows = array();
     /** @var array Translated column titles and minimum widths from setColumnHeaders() */
     private $columnTitles = array();
+    /** @var array */
     private $columnSizes = array();
 
     /** @var int|null Days in the range from setDateRange(), null if not set */
@@ -34,6 +35,12 @@ class w2p_Output_GanttRenderer {
     /** Han, kana, Hangul, Bopomofo, CJK punctuation and fullwidth forms */
     const CJK_CHARS = '\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Bopomofo}\x{3000}-\x{303F}\x{FF00}-\x{FFEF}';
 
+    /**
+     * Sets up a Gantt chart $width pixels wide, with a CJK font when one is
+     * installed.
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     */
     public function __construct(w2p_Core_CAppUI $AppUI, $width)
     {
         $this->graph = new GanttGraph((int) $width);
@@ -77,6 +84,9 @@ class w2p_Output_GanttRenderer {
     }
 
     /**
+     * Whether the text has CJK characters (and a CJK font is installed to
+     * draw them).
+     *
      * @param mixed $text
      *
      * @return bool True if $text is a string with CJK characters and a CJK
@@ -180,6 +190,12 @@ class w2p_Output_GanttRenderer {
         return $ttf;
     }
 
+    /**
+     * Switches the dates' locale to the user's language, when the system has
+     * it.
+     *
+     * @return void
+     */
     public function localize()
     {
         $AppUI = $this->AppUI;
@@ -193,6 +209,11 @@ class w2p_Output_GanttRenderer {
         $this->todayText = $AppUI->_('Today', UI_OUTPUT_RAW);
     }
 
+    /**
+     * Sets the chart's first and last day.
+     *
+     * @return void
+     */
     public function setDateRange($start_date, $end_date)
     {
         $min_d_start = new w2p_Utilities_Date($start_date);
@@ -235,6 +256,8 @@ class w2p_Output_GanttRenderer {
      *
      * @param int   $days
      * @param float $pxPerDay
+     *
+     * @return void
      */
     private function setHeaders($days, $pxPerDay)
     {
@@ -270,6 +293,13 @@ class w2p_Output_GanttRenderer {
         }
     }
 
+    /**
+     * Sets the chart's title.
+     *
+     * @param string $tableTitle
+     *
+     * @return void
+     */
     public function setTitle($tableTitle = '')
     {
         $this->graph->title->Set($tableTitle);
@@ -297,6 +327,8 @@ class w2p_Output_GanttRenderer {
      * @param array $columnSizes
      *
      * @author Pedro A.
+     *
+     * @return void
      */
     public function setColumnHeaders(array $columnNames, array $columnSizes)
     {
@@ -313,6 +345,19 @@ class w2p_Output_GanttRenderer {
         $this->columnSizes = $columnSizes;
     }
 
+    /**
+     * Adds a task's bar, with its columns, caption, colour and progress.
+     *
+     * @param array        $columnValues
+     * @param string       $caption
+     * @param float|string $height     the bar's height, as a fraction of the row
+     * @param string       $barcolor
+     * @param bool         $active
+     * @param int          $progress
+     * @param int          $identifier
+     *
+     * @return void
+     */
     public function addBar(array $columnValues, $caption = '', $height = '0.6',
         $barcolor = 'FFFFFF', $active = true, $progress = 0, $identifier = 0)
     {
@@ -396,6 +441,16 @@ class w2p_Output_GanttRenderer {
         $this->addRow($bar, $row, $rawValues, $titleStyle, $identifier);
     }
 
+    /**
+     * Adds a milestone's diamond, with its columns and caption.
+     *
+     * @param array  $columnValues
+     * @param string $color
+     * @param int    $identifier
+     * @param bool   $captionToTheLeft
+     *
+     * @return void
+     */
     public function addMilestone(array $columnValues, $start,
         $color = '#CC0000', $identifier = 0, $captionToTheLeft=false)
     {
@@ -437,6 +492,8 @@ class w2p_Output_GanttRenderer {
      *                          assignee or other row. Dependency arrows are
      *                          drawn between task rows; the first row added
      *                          for a task is the one arrows attach to.
+     *
+     * @return void
      */
     private function addRow($obj, $row, array $rawValues, $style, $taskId)
     {
@@ -454,6 +511,8 @@ class w2p_Output_GanttRenderer {
      *             don't break; it does nothing.
      *
      * @param array $gantt_array
+     *
+     * @return void
      */
     public function loadTaskArray($gantt_array)
     {
@@ -462,6 +521,8 @@ class w2p_Output_GanttRenderer {
     /**
      * Draws an end-to-start arrow from each task to the tasks that depend on
      *  it, when both are on the chart. One query covers every task row.
+     *
+     * @return void
      */
     private function addDependencyArrows()
     {
@@ -483,6 +544,15 @@ class w2p_Output_GanttRenderer {
         }
     }
 
+    /**
+     * Draws the chart, with today's line if asked, to the browser or to
+     * $filename.
+     *
+     * @param bool   $markToday
+     * @param string $filename
+     *
+     * @return void
+     */
     public function render($markToday = true, $filename = '')
     {
         if ($markToday)
@@ -509,6 +579,8 @@ class w2p_Output_GanttRenderer {
      *  gantt) the range is fitted to the bars, and the range is extended to
      *  whole weeks, which Stroke() does whenever month or year headers are
      *  shown (always, here). Both steps are safe to repeat.
+     *
+     * @return void
      */
     private function layout()
     {
@@ -548,6 +620,8 @@ class w2p_Output_GanttRenderer {
      *  minimums and its widest labels. First drop columns from the right
      *  (the bars show the dates), keeping the first, then shorten the
      *  first column's labels with an ellipsis.
+     *
+     * @return void
      */
     private function fitTable()
     {
@@ -580,6 +654,8 @@ class w2p_Output_GanttRenderer {
      *
      * @param int      $count
      * @param int|null $maxChars
+     *
+     * @return void
      */
     private function showColumns($count, $maxChars = null)
     {
@@ -611,6 +687,8 @@ class w2p_Output_GanttRenderer {
      *
      * @param int $days     Days in the range
      * @param int $rangeEnd Timestamp of the end of the range
+     *
+     * @return void
      */
     private function fitCaptions($days, $rangeEnd)
     {
@@ -647,11 +725,21 @@ class w2p_Output_GanttRenderer {
         }
     }
 
+    /**
+     * The JpGraph GanttGraph being drawn.
+     */
     public function getGraph()
     {
         return $this->graph;
     }
 
+    /**
+     * Turns on the chart options given (showhgrid and the like).
+     *
+     * @param array $params
+     *
+     * @return void
+     */
     public function setProperties(array $params)
     {
         foreach ($params as $key => $value) {

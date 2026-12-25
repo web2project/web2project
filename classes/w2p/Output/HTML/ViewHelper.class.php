@@ -7,6 +7,10 @@
  */
 class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
 {
+    /**
+     * A field's value for a view page, formatted by its name's suffix; "-"
+     * when empty.
+     */
     public function addField($fieldName, $fieldValue)
     {
         if ('' == $fieldValue) {
@@ -65,6 +69,11 @@ class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
         return $output;
     }
 
+    /**
+     * Prints addField().
+     *
+     * @return void
+     */
     public function showField($fieldName, $fieldValue)
     {
         echo $this->addField($fieldName, $fieldValue);
@@ -77,6 +86,8 @@ class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
      *
      * @param string $name   the field prefix, such as 'company' or 'contact'
      * @param object $object the record holding <prefix>_address1 and the rest
+     *
+     * @return void
      */
     public function showAddress($name, $object)
     {

@@ -113,6 +113,8 @@ class w2p_Output_MonthCalendar {
     protected $_AppUI = null;
 
     /**
+     * A month calendar for the month of $date (this month when null).
+     *
      * @param Date $date
      */
     public function __construct($date = null) {
@@ -147,6 +149,8 @@ class w2p_Output_MonthCalendar {
      * { Description }
      *
      * @param mixed $date
+     *
+     * @return void
      */
     public function setDate($date = null) {
         $this->this_month = new w2p_Utilities_Date($date);
@@ -178,6 +182,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::setStyles()
      *
      * { Description }
+     *
+     * @return void
      */
     public function setStyles($title, $main) {
         $this->styleTitle = $title;
@@ -191,6 +197,8 @@ class w2p_Output_MonthCalendar {
      *
      * @param string $day
      * @param string $week
+     *
+     * @return void
      */
     public function setLinkFunctions($day = '', $week = '') {
         $this->dayFunc = $day;
@@ -201,6 +209,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::setCallback()
      *
      * { Description }
+     *
+     * @return void
      */
     public function setCallback($function) {
         $this->callback = $function;
@@ -210,6 +220,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::setEvents()
      *
      * { Description }
+     *
+     * @return void
      */
     public function setEvents($e) {
         $this->events = $e;
@@ -220,6 +232,8 @@ class w2p_Output_MonthCalendar {
      * ie     ['20040517'] => '#ff0000',
      *
      * { Description }
+     *
+     * @return void
      */
     public function setHighlightedDays($hd) {
         $this->highlightedDays = $hd;
@@ -230,6 +244,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::show()
      *
      * { Description }
+     *
+     * @return string
      */
     public function show() {
         $s = '';
@@ -253,6 +269,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::_drawTitle()
      *
      * { Description }
+     *
+     * @return string
      */
     private function _drawTitle() {
         global $m, $a;
@@ -309,6 +327,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::_drawMain()
      *
      * { Description }
+     *
+     * @return string
      */
     private function _drawMain() {
         $today = new w2p_Utilities_Date();
@@ -418,6 +438,8 @@ class w2p_Output_MonthCalendar {
      * w2p_Output_MonthCalendar::_drawEvents()
      *
      * { Description }
+     *
+     * @return string
      */
     private function _drawEvents($day) {
         $s = '';

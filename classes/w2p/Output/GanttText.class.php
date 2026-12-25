@@ -25,6 +25,8 @@ class w2p_Output_GanttText
     private $valign;
 
     /**
+     * A chart label drawn as runs of text, each in its own font.
+     *
      * @param Image  $img    The chart image (GanttGraph->img)
      * @param array  $runs   array(array(text, FF_* family, size), ...)
      * @param int    $style  FS_* style for every run
@@ -63,6 +65,8 @@ class w2p_Output_GanttText
      * @param Image $aImg
      * @param int   $x
      * @param int   $y
+     *
+     * @return void
      */
     public function Stroke($aImg, $x, $y)
     {

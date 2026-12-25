@@ -7,14 +7,28 @@
 
 class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
 {
+    /** @var array */
     protected $tableRowData = array();
 
-    /** @deprecated */
+    /**
+     * Does nothing any more.
+     *
+     * @deprecated
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param array $contactList
+     * @return string
+     */
     public static function renderContactList(w2p_Core_CAppUI $AppUI, array $contactList)
     {
         return '';
     }
 
+    /**
+     * A module's table of contacts, with the columns its contacts view is set
+     * to show.
+     *
+     * @param array $contactList
+     */
     public function renderContactTable($moduleName, array $contactList)
     {
         $module = new w2p_System_Module();
@@ -38,6 +52,11 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
         return $output;
     }
 
+    /**
+     * Sets the row the next cells are built from.
+     *
+     * @return void
+     */
     public function stageRowData($myArray) {
         $this->tableRowData = $myArray;
     }
@@ -63,6 +82,9 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
      *   well. I think the more important part is that I've been able to
      *   encapsulate it all here instead of spreading it all over the modules
      *   and views.
+     *
+     * @param array $custom
+     * @return string
      */
     public function createCell($fieldName, $value, $custom = array()) {
         if ('' == $value) {
@@ -102,6 +124,8 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * A cell's content, chosen by the field name's suffix.
+     *
      * @param string $fieldName
      * @param mixed  $value
      * @param array  $custom
@@ -343,6 +367,8 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * Use createCell().
+     *
      * @deprecated
      */
     public function createColumn($fieldName, $value) {
@@ -352,7 +378,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * Formats a field of a row by its name's suffix.
+     *
      * @deprecated
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @return string
      */
     public static function renderColumn(w2p_Core_CAppUI $AppUI, $fieldName, $row)
     {

@@ -10,9 +10,13 @@
 class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
 {
     protected $task = null;
+    /** @var string */
     protected $filter = 'all';
     protected $user_id = null;
 
+    /**
+     * A task list for a task (its subtasks) or for all tasks.
+     */
     public function __construct($AppUI, $task = null)
     {
         $this->task = (is_null($task)) ? new CTask() : $task;
@@ -20,12 +24,21 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         parent::__construct($AppUI);
     }
 
+    /**
+     * Sets which tasks the list shows ("deepchildren" by default) and whose
+     * they are.
+     *
+     * @return void
+     */
     public function setFilters($filters, $user_id)
     {
         $this->filter = ('' == $filters) ? 'deepchildren' : $filters;
         $this->user_id = $user_id;
     }
 
+    /**
+     * The header row; in the project designer it starts with a select-all box.
+     */
     public function buildHeader($fields = array(), $sortable = false, $m = '')
     {
         $header = parent::buildHeader($fields, $sortable, $m);
@@ -38,6 +51,10 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         return $header;
     }
 
+    /**
+     * Whether the task passes the list's filter (mine, unfinished, unassigned
+     * and so on).
+     */
     protected function showRow($rowData)
     {
         switch($this->filter) {
@@ -93,6 +110,10 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         return ' <span class="' . $cssClass . '">' . $this->_AppUI->_($label) . '</span>';
     }
 
+    /**
+     * A task's row, or an empty string when the filter or the user's
+     * permissions leave it out.
+     */
     public function buildRow($rowData, $customLookups = array())
     {
         if (!$this->showRow($rowData)) {

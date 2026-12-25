@@ -11,6 +11,9 @@ abstract class w2p_Output_HTML_Base
     public $df = null;
     protected $dtf = null;
 
+    /**
+     * Reads the user's date and time formats for the helpers.
+     */
     public function __construct($AppUI)
     {
         $this->AppUI = $AppUI;
@@ -48,6 +51,13 @@ abstract class w2p_Output_HTML_Base
         return '<label' . $for . '>' . $this->AppUI->_($label) . ':</label>';
     }
 
+    /**
+     * Prints addLabel().
+     *
+     * @param string $fieldName
+     *
+     * @return void
+     */
     public function showLabel($label, $fieldName = '')
     {
         echo $this->addLabel($label, $fieldName);
