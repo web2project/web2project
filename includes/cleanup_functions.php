@@ -5379,7 +5379,7 @@ function __extract_from_tasks3($f, $q, $user_id, $task_id, $AppUI)
             $taskobj = new CTask;
             $taskobj->load((int) $task_id);
             $deepchildren = $taskobj->getDeepChildren();
-            $q->addWhere('tasks.task_id IN (' . implode(',', array_map('intval', $deepchildren)) . ')');
+            $q->addWhere('tasks.task_id IN (' . (implode(',', array_map('intval', $deepchildren)) ?: '0') . ')');
             $q->addWhere('tasks.task_id <> ' . (int) $task_id);
             break;
         case 'myproj':
