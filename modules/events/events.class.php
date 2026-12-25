@@ -210,12 +210,12 @@ class CEvent extends w2p_Core_BaseObject
     /**
      * Utility function to return an array of events with a period
      *
-     * @param Date     $start_date Start date of the period
-     * @param Date     $end_date   End date of the period
-     * @param string   $filter     'all', 'my' (invited to) or 'own' (owned), as the calendar's event filter
-     * @param int|null $user_id    The user whose events these are; the signed-in user when null
-     * @param int      $project_id Only events on this project
-     * @param int      $company_id Only events on this company's projects
+     * @param Date            $start_date Start date of the period
+     * @param Date            $end_date   End date of the period
+     * @param string          $filter     'all', 'my' (invited to) or 'own' (owned), as the calendar's event filter
+     * @param int|string|null $user_id    The user whose events these are (an id); the signed-in user when empty
+     * @param int             $project_id Only events on this project
+     * @param int             $company_id Only events on this company's projects
      *
      * @return array A list of events
      */
@@ -230,7 +230,8 @@ class CEvent extends w2p_Core_BaseObject
 		$raw_db_end = $end_date->format(FMT_DATETIME_MYSQL);
 		$db_end = $AppUI->convertToSystemTZ($raw_db_end);
 
-        $user_id = ((int) $user_id) ? $user_id : $AppUI->user_id;
+        // The day view passes the user picked in its "Show Events for" list.
+        $user_id = (int) $user_id ?: (int) $AppUI->user_id;
 
 		$project = new CProject();
 		if ($project_id) {
@@ -275,7 +276,7 @@ class CEvent extends w2p_Core_BaseObject
 
 			switch ($filter) {
 				case 'my':
-					$$query_set->addJoin('user_events', 'ue', 'ue.event_id = e.event_id AND ue.user_id =' . $user_id);
+					$$query_set->addJoin('user_events', 'ue', 'ue.event_id = e.event_id AND ue.user_id = ' . $user_id);
 					$$query_set->addWhere('(ue.user_id = ' . (int)$user_id . ') AND (event_private = 0 OR event_owner=' . (int)$user_id . ')');
 					break;
 				case 'own':

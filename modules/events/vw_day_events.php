@@ -18,7 +18,7 @@ $no_modify = false;
 
 if (canView('system')) {
 	$other_users = true;
-	if (($show_uid = w2PgetParam($_REQUEST, 'show_user_events', 0)) != 0) {
+	if (($show_uid = (int) w2PgetParam($_REQUEST, 'show_user_events', 0)) != 0) {
 		$user_id = $show_uid;
 		$no_modify = true;
 		$AppUI->setState('event_user_id', $user_id);
