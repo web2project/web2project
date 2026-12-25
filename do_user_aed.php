@@ -21,6 +21,8 @@ if (w2PgetConfig('activate_external_user_creation') != 'true') {
  * Back to the signup form with one of the messages in createuser.php.
  * (A redirect must end the request: without exit, a duplicate user name or
  * e-mail address still went on to create the account.)
+ *
+ * @return void
  */
 function w2p_signup_redirect($msg)
 {

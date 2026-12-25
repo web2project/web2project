@@ -38,8 +38,9 @@ if (W2P_PERFORMANCE_DEBUG) {
 
 $baseDir = dirname(__file__);
 
-/*
- * only rely on env variables if not using a apache handler
+/**
+ * A server variable; outside an Apache handler, the environment variable
+ * instead. Empty when neither is set.
  */
 function safe_get_env($name)
 {
