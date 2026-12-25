@@ -12,6 +12,8 @@ spl_autoload_register('w2p_old_autoload');
  * For all intents and purposes, this autoloader should be considered
  *  deprecated. As we move forward, we'll continue to simplify and clean this
  *  up so that it should eventually be nothing except the module autoloader.
+ *
+ * @return void
  */
 function w2p_old_autoload($class_name)
 {
@@ -308,6 +310,10 @@ function w2p_add_form_tokens($buffer)
     return $result;
 }
 
+/**
+ * A duration in days: hours (units 0 or 1) divided by the working day, days
+ * (units 24) as they are.
+ */
 function convert2days($durn, $units)
 {
     switch ($units) {
@@ -319,6 +325,10 @@ function convert2days($durn, $units)
     }
 }
 
+/**
+ * A money amount as a numeric string, whether written "1.234,56" or
+ * "1,234.56".
+ */
 function filterCurrency($number)
 {
     $number = (string) $number;
@@ -335,6 +345,10 @@ function filterCurrency($number)
     return $number;
 }
 
+/**
+ * The task's state for its row's colour: done, late, active, notstarted, or
+ * empty when it hasn't started yet.
+ */
 function w2pFindTaskComplete($start_date, $end_date, $percent)
 {
     $start = strtotime((string) $start_date);
@@ -461,6 +475,13 @@ function w2p_new_window_text($AppUI = null)
     return is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
 }
 
+/**
+ * A link that opens in a new window, for a safe URL; empty otherwise.
+ *
+ * @param string $text
+ *
+ * @return string
+ */
 function w2p_url($link, $text = '')
 {
     $result = '';
@@ -476,6 +497,13 @@ function w2p_url($link, $text = '')
     return $result;
 }
 
+/**
+ * A mailto: link; empty without an address.
+ *
+ * @param string $name
+ *
+ * @return string
+ */
 function w2p_email($email, $name = '')
 {
     $result = '';
@@ -509,11 +537,18 @@ function w2p_content_disposition($filename)
     return 'Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($filename);
 }
 
+/**
+ * The address when it is a valid e-mail address, otherwise false.
+ */
 function w2p_check_email($email)
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
+/**
+ * Text for display: escaped, with its links made clickable and its line breaks
+ * kept as <br />.
+ */
 function w2p_textarea($content)
 {
     $result = '';
@@ -536,6 +571,10 @@ function w2p_textarea($content)
     return $result;
 }
 
+/**
+ * E-mails someone who signed up that their account awaits approval; returns
+ * whether it was sent.
+ */
 function notifyNewExternalUser($emailAddress, $username, $logname, $logpwd, $emailUtility = null)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -550,6 +589,10 @@ function notifyNewExternalUser($emailAddress, $username, $logname, $logpwd, $ema
     return $mail->Send();
 }
 
+/**
+ * E-mails a user that their account is now active; returns whether it was
+ * sent.
+ */
 function notifyNewUser($emailAddress, $username, $emailUtility = null)
 {
     /** @var w2p_Core_CAppUI $AppUI */

@@ -95,6 +95,8 @@ if(!function_exists('get_magic_quotes_runtime')) {
 	 * get_magic_quotes_runtime()
 	 *
 	 * Restored this function because while core w2p doesn't use it, some of our libraries do.
+	 *
+	 * @return false
 	 */
 	function get_magic_quotes_runtime()
 	{
@@ -107,6 +109,8 @@ if(!function_exists('get_magic_quotes_gpc')) {
 	 * get_magic_quotes_gpc()
 	 *
 	 * Restored this function because while core w2p doesn't use it, some of our libraries do.
+	 *
+	 * @return false
 	 */
 	function get_magic_quotes_gpc()
 	{

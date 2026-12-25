@@ -15,6 +15,11 @@
 
 $fixedSysVals = array('CompanyType', 'EventType', 'FileType', 'GlobalCountries', 'GlobalYesNo', 'ProjectPriority', 'ProjectStatus', 'ProjectType', 'TaskDurationType', 'TaskLogReference', 'TaskPriority', 'TaskStatus', 'TaskType', 'UserType');
 
+/**
+ * Whether the task is in the global $gantt_arr already.
+ *
+ * @return bool
+ */
 function is_task_in_gantt_arr($task)
 {
     global $gantt_arr;
@@ -30,6 +35,10 @@ function is_task_in_gantt_arr($task)
     return false;
 }
 
+/**
+ * E-mails the administrator that someone signed up; returns whether it was
+ * sent.
+ */
 function notifyHR($address, $notUsed, $uaddress, $uusername, $logname, $notUsed2, $userid)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -44,6 +53,9 @@ function notifyHR($address, $notUsed, $uaddress, $uusername, $logname, $notUsed2
     return $mail->Send();
 }
 
+/**
+ * E-mails a new user their login details; returns whether it was sent.
+ */
 function notifyNewUserCredentials($address, $username, $logname, $logpwd)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -58,6 +70,11 @@ function notifyNewUserCredentials($address, $username, $logname, $logpwd)
     return $mail->Send();
 }
 
+/**
+ * The string without single quotes.
+ *
+ * @return string
+ */
 function clean_value($str)
 {
     $bad_values = array("'");
@@ -95,6 +112,8 @@ function strUTF8Decode($text)
 *    id and the third is the parent id. In most cases, that is fine.. in this
 *    one we're using the existing ACL-respecting functions and it has additional
 *    fields in "improper" places.
+*
+* @return array
 */
 function temp_filterArrayForSelectTree($projectData)
 {
@@ -115,6 +134,10 @@ function temp_filterArrayForSelectTree($projectData)
     return array_values($projectData);
 }
 
+/**
+ * The first active module, in menu order, the user can access; null when there
+ * is none.
+ */
 function getReadableModule()
 {
     $q = new w2p_Database_Query;
@@ -156,6 +179,8 @@ function checkFlag($flag, $perm_type, $old_flag)
  * a given module and optionally an item_id.
  *
  * $perm_type can be PERM_READ or PERM_EDIT
+ *
+ * @param int|string $item_id
  */
 function isAllowed($perm_type, $mod, $item_id = 0)
 {
@@ -183,6 +208,11 @@ function isAllowed($perm_type, $mod, $item_id = 0)
     return $allowed;
 }
 
+/**
+ * Whether the current user may do $perm on the module, or on one of its
+ * records. A task the user can't reach by itself is allowed when its project
+ * is.
+ */
 function getPermission($mod, $perm, $item_id = 0)
 {
     // First check if the module is readable, i.e. has view permission.
@@ -209,27 +239,56 @@ function getPermission($mod, $perm, $item_id = 0)
     return $result;
 }
 
+/**
+ * Whether the current user may view the module, or the record given.
+ *
+ * @param int|string $item_id
+ */
 function canView($mod, $item_id = 0)
 {
     return getPermission($mod, 'view', $item_id);
 }
+/**
+ * Whether the current user may edit the module, or the record given.
+ *
+ * @param int|string $item_id
+ */
 function canEdit($mod, $item_id = 0)
 {
     return getPermission($mod, 'edit', $item_id);
 }
+/**
+ * Whether the current user may add to the module.
+ *
+ * @param int|string $item_id
+ */
 function canAdd($mod, $item_id = 0)
 {
     return getPermission($mod, 'add', $item_id);
 }
+/**
+ * Whether the current user may delete from the module, or the record given.
+ *
+ * @param int|string $item_id
+ */
 function canDelete($mod, $item_id = 0)
 {
     return getPermission($mod, 'delete', $item_id);
 }
+/**
+ * Whether the current user may access the module.
+ */
 function canAccess($mod)
 {
     return getPermission($mod, 'access');
 }
 
+/**
+ * The <option>s for a task and its subtasks, indented by depth, leaving out
+ * $task_id (the task being edited).
+ *
+ * @return string
+ */
 function buildTaskTree($task_data, $depth, $projTasks, $all_tasks, $parents, $task_parent, $task_id)
 {
     $output = '';
@@ -252,6 +311,12 @@ function buildTaskTree($task_data, $depth, $projTasks, $all_tasks, $parents, $ta
 }
 
 // from modules/tasks/addedit.php and modules/projectdesigners/vw_actions.php
+/**
+ * Adds the date a task's dependants start from (its end, a milestone's start,
+ * or the project's start) to $date_array.
+ *
+ * @return void
+ */
 function build_date_list(&$date_array, $row)
 {
     global $project;
@@ -271,6 +336,11 @@ function build_date_list(&$date_array, $row)
 }
 
 // from modules/tasks/ae_dates.php
+/**
+ * The translated short name of a weekday, counted from LOCALE_FIRST_DAY.
+ *
+ * @return string
+ */
 function cal_work_day_conv($val)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -285,11 +355,25 @@ function cal_work_day_conv($val)
     return htmlspecialchars($day_name, ENT_COMPAT, $locale_char_set);
 }
 
+/**
+ * Does nothing any more: returns an empty string.
+ *
+ * @param array $fields
+ *
+ * @return string
+ */
 function __extract_from_showtask(&$arr, $level, $today_view, $listTable, $fields = array())
 {
     return '';
 }
 
+/**
+ * Does nothing any more: returns an empty string.
+ *
+ * @param int   $level
+ * @param bool  $today_view
+ * @param array $fields
+ */
 function showtask_new(&$arr, $level = 0, $today_view = false, $listTable = null, $fields = array())
 {
     return __extract_from_showtask($arr, $level, $today_view, $listTable, $fields);
@@ -307,6 +391,8 @@ function showtask_new(&$arr, $level = 0, $today_view = false, $listTable = null,
  * @param array $a        The task row
  * @param int   $level    Depth in the task tree
  * @param mixed $notUsed  Unused, kept for old callers
+ *
+ * @return void
  */
 function showgtask(&$a, $level = 0, $notUsed = 0)
 {
@@ -317,6 +403,13 @@ function showgtask(&$a, $level = 0, $notUsed = 0)
     }
 }
 
+/**
+ * Prints a task's subtasks with showtask_new(), all the way down.
+ *
+ * @param int $level
+ *
+ * @return void
+ */
 function findchild_new(&$tarr, $parent, $level = 0)
 {
     global $shown_tasks;
@@ -333,6 +426,14 @@ function findchild_new(&$tarr, $parent, $level = 0)
     }
 }
 
+/**
+ * Adds a task's subtasks to the Gantt chart with showgtask(), all the way
+ * down.
+ *
+ * @param int $level
+ *
+ * @return void
+ */
 function findchild_gantt(&$tarr, $parent, $level = 0)
 {
     $level++;
@@ -347,6 +448,10 @@ function findchild_gantt(&$tarr, $parent, $level = 0)
 }
 
 // from modules/tasks/tasks.class.php
+/**
+ * Sorts an array of rows by columns: array_csort($rows, 'col', SORT_ASC, ...).
+ * Tasks with no end date sort by their start plus duration.
+ */
 function array_csort() { //coded by Ichier2003
 
     $args = func_get_args();
@@ -417,6 +522,14 @@ function calcEndByStartAndDuration($task)
 }
 
 // from modules/tasks/tasks.class.php
+/**
+ * A task list's column heading that sorts by the item (and flips the order
+ * when it already does).
+ *
+ * @param string $a
+ *
+ * @return string
+ */
 function sort_by_item_title($title, $item_name, $item_type, $a = '')
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -470,6 +583,12 @@ function sort_by_item_title($title, $item_name, $item_type, $a = '')
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * The rows of a task's subtasks the user is assigned to, for the Tasks per
+ * User report.
+ *
+ * @return string
+ */
 function doChildren($list, $N, $id, $uid, $level, $maxlevels, $display_week_hours, $ss, $se)
 {
     $tmp = '';
@@ -490,6 +609,14 @@ function doChildren($list, $N, $id, $uid, $level, $maxlevels, $display_week_hour
 }
 
 // from modules/reports/tasksperuser.php
+/**
+ * The rows of a task's subtasks the user is assigned to, for the Tasks per
+ * User report (the per-user view).
+ *
+ * @param bool $log_all_projects
+ *
+ * @return string
+ */
 function doChildren_r($list, $Lusers, $N, $id, $uid, $level, $maxlevels, $display_week_hours, $ss, $se, $log_all_projects = false)
 {
     $tmp = "";
@@ -510,6 +637,12 @@ function doChildren_r($list, $Lusers, $N, $id, $uid, $level, $maxlevels, $displa
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * Whether the user is assigned to the task (from the global
+ * $user_assigned_tasks).
+ *
+ * @return bool
+ */
 function isMemberOfTask($notUsed, $notUsed2, $user_id, $task)
 {
     global $user_assigned_tasks;
@@ -524,6 +657,11 @@ function isMemberOfTask($notUsed, $notUsed2, $user_id, $task)
 }
 
 // from modules/reports/tasksperuser.php
+/**
+ * Whether the user is among the task's assignees in $Lusers.
+ *
+ * @return bool
+ */
 function isMemberOfTask_r($list, $Lusers, $N, $user_id, $task)
 {
     for ($i = 0; $i < $N && $list[$i]->task_id != $task->task_id; $i++)
@@ -552,6 +690,9 @@ function isMemberOfTask_r($list, $Lusers, $N, $user_id, $task)
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * A task's row for the Tasks per User report.
+ */
 function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $toPeriod, $user_id)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -628,6 +769,14 @@ function displayTask($list, $task, $level, $display_week_hours, $fromPeriod, $to
 }
 
 // from modules/reports/tasksperuser.php
+/**
+ * A task's row for the Tasks per User report (the per-user view).
+ *
+ * @param bool $log_all_projects
+ * @param int  $user_id
+ *
+ * @return string
+ */
 function displayTask_r($list, $task, $level, $display_week_hours, $fromPeriod, $toPeriod, $log_all_projects = false, $user_id = 0)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -675,12 +824,23 @@ function displayTask_r($list, $task, $level, $display_week_hours, $fromPeriod, $
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * Whether the task has a parent.
+ *
+ * @return bool
+ */
 function isChildTask($task)
 {
     return $task->task_id != $task->task_parent;
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * The week headings of the report's period; empty without a period or
+ * allocated hours.
+ *
+ * @return string
+ */
 function weekDates($display_allocated_hours, $fromPeriod, $toPeriod)
 {
     if ($fromPeriod == -1) {
@@ -708,6 +868,12 @@ function weekDates($display_allocated_hours, $fromPeriod, $toPeriod)
 }
 
 // from modules/reports/tasksperuser.php
+/**
+ * The week headings of the report's period (the per-user view); empty without
+ * a period or allocated hours.
+ *
+ * @return string
+ */
 function weekDates_r($display_allocated_hours, $fromPeriod, $toPeriod)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -736,6 +902,10 @@ function weekDates_r($display_allocated_hours, $fromPeriod, $toPeriod)
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * How many week columns the report's period has; 0 without a period or
+ * allocated hours.
+ */
 function weekCells($display_allocated_hours, $fromPeriod, $toPeriod)
 {
     if ($fromPeriod == -1) {
@@ -755,6 +925,10 @@ function weekCells($display_allocated_hours, $fromPeriod, $toPeriod)
 }
 
 // from modules/reports/tasksperuser.php
+/**
+ * How many week columns the report's period has (the per-user view); 0 without
+ * a period or allocated hours.
+ */
 function weekCells_r($display_allocated_hours, $fromPeriod, $toPeriod)
 {
     if ($fromPeriod == -1) {
@@ -776,6 +950,11 @@ function weekCells_r($display_allocated_hours, $fromPeriod, $toPeriod)
 // Look for a user when he/she has been allocated
 // to this task and when. Report this in weeks
 // This function is called within 'displayTask()'
+/**
+ * A task's week cells for the report's period, marking the weeks it runs.
+ *
+ * @return string
+ */
 function displayWeeks($list, $task, $level, $fromPeriod, $toPeriod)
 {
     if ($fromPeriod == -1) {
@@ -813,10 +992,16 @@ function displayWeeks($list, $task, $level, $fromPeriod, $toPeriod)
     return $row;
 }
 
-// Look for a user when he/she has been allocated
-// to this task and when. Report this in weeks
-// This function is called within 'displayTask_r()'
-// from modules/reports/tasksperuser.php
+/**
+ * Look for a user when he/she has been allocated
+ * to this task and when. Report this in weeks
+ * This function is called within 'displayTask_r()'
+ * from modules/reports/tasksperuser.php
+ *
+ * @param int $user_id
+ *
+ * @return string
+ */
 function displayWeeks_r($list, $task, $level, $fromPeriod, $toPeriod, $user_id = 0)
 {
     if ($fromPeriod == -1) {
@@ -896,6 +1081,11 @@ function getEndWeek($d)
 
 // from modules/tasks/tasksperuser_sub.php
 // from modules/reports/tasksperuser.php
+/**
+ * Whether any task in the list has this task as its parent.
+ *
+ * @return bool
+ */
 function hasChildren($list, $task)
 {
     foreach ($list as $t) {
@@ -908,12 +1098,22 @@ function hasChildren($list, $task)
 }
 
 // from modules/tasks/tasksperuser_sub.php
+/**
+ * The task when no one is assigned to it, otherwise null.
+ */
 function getOrphanedTasks($tval)
 {
     return (sizeof($tval->task_assigned_users) > 0) ? null : $tval;
 }
 
 // from modules/tasks/viewgantt.php
+/**
+ * Adds a task to the global $filter_task_list, at its level.
+ *
+ * @param int $level
+ *
+ * @return void
+ */
 function showfiltertask(&$a, $level=0)
 {
      /* Add tasks to the filter task aray */
@@ -922,6 +1122,13 @@ function showfiltertask(&$a, $level=0)
      $parents[$a['task_parent']] = true;
 }
 // from modules/tasks/viewgantt.php
+/**
+ * Adds a task's subtasks to the global $filter_task_list, all the way down.
+ *
+ * @param int $level
+ *
+ * @return void
+ */
 function findfiltertaskchild(&$tarr, $parent, $level=0)
 {
      $level++;
@@ -935,6 +1142,11 @@ function findfiltertaskchild(&$tarr, $parent, $level=0)
 }
 
 // from modules/system/roles/roles.class.php
+/**
+ * A role's row on the Roles page, or the form to add or edit one.
+ *
+ * @return string
+ */
 function showRoleRow($role = null)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -979,6 +1191,11 @@ function showRoleRow($role = null)
 }
 
 // from modules/system/syskeys/syskeys.class.php
+/**
+ * A system value's text split into key => value, with its key's separators.
+ *
+ * @return array
+ */
 function parseFormatSysval($text, $syskey)
 {
     $q = new w2p_Database_Query;
@@ -1024,6 +1241,11 @@ function parseFormatSysval($text, $syskey)
 }
 
 // from modules/system/billingcode.php
+/**
+ * A billing code's row on the Billing Codes page.
+ *
+ * @return string
+ */
 function showcodes(&$a)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -1172,6 +1394,14 @@ function recode2regexp_utf8($input)
 }
 
 // from modules/public/selector.php
+/**
+ * An SQL condition limiting $idfld to the records the user is allowed; null
+ * when there are none.
+ *
+ * @param string $prefix
+ *
+ * @return string|null
+ */
 function selPermWhere($obj, $idfld, $namefield, $prefix = '')
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -1187,6 +1417,13 @@ function selPermWhere($obj, $idfld, $namefield, $prefix = '')
 
 //comes from modules/departments/departments.class.php
 //writes out a single <option> element for display of departments
+/**
+ * A department's <option>, indented by level.
+ *
+ * @param int $level
+ *
+ * @return string
+ */
 function showchilddept(&$a, $level = 1)
 {
     global $department;
@@ -1207,6 +1444,13 @@ function showchilddept(&$a, $level = 1)
 
 //comes from modules/departments/departments.class.php
 //recursive function to display children departments.
+/**
+ * Walks a department's subdepartments, all the way down.
+ *
+ * @param int $level
+ *
+ * @return void
+ */
 function findchilddept(&$tarr, $parent, $level = 1)
 {
     $level++;
@@ -1219,6 +1463,12 @@ function findchilddept(&$tarr, $parent, $level = 1)
 }
 
 //comes from modules/departments/departments.class.php
+/**
+ * Adds the ids of a department's subdepartments to the global $dept_ids, all
+ * the way down.
+ *
+ * @return void
+ */
 function addDeptId($dataset, $parent)
 {
     global $dept_ids;
@@ -1272,7 +1522,14 @@ function getFolderSelectList($exclude_id = 0)
  * $parent is the parent of the children we want to see
  * $level is increased when we go deeper into the tree, used to display a nice indented tree
  */
-// From: modules/files/filefolder.class.php
+/**
+ * The folders under $parent the user may see, with their file counts and
+ * actions, all the way down.
+ *
+ * From: modules/files/filefolder.class.php
+ *
+ * @return string
+ */
 function getFolders($parent)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -1323,7 +1580,11 @@ function getFolders($parent)
     return $s;
 }
 
-// From: modules/files/filefolder.class.php
+/**
+ * The number of files in the folder the user may see.
+ *
+ * From: modules/files/filefolder.class.php
+ */
 function countFiles($folder)
 {
     global $company_id, $allowed_companies;
@@ -1365,6 +1626,8 @@ function countFiles($folder)
  * From: modules/files/filefolder.class.php
  * 
  * @deprecated
+ *
+ * @return string
  */
 function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $company_id = 0, $category_id = -1)
 {
@@ -1489,7 +1752,11 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
     return $s . '</tbody>';
 }
 
-// From: modules/files/files.class.php
+/**
+ * The latest version of a file in a project, or null.
+ *
+ * From: modules/files/files.class.php
+ */
 function last_file($file_versions, $file_name, $file_project)
 {
     $latest = null;
@@ -1503,7 +1770,12 @@ function last_file($file_versions, $file_name, $file_project)
     return $latest;
 }
 
-// From: modules/files/files.class.php
+/**
+ * The icon for a file's MIME type: the style's own, else a general one for its
+ * kind.
+ *
+ * From: modules/files/files.class.php
+ */
 function getIcon($file_type)
 {
     $icon = 'icons/gnome-mime-' . str_replace('/', '-', $file_type) . '.png';
@@ -1518,6 +1790,9 @@ function getIcon($file_type)
 }
 
 /**
+ * A general icon for a MIME type's kind (audio, image, text, video and so
+ * on).
+ *
  * @param mixed $file_type
  *
  * @return string
@@ -1558,7 +1833,13 @@ function __extract_from_files_index_table($file_type)
     return $result;
 }
 
-// From: modules/files/files.class.php
+/**
+ * The id of the Helpdesk file folder; 0 when there is none.
+ *
+ * From: modules/files/files.class.php
+ *
+ * @return int
+ */
 function getHelpdeskFolder()
 {
     $q = new w2p_Database_Query();
@@ -1570,7 +1851,13 @@ function getHelpdeskFolder()
     return (int) $ffid;
 }
 
-// From: modules/files/files.class.php
+/**
+ * The file form's project, task, category and folder fields.
+ *
+ * From: modules/files/files.class.php
+ *
+ * @return string
+ */
 function file_show_attr($AppUI, $form)
 {
     global $object, $canAdmin, $file_project, $file_task, $task_name, $preserve, $ci, $folders, $file_folder;
@@ -1644,6 +1931,10 @@ function getCriticalTasksInverted($project_id = null, $limit = 1)
 }
 
 //TODO: modules/projectdesigner/projectdesigner.class.php
+/**
+ * When a task was last worked on: its latest history entry, or its latest task
+ * log.
+ */
 function get_actual_end_date_pd($task_id, $task)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -1903,7 +2194,13 @@ function getDepartmentSelectionList($company_id, $checked_array = array(), $dept
     return $parsed;
 }
 
-// From: modules/reports/reports/allocateduserhours.php
+/**
+ * Adds the task's hours to each assignee's weeks, for the allocation report.
+ *
+ * From: modules/reports/reports/allocateduserhours.php
+ *
+ * @return void
+ */
 function userUsageWeeks()
 {
     global $task_start_date, $task_end_date, $hours_added, $actual_date, $users, $user_data, $user_usage, $use_assigned_percentage, $user_tasks_counted_in, $task, $start_date, $end_date;
@@ -1957,7 +2254,13 @@ function userUsageWeeks()
     }
 }
 
-// From: modules/reports/reports/allocateduserhours.php
+/**
+ * Builds the allocation report's table by week.
+ *
+ * From: modules/reports/reports/allocateduserhours.php
+ *
+ * @return void
+ */
 function showWeeks()
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2011,7 +2314,14 @@ function showWeeks()
     $total_hours_capacity_all = $working_days_count * w2PgetConfig('daily_working_hours') * count($user_list);
 }
 
-// From: modules/reports/reports/allocateduserhours.php
+/**
+ * Adds the task's hours to each assignee's working days, for the allocation
+ * report.
+ *
+ * From: modules/reports/reports/allocateduserhours.php
+ *
+ * @return void
+ */
 function userUsageDays()
 {
     global $day_difference, $hours_added, $actual_date, $users, $user_data, $user_usage, $use_assigned_percentage, $user_tasks_counted_in, $task, $start_date, $end_date;
@@ -2055,7 +2365,13 @@ function userUsageDays()
     }
 }
 
-// From: modules/reports/reports/allocateduserhours.php
+/**
+ * Builds the allocation report's table by day.
+ *
+ * From: modules/reports/reports/allocateduserhours.php
+ *
+ * @return void
+ */
 function showDays()
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2106,7 +2422,18 @@ function showDays()
     $total_hours_capacity_all = $working_days_count * w2PgetConfig('daily_working_hours') * count($user_list);
 }
 
-// From: modules/system/syskeys/index.php
+/**
+ * A system value's row on the System Lookup Values page, or the form to edit
+ * it.
+ *
+ * From: modules/system/syskeys/index.php
+ *
+ * @param string $id
+ * @param int    $key
+ * @param string $title
+ *
+ * @return string
+ */
 function showRow($id = '', $key = 0, $title = '', $value = '')
 {
   /** @var w2p_Core_CAppUI $AppUI */
@@ -2139,7 +2466,16 @@ function showRow($id = '', $key = 0, $title = '', $value = '')
   return $s;
 }
 
-// From: modules/system/syskeys/keys.php
+/**
+ * A system key's row on the System Keys page, or the form to edit it.
+ *
+ * From: modules/system/syskeys/keys.php
+ *
+ * @param int  $id
+ * @param bool $canEdit
+ *
+ * @return string
+ */
 function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2178,6 +2514,12 @@ function showRow_keys($id = 0, $name = '', $label = '', $canEdit = false)
 ##
 ## Returns the best color based on a background color (x is cross-over)
 ##
+/**
+ * Whichever of $lt and $dk is easier to read on the background colour.
+ *
+ * @param string $lt
+ * @param string $dk
+ */
 function bestColor($bg, $lt = '#ffffff', $dk = '#000000')
 {
     // The text colour, light or dark, with the higher WCAG contrast ratio
@@ -2229,6 +2571,14 @@ function w2PrelativeLuminance($color)
 ##
 ## returns a select box based on an key,value array where selected is based on key
 ##
+/**
+ * A <select> of the array's key => label, with $selected chosen (several for a
+ * multiple select).
+ *
+ * @param bool $translate
+ *
+ * @return string
+ */
 function arraySelect($arr, $select_name, $select_attribs, $selected, $translate = false)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2285,6 +2635,12 @@ function arraySelect($arr, $select_name, $select_attribs, $selected, $translate 
 ##
 ## returns a select box based on an key,value array where selected is based on key
 ##
+/**
+ * A <select> of a tree of rows (id, label, parent id), indented under their
+ * parents.
+ *
+ * @param bool $translate
+ */
 function arraySelectTree($arr, $select_name, $select_attribs, $selected, $translate = false)
 {
     reset($arr);
@@ -2302,6 +2658,9 @@ function arraySelectTree($arr, $select_name, $select_attribs, $selected, $transl
     return arraySelect($list, $select_name, $select_attribs, $selected, $translate);
 }
 
+/**
+ * Adds the children of $id to $list, indented, all the way down.
+ */
 function tree_recurse($id, $indent, $list, $children)
 {
     if (isset($children[$id])) {
@@ -2366,6 +2725,11 @@ function projectSelectWithOptGroup($user_id, $select_name, $select_attribs, $sel
 ## breadCrumbs - show a separated list of crumbs
 ## array is in the form url => title
 ##
+/**
+ * Links for each URL => label.
+ *
+ * @return string
+ */
 function breadCrumbs(&$arr)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2378,6 +2742,9 @@ function breadCrumbs(&$arr)
     return '<span class="d-inline-flex flex-wrap gap-1 w2p-crumbs">' . implode('', $crumbs) . '</span>';
 }
 
+/**
+ * The users the current user may see (by their companies), user id => name.
+ */
 function w2PgetUsers()
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2408,6 +2775,12 @@ function w2PgetUsers()
     return $q->loadHashList();
 }
 
+/**
+ * The query for users and their contacts, found by $stub (the start of a name)
+ * or $where, that the user may see.
+ *
+ * @param string $orderby
+ */
 function getUsers($stub = null, $where = null, $orderby = 'contact_first_name, contact_last_name')
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2446,12 +2819,22 @@ function getUsers($stub = null, $where = null, $orderby = 'contact_first_name, c
     return $q;
 }
 
+/**
+ * The users getUsers() finds, as rows.
+ *
+ * @param string $orderby
+ */
 function w2PgetUsersList($stub = null, $where = null, $orderby = 'contact_first_name, contact_last_name')
 {
     $q = getUsers($stub, $where, $orderby);
     return $q->loadList();
 }
 
+/**
+ * The users getUsers() finds, by user id.
+ *
+ * @param string $orderby
+ */
 function w2PgetUsersHashList($stub = null, $where = null, $orderby = 'contact_first_name, contact_last_name')
 {
     $q = getUsers($stub, $where, $orderby);
@@ -2461,6 +2844,11 @@ function w2PgetUsersHashList($stub = null, $where = null, $orderby = 'contact_fi
 ##
 ## @deprecated This is no longer used anywhere for anything.
 ##
+/**
+ * Does nothing any more: returns an empty string.
+ *
+ * @return string
+ */
 function w2PshowModuleConfig($config)
 {
     return '';
@@ -2471,6 +2859,8 @@ function w2PshowModuleConfig($config)
  *
  *	@param string $name The name of the image
  *	@param string $module Optional name of the current module
+ *
+ * @return string
  */
 function w2PfindImage($name, $module = null)
 {
@@ -2577,6 +2967,8 @@ function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '
  * @param string $position 'top' or 'bottom': lists show the navigation above
  *                         and below the table, and the two landmarks need
  *                         different names.
+ *
+ * @return string
  */
 function buildPaginationNav($AppUI, $m, $tab, $xpg_totalrecs, $xpg_pagesize, $page, $position = 'top')
 {
@@ -2636,6 +3028,13 @@ function defVal($var, $def)
     return isset($var) ? $var : $def;
 }
 
+/**
+ * Records the change in History, when that module is active.
+ *
+ * @param string $description
+ *
+ * @return void
+ */
 function addHistory($table, $id, $action = 'modify', $description = '', $project_id = 0)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2702,6 +3101,11 @@ function w2PpriorityIcon($priority, $sysval = 'TaskPriority')
     return '<img src="' . w2PfindImage('icons/priority' . (($priority > 0) ? '+' : '-') . abs($priority) . '.gif') . '" width="13" height="16" alt="' . $alt . '" />';
 }
 
+/**
+ * A system value list, id => value (lists of numbers sorted as numbers).
+ *
+ * @return array
+ */
 function w2PgetSysVal($title)
 {
     $q = new w2p_Database_Query;
@@ -2728,6 +3132,9 @@ function w2PgetSysVal($title)
     return $arr;
 }
 
+/**
+ * The id of the role, if the current user has it.
+ */
 function w2PuserHasRole($name)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2742,6 +3149,9 @@ function w2PuserHasRole($name)
     return $q->loadResult();
 }
 
+/**
+ * Hours as days and hours ("2 days 3 hours"), by the working day's length.
+ */
 function w2PformatDuration($x)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2770,6 +3180,11 @@ function w2PformatDuration($x)
 
 }
 
+/**
+ * Records the time, for w2PgetMicroDiff().
+ *
+ * @return void
+ */
 function w2PsetMicroTime()
 {
     global $microTimeSet;
@@ -2777,6 +3192,11 @@ function w2PsetMicroTime()
     $microTimeSet = (float) $usec + (float) $sec;
 }
 
+/**
+ * Raises the time and memory limits for a long job.
+ *
+ * @return void
+ */
 function w2PsetExecutionConditions()
 {
     $memoryLimt = (w2PgetConfig('reset_memory_limit') != '') ? w2PgetConfig('reset_memory_limit') : '64M';
@@ -2784,6 +3204,12 @@ function w2PsetExecutionConditions()
     ini_set('memory_limit', $memoryLimt);
 }
 
+/**
+ * The seconds since w2PsetMicroTime(), to three places; records the time
+ * again.
+ *
+ * @return string
+ */
 function w2PgetMicroDiff()
 {
     global $microTimeSet;
@@ -2795,6 +3221,8 @@ function w2PgetMicroDiff()
 
 /**
  * Make text safe to output into double-quote enclosed attirbutes of an HTML tag
+ *
+ * @param bool $deslash
  */
 function w2PformSafe($txt, $deslash = false)
 {
@@ -2839,6 +3267,9 @@ function w2PformSafe($txt, $deslash = false)
     return $txt;
 }
 
+/**
+ * A Unix time as a date in the user's format.
+ */
 function formatTime($uts)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2849,6 +3280,11 @@ function formatTime($uts)
     return $date->format($AppUI->getPref('SHDATEFORMAT'));
 }
 
+/**
+ * A size in bytes, in B, Kb, Mb or Gb.
+ *
+ * @return string
+ */
 function file_size($size)
 {
     $size = (int) $size;
@@ -2873,6 +3309,11 @@ function formatCurrency($number, $format)
     return function_exists('money_format') ? money_format('%i', $number) : number_format((float) $number, 2);
 }
 
+/**
+ * Logs the error and its backtrace as warnings.
+ *
+ * @return void
+ */
 function format_backtrace($bt, $file, $line, $msg)
 {
     trigger_error('ERROR: ' . $file . '(' . $line . ') : ' . $msg, E_USER_WARNING);
@@ -2882,6 +3323,12 @@ function format_backtrace($bt, $file, $line, $msg)
     }
 }
 
+/**
+ * Logs a debug message when $level is within the debug setting (and shows it
+ * if display_debug is on); level 0 adds a backtrace.
+ *
+ * @return void
+ */
 function dprint($file, $line, $level, $msg)
 {
     $max_level = (int) w2PgetConfig('debug');
@@ -2955,12 +3402,24 @@ function findCrumbModules($module, $file = null)
     return array_unique($modlist);
 }
 
+/**
+ * The users the current user may see, by user id.
+ */
 function getUsersArray()
 {
     return w2PgetUsersHashList();
 
 }
 
+/**
+ * A <select> of the users the current user may see, with "All users" first
+ * unless $first_option is empty.
+ *
+ * @param int    $default_user_id
+ * @param string $first_option
+ *
+ * @return string
+ */
 function getUsersCombo($default_user_id = 0, $first_option = 'All users')
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -2982,6 +3441,8 @@ function getUsersCombo($default_user_id = 0, $first_option = 'All users')
 /**
  * Function to format hours into useful numbers.
  * Supplied by GrahamJB.
+ *
+ * @return string
  */
 function formatHours($hours)
 {
@@ -3042,6 +3503,11 @@ function w2PrequiredFieldNames($requiredFields)
     return $names;
 }
 
+/**
+ * The script that checks a form's required fields before it is sent.
+ *
+ * @return string
+ */
 function w2PrequiredFields($requiredFields)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3154,6 +3620,16 @@ function w2PHTMLDecode($txt)
     return $txt;
 }
 
+/**
+ * Opens a tooltip: its header and text, read by screen readers too. Close it
+ * with w2PendTip().
+ *
+ * @param string $header
+ * @param string $tip
+ * @param bool   $raw
+ *
+ * @return string
+ */
 function w2PtoolTip($header = '', $tip = '', $raw = false, $id = '')
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3193,6 +3669,11 @@ function w2PtoolTip($header = '', $tip = '', $raw = false, $id = '')
     return $starttip;
 }
 
+/**
+ * Closes a tooltip opened by w2PtoolTip().
+ *
+ * @return string
+ */
 function w2PendTip()
 {
     $endtip = '</span>';
@@ -3207,6 +3688,8 @@ function w2PendTip()
  *    @param string $t the header of the message
  *    @param string $f the script filename
  *    @param string $l the script line
+ *
+ * @return void
  */
 function w2PwriteDebug($s, $t = '', $f = '?', $l = '?')
 {
@@ -3223,6 +3706,9 @@ function w2PwriteDebug($s, $t = '', $f = '?', $l = '?')
     }
 }
 
+/**
+ * The plural of an English word.
+ */
 function w2p_pluralize($word)
 {
     $rules= array(
@@ -3270,6 +3756,13 @@ function w2p_pluralize($word)
 }
 
 
+/**
+ * Seconds as hours and minutes, "HH:MM" ("-0:30" for minus half an hour).
+ *
+ * @param bool $padHours
+ *
+ * @return string
+ */
 function seconds2HM($sec, $padHours = true)
 {
     $HM = "";
@@ -3315,6 +3808,8 @@ function HM2seconds($HM)
 /**
  * Parse the SQL file and get out the timezones from it to use it on the install
  * screen. The SQL file used is: install/sql/mysql/018_add_timezones.sql
+ *
+ * @return array
  */
 function w2PgetTimezonesForInstall()
 {
@@ -3345,6 +3840,8 @@ function w2PgetTimezonesForInstall()
  * match an account, so the form can't be used to find out which accounts
  * exist. Nothing changes until the user opens the link and picks a password
  * (see resetPassword()).
+ *
+ * @return void
  */
 function sendNewPass()
 {
@@ -3383,6 +3880,8 @@ function sendNewPass()
 /**
  * The page behind the lost password link: shows the form to choose a new
  * password, and saves it.
+ *
+ * @return void
  */
 function resetPassword()
 {
@@ -3411,6 +3910,11 @@ function resetPassword()
 }
 
 // from modules/reports/overall.php
+/**
+ * A company's projects and hours for the task log report.
+ *
+ * @param bool $restricted
+ */
 function showcompany($company_id, $restricted = false)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3529,6 +4033,11 @@ function getEventLinks($startPeriod, $endPeriod, $links, $notUsed = null, $minic
     return $links;
 }
 
+/**
+ * The tooltip for an event: its dates, type, recurrence and attendees.
+ *
+ * @return string
+ */
 function getEventTooltip($event_id)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3664,6 +4173,11 @@ function getTaskLinks($startPeriod, $endPeriod, $links, $strMaxLen, $company_id 
     return $links;
 }
 
+/**
+ * The tooltip for a task: its project, dates, type, progress and assignees.
+ *
+ * @return string
+ */
 function getTaskTooltip($task_id)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -3732,6 +4246,8 @@ function getTaskTooltip($task_id)
 }
 
 /**
+ * A user's permissions, for one module and action or all of them.
+ *
  * @param mixed $perms
  * @param mixed $user_id
  * @param mixed $module
@@ -3763,6 +4279,8 @@ function getPermissions($perms, $user_id, $module, $action)
 }
 
 /**
+ * The id and label columns of a module's records, for permissions.
+ *
  * @param mixed $row
  *
  * @return array<mixed>|false
@@ -3779,6 +4297,8 @@ function getPermissionField($row)
 }
 
 /**
+ * The label of the record a permission is on.
+ *
  * @param mixed $row
  * @param mixed $field
  *
@@ -3796,6 +4316,8 @@ function getPermissionItem($row, $field)
 }
 
 /**
+ * A user's preferences, name => value.
+ *
  * @param mixed $user_id
  *
  * @return array
@@ -3812,6 +4334,8 @@ function getPreferences($user_id)
 }
 
 /**
+ * The contacts of a task.
+ *
  * @param mixed $obj
  *
  * @return ADORecordSet|false
@@ -3830,6 +4354,8 @@ function getTaskLogContacts($obj)
 }
 
 /**
+ * The contacts of a task's project.
+ *
  * @param mixed $obj
  *
  * @return ADORecordSet|false
@@ -3848,6 +4374,9 @@ function getContactsfromProjects($obj)
 }
 
 /**
+ * Tasks: the dynamic tasks of active projects, or of one project, for the
+ * Gantt chart.
+ *
  * @param mixed $project_id
  * @param mixed $AppUI
  *
@@ -3874,6 +4403,8 @@ function __extract_from_tasks_viewgantt($project_id, $AppUI)
 }
 
 /**
+ * My Tasks to Do: the user's open tasks, with the filters chosen.
+ *
  * @param mixed $user_id
  * @param mixed $showArcProjs
  * @param mixed $showLowTasks
@@ -3956,6 +4487,9 @@ function __extract_from_todo($user_id, $showArcProjs, $showLowTasks, $showInProg
 }
 
 /**
+ * Tasks per User report: the tasks of active projects, by user, project,
+ * company and period.
+ *
  * @param mixed $use_period
  * @param mixed $ss
  * @param mixed $se
@@ -4017,6 +4551,8 @@ function __extract_from_tasksperuser($use_period, $ss, $se, $log_userfilter, $pr
 }
 
 /**
+ * Tasks: the subquery counting a task's children.
+ *
  * @return string
  */
 function __extract_from_tasks1()
@@ -4032,6 +4568,8 @@ function __extract_from_tasks1()
 }
 
 /**
+ * The tasks of a project, or the user's, task id => name.
+ *
  * @param mixed $userFilter
  * @param mixed $AppUI
  * @param mixed $proj
@@ -4057,8 +4595,13 @@ function __extract_from_listtasks($userFilter, $AppUI, $proj)
 }
 
 /**
+ * My Tasks to Do: marks the selected tasks complete, deletes them or sets
+ * their priority.
+ *
  * @param mixed $selected
  * @param mixed $task_priority
+ *
+ * @return void
  */
 function __extract_from_tasks_todo($selected, $task_priority)
 {
@@ -4089,6 +4632,8 @@ function __extract_from_tasks_todo($selected, $task_priority)
 }
 
 /**
+ * System Lookup Values: the system keys, id => name.
+ *
  * @return array<mixed>
  */
 function __extract_from_syskeys_index1()
@@ -4104,6 +4649,8 @@ function __extract_from_syskeys_index1()
 }
 
 /**
+ * System Lookup Values: the titles, with their keys.
+ *
  * @return array
  */
 function __extract_from_syskeys_index2()
@@ -4119,6 +4666,8 @@ function __extract_from_syskeys_index2()
 }
 
 /**
+ * System Lookup Values: the values, with their keys' separators.
+ *
  * @return array
  */
 function __extract_from_syskeys_index3()
@@ -4136,6 +4685,8 @@ function __extract_from_syskeys_index3()
 }
 
 /**
+ * System Keys: the keys.
+ *
  * @return array
  */
 function __extract_from_syskeys_syskey()
@@ -4149,6 +4700,12 @@ function __extract_from_syskeys_syskey()
     return $keys;
 }
 
+/**
+ * System Configuration: turns every checkbox setting off before the posted
+ * ones are saved.
+ *
+ * @return void
+ */
 function __extract_from_systemconfig_aed()
 {
 // set all checkboxes to false
@@ -4161,6 +4718,8 @@ function __extract_from_systemconfig_aed()
 }
 
 /**
+ * Modules: the modules, in menu order, without the hidden ones.
+ *
  * @param mixed $hidden_modules
  *
  * @return array
@@ -4180,6 +4739,8 @@ function __extract_from_modules_index($hidden_modules)
 }
 
 /**
+ * Role permissions: the label of the record a permission is on.
+ *
  * @param mixed $module
  * @param mixed $mod_data
  *
@@ -4198,6 +4759,8 @@ function __extract_from_role_perms($module, $mod_data)
 }
 
 /**
+ * Task form: the tasks a task depends on, id => name.
+ *
  * @param mixed $deps
  *
  * @return array<mixed>
@@ -4214,6 +4777,8 @@ function __extract_from_ae_depend1($deps)
 }
 
 /**
+ * Task form: the tasks that depend on the task, id => name.
+ *
  * @param mixed $task_id
  *
  * @return array<mixed>
@@ -4237,6 +4802,8 @@ function __extract_from_ae_depend2($task_id)
 }
 
 /**
+ * My Tasks Gantt: the user's tasks, with the filters chosen.
+ *
  * @param mixed $user_id
  * @param mixed $showArcProjs
  * @param mixed $showLowTasks
@@ -4289,6 +4856,8 @@ function __extract_from_tasks_gantt1($user_id, $showArcProjs, $showLowTasks, $sh
 }
 
 /**
+ * Project Gantt: the project's tasks, with the filters chosen.
+ *
  * @param mixed $showNoMilestones
  * @param mixed $showMilestonesOnly
  * @param mixed $ganttTaskFilter
@@ -4359,6 +4928,8 @@ function __extract_from_tasks_gantt2($showNoMilestones, $showMilestonesOnly, $ga
 }
 
 /**
+ * Projects Gantt: the users in the department.
+ *
  * @param mixed $department
  *
  * @return array
@@ -4376,6 +4947,8 @@ function __extract_from_projects_gantt($department)
 }
 
 /**
+ * Projects Gantt: the projects, with the filters chosen.
+ *
  * @param mixed $department
  * @param mixed $addPwOiD
  * @param mixed $project_type
@@ -4435,6 +5008,8 @@ function __extract_from_projects_gantt2($department, $addPwOiD, $project_type, $
 }
 
 /**
+ * Subprojects Gantt: the projects in the project's tree.
+ *
  * @param mixed $department
  * @param mixed $company_id
  * @param mixed $original_project_id
@@ -4474,6 +5049,8 @@ function __extract_from_subprojects_gantt($department, $company_id, $original_pr
 }
 
 /**
+ * Subprojects Gantt: the tasks of a project in the tree.
+ *
  * @param mixed $original_project_id
  * @param mixed $task
  * @param mixed $AppUI
@@ -4498,6 +5075,8 @@ function __extract_from_subprojects_gantt2($original_project_id, $task, $AppUI)
 }
 
 /**
+ * Project Designer: the user's view options.
+ *
  * @param mixed $AppUI
  *
  * @return array
@@ -4515,6 +5094,8 @@ function __extract_from_projectdesigner1($AppUI)
 }
 
 /**
+ * Project Designer: the company of each project, project id => company name.
+ *
  * @return array
  */
 function __extract_from_projectdesigner2()
@@ -4530,6 +5111,8 @@ function __extract_from_projectdesigner2()
 
 
 /**
+ * Users: the user's last sign-in.
+ *
  * @param mixed $row
  *
  * @return array
@@ -4551,6 +5134,8 @@ function __extract_from_vw_usr($row)
 }
 
 /**
+ * User permissions: the label of the record a permission is on.
+ *
  * @param mixed $module
  * @param mixed $mod_data
  *
@@ -4568,6 +5153,8 @@ function __extract_from_vw_usr_perms($module, $mod_data)
 }
 
 /**
+ * Users: the sessions signed in now.
+ *
  * @param mixed $orderby
  *
  * @return array
@@ -4591,6 +5178,8 @@ function __extract_from_vw_usr_sessions($orderby)
 }
 
 /**
+ * Forums: who wrote the message.
+ *
  * @param mixed $row
  *
  * @return array
@@ -4608,12 +5197,15 @@ function __extract_from_forums_view_messages($row)
     return $editor;
 }
 
-// Now we need to update the forum visits with the new messages so they don't show again.
 /**
+ * Now we need to update the forum visits with the new messages so they don't show again.
+ *
  * @param mixed $AppUI
  * @param mixed $forum_id
  * @param mixed $msg_id
  * @param mixed $date
+ *
+ * @return void
  */
 function __extract_from_forums_view_messages2($AppUI, $forum_id, $msg_id, $date)
 {
@@ -4627,6 +5219,8 @@ function __extract_from_forums_view_messages2($AppUI, $forum_id, $msg_id, $date)
 }
 
 /**
+ * Forums: the forum's topics, with reply counts, with the filter chosen.
+ *
  * @param mixed $AppUI
  * @param mixed $forum_id
  * @param mixed $f
@@ -4670,6 +5264,8 @@ function __extract_from_forums_view_topics($AppUI, $forum_id, $f, $orderby, $ord
 }
 
 /**
+ * Tasks: the task's assignees.
+ *
  * @param mixed $row
  *
  * @return array
@@ -4691,6 +5287,8 @@ function __extract_from_tasks2($row)
 }
 
 /**
+ * The company of each project, project id => company name.
+ *
  * @return array
  */
 function __extract_from_vw_actions()
@@ -4704,6 +5302,9 @@ function __extract_from_vw_actions()
 }
 
 /**
+ * Tasks: adds the filter chosen (mine, finished in 7 days, unassigned and so
+ * on) to the task list's query.
+ *
  * @param mixed $f
  * @param mixed $q
  * @param mixed $user_id
@@ -4786,6 +5387,8 @@ function __extract_from_tasks3($f, $q, $user_id, $task_id, $AppUI)
 }
 
 /**
+ * Tasks: the task status the list shows, from the request or the tab.
+ *
  * @param mixed $min_view
  * @param mixed $currentTabId
  * @param mixed $project_id
@@ -4816,6 +5419,8 @@ function __extract_from_tasks($min_view, $currentTabId, $project_id, $currentTab
 }
 
 /**
+ * Tasks: the projects the task list shows.
+ *
  * @param mixed $where_list
  * @param mixed $project_id
  * @param mixed $task_id
@@ -4845,6 +5450,8 @@ function __extract_from_tasks4($where_list, $project_id, $task_id)
 }
 
 /**
+ * Tasks: adds the task list's columns to the query.
+ *
  * @param mixed $q
  * @param mixed $subquery
  */
@@ -4872,8 +5479,12 @@ function __extract_from_tasks5($q, $subquery)
 }
 
 /**
+ * Tasks: pins or unpins the task, from the request.
+ *
  * @param mixed $AppUI
  * @param mixed $task_id
+ *
+ * @return void
  */
 function __extract_from_tasks_pinning($AppUI, $task_id)
 {
@@ -4993,6 +5604,8 @@ function w2PforumBody($text, $bbparser, $lineBreaks = true)
 }
 
 /**
+ * Forums: a message in the one-column view.
+ *
  * @param mixed $s
  * @param mixed $style
  * @param mixed $row
@@ -5023,6 +5636,8 @@ function __extract_from_view_messages1($s, $style, $row, $editor, $AppUI, $bbpar
 }
 
 /**
+ * Forums: a message in the two-column view.
+ *
  * @param mixed $s
  * @param mixed $style
  * @param mixed $AppUI
@@ -5059,6 +5674,8 @@ function __extract_from_view_messages3($s, $style, $AppUI, $row, $df, $tf, $edit
 
 
 /**
+ * Forums: a message in the full view, with its actions.
+ *
  * @param mixed $s
  * @param mixed $style
  * @param mixed $row
