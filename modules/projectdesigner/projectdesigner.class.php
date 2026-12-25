@@ -22,11 +22,13 @@ class CProjectDesigner extends w2p_Core_BaseObject
     public $pd_option_view_addtasks = null;
     public $pd_option_view_files = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('project_designer_options', 'pd_option_id');
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->pd_option_user = $this->_AppUI->user_id;
@@ -47,7 +49,10 @@ class CProjectDesigner extends w2p_Core_BaseObject
      *   to create/edit settings as needed.
      *
      */
+    /** {@inheritDoc} */
     public function canCreate() {   return true;    }
+    /** {@inheritDoc} */
     public function canEdit()   {   return true;    }
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null) {   return true;    }
 }

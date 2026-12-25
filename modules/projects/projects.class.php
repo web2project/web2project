@@ -37,6 +37,7 @@ class CProject extends w2p_Core_BaseObject
     public $project_created = null;
     public $project_updated = null;
 
+    /** @var array */
     protected $st_projects_arr = array();
     /*
      * @deprecated fields, kept to make sure the bind() works properly
@@ -55,6 +56,7 @@ class CProject extends w2p_Core_BaseObject
     public $stored_contacts = array();
     protected $_derivedProperties = array('budget', 'stored_departments', 'stored_contacts');
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('projects', 'project_id');
@@ -75,6 +77,7 @@ class CProject extends w2p_Core_BaseObject
         );
     }
 
+    /** {@inheritDoc} */
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
@@ -83,6 +86,7 @@ class CProject extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == $this->project_name) {
@@ -102,6 +106,7 @@ class CProject extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postLoad() {
         $this->budget = $this->getBudget();
     }
@@ -137,6 +142,7 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList($this->_tbl_key);
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $q = $this->_getQuery();
@@ -264,6 +270,12 @@ class CProject extends w2p_Core_BaseObject
             && $this->_perms->checkModuleItem('projects', 'view', $from_project_id);
     }
 
+    /**
+     * Copies another project's tasks into this one, moved to this project's
+     * start; returns the errors, if any.
+     *
+     * @param ?\CTask $newTask
+     */
     public function importTasks($from_project_id, ?CTask $newTask = null)
     {
         if (!$this->canImportTasksFrom($from_project_id)) {
@@ -323,6 +335,7 @@ class CProject extends w2p_Core_BaseObject
         return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias);
     }
 
+    /** {@inheritDoc} */
     public function getAllowedSQL($uid, $index = null)
     {
         $oCpy = new CCompany();
@@ -337,6 +350,7 @@ class CProject extends w2p_Core_BaseObject
         return array_merge($where, $project_where);
     }
 
+    /** {@inheritDoc} */
     public function setAllowedSQL($uid, $query, $index = null, $key = 'pr')
     {
         $oCpy = new CCompany;
@@ -456,6 +470,9 @@ class CProject extends w2p_Core_BaseObject
         return array('criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style);
     }
 
+    /**
+     * The project's budget, category => amount.
+     */
     public function getBudget()
     {
         $q = $this->_getQuery();
@@ -466,6 +483,13 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList('budget_category');
     }
 
+    /**
+     * Replaces the project's budget with category => amount.
+     *
+     * @param array $budgets
+     *
+     * @return bool
+     */
     public function storeBudget(array $budgets)
     {
         $q = $this->_getQuery();
@@ -515,6 +539,7 @@ class CProject extends w2p_Core_BaseObject
         return $budget;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate()
     {
         $q = $this->_getQuery();
@@ -522,6 +547,7 @@ class CProject extends w2p_Core_BaseObject
 
         parent::hook_preCreate();
     }
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $q = $this->_getQuery();
@@ -609,6 +635,7 @@ class CProject extends w2p_Core_BaseObject
         parent::hook_postCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         $q = $this->_getQuery();
@@ -656,6 +683,11 @@ class CProject extends w2p_Core_BaseObject
 
         parent::hook_postStore();
     }
+    /**
+     * E-mails the project's owner that it was submitted or updated.
+     *
+     * @return void
+     */
     public function notifyOwner($isNotNew)
     {
         $user = new CUser();
@@ -674,6 +706,12 @@ class CProject extends w2p_Core_BaseObject
         $mail->Send();
     }
 
+    /**
+     * E-mails the project's contacts that it was submitted or updated; returns
+     * an empty string.
+     *
+     * @return string
+     */
     public function notifyContacts($isNotNew)
     {
         $subject = (intval($isNotNew)) ? "Project Updated: $this->project_name " : "Project Submitted: $this->project_name ";
@@ -694,6 +732,11 @@ class CProject extends w2p_Core_BaseObject
         return '';
     }
 
+    /**
+     * The projects the user may see (only active ones by default).
+     *
+     * @param bool $activeOnly
+     */
     public function getAllowedProjects($userId, $activeOnly = true)
     {
 
@@ -710,6 +753,10 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList('project_id');
     }
 
+    /**
+     * The project's contacts the user may see, by contact id; when Contacts is
+     * active.
+     */
     public function getContactList()
     {
         if ($this->_AppUI->isActiveModule('contacts') && canView('contacts')) {
@@ -740,6 +787,8 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getContactList().
+     *
      * @deprecated
      */
     public static function getContacts($notUsed, $projectId)
@@ -753,6 +802,10 @@ class CProject extends w2p_Core_BaseObject
         return $project->getContactList();
     }
 
+    /**
+     * The project's departments, when Departments is active and the user can
+     * view it.
+     */
     public function getDepartmentList()
     {
         if ($this->_AppUI->isActiveModule('departments') && canView('departments')) {
@@ -770,6 +823,9 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The project's forums, when Forums is active and the user can view it.
+     */
     public function getForumList()
     {
 		if ($this->_AppUI->isActiveModule('forums') && canView('forums')) {
@@ -788,6 +844,8 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getForumList().
+     *
      * @deprecated
      */
     public static function getForums($notUsed, $projectId)
@@ -801,6 +859,9 @@ class CProject extends w2p_Core_BaseObject
         return $project->getForumList();
     }
 
+    /**
+     * The project's company id.
+     */
     public function company()
     {
         $this->load();
@@ -808,6 +869,8 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use company().
+     *
      * @deprecated
      */
     public static function getCompany($projectId)
@@ -820,6 +883,12 @@ class CProject extends w2p_Core_BaseObject
         return $project->company();
     }
 
+    /**
+     * The billing codes of a company and those for all companies, id => name:
+     * the active ones, or with $all the inactive ones.
+     *
+     * @param bool $all
+     */
     public static function getBillingCodes($companyId, $all = false)
     {
         $q = new w2p_Database_Query();
@@ -836,6 +905,9 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList();
     }
 
+    /**
+     * The users who own a project, user id => name.
+     */
     public static function getOwners()
     {
 
@@ -851,6 +923,11 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList();
     }
 
+    /**
+     * Stores the project's last task, actual end date and task count.
+     *
+     * @return void
+     */
     public static function updateTaskCache($project_id, $task_id, $project_actual_end_date, $project_task_count)
     {
         $project_id = (int) $project_id;
@@ -868,7 +945,11 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use updateTaskCache().
+     *
      * @deprecated
+     *
+     * @return void
      */
     public static function updateTaskCount($projectId, $taskCount)
     {
@@ -906,6 +987,8 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use CTask::getTaskCount().
+     *
      * @deprecated
      */
     public static function hasTasks($projectId, $override = null)
@@ -917,6 +1000,11 @@ class CProject extends w2p_Core_BaseObject
         return $task->getTaskCount($projectId);
     }
 
+    /**
+     * Stores the hours logged on the project's tasks.
+     *
+     * @return void
+     */
     public static function updateHoursWorked($project_id)
     {
         $project_id = (int) $project_id;
@@ -938,6 +1026,12 @@ class CProject extends w2p_Core_BaseObject
         self::updatePercentComplete($project_id);
     }
 
+    /**
+     * Stores the project's percent complete, from its top-level tasks weighted
+     * by duration.
+     *
+     * @return void
+     */
     public static function updatePercentComplete($project_id)
     {
         if (!$project_id) {
@@ -991,6 +1085,14 @@ class CProject extends w2p_Core_BaseObject
     }
 
     //TODO: this method should be moved to CTaskLog
+    /**
+     * The project's task logs, with the filters chosen.
+     *
+     * @param int  $user_id
+     * @param bool $hide_inactive
+     * @param bool $hide_complete
+     * @param int  $cost_code
+     */
     public function getTaskLogs($notUsed, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
     {
         $q = $this->_getQuery();
@@ -1029,6 +1131,11 @@ class CProject extends w2p_Core_BaseObject
 		return $q->loadList();
 	}
 
+    /**
+     * How Smart Search searches projects.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'projects';
         $search['table_alias'] = 'p';
@@ -1054,8 +1161,10 @@ class CProject extends w2p_Core_BaseObject
         return $search;
     }
 
-    /*
+    /**
      * TODO: Everything below this is UGLY and needs cleanup.
+     *
+     * @param bool $active_only
      */
     public function getStructuredProjects($active_only = false)
     {
@@ -1100,6 +1209,13 @@ class CProject extends w2p_Core_BaseObject
         return $this->st_projects_arr;
     }
 
+    /**
+     * Adds a project's subprojects to the list, all the way down.
+     *
+     * @param int $level
+     *
+     * @return void
+     */
     public function find_proj_child(&$tarr, $parent, $level = 0) {
         $level++;
         $n = count($tarr);
@@ -1111,10 +1227,20 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * Adds a project to the list, at its level.
+     *
+     * @param int $level
+     *
+     * @return void
+     */
     protected function show_st_project(&$a, $level = 0) {
         $this->st_projects_arr[] = array($a, $level);
     }
 
+    /**
+     * Every project, by id, with its parent left empty when it is its own.
+     */
     public function getProjects()
     {
         $st_projects = array(0 => '');
@@ -1129,6 +1255,11 @@ class CProject extends w2p_Core_BaseObject
         return $st_projects;
     }
 
+    /**
+     * Empties the parent of each project that is its own parent.
+     *
+     * @return void
+     */
     protected function reset_project_parents(&$projects)
     {
         foreach ($projects as $key => $project) {
@@ -1137,6 +1268,9 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The number of projects in each status (of a company, or all).
+     */
     public function getProjectsByStatus($company_id = 0)
     {
         $q = $this->_getQuery();
