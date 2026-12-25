@@ -306,7 +306,7 @@ class CForum_Message extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $q->addTable('forum_messages');
-        $q->addWhere('message_parent = ' . $parent_id);
+        $q->addWhere('message_parent = ' . (int) $parent_id);
         $q->addOrder('message_id DESC'); // fetch last message first
 
         $q->loadObject($this, true, false);

@@ -66,7 +66,7 @@ class CLink extends w2p_Core_BaseObject
             $q->addWhere('link_task = ' . (int) $task_id);
         }
         if ($category_id >= 0) { // Category
-            $q->addWhere('link_category = ' . $category_id);
+            $q->addWhere('link_category = ' . (int) $category_id);
         }
         // Permissions
         $q = $project->setAllowedSQL($this->_AppUI->user_id, $q, 'link_project');

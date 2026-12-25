@@ -134,8 +134,8 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         $q->leftJoin('billingcode', 'bc', 'bc.billingcode_id = tl.task_log_costcode');
         $q->addWhere('tl.task_log_task = ' . (int) $task_id);
         if ($start_date && $end_date) {
-            $q->addWhere("tl.task_log_date >= '$start_date'");
-            $q->addWhere("tl.task_log_date <= '$end_date'");
+            $q->addWhere('tl.task_log_date >= ' . $q->quote((string) $start_date));
+            $q->addWhere('tl.task_log_date <= ' . $q->quote((string) $end_date));
         }
         $logs = $q->loadList();
 
@@ -172,8 +172,8 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         $q->leftJoin('billingcode', 'bc', 'bc.billingcode_id = tl.task_log_costcode');
         $q->addWhere('t.task_project = ' . (int) $project_id);
         if ($start_date && $end_date) {
-            $q->addWhere("tl.task_log_date >= '$start_date'");
-            $q->addWhere("tl.task_log_date <= '$end_date'");
+            $q->addWhere('tl.task_log_date >= ' . $q->quote((string) $start_date));
+            $q->addWhere('tl.task_log_date <= ' . $q->quote((string) $end_date));
         }
         $logs = $q->loadList();
 

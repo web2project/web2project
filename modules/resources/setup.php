@@ -118,7 +118,7 @@ class CSetupResources extends w2p_System_Setup
                 foreach($resources as $resource) {
                     $q->addTable('resources');
                     $q->addUpdate('resource_description', $resource['resource_note']);
-                    $q->addWhere('resource_id = ' . $resource['resource_id']);
+                    $q->addWhere('resource_id = ' . (int) $resource['resource_id']);
                     $q->exec();
                     $q->clear();
                 }
