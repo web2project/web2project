@@ -150,6 +150,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     /**
      * Creates this object's dispatcher and subscribes the object to its own
      *   store/create/update/delete/load events, which run the hook_* methods.
+     *
+     * @return void
      */
     private function _subscribeToEvents()
     {
@@ -168,6 +170,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   storing a copied task ran the hooks on the source task: the target
      *   project's task count, the copy's parent and its path were never set.
      *   Reported by Klaus Buecher (opto), b32f3f28.
+     *
+     * @return void
      */
     public function __clone()
     {
@@ -180,6 +184,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   save) comes back with the query of the request that stored it, whose
      *   database connection is closed, so every query it ran was a fatal
      *   "mysqli object is already closed" Error.
+     *
+     * @return void
      */
     public function __wakeup()
     {
@@ -192,6 +198,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   $this->_query and manipulate it however we want.
      *
      *   @param w2p_Database_Query|null $override A database connection (real or mocked)
+     *
+     * @return void
      */
     public function overrideDatabase($override)
     {
@@ -206,6 +214,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   $this->_AppUI and manipulate it however we want.
      *
      *   @param w2p_Core_CAppUI $override A permissions/preferences object (real or mocked)
+     *
+     * @return void
      */
     public function overrideAppUI($override)
     {
@@ -214,6 +224,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * The error messages from the last load(), store() or delete(), keyed by
+     * field or check name.
+     *
      *     @return array<int|string, string> Returns the error messages
      */
     public function getError()
@@ -286,6 +299,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *                        'fieldInvalid', 'fieldInUse', ...
      * @param string $label   a locale key for the field, usually the form's
      *                        label, e.g. 'Name'
+     *
+     * @return void
      */
     protected function fieldError($field, $message = 'fieldRequired', $label = '')
     {
@@ -309,6 +324,12 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $this;
     }
 
+    /**
+     * Forgets the errors and the failure code of the last load(), store() or
+     * delete().
+     *
+     * @return void
+     */
     public function clearErrors()
     {
         $this->_error = array();
@@ -745,6 +766,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Whether the user may save this record: edit it when it has an id,
+     * create it when it hasn't.
+     *
      * @return bool
      */
     public function canAddEdit()
@@ -757,24 +781,32 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Whether the user may use this record's module at all.
+     *
      * @return bool
      */
     public function canAccess() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'access');
     }
     /**
+     * Whether the user may create records in this module.
+     *
      * @return bool
      */
     public function canCreate() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'add');
     }
     /**
+     * Whether the user may edit this record.
+     *
      * @return bool
      */
     public function canEdit() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'edit', $this->{$this->_tbl_key});
     }
     /**
+     * Whether the user may view this record.
+     *
      * @return bool
      */
     public function canView() {
@@ -1128,6 +1160,13 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $q->loadHashList($index);
     }
 
+    /**
+     * SQL conditions that limit a query on this module's table to the records
+     * user $uid may see: an IN list of allowed ids and a NOT IN list of denied
+     * ones. Empty for no user or no restriction.
+     *
+     * @return array<int, string>
+     */
     public function getAllowedSQL($uid, $index = null)
     {
         $uid = (int) $uid;
@@ -1342,6 +1381,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * A list value quoted for SQL; throws when the query can't quote it.
+     *
      * @param w2p_Database_Query $query
      * @param mixed              $value
      *
@@ -1358,6 +1399,10 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * The opaque cursor listAllowed() hands back for the next page: the sort,
+     * the filters and the last row's sort value and id, as URL-safe base64
+     * JSON.
+     *
      * @param string $sortField
      * @param string $direction
      * @param string $filterHash
@@ -1380,6 +1425,10 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Reads a cursor made by encodeListAllowedCursor(), checking that it
+     * belongs to the same sort and filters; throws a Validation exception
+     * otherwise.
+     *
      * @param string $cursor
      * @param string $sortField
      * @param string $direction
@@ -1423,8 +1472,10 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return array('value' => $state['value'], 'id' => $state['id']);
     }
 
-    /*
+    /**
      * Decode HTML entities in object vars
+     *
+     * @return void
      */
     public function htmlDecode()
     {
@@ -1500,6 +1551,12 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $this;
 
     }
+    /**
+     * Runs before load() reads the record; subclasses can prepare the object
+     * here.
+     *
+     * @return $this
+     */
     protected function hook_preLoad()       {   return $this;   }
 
     /**
@@ -1583,6 +1640,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected function hook_postLoad()      {   return $this;   }
 
 
+    /** {@inheritDoc} */
     public function publish(w2p_System_Event $event)
     {
         $hook = substr($event->getEventName(), 0, -5);
@@ -1655,6 +1713,12 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     // TODO: create a proper "unpluralize" from this?
+    /**
+     * The column prefix for a table name: "projects" gives "project",
+     * "companies" "company".
+     *
+     * @return string
+     */
     protected function _getColumnPrefixFromTableName($tableName)
     {
         $prefix = substr($tableName, 0, -1);
@@ -1666,11 +1730,19 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $prefix;
     }
 
+    /**
+     * Sets the record's id (its primary key property).
+     *
+     * @return void
+     */
     public function setId($key)
     {
         $this->{$this->_tbl_key} = $key;
     }
 
+    /**
+     * The record's id (its primary key property).
+     */
     public function getId()
     {
         return $this->{$this->_tbl_key};

@@ -8,8 +8,13 @@
 
 class w2p_Core_CustomFieldEmail extends w2p_Core_CustomFieldText
 {
+    /** @var string */
     public $field_htmltype = 'email';
 
+    /**
+     * The field as a text box on the edit form, or an e-mail link on the view
+     * page.
+     */
     public function getHTML($mode)
     {
         $html = $this->labelHTML($mode);

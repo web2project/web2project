@@ -4,16 +4,24 @@
  * @package web2project\core
  */
 class w2p_Core_CustomFieldsParser {
+    /** @var array */
     public $fields_array = array();
     public $custom_record_type;
+    /** @var array */
     public $previous_data = array();
+    /** @var int */
     public $row_id = 0;
+    /** @var array */
     public $custom_record_types = array();
 
+    /** @var string */
     public $table_name = 'tasks';
+    /** @var string */
     public $field_name = 'task_custom';
+    /** @var string */
     public $id_field_name = 'task_id';
     // The visible field keys per record type, filled by _getVisibleKeysForType().
+    /** @var array */
     protected $visible_keys = array();
 
     /**
@@ -49,10 +57,21 @@ class w2p_Core_CustomFieldsParser {
         }
     }
 
+    /**
+     * Reads the field definitions from the record type's system value list.
+     *
+     * @return void
+     */
     public function _fetchFields() {
         $this->fields_array = w2PgetSysVal($this->custom_record_type);
     }
 
+    /**
+     * Reads the record types (task or company types) the fields can be limited
+     * to.
+     *
+     * @return void
+     */
     public function _fetchCustomRecordTypes() {
         switch ($this->custom_record_type) {
             case 'TaskCustomFields':
@@ -65,6 +84,11 @@ class w2p_Core_CustomFieldsParser {
         $this->custom_record_types = w2PgetSysVal($field_types);
     }
 
+    /**
+     * Reads the record's stored values from its custom column.
+     *
+     * @return void
+     */
     public function _fetchPreviousData() {
         $q = new w2p_Database_Query;
         $q->addTable($this->table_name);
@@ -81,6 +105,11 @@ class w2p_Core_CustomFieldsParser {
         $this->previous_data = $previous_data;
     }
 
+    /**
+     * A field's label: bold text for a label field, a label element otherwise.
+     *
+     * @return string
+     */
     public function _getLabelHTML($field_config) {
         if ($field_config['type'] == 'label') {
             return '<strong>' . $field_config['name'] . '</strong>';
@@ -89,6 +118,11 @@ class w2p_Core_CustomFieldsParser {
         return '<label>' . $field_config['name'] . ':</label>';
     }
 
+    /**
+     * A field's control for the edit form, with its stored value.
+     *
+     * @return string
+     */
     public function parseEditField($key) {
         $field_config = unserialize($this->fields_array[$key]);
         $parsed = '<p id="custom_tr_' . $key . '">';
@@ -122,6 +156,11 @@ class w2p_Core_CustomFieldsParser {
         return $parsed;
     }
 
+    /**
+     * A field's stored value for the view page.
+     *
+     * @return string
+     */
     public function parseViewField($key) {
         $field_config = unserialize($this->fields_array[$key]);
         $parsed = '<p id="custom_tr_' . $key . '">';
@@ -157,6 +196,14 @@ class w2p_Core_CustomFieldsParser {
         return $parsed;
     }
 
+    /**
+     * Every field for the edit form or the view page, limited to one record
+     * type when given.
+     *
+     * @param bool $edit
+     *
+     * @return string
+     */
     public function parseTableForm($edit = false, $record_type = null) {
         $parsed = '<div class="w2p-custom-fields">';
 
@@ -183,6 +230,10 @@ class w2p_Core_CustomFieldsParser {
         return $parsed;
     }
 
+    /**
+     * The keys of the fields shown for a record type (fields for every type
+     * included).
+     */
     public function _getVisibleKeysForType($record_type) {
 
         if (isset($this->visible_keys[$record_type])) {
@@ -200,6 +251,11 @@ class w2p_Core_CustomFieldsParser {
         return $this->visible_keys[$record_type];
     }
 
+    /**
+     * A JavaScript function that shows the fields of one record type.
+     *
+     * @return string
+     */
     public function _parseShowFunction($key) {
         $parsed = '';
         $record_type = $this->custom_record_types[$key];
@@ -215,6 +271,11 @@ class w2p_Core_CustomFieldsParser {
         return $parsed;
     }
 
+    /**
+     * The JavaScript show functions for every record type.
+     *
+     * @return string
+     */
     public function parseShowFunctions() {
         $parsed = '';
 
@@ -224,6 +285,11 @@ class w2p_Core_CustomFieldsParser {
         return $parsed;
     }
 
+    /**
+     * A JavaScript function that hides every field limited to a record type.
+     *
+     * @return string
+     */
     public function showHideAllRowsFunction() {
         $parsed = "function hideAllRows(){\n";
         foreach ($this->fields_array as $key => $field_config) {

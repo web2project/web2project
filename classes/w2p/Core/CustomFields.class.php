@@ -17,6 +17,7 @@ class w2p_Core_CustomFields {
     public $order;
     public $published;
 
+    /** @var array by field name */
     public $fields = array();
 
     /**
@@ -32,6 +33,13 @@ class w2p_Core_CustomFields {
      */
     protected $bound = array();
 
+    /**
+     * The custom fields of module $m, with their values for record $obj_id;
+     * $mode is "edit" or "view".
+     *
+     * @param string $mode
+     * @param int    $published
+     */
     public function __construct($m, $notUsed, $obj_id = null, $mode = 'edit', $published = 0) {
         $this->m = $m;
         $this->a = 'addedit'; // only addedit pages can carry the custom field for now
@@ -88,6 +96,10 @@ class w2p_Core_CustomFields {
 
     }
 
+    /**
+     * Adds a custom field to the module; returns its id, or 0 with $error_msg
+     * set.
+     */
     public function add($field_name, $field_description, $field_htmltype, $field_datatype, $field_extratags, $field_order, $field_published, &$error_msg) {
         global $db;
 
@@ -128,6 +140,9 @@ class w2p_Core_CustomFields {
         }
     }
 
+    /**
+     * Changes a custom field's definition; on failure $error_msg says why.
+     */
     public function update($field_id, $field_name, $field_description, $field_htmltype, $field_datatype, $field_extratags, $field_order, $field_published, &$error_msg) {
         global $db;
 
@@ -151,6 +166,9 @@ class w2p_Core_CustomFields {
         }
     }
 
+    /**
+     * The field with this id, if the module has it.
+     */
     public function fieldWithId($field_id) {
         if (count($this->fields)) {
             foreach ($this->fields as $k => $notUsed) {
@@ -178,6 +196,8 @@ class w2p_Core_CustomFields {
      * call with no custom fields in it) must not wipe them.
      *
      * @param array<string, mixed> $hash
+     *
+     * @return void
      */
     public function bind($hash) {
         $this->bound = array();
@@ -205,8 +225,13 @@ class w2p_Core_CustomFields {
     }
 
     /**
+     * Saves the fields' values for one record; with $boundOnly, only the
+     * fields bind() filled from the form.
+     *
      * @param int  $object_id
      * @param bool $boundOnly store only the fields the last bind() set
+     *
+     * @return void
      */
     public function store($object_id, $boundOnly = false) {
         if (!count($this->fields) == 0) {
@@ -248,10 +273,21 @@ class w2p_Core_CustomFields {
         }
     }
 
+    /**
+     * How many custom fields the module has.
+     *
+     * @return int
+     */
     public function count() {
         return count($this->fields);
     }
 
+    /**
+     * Every published field's HTML, plus the hidden list of fields the form
+     * shows.
+     *
+     * @return string
+     */
     public function getHTML() {
         $html = '';
         $shown = '';
@@ -269,10 +305,19 @@ class w2p_Core_CustomFields {
         return $html;
     }
 
+    /**
+     * Prints getHTML().
+     *
+     * @return void
+     */
     public function printHTML() {
         echo $this->getHTML();
     }
 
+    /**
+     * The records of a module whose custom field values match $keyword, for
+     * SmartSearch.
+     */
     public function search($moduleTable, $moduleTableId, $moduleTableName, $keyword) {
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_values', 'cfv');
@@ -285,6 +330,9 @@ class w2p_Core_CustomFields {
         $q->addWhere('cfv.value_charvalue LIKE ' . $q->quoteLike($keyword));
         return $q->loadList();
     }
+    /**
+     * The custom field definitions of a module, in form order.
+     */
     public static function getCustomFieldList($module) {
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_struct', 'cfs');
@@ -293,6 +341,9 @@ class w2p_Core_CustomFields {
 
         return $q->loadList();
     }
+    /**
+     * The custom field values of one record, when the user may view it.
+     */
     public static function getCustomFieldByModule($notUsed, $module, $objectId) {
         $canRead = canView($module, $objectId);
 

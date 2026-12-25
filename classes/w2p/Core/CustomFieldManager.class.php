@@ -17,8 +17,10 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
     public $field_description = '';
     public $field_published = 1;
 
+    /** @var array<string, string> HTML type => label */
     protected $html_types = array();
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('custom_fields_struct', 'field_id', 'system');
 
@@ -27,14 +29,23 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
                     'separator' => 'Separator', 'href' => 'Weblink', 'email' => 'Email');
     }
 
+    /**
+     * The label of an HTML type, such as "Text Input" for "textinput".
+     */
     public function getType($name) {
         return $this->html_types[$name];
     }
 
+    /**
+     * Every HTML type a custom field can have, with its label.
+     */
     public function getTypes() {
         return $this->html_types;
     }
 
+    /**
+     * The modules custom fields can be added to.
+     */
     public function getModuleList() {
         $q = $this->_getQuery();
         $q->addTable('modules');
@@ -45,6 +56,9 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /**
+     * The custom field definitions of one module, in form order.
+     */
     public function getStructure($moduleName) {
         $q = $this->_getQuery();
         $q->addTable('custom_fields_struct');

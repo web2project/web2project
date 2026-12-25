@@ -9,8 +9,12 @@
 
 class w2p_Core_CustomFieldCheckbox extends w2p_Core_CustomField
 {
+    /** @var string */
     public $field_htmltype = 'checkbox';
 
+    /**
+     * The field as a checkbox on the edit form, or Yes/No on the view page.
+     */
     public function getHTML($mode) {
         $html = $this->labelHTML($mode);
         switch ($mode) {
@@ -26,6 +30,9 @@ class w2p_Core_CustomFieldCheckbox extends w2p_Core_CustomField
         return $html;
     }
 
+    /**
+     * Sets whether the box is ticked.
+     */
     public function setValue($v) {
         $this->value_intvalue = $v;
     }

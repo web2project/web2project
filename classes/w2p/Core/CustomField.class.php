@@ -15,6 +15,7 @@ class w2p_Core_CustomField {
     public $field_order;
     public $field_name;
     public $field_description;
+    /** @var string */
     public $field_htmltype = 'textinput';
     public $field_published;
     // TODO - data type, meant for validation if you just want numeric data in a text input
@@ -25,11 +26,15 @@ class w2p_Core_CustomField {
 
     public $object_id = null;
 
+    /** @var int */
     public $value_id = 0;
 
     public $value_charvalue;
     public $value_intvalue;
 
+    /**
+     * A custom field from its definition in custom_fields_struct.
+     */
     public function __construct($field_id, $field_name, $field_order, $field_description, $field_extratags, $field_published) {
         $this->field_id = $field_id;
         $this->field_name = $field_name;
@@ -39,6 +44,11 @@ class w2p_Core_CustomField {
         $this->field_published = $field_published;
     }
 
+    /**
+     * Loads this field's value for one record.
+     *
+     * @return void
+     */
     public function load($object_id) {
         // Override Load Method for List type Classes
 
@@ -63,6 +73,10 @@ class w2p_Core_CustomField {
 
     }
 
+    /**
+     * Saves this field's value for one record; returns an error message when
+     * it can't (nothing on success).
+     */
     public function store($object_id) {
         global $db;
 
@@ -106,6 +120,8 @@ class w2p_Core_CustomField {
      *
      * @param int         $object_id
      * @param string|null $module    the module the object belongs to, e.g. 'tasks'
+     *
+     * @return void
      */
     public function deleteByObject($object_id, $module = null)
     {
@@ -117,22 +133,41 @@ class w2p_Core_CustomField {
         }
         $q->exec();
     }
+    /**
+     * Sets the field's number value (checkboxes and lists).
+     *
+     * @return void
+     */
     public function setIntValue($v) {
         $this->value_intvalue = $v;
     }
 
+    /**
+     * The field's number value (checkboxes and lists).
+     */
     public function intValue() {
         return $this->value_intvalue;
     }
 
+    /**
+     * Sets the field's value.
+     *
+     * @return void
+     */
     public function setValue($v) {
         $this->value_charvalue = $v;
     }
 
+    /**
+     * The field's value.
+     */
     public function value() {
         return $this->value_charvalue;
     }
 
+    /**
+     * The field's text value.
+     */
     public function charValue() {
         return $this->value_charvalue;
     }
@@ -148,35 +183,61 @@ class w2p_Core_CustomField {
         return htmlspecialchars((string) $this->charValue(), ENT_QUOTES, 'UTF-8', false);
     }
 
+    /**
+     * Sets the id of the stored value (custom_fields_values).
+     *
+     * @return void
+     */
     public function setValueId($v) {
         $this->value_id = $v;
     }
 
+    /**
+     * The id of the stored value (custom_fields_values).
+     */
     public function valueId() {
         return $this->value_id;
     }
 
+    /**
+     * The field's name, used as its form field name.
+     */
     public function fieldName() {
         return $this->field_name;
     }
 
+    /**
+     * The field's label.
+     */
     public function fieldDescription() {
         return $this->field_description;
     }
 
+    /**
+     * The field's id.
+     */
     public function fieldId() {
         return $this->field_id;
     }
 
+    /**
+     * The field's HTML type, such as "textinput" or "select".
+     */
     public function fieldHtmlType() {
         return $this->field_htmltype;
     }
 
+    /**
+     * The field's extra HTML attributes, with an id attribute unless they set
+     * one.
+     *
+     * @return string
+     */
     public function fieldExtraTags() {
         return $this->field_extratags . $this->showId();
     }
 
-    /*
+    /**
      * The id of the field's control: the one showId() adds, or the one the
      *   field's extra tags already set.
      */
@@ -187,28 +248,37 @@ class w2p_Core_CustomField {
         return $this->field_name . '_' . $this->field_id;
     }
 
-    /*
+    /**
      * The field's label. In edit mode it names its control (WCAG 1.3.1, 4.1.2).
+     *
+     * @return string
      */
     protected function labelHTML($mode) {
         $for = ('edit' == $mode) ? ' for="' . w2PformSafe($this->controlId()) . '"' : '';
         return '<label' . $for . '>' . $this->field_description . ':</label>';
     }
 
+    /**
+     * The field's position in the form.
+     */
     public function fieldOrder() {
         return $this->field_order;
     }
 
+    /**
+     * Whether the field is shown.
+     */
     public function fieldPublished() {
         return $this->field_published;
     }
 
-    /*
+    /**
      * By default, the html elements for the Custom Fields don't have an id.
      *   This adds one automagically using the field name and id. Of course,
      *   using the fieldExtraTags, it's possible that someone already included
      *   one.. so we check for that before adding our own.
      *
+     * @return string
      */
     protected function showId() {
         if (!preg_match(self::EXTRA_TAGS_ID, $this->field_extratags)) {

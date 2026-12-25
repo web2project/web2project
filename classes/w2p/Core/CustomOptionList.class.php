@@ -6,13 +6,21 @@
 
 class w2p_Core_CustomOptionList {
     public $field_id;
+    /** @var array option id => text */
     public $options = array();
     public $list_option_id;
 
+    /**
+     * The options of a drop-down custom field.
+     */
     public function __construct($field_id) {
         $this->field_id = $field_id;
     }
 
+    /**
+     * Loads the field's options, by name; returns an error description when
+     * the query fails.
+     */
     public function load() {
         global $db;
 
@@ -29,6 +37,11 @@ class w2p_Core_CustomOptionList {
         }
     }
 
+    /**
+     * Adds every option in the list as a new row of custom_fields_lists.
+     *
+     * @return void
+     */
     public function store() {
         if (!is_array($this->options)) {
             $this->options = array();
@@ -53,6 +66,9 @@ class w2p_Core_CustomOptionList {
         }
     }
 
+    /**
+     * Deletes the option in list_option_id.
+     */
     public function delete() {
         $q = new w2p_Database_Query;
         $q->setDelete('custom_fields_lists');
@@ -62,10 +78,18 @@ class w2p_Core_CustomOptionList {
         return $q->exec();
     }
 
+    /**
+     * Sets the options, option id => text.
+     *
+     * @return void
+     */
     public function setOptions($option_array) {
         $this->options = $option_array;
     }
 
+    /**
+     * The options, option id => text.
+     */
     public function getOptions() {
         return $this->options;
     }
@@ -78,6 +102,13 @@ class w2p_Core_CustomOptionList {
         return isset($this->options[$i]) ? $this->options[$i] : '';
     }
 
+    /**
+     * The options as a select element, with $selected chosen.
+     *
+     * @param string $field_id
+     *
+     * @return string
+     */
     public function getHTML($field_name, $selected, $field_id = '') {
         $id = ('' == $field_id) ? '' : ' id="' . w2PformSafe($field_id) . '"';
         $html = '<select name="' . $field_name . '"' . $id . ' class="text">';

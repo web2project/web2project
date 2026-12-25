@@ -258,12 +258,22 @@ class w2p_Core_CAppUI
         return $this->version_string;
     }
 
-    /** @deprecated */
+    /**
+     * The current time in the user's time zone (see formatTZAwareTime()).
+     *
+     * @deprecated
+     */
     public function getTZAwareTime()
     {
         return $this->formatTZAwareTime();
     }
 
+    /**
+     * Converts a date and time in the user's time zone to UTC, the time zone
+     * the database stores.
+     *
+     * @param string $format
+     */
     public function convertToSystemTZ($datetime = '', $format = 'Y-m-d H:i:s')
     {
         $userTZ = $this->getPref('TIMEZONE');
@@ -284,6 +294,8 @@ class w2p_Core_CAppUI
     /**
      * This converts the date from the GMT/UTC value stored in the database to the
      *   user-specific timezone specified by the user.
+     *
+     * @param string $format
      */
     public function formatTZAwareTime($datetime = '', $format = '')
     {
@@ -304,6 +316,11 @@ class w2p_Core_CAppUI
         return $ts->format($df);
     }
 
+    /**
+     * Sets the user's theme preference to the installed theme (W2P_UISTYLE).
+     *
+     * @return void
+     */
     public function setStyle()
     {
         // the interface style is no longer selectable
@@ -329,6 +346,8 @@ class w2p_Core_CAppUI
      * Checks that the current user preferred style is valid/exists.
      *
      * @deprecated
+     *
+     * @return void
      */
     public function checkStyle()
     {
@@ -337,7 +356,11 @@ class w2p_Core_CAppUI
         $this->setStyle();
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::readDirs().
+     *
+     * @deprecated
+     */
     public function readDirs($path)
     {
         trigger_error("AppUI->readDirs() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->readDirs() instead.", E_USER_NOTICE);
@@ -346,7 +369,12 @@ class w2p_Core_CAppUI
         return $loader->readDirs($path);
     }
 
-    /** @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::readFiles() */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::readFiles().
+     *
+     * @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::readFiles()
+     * @param string $filter
+     */
     public function readFiles($path, $filter = '.')
     {
         trigger_error("CAppUI->readFiles() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->readFiles() instead.", E_USER_NOTICE);
@@ -355,7 +383,11 @@ class w2p_Core_CAppUI
         return $loader->readFiles($path, $filter);
     }
 
-    /** @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::checkFileName() */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::checkFileName().
+     *
+     * @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::checkFileName()
+     */
     public function checkFileName($file)
     {
         trigger_error("CAppUI->checkFileName() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->checkFileName() instead.", E_USER_NOTICE);
@@ -364,7 +396,11 @@ class w2p_Core_CAppUI
         return $loader->checkFileName($file);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::makeFileNameSafe().
+     *
+     * @deprecated
+     */
     public function makeFileNameSafe($file)
     {
         trigger_error("AppUI->makeFileNameSafe() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->makeFileNameSafe() instead.", E_USER_NOTICE);
@@ -429,6 +465,8 @@ class w2p_Core_CAppUI
      * Falls back to English when the language isn't installed, so a
      * preference naming a removed language can't break the calendars.
      * Call setUserLocale() first.
+     *
+     * @return void
      */
     public function loadLocale()
     {
@@ -449,6 +487,14 @@ class w2p_Core_CAppUI
         include W2P_BASE_DIR . '/locales/core.php';
     }
 
+    /**
+     * The installed locale code for a language and, optionally, a country
+     * (such as "en_US"); the language's first locale when the country has
+     * none.
+     *
+     * @param string       $language
+     * @param string|false $country
+     */
     public function findLanguage($language, $country = false)
     {
         $LANGUAGES = $this->loadLanguages();
@@ -540,6 +586,12 @@ class w2p_Core_CAppUI
         }
     }
 
+    /**
+     * Translates $str, changing its case as $flags asks (UI_CASE_*); the work
+     * behind _().
+     *
+     * @param int $flags
+     */
     public function __($str, $flags = 0)
     {
         $str = trim((string) $str);
@@ -613,6 +665,8 @@ class w2p_Core_CAppUI
 
     /**
      * Resets the internal variable
+     *
+     * @return void
      */
     public function resetPlace()
     {
@@ -654,6 +708,9 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Whether $token is this session's form token (compared in constant
+     * time).
+     *
      * @param mixed $token the posted __nonce
      *
      * @return bool
@@ -664,6 +721,12 @@ class w2p_Core_CAppUI
             && hash_equals($this->__nonce, $token);
     }
 
+    /**
+     * Keeps an object in the session, for the next page to restore with
+     * restoreObject() (an add/edit form after a failed save).
+     *
+     * @return void
+     */
     public function holdObject($obj)
     {
         $this->objStore = $obj;
@@ -740,6 +803,8 @@ class w2p_Core_CAppUI
      * @param int $msgNo The type of message
      * @param bool $append If true, $msg is appended to the current string otherwise
      * the existing message is overwritten with $msg.
+     *
+     * @return void
      */
     public function setMsg($msg, $msgNo = 0, $append = false)
     {
@@ -805,6 +870,8 @@ class w2p_Core_CAppUI
      *
      * @param string $label The label or key of the state variable
      * @param mixed $value Value to assign to the label/key
+     *
+     * @return void
      */
     public function setState($label, $value = null)
     {
@@ -833,6 +900,12 @@ class w2p_Core_CAppUI
         }
     }
 
+    /**
+     * Stores an integer page state, from $valueArray[$name] when it is set,
+     * else keeps the stored one or $default_value, and returns it.
+     *
+     * @param string $name
+     */
     public function processIntState($label, $valueArray = array(), $name = '', $default_value = 0)
     {
         if (isset($valueArray)) {
@@ -849,6 +922,10 @@ class w2p_Core_CAppUI
         return $this->getState($label);
     }
 
+    /**
+     * A page state from $value when given, else the stored state, the user's
+     * $prefname preference or $default_value (stored for next time).
+     */
     public function checkPrefState($label, $value, $prefname, $default_value = null)
     {
         // Check if we currently have it set
@@ -1046,6 +1123,11 @@ class w2p_Core_CAppUI
      * @Function for regiser log in dotprojet table "user_access_log"
      */
 
+    /**
+     * Records the user's sign-in in user_access_log.
+     *
+     * @return void
+     */
     public function registerLogin()
     {
         $userId = ($this->user_id > 0) ? $this->user_id : 1;
@@ -1088,7 +1170,12 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Records the user's sign-out in user_access_log: the given entry, or
+     * every open one of that user.
+     *
      * @Function for register log out in web2project table "user_acces_log"
+     *
+     * @return void
      */
     public function registerLogout($user_id, $access_log_id = 0)
     {
@@ -1106,7 +1193,12 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Records the time of the user's last request on their user_access_log
+     * entry.
+     *
      * @Function for update table user_acces_log in field date_time_lost_action
+     *
+     * @return void
      */
     public function updateLastAction($last_insert_id)
     {
@@ -1120,7 +1212,11 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Deprecated since 2.0; does nothing.
+     *
      * @deprecated
+     *
+     * @return void
      */
     public function logout()
     {
@@ -1155,6 +1251,8 @@ class w2p_Core_CAppUI
      *
      * @param string $name Name of the preference
      * @param mixed $val The value of the preference
+     *
+     * @return void
      */
     public function setPref($name, $val)
     {
@@ -1263,6 +1361,10 @@ class w2p_Core_CAppUI
         return $q->loadList();
     }
 
+    /**
+     * The modules that have item-level permissions, keyed by module name, with
+     * their item table, field and label.
+     */
     public function getPermissionableModuleList()
     {
         $q = new w2p_Database_Query;
@@ -1311,6 +1413,8 @@ class w2p_Core_CAppUI
     /**
      * Forgets the cached module list, for code that installs, removes or
      * (de)activates a module.
+     *
+     * @return void
      */
     public static function clearActiveModules()
     {
@@ -1330,7 +1434,12 @@ class w2p_Core_CAppUI
         return $GLOBALS['acl'];
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's loadHeaderJS().
+     *
+     * @deprecated
+     * @return void
+     */
     public function loadHeaderJS()
     {
         trigger_error("CAppUI->loadHeaderJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1338,7 +1447,13 @@ class w2p_Core_CAppUI
         $this->getTheme()->loadHeaderJS();
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's getModuleJS().
+     *
+     * @deprecated
+     * @param bool $load_all
+     * @return void
+     */
     public function getModuleJS($module, $file = null, $load_all = false)
     {
         trigger_error("CAppUI->getModuleJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1346,7 +1461,12 @@ class w2p_Core_CAppUI
         $this->getTheme()->getModuleJS($module, $file, $load_all);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's addFooterJavascriptFile().
+     *
+     * @deprecated
+     * @return void
+     */
     public function addFooterJavascriptFile($pathTo)
     {
         trigger_error("CAppUI->addFooterJavascriptFile() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1354,7 +1474,11 @@ class w2p_Core_CAppUI
         $this->getTheme()->addFooterJavascriptFile($pathTo);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's loadFooterJS().
+     *
+     * @deprecated
+     */
     public function loadFooterJS()
     {
         trigger_error("CAppUI->loadFooterJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1362,7 +1486,12 @@ class w2p_Core_CAppUI
         return $this->getTheme()->loadFooterJS();
     }
 
-    /** @deprecated v3.2, removed in v6.0: use $AppUI->getTheme()->loadCalendarJS() */
+    /**
+     * Deprecated: use the theme's loadCalendarJS().
+     *
+     * @deprecated v3.2, removed in v6.0: use $AppUI->getTheme()->loadCalendarJS()
+     * @return void
+     */
     public function loadCalendarJS()
     {
         trigger_error('CAppUI->loadCalendarJS() has been deprecated in v3.2 and will be removed in v6.0. Please use $AppUI->getTheme()->loadCalendarJS() instead.', E_USER_NOTICE);
