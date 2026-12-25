@@ -71,12 +71,12 @@ class CSetupEvents extends w2p_System_Setup
      *
      * @return ADORecordSet|false
      */
-    public function _renameModule($table, $field)
+    public function _renameModule(string $table, string $field)
     {
         $q = $this->_getQuery();
         $q->addTable($table);
         $q->addUpdate($field, 'events');
-        $q->addWhere("$field = 'calendar'");
+        $q->addWhereEquals($field, 'calendar');
         return $q->exec();
     }
 }

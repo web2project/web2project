@@ -529,13 +529,13 @@ class w2p_Output_GanttRenderer {
         if (count($this->taskRows) < 2) {
             return;
         }
-        $ids = implode(',', array_map('intval', array_keys($this->taskRows)));
+        $ids = array_keys($this->taskRows);
 
         $q = new w2p_Database_Query;
         $q->addTable('task_dependencies');
         $q->addQuery('dependencies_task_id, dependencies_req_task_id');
-        $q->addWhere('dependencies_req_task_id IN (' . $ids . ')');
-        $q->addWhere('dependencies_task_id IN (' . $ids . ')');
+        $q->addWhereIn('dependencies_req_task_id', $ids);
+        $q->addWhereIn('dependencies_task_id', $ids);
 
         foreach ($q->loadList() as $dep) {
             list($required) = $this->taskRows[(int) $dep['dependencies_req_task_id']];

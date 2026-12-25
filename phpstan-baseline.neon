@@ -1003,12 +1003,6 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
-			message: '#^Binary operation "\." between mixed and '' \= '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/BaseObject.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' IN \('' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -1071,7 +1065,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 4
+			count: 5
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
@@ -1305,7 +1299,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 10
+			count: 4
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
@@ -3129,12 +3123,6 @@ parameters:
 		-
 			message: '#^Property w2p_Core_CustomFieldsParser\:\:\$visible_keys type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: classes/w2p/Core/CustomFieldsParser.class.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: classes/w2p/Core/CustomFieldsParser.class.php
 
@@ -7936,12 +7924,6 @@ parameters:
 			message: '#^Property w2p_Output_GanttRenderer\:\:\$todayText has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: classes/w2p/Output/GanttRenderer.class.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 2
 			path: classes/w2p/Output/GanttRenderer.class.php
 
 		-
@@ -17745,7 +17727,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 11
+			count: 8
 			path: includes/cleanup_functions.php
 
 		-
@@ -19081,18 +19063,6 @@ parameters:
 			path: modules/admin/viewuser.php
 
 		-
-			message: '#^Method CSetupEvents\:\:_renameModule\(\) has parameter \$field with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: modules/calendar/setup.php
-
-		-
-			message: '#^Method CSetupEvents\:\:_renameModule\(\) has parameter \$table with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: modules/calendar/setup.php
-
-		-
 			message: '#^Method CSetupEvents\:\:_renameModule\(\) should return ADORecordSet\|false but returns ADORecordSet\|false\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -19119,18 +19089,6 @@ parameters:
 		-
 			message: '#^Method CSetupEvents\:\:upgrade\(\) has parameter \$old_version with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/calendar/setup.php
-
-		-
-			message: '#^Part \$field \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/calendar/setup.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/calendar/setup.php
 
@@ -20563,12 +20521,6 @@ parameters:
 			path: modules/contacts/select_contact_company.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''\='' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/contacts/select_contact_company.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -20617,18 +20569,6 @@ parameters:
 			path: modules/contacts/select_contact_company.php
 
 		-
-			message: '#^Parameter \#2 \$name of function w2PgetParam expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/contacts/select_contact_company.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 1
-			path: modules/contacts/select_contact_company.php
-
-		-
 			message: '#^Variable \$additional_get_information might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -20638,12 +20578,6 @@ parameters:
 			message: '#^Variable \$dataId might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
-			path: modules/contacts/select_contact_company.php
-
-		-
-			message: '#^Variable \$id_field might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
 			path: modules/contacts/select_contact_company.php
 
 		-
@@ -24201,7 +24135,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 4
+			count: 3
 			path: modules/files/files.class.php
 
 		-
@@ -30087,12 +30021,6 @@ parameters:
 		-
 			message: '#^Part \$call_back \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/public/contact_selector.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/public/contact_selector.php
 
@@ -38883,7 +38811,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 14
+			count: 12
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -54007,12 +53935,6 @@ parameters:
 			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
 
 		-
-			message: '#^Binary operation "\." between ''sysval_title \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -54057,18 +53979,6 @@ parameters:
 		-
 			message: '#^Method w2p_System_UpgradeManagerScrubTest\:\:values\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
-
-		-
-			message: '#^Property w2p_System_UpgradeManagerScrubTest\:\:\$title has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
 
@@ -57631,12 +57541,6 @@ parameters:
 			path: unit_tests/modules/events/CEventPeriodUserTest.php
 
 		-
-			message: '#^Method CEventPeriodUserTest\:\:addEvent\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/events/CEventPeriodUserTest.php
-
-		-
 			message: '#^Method CEventPeriodUserTest\:\:addEvent\(\) has parameter \$invitee with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -57673,33 +57577,9 @@ parameters:
 			path: unit_tests/modules/events/CEventPeriodUserTest.php
 
 		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/events/CEventPeriodUserTest.php
-
-		-
-			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/events/CEventPeriodUserTest.php
-
-		-
 			message: '#^Parameter \#4 \$user_id of static method CEvent\:\:getEventsForPeriod\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: unit_tests/modules/events/CEventPeriodUserTest.php
-
-		-
-			message: '#^Property CEventPeriodUserTest\:\:\$eventIds has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: unit_tests/modules/events/CEventPeriodUserTest.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 2
 			path: unit_tests/modules/events/CEventPeriodUserTest.php
 
 		-
@@ -61171,12 +61051,6 @@ parameters:
 			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
 
 		-
-			message: '#^Binary operation "\." between ''task_project \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
-
-		-
 			message: '#^Cannot access offset ''task_end_date'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -61197,18 +61071,6 @@ parameters:
 		-
 			message: '#^Method CTaskDynamicsTest\:\:testDynamicParentFollowsItsSubtasks\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
-
-		-
-			message: '#^Property CTaskDynamicsTest\:\:\$projectId has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
 
@@ -62527,12 +62389,6 @@ parameters:
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Binary operation "\." between ''user_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
 			message: '#^Cannot access offset ''user_auth_epoch'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -62549,48 +62405,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method CUser\:\:isLocalLoginAllowed\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method CUser\:\:isLoginEnabled\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method CUser\:\:isSessionCurrent\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of static method w2p_Core_CAppUI\:\:forUser\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Property UserAuthenticationCompatibilityTest\:\:\$userId has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 3
-			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Binary operation "\." between ''user_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 4
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
 
 		-
 			message: '#^Cannot access offset ''user_auth_epoch'' on mixed\.$#'
@@ -62617,18 +62431,6 @@ parameters:
 			path: unit_tests/modules/users/UserAuthenticationStateTest.php
 
 		-
-			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method CUser\:\:isSessionCurrent\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
-
-		-
 			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 5
@@ -62638,24 +62440,6 @@ parameters:
 			message: '#^Property UserAuthenticationStateTest\:\:\$originalState has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
-
-		-
-			message: '#^Property UserAuthenticationStateTest\:\:\$userId has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
-
-		-
-			message: '#^Property w2p_Core_CAppUI\:\:\$user_id \(int\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 4
 			path: unit_tests/modules/users/UserAuthenticationStateTest.php
 
 		-

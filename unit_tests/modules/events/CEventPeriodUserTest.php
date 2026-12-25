@@ -12,7 +12,8 @@
 
 class CEventPeriodUserTest extends CommonSetup
 {
-    private $eventIds = array();
+    /** @var list<int> */
+    private array $eventIds = array();
 
     protected function setUp(): void
     {
@@ -20,26 +21,25 @@ class CEventPeriodUserTest extends CommonSetup
         // Two public events on the same day: one the signed-in user (admin)
         // is invited to, one only another user is invited to.
         $this->eventIds = array(
-            $this->addEvent('Admin is invited', (int) $this->_AppUI->user_id),
-            $this->addEvent('Someone else is invited', 99001),
+            (int) $this->addEvent('Admin is invited', (int) $this->_AppUI->user_id),
+            (int) $this->addEvent('Someone else is invited', 99001),
         );
     }
 
     protected function tearDown(): void
     {
-        $ids = implode(',', array_map('intval', $this->eventIds));
         $q = new w2p_Database_Query();
         $q->setDelete('user_events');
-        $q->addWhere('event_id IN (' . $ids . ')');
+        $q->addWhereIn('event_id', $this->eventIds);
         $q->exec();
         $q->clear();
         $q->setDelete('events');
-        $q->addWhere('event_id IN (' . $ids . ')');
+        $q->addWhereIn('event_id', $this->eventIds);
         $q->exec();
         parent::tearDown();
     }
 
-    private function addEvent($name, $invitee)
+    private function addEvent($name, $invitee): int
     {
         $q = new w2p_Database_Query();
         $event = array('event_name' => $name, 'event_start_datetime' => '2031-03-04 10:00:00',

@@ -4329,7 +4329,7 @@ function getPermissionItem($row, $field)
     $q = new w2p_Database_Query;
     $q->addTable($table);
     $q->addQuery($label);
-    $q->addWhere($column . ' = ' . (int) $row['item_id']);
+    $q->addWhereEquals($column, (int) $row['item_id']);
     $item = $q->loadResult();
 
     return $item;
@@ -4779,7 +4779,7 @@ function __extract_from_role_perms($module, $mod_data)
     $q = new w2p_Database_Query();
     $q->addTable($table);
     $q->addQuery($label);
-    $q->addWhere($column . ' = ' . (int) $mod_data['name']);
+    $q->addWhereEquals($column, (int) $mod_data['name']);
     $data = $q->loadResult();
     $q->clear();
 
@@ -5180,7 +5180,7 @@ function __extract_from_vw_usr_perms($module, $mod_data)
     $q = new w2p_Database_Query();
     $q->addTable($table);
     $q->addQuery($label);
-    $q->addWhere($column . ' = ' . (int) $mod_data['value']);
+    $q->addWhereEquals($column, (int) $mod_data['value']);
     $data = $q->loadResult();
 
     return $data;

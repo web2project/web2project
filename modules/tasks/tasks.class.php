@@ -987,7 +987,7 @@ class CTask extends w2p_Core_BaseObject
             $q = $this->_getQuery();
             // delete linked user tasks
             $q->setDelete('user_tasks');
-            $q->addWhere('task_id IN (' . $implodedTaskList . ')');
+            $q->addWhereIn('task_id', $taskList);
             if (!($q->exec())) {
                 $this->_error['delete-user-assignments'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('user_tasks', (int) $this->task_id);
                 return false;
@@ -1017,7 +1017,7 @@ class CTask extends w2p_Core_BaseObject
             // the table only exists while the resources module is installed
             if (array_key_exists('resources', $this->_AppUI->getInstalledModules())) {
                 $q->setDelete('resource_tasks');
-                $q->addWhere('task_id IN (' . $implodedTaskList . ')');
+                $q->addWhereIn('task_id', $taskList);
                 if (!$q->exec()) {
                     $this->_error['delete-resources'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('resource_tasks', (int) $this->task_id);
                     return false;

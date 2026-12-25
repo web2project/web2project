@@ -93,7 +93,7 @@ class w2p_Core_CustomFieldsParser {
         $q = new w2p_Database_Query;
         $q->addTable($this->table_name);
         $q->addQuery($this->field_name);
-        $q->addWhere($this->id_field_name . ' = ' . (int) $this->row_id);
+        $q->addWhereEquals($this->id_field_name, (int) $this->row_id);
         $previous_data = $q->loadResult();
 
         if ($previous_data != '') {

@@ -2,7 +2,7 @@
 
 class UserAuthenticationCompatibilityTest extends CommonSetup
 {
-    private $userId;
+    private int $userId;
 
     protected function setUp(): void
     {
@@ -56,14 +56,14 @@ class UserAuthenticationCompatibilityTest extends CommonSetup
         $query = new w2p_Database_Query();
         $query->addTable('users');
         $query->addQuery('user_status, user_auth_epoch');
-        $query->addWhere('user_id = ' . $this->userId);
+        $query->addWhereEquals('user_id', $this->userId);
         $original = $query->loadHash();
 
         try {
             $query->addTable('users');
             $query->addUpdate('user_status', 'active');
             $query->addUpdate('user_auth_epoch', 0);
-            $query->addWhere('user_id = ' . $this->userId);
+            $query->addWhereEquals('user_id', $this->userId);
             $this->assertNotFalse($query->exec());
 
             $this->assertTrue((new CUser())->isSessionCurrent($this->userId, 'active', 0, false));
@@ -72,7 +72,7 @@ class UserAuthenticationCompatibilityTest extends CommonSetup
             $query->addTable('users');
             $query->addUpdate('user_status', $original['user_status']);
             $query->addUpdate('user_auth_epoch', $original['user_auth_epoch']);
-            $query->addWhere('user_id = ' . $this->userId);
+            $query->addWhereEquals('user_id', $this->userId);
             $query->exec();
             $query->clear();
         }

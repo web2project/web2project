@@ -2,7 +2,7 @@
 
 class UserAuthenticationStateTest extends CommonSetup
 {
-    private $userId;
+    private int $userId;
     private $originalState;
 
     protected function setUp(): void
@@ -89,7 +89,7 @@ class UserAuthenticationStateTest extends CommonSetup
         $query = new w2p_Database_Query();
         $query->addTable('users');
         $query->addQuery('user_auth_epoch');
-        $query->addWhere('user_id = ' . $this->userId);
+        $query->addWhereEquals('user_id', $this->userId);
         $this->assertSame(
             (int) $this->originalState['user_auth_epoch'] + 1,
             (int) $query->loadResult()
@@ -103,7 +103,7 @@ class UserAuthenticationStateTest extends CommonSetup
         $query = new w2p_Database_Query();
         $query->addTable('users');
         $query->addUpdate('user_last_login', '2000-01-01 00:00:00');
-        $query->addWhere('user_id = ' . $this->userId);
+        $query->addWhereEquals('user_id', $this->userId);
         $query->exec();
         $app = null;
 
@@ -116,7 +116,7 @@ class UserAuthenticationStateTest extends CommonSetup
             $query->clear();
             $query->addTable('users');
             $query->addQuery('user_last_login');
-            $query->addWhere('user_id = ' . $this->userId);
+            $query->addWhereEquals('user_id', $this->userId);
             $this->assertNotSame('2000-01-01 00:00:00', $query->loadResult());
         } finally {
             $query->clear();
@@ -147,7 +147,7 @@ class UserAuthenticationStateTest extends CommonSetup
         } else {
             $query->addUpdate('user_last_login', $state['user_last_login']);
         }
-        $query->addWhere('user_id = ' . $this->userId);
+        $query->addWhereEquals('user_id', $this->userId);
         $this->assertNotFalse($query->exec());
         $query->clear();
     }

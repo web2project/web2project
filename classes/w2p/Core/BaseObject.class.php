@@ -427,7 +427,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $oid = $id;
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = ' . $oid);
+        $q->addWhereEquals($this->_tbl_key, $oid);
         $hash = $q->loadHash();
         //If no record was found send false because there is no data
         if (!$hash) {
@@ -903,7 +903,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
         $q->addQuery(implode(', ', $fields));
-        $q->addWhere($this->_tbl_key . ' = ' . $id);
+        $q->addWhereEquals($this->_tbl_key, $id);
         $row = $q->loadHash();
         $q->clear();
 
@@ -996,7 +996,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $q = $this->_getQuery();
                 $q->addQuery('COUNT(*)');
                 $q->addTable($table['name']);
-                $q->addWhere($table['joinfield'] . ' = ' . $q->quote((string) $this->$k));
+                $q->addWhereEquals((string) $table['joinfield'], (string) $this->$k);
                 $records = (int) $q->loadResult();
                 if ($records) {
                     $this->fail(self::FAILURE_CONFLICT, 'noDeleteRecord-' . $table['label'],
@@ -1068,7 +1068,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         $q = $this->_getQuery();
         $q->setDelete($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = ' . $q->quote((string) $this->$k));
+        $q->addWhereEquals($this->_tbl_key, (string) $this->$k);
         $result = $q->exec();
 
         if ($result) {
@@ -1131,7 +1131,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (count($allow)) {
             if ((array_search('0', $allow)) === false) {
                 //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ')');
+                $q->addWhereIn(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key, array_map('intval', $allow));
             }
             //Denials are only required if we were able to see anything in the first place so now we handle the denials
             if (count($deny)) {
@@ -1714,7 +1714,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $q = new w2p_Database_Query();
         $q->addTable($this->_tbl);
         $q->addQuery($column);
-        $q->addWhere($this->_tbl_key . ' = ' . $id);
+        $q->addWhereEquals($this->_tbl_key, $id);
 
         return (int) $q->loadResult();
     }

@@ -214,7 +214,7 @@ class CFile extends w2p_Core_BaseObject {
                 // todo: add a case for folders
                 default:
                     if ($value > 0) {
-                        $q->addWhere("file_$key = " . (int) $value);
+                        $q->addWhereEquals('file_' . $key, (int) $value);
                     }
             }
         }
