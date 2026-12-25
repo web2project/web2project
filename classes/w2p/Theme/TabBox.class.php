@@ -72,6 +72,8 @@ class w2p_Theme_TabBox {
      * @param string $title      The display title/name of the tab
      * @param bool   $translated Whether $title is already translated
      * @param int|string|null $key Where the tab goes; added at the end when null
+     *
+     * @return void
      */
     public function add($file, $title, $translated = false, $key = null) {
         $t = array($file, $title, $translated);
@@ -82,6 +84,11 @@ class w2p_Theme_TabBox {
         }
     }
 
+    /**
+     * Whether the tabs show as tabs (not all on one page).
+     *
+     * @return bool
+     */
     public function isTabbed() {
         if ($this->active < 0 || $this->_AppUI->getPref('TABVIEW') == 2) {
             return false;
@@ -99,6 +106,8 @@ class w2p_Theme_TabBox {
      * @param string $extra     Markup displayed above the tabs
      * @param bool   $js_tabs   Render every tab and switch between them client side
      * @param string $alignment 'left' or 'right' alignment of the tabs
+     *
+     * @return void
      */
     public function show($extra = '', $js_tabs = false, $alignment = 'left') {
         $this->loadExtras($this->m, $this->a);
@@ -174,6 +183,10 @@ class w2p_Theme_TabBox {
         echo '</div>';
     }
 
+    /**
+     * Adds the other modules' tabs for this module (and file); returns how
+     * many, or false when there are none.
+     */
     public function loadExtras($module, $file = null) {
         if (!isset($_SESSION['all_tabs']) || !isset($_SESSION['all_tabs'][$module])) {
             return false;
@@ -199,6 +212,9 @@ class w2p_Theme_TabBox {
         return $tab_count;
     }
 
+    /**
+     * The module an added tab comes from, or false.
+     */
     public function findTabModule($tab) {
         global $m, $a;
 

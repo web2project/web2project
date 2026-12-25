@@ -18,11 +18,19 @@ abstract class w2p_Theme_Base
      */
     protected static $footerJavascriptFiles = array();
 
+    /**
+     * The page's style, for the current user and module.
+     *
+     * @param string $m
+     */
     public function __construct($AppUI, $m = '') {
         $this->_AppUI = $AppUI;
         $this->_m = $m;
     }
 
+    /**
+     * The style's name.
+     */
     public function __toString()
     {
         return $this->_uistyle;
@@ -43,6 +51,8 @@ abstract class w2p_Theme_Base
      * @throws InvalidArgumentException for a name that isn't letters, digits,
      *   underscores and dashes in folders separated by '/' (no '..', no
      *   leading '/', no extension)
+     *
+     * @return string
      */
     public function resolveTemplate($template)
     {
@@ -67,6 +77,15 @@ abstract class w2p_Theme_Base
         return W2P_BASE_DIR . '/style/_common/' . $template . '.php';
     }
 
+    /**
+     * The menu of modules, each wrapped in $innerTag, the lot in $rootTag.
+     *
+     * @param string $rootTag
+     * @param string $innerTag
+     * @param string $dividingToken
+     *
+     * @return string
+     */
     public function buildHeaderNavigation($rootTag = '', $innerTag = '', $dividingToken = '') {
         $s = '';
         $nav = $this->_AppUI->getMenuModules();
@@ -89,6 +108,12 @@ abstract class w2p_Theme_Base
         return $s;
     }
 
+    /**
+     * The page's message (an error, warning or confirmation), cleared unless
+     * $reset is false.
+     *
+     * @param bool $reset
+     */
     public function messageHandler($reset = true)
     {
         return $this->_AppUI->getMsg($reset);
@@ -99,6 +124,8 @@ abstract class w2p_Theme_Base
      *
      * The content area is laid out with CSS so there is nothing to render by
      * default. Themes which draw a frame around the content override this.
+     *
+     * @return string
      */
     public function styleRenderBoxTop() {
         return '';
@@ -108,6 +135,8 @@ abstract class w2p_Theme_Base
      * Closes the decorated box around the page content.
      *
      * @param int $tab The current tab, -1 for the flat view
+     *
+     * @return string
      */
     public function styleRenderBoxBottom($tab = 0) {
         return '';
@@ -116,6 +145,8 @@ abstract class w2p_Theme_Base
     /**
      * Find and add to output the file tags required to load module-specific
      * javascript.
+     *
+     * @return void
      */
     public function loadHeaderJS()
     {
@@ -143,6 +174,14 @@ abstract class w2p_Theme_Base
         $this->getModuleJS($m, $a, true);
     }
 
+    /**
+     * Prints the script tags for a module's <module>.module.js and its
+     * <file>.js, where they exist.
+     *
+     * @param bool $load_all
+     *
+     * @return void
+     */
     public function getModuleJS($module, $file = null, $load_all = false)
     {
         $root = W2P_BASE_DIR;
@@ -163,6 +202,12 @@ abstract class w2p_Theme_Base
         }
     }
 
+    /**
+     * Adds a script to load at the bottom of the page, once; a relative path
+     * is read from the site's URL.
+     *
+     * @return void
+     */
     public function addFooterJavascriptFile($pathTo)
     {
         $base = W2P_BASE_URL;
@@ -178,6 +223,12 @@ abstract class w2p_Theme_Base
         }
     }
 
+    /**
+     * The scripts for the bottom of the page: the tooltips and the added
+     * script files.
+     *
+     * @return string
+     */
     public function loadFooterJS()
     {
         global $a;
@@ -211,6 +262,12 @@ abstract class w2p_Theme_Base
         return $s;
     }
 
+    /**
+     * Prints the date picker's style and scripts, in the user's language when
+     * there is one.
+     *
+     * @return void
+     */
     public function loadCalendarJS()
     {
         /** @var w2p_Core_CAppUI $AppUI */

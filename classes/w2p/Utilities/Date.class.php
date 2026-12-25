@@ -78,6 +78,8 @@ class w2p_Utilities_Date extends Date {
      *
      * @param string             $method
      * @param w2p_Utilities_Date $from
+     *
+     * @return void
      */
     protected static function logNoWorkingDay($method, $from)
     {
@@ -86,6 +88,12 @@ class w2p_Utilities_Date extends Date {
             . '. Check the working days in System Configuration and the Holiday module.');
     }
 
+    /**
+     * A date in the time zone given (the system's by default): now, or from a
+     * date string, timestamp or Date.
+     *
+     * @param string $tz
+     */
     public function __construct($datetime = null, $tz = '') {
 
         if ($tz == '')
@@ -169,6 +177,8 @@ class w2p_Utilities_Date extends Date {
      * @param int|float $n Positive or negative number of days
      *
      * @author J. Christopher Pereira <kripper@users.sf.net>
+     *
+     * @return void
      */
     public function addDays($n) {
         $whole = (int) $n;      // truncates towards zero: -2.5 gives -2
@@ -192,6 +202,8 @@ class w2p_Utilities_Date extends Date {
      * @param int $n Positive or negative number of months
      *
      * @author Andrew Eddie <eddieajau@users.sourceforge.net>
+     *
+     * @return void
      */
     public function addMonths($n) {
         $an = abs($n);
@@ -241,6 +253,8 @@ class w2p_Utilities_Date extends Date {
      * @param int $s second
      *
      * @author Andrew Eddie <eddieajau@users.sourceforge.net>
+     *
+     * @return void
      */
     public function setTime($h = 0, $m = 0, $s = 0) {
         $this->setHour($h);
@@ -248,6 +262,12 @@ class w2p_Utilities_Date extends Date {
         $this->setSecond($s);
     }
 
+    /**
+     * Whether the date is a working day: one of the working days of the week,
+     * and not a holiday (with the Holiday add-on).
+     *
+     * @return bool
+     */
     public function isWorkingDay() {
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI;
@@ -274,6 +294,9 @@ class w2p_Utilities_Date extends Date {
         return in_array((int) $this->getDayOfWeek(), self::workingDaysOfWeek(), true);
     }
 
+    /**
+     * The working days two ranges share; 0 when they don't overlap.
+     */
     public function findDaysInRangeOverlap($rangeA_start, $rangeA_end, $rangeB_start, $rangeB_end) {
         $newStart = null;
         $newEnd   = null;
@@ -299,12 +322,17 @@ class w2p_Utilities_Date extends Date {
         return $newStart->workingDaysInSpan($newEnd);
     }
 
+    /**
+     * "am" or "pm".
+     */
     public function getAMPM() {
         return (($this->getHour() > 11) ? 'pm' : 'am');
     }
 
     /**
      * Check if two dates belong to the same day
+     *
+     * @return bool
      */
     public function isSameDay($otherDay) {
         return ($this->getDay() == $otherDay->getDay() &&
@@ -564,6 +592,9 @@ class w2p_Utilities_Date extends Date {
         return $sign * $duration / 60.0;
     }
 
+    /**
+     * The working days from this date to $e, counting both ends.
+     */
     public function workingDaysInSpan($e) {
         // assume start is before end and set a default signum for the duration
         $sgn = 1;
@@ -738,6 +769,7 @@ class w2p_Utilities_Date extends Date {
         return (int) ceil(($julian + floor(($weekDay + 4) % 7)) / 7);
     }
 
+    /** {@inheritDoc} */
     public function setTZ($tz)
     {
         $tz_array = [];
@@ -768,6 +800,7 @@ class w2p_Utilities_Date extends Date {
 
         $this->tz = $tz_array;
     }
+    /** {@inheritDoc} */
     public function addSeconds( $n )
     {
         $this->setDate( $this->getTime() + $n, DATE_FORMAT_UNIXTIME);
@@ -809,6 +842,8 @@ class w2p_Utilities_Date extends Date {
     }
 
     /**
+     * The date $days days away, at the same time of day.
+     *
      * @param int $days
      *
      * @return w2p_Utilities_Date

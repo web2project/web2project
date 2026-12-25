@@ -12,11 +12,16 @@
  */
 
 class w2p_Utilities_HTTPRequest {
+    /** @var string */
     private $url = '';
+    /** @var array */
     private $urlParams = array();
+    /** @var int */
     private $timeout = 0;
 
     /**
+     * A request to $url; $timeout is in seconds (0 for none).
+     *
      * @param string $url
      * @param int    $timeout seconds to wait for the whole request; 0 waits as long as PHP does
      */
@@ -26,6 +31,11 @@ class w2p_Utilities_HTTPRequest {
         $this->timeout = (int) $timeout;
     }
 
+    /**
+     * Sets the parameters to send.
+     *
+     * @return void
+     */
     public function addParameters($urlParams)
     {
         $this->urlParams = $urlParams;
@@ -47,6 +57,10 @@ class w2p_Utilities_HTTPRequest {
         return $this->_post(json_encode($data), 'application/json');
     }
 
+    /**
+     * Posts the body, with curl or PHP's own HTTP stream; returns the
+     * response, or false.
+     */
     protected function _post($body, $contentType)
     {
         if (function_exists('curl_init')) {
@@ -82,6 +96,8 @@ class w2p_Utilities_HTTPRequest {
 
     /**
      * The stream context options for the request without cURL.
+     *
+     * @return array
      */
     protected function _streamOptions($body, $contentType)
     {

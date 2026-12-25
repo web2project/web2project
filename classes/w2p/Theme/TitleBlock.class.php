@@ -42,6 +42,9 @@ class w2p_Theme_TitleBlock {
      * Assigns the title, icon, module and help reference.  If the user does not
      * have permission to view the help module, then the context help icon is
      * not displayed.
+     *
+     * @param string $icon
+     * @param string $module
      */
     public function __construct($title, $icon = '', $module = '') {
         /** @var w2p_Core_CAppUI $AppUI */
@@ -64,6 +67,12 @@ class w2p_Theme_TitleBlock {
      *
      * Cells are drawn from the right edge leftwards: the first cell added is
      * the rightmost one.
+     *
+     * @param string $data
+     * @param string $attribs
+     * @param string $prefix
+     * @param string $suffix
+     * @return void
      */
     public function addCell($data = '', $attribs = '', $prefix = '', $suffix = '') {
         $this->cells1[] = array($attribs, $data, $prefix, $suffix);
@@ -73,6 +82,8 @@ class w2p_Theme_TitleBlock {
      * The search box. $search is the term as the user typed it: it is
      * escaped here, so pass it unescaped (and to the query unescaped too,
      * through w2p_Database_Query::quoteLike()).
+     *
+     * @return void
      */
     public function addSearchCell($search)
     {
@@ -84,6 +95,11 @@ class w2p_Theme_TitleBlock {
             '<input type="text" class="text" name="search_string" value="' . $search . '" /></label></form>');
     }
 
+    /**
+     * Adds a select that filters the page, submitted when it changes.
+     *
+     * @return void
+     */
     public function addFilterCell($label, $field, $values, $value)
     {
         $form = 'filter' . $this->count;
@@ -96,6 +112,11 @@ class w2p_Theme_TitleBlock {
         $this->count++;
     }
 
+    /**
+     * Adds a button that posts to $url.
+     *
+     * @return void
+     */
     public function addButton($label, $url)
     {
         $button = '<input type="submit" class="button btn btn-primary btn-sm" value="' . $this->_AppUI->_($label) . '">';
@@ -108,15 +129,22 @@ class w2p_Theme_TitleBlock {
      * Adds a table 'cell' to left-aligned bread-crumbs
      *
      * Cells are added from left to right.
+     *
+     * @param string $icon
+     * @return void
      */
     public function addCrumb($link, $label, $icon = '') {
         $this->crumbs[$link] = array($label, $icon);
     }
 
     /**
+     * Adds a crumb to view the record (no crumb without an id).
+     *
      * @param mixed $module
      * @param mixed $key
      * @param string $a
+     *
+     * @return void
      */
     public function addViewLink($module, $key, $a = 'view')
     {
@@ -133,6 +161,12 @@ class w2p_Theme_TitleBlock {
      * Adds a table 'cell' to the right-aligned bread-crumbs
      *
      * Cells are added from left to right.
+     *
+     * @param string $data
+     * @param string $attribs
+     * @param string $prefix
+     * @param string $suffix
+     * @return void
      */
     public function addCrumbRight($data = '', $attribs = '', $prefix = '', $suffix = '') {
         $this->cells2[] = array($attribs, $data, $prefix, $suffix);
@@ -143,6 +177,10 @@ class w2p_Theme_TitleBlock {
      *
      * Core pages use addDeleteButton() and showDeleteButton() instead, which
      * put it at the bottom right of the record. This stays for add-ons.
+     *
+     * @param bool|string $canDelete whether the user may delete the record
+     * @param string      $msg       why they may not
+     * @return void
      */
     public function addCrumbDelete($title, $canDelete = '', $msg = '') {
         $this->addCrumbRight($this->_deleteLink($title, $canDelete, $msg));
@@ -152,6 +190,10 @@ class w2p_Theme_TitleBlock {
      * Adds the record's delete button. Unlike addCrumbDelete(), show() leaves
      * it out: the page calls showDeleteButton() after the record's details,
      * so it sits at their bottom right, away from the other buttons.
+     *
+     * @param bool|string $canDelete whether the user may delete the record
+     * @param string      $msg       why they may not
+     * @return void
      */
     public function addDeleteButton($title, $canDelete = '', $msg = '') {
         $this->deleteButton = $this->_deleteLink($title, $canDelete, $msg);
@@ -159,6 +201,8 @@ class w2p_Theme_TitleBlock {
 
     /**
      * Writes the button from addDeleteButton(), if there is one.
+     *
+     * @return void
      */
     public function showDeleteButton() {
         if ('' == $this->deleteButton) {
@@ -168,6 +212,11 @@ class w2p_Theme_TitleBlock {
         $this->deleteButton = '';
     }
 
+    /**
+     * The delete link; when the user can't delete, its title says why.
+     *
+     * @return string
+     */
     protected function _deleteLink($title, $canDelete, $msg) {
         return '<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>';
     }
@@ -188,6 +237,11 @@ class w2p_Theme_TitleBlock {
         return $this;
     }
 
+    /**
+     * Prints the title block: the icon, title, cells and crumbs.
+     *
+     * @return void
+     */
     public function show() {
         global $a;
         $m = $this->module;
@@ -257,6 +311,10 @@ class w2p_Theme_TitleBlock {
         }
     }
 
+    /**
+     * Adds the other modules' crumbs for this module (and file); returns how
+     * many, or false when there are none.
+     */
     public function loadExtraCrumbs($module, $file = null) {
         if (!isset($_SESSION['all_crumbs']) || !isset($_SESSION['all_crumbs'][$module])) {
             return false;
@@ -281,6 +339,9 @@ class w2p_Theme_TitleBlock {
         return $crumb_count;
     }
 
+    /**
+     * The module an added crumb comes from, or false.
+     */
     public function findCrumbModule($crumb) {
         global $m, $a;
 
