@@ -77,7 +77,7 @@ class CDepartment extends w2p_Core_BaseObject
 		$q->addQuery('dept_id, dept_name, dept_parent');
 		$q->addWhere('dep.dept_company = ' . (int) $company_id);
 		if ($removeDeptId > 0) {
-			$q->addWhere('dep.dept_id <> ' . $removeDeptId);
+			$q->addWhere('dep.dept_id <> ' . (int) $removeDeptId);
 		}
 		$q = $this->setAllowedSQL($this->_AppUI->user_id, $q);
         $q->addOrder('dept_name');
@@ -126,7 +126,7 @@ class CDepartment extends w2p_Core_BaseObject
         $q->addGroup('dept_id');
         $orderby = (property_exists($this, $orderby) || in_array($orderby, array('countp', 'inactive')))
             ? $orderby : 'dept_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
 	}
@@ -207,13 +207,13 @@ class CDepartment extends w2p_Core_BaseObject
 		if (count($allow)) {
 			if ((array_search('0', $allow)) === false) {
 				//If 0 (All Items of a module) are not permited then just add the allowed items only
-				$q->addWhere('(' . $this->_tbl_key . ' IN (' . implode(',', $allow) . ') OR ' . $this->_tbl_key . ' IS NULL)');
+				$q->addWhere('(' . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ') OR ' . $this->_tbl_key . ' IS NULL)');
 			}
 			//Denials are only required if we were able to see anything in the first place so now we handle the denials
 			if (count($deny)) {
 				if ((array_search('0', $deny)) === false) {
 					//If 0 (All Items of a module) are not on the denial array then just deny the denied items
-					$q->addWhere('(' . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ') OR ' . $this->_tbl_key . ' IS NULL)');
+					$q->addWhere('(' . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ') OR ' . $this->_tbl_key . ' IS NULL)');
 				} elseif ((array_search('0', $allow)) === false) {
 					//If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
 				} else {
@@ -292,7 +292,7 @@ class CDepartment extends w2p_Core_BaseObject
 		if (count($allow)) {
 			if ((array_search('0', $allow)) === false) {
 				//If 0 (All Items of a module) is not permited then just add the allowed items only
-				$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IN (' . implode(',', $allow) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
+				$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
 			} else {
 				//If 0 (All Items of a module) is permited then don't add a where clause so the user is permitted to see all
 			}
@@ -300,7 +300,7 @@ class CDepartment extends w2p_Core_BaseObject
 			if (count($deny)) {
 				if ((array_search('0', $deny)) === false) {
 					//If 0 (All Items of a module) are not on the denial array then just deny the denied items
-					$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
+					$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
 				} elseif ((array_search('0', $allow)) === false) {
 					//If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
 				} else {
