@@ -341,13 +341,13 @@ class CTask extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('SUM(task_duration * task_duration_type)');
-        $q->addWhere("task_project = $project_id AND task_duration_type = 1 AND task_dynamic <> 1");
+        $q->addWhere('task_project = ' . (int) $project_id . " AND task_duration_type = 1 AND task_dynamic <> 1");
         $children_allocated_hours = (float) $q->loadResult();
         //Collect allocated hours based on children with duration type of 'days'
         $q->clear();
         $q->addTable('tasks');
         $q->addQuery(' SUM(task_duration * ' . w2PgetConfig('daily_working_hours') . ')');
-        $q->addWhere("task_project = $project_id AND task_duration_type <> 1 AND task_dynamic <> 1");
+        $q->addWhere('task_project = ' . (int) $project_id . " AND task_duration_type <> 1 AND task_dynamic <> 1");
         $children_allocated_days = (float) $q->loadResult();
 
         /**
@@ -460,7 +460,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addUpdate('task_hours_worked',      $children_hours_worked);
             $q->addUpdate('task_percent_complete',  $percent_complete);
             // TODO: the task_sequence should increment on this update
-            $q->addWhere("task_id = $key");
+            $q->addWhere('task_id = ' . (int) $key);
             $q->exec();
         }
         CProject::updateHoursWorked((int) $this->task_project);
@@ -514,7 +514,7 @@ class CTask extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addQuery('user_id, user_type, task_id, perc_assignment, user_task_priority');
         $q->addTable('user_tasks', 'ut');
-        $q->addWhere('ut.task_id = ' . $this->task_id);
+        $q->addWhere('ut.task_id = ' . (int) $this->task_id);
         $user_tasks = $q->loadList();
         $q->clear();
         foreach ($user_tasks as $user_task) {
@@ -909,14 +909,14 @@ class CTask extends w2p_Core_BaseObject
             $q->addTable('tasks');
             $q->addQuery('MIN(task_start_date) AS min_task_start_date');
             $q->addQuery('MAX(task_end_date) AS max_task_end_date');
-            $q->addWhere('task_project = ' . $subProject->project_id);
+            $q->addWhere('task_project = ' . (int) $subProject->project_id);
             $q->addWhere('task_status <> -1');
             $projectDates = $q->loadList();
 
             $q->clear();
             $q->addTable('tasks');
             $q->addQuery('task_id');
-            $q->addWhere('task_represents_project = ' . $subProject->project_id);
+            $q->addWhere('task_represents_project = ' . (int) $subProject->project_id);
             $task_id = (int) $q->loadResult();
 
             $task = new CTask();
@@ -1006,7 +1006,7 @@ class CTask extends w2p_Core_BaseObject
 
             // delete affiliated contacts
             $q->setDelete('task_contacts');
-            $q->addWhere('task_id = ' . $this->task_id);
+            $q->addWhere('task_id = ' . (int) $this->task_id);
             if (!$q->exec()) {
                 $this->_error['delete-contacts'] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('task_contacts', (int) $this->task_id);
                 return false;
@@ -1353,7 +1353,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->leftJoin('users', 'ua', 'ua.user_id = ut.user_id');
                 $q->leftJoin('contacts', 'c', 'c.contact_id = ua.user_contact');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('ut.task_id = ' . $this->task_id);
+                $q->addWhere('ut.task_id = ' . (int) $this->task_id);
                 if (!$this->_AppUI->getPref('MAILALL')) {
                     $q->addWhere('ua.user_id <>' . (int) $this->_AppUI->user_id);
                 }
@@ -1364,7 +1364,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->addTable('task_contacts', 'tc');
                 $q->leftJoin('contacts', 'c', 'c.contact_id = tc.contact_id');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('tc.task_id = ' . $this->task_id);
+                $q->addWhere('tc.task_id = ' . (int) $this->task_id);
                 $mail_recipients += $q->loadHashList();
                 $q->clear();
 
@@ -1374,7 +1374,7 @@ class CTask extends w2p_Core_BaseObject
                 $q->addTable('project_contacts', 'pc');
                 $q->leftJoin('contacts', 'c', 'c.contact_id = pc.contact_id');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('pc.project_id = ' . $this->task_project);
+                $q->addWhere('pc.project_id = ' . (int) $this->task_project);
 
                 $mail_recipients += $q->loadHashList();
                 $q->clear();
@@ -1384,7 +1384,7 @@ class CTask extends w2p_Core_BaseObject
             if (count($otherIds)) {
                 $q->addTable('contacts', 'c');
                 $q->addQuery('c.contact_email, c.contact_display_name as contact_name');
-                $q->addWhere('c.contact_id IN (' . implode(',', $otherIds) . ')');
+                $q->addWhere('c.contact_id IN (' . implode(',', array_map('intval', $otherIds)) . ')');
                 $otherContacts = $q->loadList();
                 $q->clear();
 
@@ -1502,10 +1502,10 @@ class CTask extends w2p_Core_BaseObject
         $q->leftJoin('departments', '', 'departments.dept_id = project_departments.department_id');
 
         $q->addQuery('DISTINCT t.task_id, t.task_name, t.task_start_date, t.task_end_date, t.task_duration' . ', t.task_duration_type, projects.project_color_identifier AS color, projects.project_name, t.task_milestone, task_description, task_type, company_name, task_access, task_owner');
-        $q->addWhere('task_status > -1' . ' AND (task_start_date <= \'' . $db_end . '\' AND (task_end_date >= \'' . $db_start . '\' OR task_end_date IS NULL))');
+        $q->addWhere('task_status > -1' . ' AND (task_start_date <= ' . $q->quote($db_end) . ' AND (task_end_date >= ' . $q->quote($db_start) . ' OR task_end_date IS NULL))');
         $q->addWhere('project_active = 1');
         if (($template_status = w2PgetConfig('template_projects_status_id')) != '') {
-            $q->addWhere('project_status <> ' . $template_status);
+            $q->addWhere('project_status <> ' . (int) $template_status);
         }
         if ($company_id) {
             $q->addWhere('projects.project_company = ' . (int) $company_id);
@@ -1514,7 +1514,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addWhere('(' . implode(' AND ', $task_filter_where) . ')');
         }
         if (count($deny) > 0) {
-            $q->addWhere('(t.task_project NOT IN (' . implode(', ', $deny) . '))');
+            $q->addWhere('(t.task_project NOT IN (' . implode(', ', array_map('intval', $deny)) . '))');
         }
         if (count($allow) > 0) {
             $q->addWhere('(' . implode(' AND ', $allow) . ')');
@@ -1578,7 +1578,7 @@ class CTask extends w2p_Core_BaseObject
             $q = $this->_getQuery();
             $q->addTable('tasks');
             $q->addQuery('task_project');
-            $q->addWhere('task_id = ' . $task_id);
+            $q->addWhere('task_id = ' . (int) $task_id);
             $stored = $q->loadResult();
             $q->clear();
             $stored_project = is_numeric($stored) ? (int) $stored : 0;
@@ -1682,7 +1682,7 @@ class CTask extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('task_id, task_access, task_owner');
-        $q->addWhere('task_id = ' . $task_id);
+        $q->addWhere('task_id = ' . (int) $task_id);
         $row = $q->loadHash();
         $q->clear();
         if (!is_array($row) || !count($row)) {
@@ -1911,10 +1911,9 @@ class CTask extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         // Don't respect end dates of excluded tasks
         if (self::$tracked_dynamics && !empty($deps)) {
-            $track_these = implode(',', self::$tracked_dynamics);
             $q->addTable('tasks');
             $q->addQuery('MAX(task_end_date)');
-            $q->addWhere('task_id IN (' . $deps . ') AND task_dynamic IN (' . $track_these . ')');
+            $q->addWhere('task_id IN (' . implode(',', array_map('intval', explode(',', (string) $deps))) . ') AND task_dynamic IN (' . implode(',', array_map('intval', self::$tracked_dynamics)) . ')');
             $last_end_date = $q->loadResult();
             $q->clear();
         }
@@ -2153,7 +2152,7 @@ class CTask extends w2p_Core_BaseObject
         $q->addTable('tasks', 't');
         $q->addTable('task_dependencies', 'td');
         $q->addWhere('td.dependencies_task_id = t.task_id');
-        $q->addWhere('td.dependencies_req_task_id = ' . $taskId);
+        $q->addWhere('td.dependencies_req_task_id = ' . (int) $taskId);
 
         return $q->loadHashList('dependencies_task_id');
     }
@@ -2274,7 +2273,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addQuery('IFNULL(up.pref_value, ' . $scm . ') AS freeCapacity');
 
             if (!empty($users)) { // use userlist if available otherwise pull data for all users
-                $q->addWhere('u.user_id IN (' . implode(',', $users) . ')');
+                $q->addWhere('u.user_id IN (' . implode(',', array_map('intval', $users)) . ')');
             }
             $q->addGroup('u.user_id');
             $q->addOrder('contact_first_name, contact_last_name');
@@ -2569,7 +2568,7 @@ class CTask extends w2p_Core_BaseObject
             $q->addUpdate('project_last_task', $last_task_data['task_id']);
             $q->addUpdate('project_actual_end_date', $last_task_data['last_date']);
         }
-        $q->addWhere('project_id = ' . $project_old);
+        $q->addWhere('project_id = ' . (int) $project_old);
         $q->exec();
         $q->clear();
         CProject::updatePercentComplete($project_old);
@@ -2981,17 +2980,17 @@ class CTask extends w2p_Core_BaseObject
         $q->addQuery('p.project_id, p.project_name');
         $q->addTable('tasks', 't');
 
-        $q->addWhere('(task_start_date < ' . $q->dbfnDateAdd($q->dbfnNow(), $days, 'DAY') . ' OR task_end_date < ' . $q->dbfnDateAdd($q->dbfnNow(), $days, 'DAY') . ')');
+        $q->addWhere('(task_start_date < ' . $q->dbfnDateAdd($q->dbfnNow(), (int) $days, 'DAY') . ' OR task_end_date < ' . $q->dbfnDateAdd($q->dbfnNow(), (int) $days, 'DAY') . ')');
         $q->addWhere('task_percent_complete < 100');
         $q->addWhere('task_dynamic <> 1');
 
         $q->innerJoin('user_tasks', 'ut', 'ut.task_id = t.task_id');
-        $q->addWhere('ut.user_id = ' . $userId);
+        $q->addWhere('ut.user_id = ' . (int) $userId);
 
         $q->innerJoin('projects', 'p', 'p.project_id = t.task_project');
         $q->addWhere('project_active > 0');
         if (($template_status = w2PgetConfig('template_projects_status_id')) != '') {
-            $q->addWhere('project_status <> ' . $template_status);
+            $q->addWhere('project_status <> ' . (int) $template_status);
         }
 
         $q->addOrder('task_start_date, task_end_date');
@@ -3123,13 +3122,13 @@ class CTask extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addUpdate('task_hours_worked', (float) $totalHours);
-        $q->addWhere('task_id = ' . $taskId);
+        $q->addWhere('task_id = ' . (int) $taskId);
         $q->exec();
         $q->clear();
 
         $q->addTable('tasks');
         $q->addQuery('task_project');
-        $q->addWhere('task_id = ' . $taskId);
+        $q->addWhere('task_id = ' . (int) $taskId);
         $project_id = $q->loadResult();
 
         CProject::updateHoursWorked($project_id);

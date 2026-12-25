@@ -1,0 +1,102 @@
+<?php
+/**
+ * Values passed to the classes that build queries reach the SQL only as
+ *   numbers or quoted strings, whatever the caller passes.
+ *
+ * LICENSE: This source file is subject to Clear BSD License. Please see the
+ *   LICENSE file in root of site for further details
+ *
+ * @package    web2project
+ * @subpackage unit_tests
+ * @license    Clear BSD
+ */
+
+/**
+ * A query that keeps every statement it would run, and runs nothing.
+ */
+class QueryValuesTest_Query extends w2p_Database_Query
+{
+    public $statements = array();
+
+    private function record()
+    {
+        $this->statements[] = (string) $this->prepare();
+    }
+
+    public function &exec($style = ADODB_FETCH_BOTH, $debug = false)
+    {
+        $this->record();
+        $result = false;
+        return $result;
+    }
+
+    public function loadResult()
+    {
+        $this->record();
+        return false;
+    }
+
+    public function loadList($maxrows = -1, $index = -1)
+    {
+        $this->record();
+        return array();
+    }
+
+    public function loadHashList($index = null)
+    {
+        $this->record();
+        return array();
+    }
+
+    public function loadColumn()
+    {
+        $this->record();
+        return array();
+    }
+
+    public function loadHash()
+    {
+        $this->record();
+        return array();
+    }
+}
+
+class QueryValuesTest extends CommonSetup
+{
+    const INJECTED = '7 OR 1=1';
+
+    private $query;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->query = new QueryValuesTest_Query();
+    }
+
+    /**
+     * Gives $object the recording query.
+     */
+    private function recorded($object)
+    {
+        $object->overrideDatabase($this->query);
+
+        return $object;
+    }
+
+    private function assertNoInjectedSql()
+    {
+        $sql = implode("\n", $this->query->statements);
+        $this->assertNotSame('', $sql, 'no statement was built');
+        $this->assertStringNotContainsString('1=1', $sql);
+        $this->assertStringContainsString('7', $sql);
+    }
+
+    public function testTasks()
+    {
+        $this->recorded(new CTask())->getHoursScheduled(self::INJECTED);
+        $this->recorded(new CTask())->getTaskList(self::INJECTED, '30 DAY) OR (1=1');
+        $this->recorded(new CTask())->getDependentTaskList(self::INJECTED);
+        $this->recorded(new CTask())->updateHoursWorked2(self::INJECTED, 1);
+        $this->assertNoInjectedSql();
+    }
+}
