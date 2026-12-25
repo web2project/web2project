@@ -1697,9 +1697,11 @@ table.mocal td.empty {
 }
 table.mocal td.today {
     background-color: var(--bs-primary-bg-subtle);
+    box-shadow: inset 0 0 0 2px var(--w2p-accent);
 }
 table.mocal td.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .18) 0 2px, transparent 2px 6px);
 }
 table.mocal td.event,
 table.tbl td.event,
@@ -1708,6 +1710,10 @@ table.tbl td.event td {
 }
 table.mocal td a:first-child {
     font-weight: bold;
+}
+table.mocal td:has(a.event) > a:first-child {
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical {
     font-size: .75rem;
@@ -1728,10 +1734,12 @@ table.minical td.empty a {
     color: var(--w2p-muted);
 }
 table.minical td.today {
-    outline: 1px dotted var(--bs-danger);
+    outline: 2px solid var(--bs-danger);
+    outline-offset: -2px;
 }
 table.minical td.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .25) 0 2px, transparent 2px 5px);
 }
 table.mocal td.weekend > a:first-child,
 table.minical td.weekend a {
@@ -1740,14 +1748,20 @@ table.minical td.weekend a {
 table.minical td.event,
 table.minical td.eventtoday {
     background-color: var(--bs-warning-bg-subtle);
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical td.task,
 table.minical td.tasktoday {
     background-color: var(--bs-primary-bg-subtle);
+    font-weight: 700;
 }
 table.minical td.eventtask,
 table.minical td.eventtasktoday {
     background-color: var(--bs-danger-bg-subtle);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical td.eventtoday,
 table.minical td.tasktoday,
@@ -1783,18 +1797,24 @@ table.minical td.weekend.eventtasktoday {
 }
 .w2p-cal-key .w2p-swatch.event {
     background-color: var(--bs-warning-bg-subtle);
+    text-decoration: underline;
 }
 .w2p-cal-key .w2p-swatch.task {
     background-color: var(--bs-primary-bg-subtle);
+    font-weight: 700;
 }
 .w2p-cal-key .w2p-swatch.eventtask {
     background-color: var(--bs-danger-bg-subtle);
+    font-weight: 700;
+    text-decoration: underline;
 }
 .w2p-cal-key .w2p-swatch.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .25) 0 2px, transparent 2px 5px);
 }
 .w2p-cal-key .w2p-swatch.today {
-    outline: 1px dotted var(--bs-danger);
+    outline: 2px solid var(--bs-danger);
+    outline-offset: -2px;
 }
 .view td.workingDay,
 .view td.otherDay {
@@ -2342,5 +2362,75 @@ a.w2p-divider-link:hover {
     *::before,
     *::after {
         transition: none !important;
+    }
+}
+
+/* Forced colours (WCAG 1.4.8): keep the key swatches and the calendar
+ * markers, which otherwise lose the fills that carried their meaning. */
+@media (forced-colors: active) {
+    .w2p-swatch,
+    .w2p-task-status {
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+    }
+    .w2p-swatch.future,
+    .w2p-cal-key .w2p-swatch.day {
+        background-color: Canvas;
+    }
+    .w2p-swatch.active,
+    .w2p-cal-key .w2p-swatch.task {
+        background-color: Highlight;
+    }
+    .w2p-swatch.done {
+        background-color: #177a4f;
+    }
+    .w2p-swatch.late,
+    .w2p-cal-key .w2p-swatch.eventtask {
+        background-color: #c8243d;
+    }
+    .w2p-swatch.notstarted,
+    .w2p-cal-key .w2p-swatch.event {
+        background-color: #ec9f05;
+    }
+    .w2p-swatch.inactive {
+        background-color: GrayText;
+    }
+    .w2p-cal-key .w2p-swatch.weekend {
+        background-color: Canvas;
+        border: 2px dashed CanvasText !important;
+    }
+    .w2p-task-status {
+        background-color: Canvas;
+        color: CanvasText;
+    }
+    table.mocal td.today,
+    table.minical td.today,
+    table.minical td.eventtoday,
+    table.minical td.tasktoday,
+    table.minical td.eventtasktoday,
+    body div.calendar tbody td.today {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+        box-shadow: none;
+    }
+    table.minical td.event,
+    table.minical td.eventtoday,
+    table.minical td.eventtask,
+    table.minical td.eventtasktoday,
+    .w2p-cal-key .w2p-swatch.event,
+    .w2p-cal-key .w2p-swatch.eventtask {
+        text-decoration: underline;
+    }
+    table.minical td.task,
+    table.minical td.tasktoday,
+    table.minical td.eventtask,
+    table.minical td.eventtasktoday {
+        font-weight: 700;
+    }
+    /* Forced colours drop background images, so weekends keep a dashed edge. */
+    table.mocal td.weekend,
+    table.minical td.weekend {
+        outline: 1px dashed CanvasText;
+        outline-offset: -2px;
     }
 }

@@ -86,9 +86,9 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
     }
 
     /**
-     * The row colour's meaning as text, so it doesn't rest on colour alone.
-     * The states that need attention are shown; the rest are for screen
-     * readers only, since the dates and % complete already show them.
+     * The row colour's meaning as a visible badge, so it doesn't rest on
+     * colour alone. Forced colours drop the row fill; the badge still names
+     * the state.
      *
      * @param string $class the row class from w2pFindTaskComplete()
      *
@@ -97,17 +97,16 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
     protected function statusText($class)
     {
         $states = array(
-            ''           => array('Future Task', false),
-            'active'     => array('Started and on time', false),
-            'done'       => array('Done', false),
-            'notstarted' => array('Should have started', true),
-            'late'       => array('Overdue', true),
-            'inactive'   => array('Inactive', true),
+            ''           => 'Future Task',
+            'active'     => 'Started and on time',
+            'done'       => 'Done',
+            'notstarted' => 'Should have started',
+            'late'       => 'Overdue',
+            'inactive'   => 'Inactive',
         );
-        list($label, $visible) = $states[(string) $class] ?? $states[''];
-        $cssClass = $visible ? 'badge rounded-pill text-bg-light border ms-1 w2p-task-status' : 'visually-hidden';
+        $label = $states[(string) $class] ?? $states[''];
 
-        return ' <span class="' . $cssClass . '">' . $this->_AppUI->_($label) . '</span>';
+        return ' <span class="badge rounded-pill text-bg-light border ms-1 w2p-task-status">' . $this->_AppUI->_($label) . '</span>';
     }
 
     /**
