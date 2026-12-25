@@ -1373,6 +1373,10 @@ class w2p_Database_Query
     /**
      * A value as SQL: an integer as it is, anything else through the
      * connection's quoting (which gives NULL for null).
+     *
+     * @param mixed $string
+     *
+     * @return int|string
      */
     public function quote($string)
     {
@@ -1386,6 +1390,11 @@ class w2p_Database_Query
     /**
      * A quoted LIKE pattern that matches $string literally: anywhere in the
      * value, or with $match 'starts' at its start.
+     *
+     * @param mixed  $string
+     * @param string $match
+     *
+     * @return int|string
      */
     public function quoteLike($string, $match = 'contains')
     {
