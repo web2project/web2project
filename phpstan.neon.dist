@@ -18,5 +18,8 @@ parameters:
       - lib
       # Deprecated since 3.0 and broken: still read for its class name, but not analysed.
       - classes/w2p/Authenticators/PostNuke.class.php
+  # Set in base.php; turned on by hand when measuring performance.
+  dynamicConstantNames:
+    - W2P_PERFORMANCE_DEBUG
   scanDirectories:
     - lib

@@ -49,16 +49,19 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected $_failure = null;
 
     /**
-     * @var object Query Handler
+     * @var w2p_Database_Query Query Handler
      */
     protected $_query;
     // 'Create' or 'Update' during store(); subclasses read it (CEvent).
     protected $_event;
 
     /**
-     * @var object permissions/preference/translation object
+     * @var w2p_Core_CAppUI permissions/preference/translation object
      */
     protected $_AppUI;
+    /**
+     * @var w2p_Extensions_Permissions the permission checks, from $_AppUI->acl()
+     */
     protected $_perms;
     protected $_w2Pconfig;
 
@@ -188,7 +191,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   calls to the above constructor, this is a way to hijack the current
      *   $this->_query and manipulate it however we want.
      *
-     *   @param object|null $override A database connection (real or mocked)
+     *   @param w2p_Database_Query|null $override A database connection (real or mocked)
      */
     public function overrideDatabase($override)
     {
@@ -202,7 +205,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   calls to the above constructor, this is a way to hijack the current
      *   $this->_AppUI and manipulate it however we want.
      *
-     *   @param object $override A permissions/preferences object (real or mocked)
+     *   @param w2p_Core_CAppUI $override A permissions/preferences object (real or mocked)
      */
     public function overrideAppUI($override)
     {

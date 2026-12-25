@@ -1316,7 +1316,7 @@ class w2p_Core_CAppUI
     /**
      * Returns the global dpACL class or creates it as neccessary.
      *
-     * @return object w2p_Extensions_Permissions
+     * @return w2p_Extensions_Permissions
      */
     public function &acl()
     {
