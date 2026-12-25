@@ -526,9 +526,6 @@ class w2p_Core_CAppUI
     }
 
     /**
-     * Load the known language codes for loaded locales
-     */
-    /**
      * The installed languages, from each locales/<dir>/lang.php.
      *
      * Read once per request (scanning locales/ is cheap), not kept in the
@@ -684,14 +681,6 @@ class w2p_Core_CAppUI
     }
 
     /**
-     * Provides a way to temporary store an object from call to call.
-     *
-     * Primarily useful for holding an object after a failed validation check
-     * without it actually being saved.
-     *
-     * @param object $obj The item to be temporarily stored
-     */
-    /**
      * The token every form that changes data must post as __nonce. It is
      *   random, made once per session (a new CAppUI is made at login and
      *   logout), and checked for every dosql request in index.php.
@@ -722,8 +711,13 @@ class w2p_Core_CAppUI
     }
 
     /**
-     * Keeps an object in the session, for the next page to restore with
-     * restoreObject() (an add/edit form after a failed save).
+     * Provides a way to temporary store an object from call to call.
+     *
+     * Primarily useful for holding an object after a failed validation check
+     * without it actually being saved. The next page restores it with
+     * restoreObject().
+     *
+     * @param object $obj The item to be temporarily stored
      *
      * @return void
      */

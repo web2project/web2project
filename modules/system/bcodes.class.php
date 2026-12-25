@@ -21,12 +21,13 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         parent::__construct('billingcode', 'billingcode_id', 'system');
     }
 
-    /*
+    /**
      * This very specifically does not call the parent::delete() because we
      *    don't want to destroy the old data. We just want to deactivate the
      *    billing code.
+     *
+     * {@inheritDoc}
      */
-    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $this->clearErrors();

@@ -148,13 +148,14 @@ class CTask extends w2p_Core_BaseObject
     }
 
     
-/*
+/**
  * TODO: The check() this is based on is a ridiculous hairy mess that has numerous
  *   levels of nesting, data modification, and various other things.
- * 
+ *
  * In short, Here Be Dragons.
- */ 
-    /** {@inheritDoc} */
+ *
+ * {@inheritDoc}
+ */
     public function isValid()
     {
         if ($this->task_name == '') {
@@ -2424,12 +2425,6 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
-     * @param mixed $project_id
-     * @param int $task_id
-     *
-     * @return mixed
-     */
-    /**
      * The tasks of a project (or the subtasks of $task_id) in tree order.
      *
      * @param int      $project_id
@@ -2515,17 +2510,6 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
-     * This method handles moving the $task_id specified from $project_old to
-     *   $project_new and then updates the corresponding task counts and task
-     *   start/end dates for the projects.
-     *
-     * @param int $task_id
-     * @param int $project_old
-     * @param int $project_new
-     *
-     * @todo Get the start/end dates for the cache.. - updateTaskCache
-     */
-    /**
      * Moves the task and its subtasks to another project.
      *
      * The task must be loaded. The user needs edit rights on the task, and
@@ -2538,6 +2522,8 @@ class CTask extends w2p_Core_BaseObject
      * @param int $project_new
      *
      * @return bool false (with getError() set) if the move was refused
+     *
+     * @todo Get the start/end dates for the cache.. - updateTaskCache
      */
     public function moveTaskBetweenProjects($task_id, $project_old, $project_new)
     {

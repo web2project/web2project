@@ -242,9 +242,6 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
-     * Import tasks from another project
-     * */
-    /**
      * Whether the user may copy the tasks of that project: it must exist and
      * be visible to them. The form offers only template projects, but the
      * handler took any project id (GHSA-fwr6-hjff-cvfp).

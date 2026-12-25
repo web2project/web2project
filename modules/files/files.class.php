@@ -102,14 +102,15 @@ class CFile extends w2p_Core_BaseObject {
         parent::hook_preCreate();
     }
 
-    /*
+    /**
      * If while editing a file we attach a new file, then we go ahead and set
      *   file_id to 0 so a new file object is created. We also set its owner to
      *   the current user.
      * If not then we are just editing the file information alone. So we should
      *   leave the file_id as it is.
+     *
+     * {@inheritDoc}
      */
-    /** {@inheritDoc} */
     protected function hook_preUpdate() {
         $this->file_parent = $this->file_id;
         if ((int)$this->file_size > 0) {

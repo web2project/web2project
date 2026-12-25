@@ -1112,7 +1112,6 @@ class w2p_Extensions_Permissions extends gacl_api
         return $retarr;
     }
 
-    /** Called from do_perms_aed, allows us to add a new ACL */
     /**
      * Whether the current user may grant or remove permissions on a module
      * or module group (an entry of getModuleList()). The same rule as the

@@ -44,12 +44,12 @@ class CProjectDesigner extends w2p_Core_BaseObject
         parent::hook_preStore();
     }
 
-    /*
+    /**
      * Since these are user-based settings, we should always allow the user
      *   to create/edit settings as needed.
      *
+     * {@inheritDoc}
      */
-    /** {@inheritDoc} */
     public function canCreate() {   return true;    }
     /** {@inheritDoc} */
     public function canEdit()   {   return true;    }

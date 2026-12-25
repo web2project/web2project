@@ -180,13 +180,6 @@ class w2p_Core_CustomFields {
     }
 
     /**
-     * This method binds the $hash values to the Custom Fields. If you include a
-     *   field in the $hash, it will always get updated, even if the value is
-     *   null. If you don't want to update the field, don't include it.
-     *
-     * @param array<mixed> $hash
-     */
-    /**
      * Takes the custom field values from a hash (usually $_POST).
      *
      * A field in the hash gets its value. A field the edit form showed (it

@@ -85,6 +85,18 @@ abstract class w2p_System_Setup {
     }
 
     /**
+     * Whether this system meets $config['requirements']. The module pages
+     * check this before installing or upgrading a module; on failure,
+     * getErrors() says what is missing.
+     *
+     * @return bool
+     */
+    public function meetsRequirements()
+    {
+        return $this->_meetsRequirements();
+    }
+
+    /**
      * This is a complex bit of code. There are two switch statements within the
      *   foreach. The first determines the version of the library we're actually
      *   looking for while the second determines the comparison we want.
@@ -101,22 +113,6 @@ abstract class w2p_System_Setup {
      *     array('require' => 'curl',        'comparator' => 'exists'));
      *
      * @return bool
-     */
-    /**
-     * Whether this system meets $config['requirements']. The module pages
-     * check this before installing or upgrading a module; on failure,
-     * getErrors() says what is missing.
-     *
-     * @return bool
-     */
-    public function meetsRequirements()
-    {
-        return $this->_meetsRequirements();
-    }
-
-    /**
-     * Whether core, PHP and the modules this one needs meet its requirements;
-     * the reasons go to the errors when not.
      */
     protected function _meetsRequirements()
     {

@@ -221,9 +221,6 @@ class w2p_Theme_TitleBlock {
         return '<a class="delete" href="javascript:delIt()" title="' . ($canDelete ? '' : $msg) . '"><div>' . $this->_AppUI->_($title) . '</div></a>';
     }
     /**
-     * The drawing function
-     */
-    /**
      * Names the record the page shows or edits, for the page's <title>.
      *
      * @param string $name plain text

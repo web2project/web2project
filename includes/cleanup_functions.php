@@ -1518,13 +1518,12 @@ function getFolderSelectList($exclude_id = 0)
     return $folders;
 }
 
-/*
- * $parent is the parent of the children we want to see
- * $level is increased when we go deeper into the tree, used to display a nice indented tree
- */
 /**
  * The folders under $parent the user may see, with their file counts and
  * actions, all the way down.
+ *
+ * $parent is the parent of the children we want to see
+ * $level is increased when we go deeper into the tree, used to display a nice indented tree
  *
  * From: modules/files/filefolder.class.php
  *
@@ -3478,12 +3477,6 @@ function formatHours($hours)
 }
 
 /**
- * Create the Required Fields (From Sysvals) JavaScript Code
- * For instance implemented in projects and tasks addedit.php
- *
- * @param array $requiredFields required field array from SysVals
- */
-/**
  * The field names in a *RequiredFields sysval, whose keys are JavaScript
  * tests such as f.project_name.value.length, for marking them required.
  *
@@ -3504,9 +3497,12 @@ function w2PrequiredFieldNames($requiredFields)
 }
 
 /**
- * The script that checks a form's required fields before it is sent.
+ * Create the Required Fields (From Sysvals) JavaScript Code
+ * For instance implemented in projects and tasks addedit.php
  *
- * @return string
+ * @param array $requiredFields required field array from SysVals
+ *
+ * @return string the script that checks the form's required fields before it is sent
  */
 function w2PrequiredFields($requiredFields)
 {
@@ -3587,9 +3583,6 @@ function w2PcheckMem($min = 0, $revert = false)
     }
 }
 
-/**
- * Decode HTML entities
- */
 /**
  * Reverses the htmlentities() that w2p_Core_BaseObject::bind() applies.
  * The flags must match bind()'s: with ENT_COMPAT here, the &#039; that

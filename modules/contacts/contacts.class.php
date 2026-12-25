@@ -140,9 +140,6 @@ class CContact extends w2p_Core_BaseObject
     }
 
     /**
-     * This is an ugly bit of code that should handle *both* data structures..
-     */
-    /**
      * What filter_var($value, FILTER_SANITIZE_STRING) did, without the filter
      * PHP 8.1 deprecates, so stored methods look the same as before: quotes
      * become &#39; and &#34;, then tags are stripped, counting a < followed
@@ -164,6 +161,8 @@ class CContact extends w2p_Core_BaseObject
     /**
      * Replaces the contact's methods (phone, e-mail and so on) with field =>
      * value.
+     *
+     * This is an ugly bit of code that should handle *both* data structures..
      *
      * @param array $methods
      *

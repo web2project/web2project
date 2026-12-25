@@ -524,13 +524,6 @@ class w2p_Utilities_Mail extends PHPMailer
     }
 
     /**
-     *    Check an email address validity
-     *
-     *    @param string $address : email address to check
-     *
-     *    @return bool True if the email address is ok
-     */
-    /**
      * Q-encodes a header value (RFC 2047), as PHPMailer::EncodeQ() does.
      *
      * The bundled PHPMailer 5.1 does this with preg_replace()'s /e modifier,
