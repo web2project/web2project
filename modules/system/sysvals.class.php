@@ -89,8 +89,8 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addWhere('sysval_title = ' . $q->quote((string) $this->sysval_title));
 
             $result = $q->exec();
-            if(!$result) {
-                $this->_errors[] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('sysvals');
+            if (!$result) {
+                return $this->failDatabase('delete');
             }
 		}
 		return $result;
