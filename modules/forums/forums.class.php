@@ -77,7 +77,7 @@ class CForum extends w2p_Core_BaseObject
         $q->addJoin('contacts', 'con', 'contact_id = user_contact', 'inner');
         $q->addWhere('forum_id = message_forum AND (message_id = ' . (int) $message_id . ' OR message_parent = ' . (int) $message_id . ')');
         $q->addWhere('message_forum = ' . (int) $forum_id);
-        $q->addOrder('message_datetime ' . $sortDir);
+        $q->addOrder('message_datetime ' . ('desc' === strtolower((string) $sortDir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
@@ -103,7 +103,7 @@ class CForum extends w2p_Core_BaseObject
         $q->addQuery('forum_moderated, forum_created, forum_updated');
         $q->addQuery('sum(if(c.message_parent=-1,1,0)) as forum_topics, sum(if(c.message_parent>0,1,0)) as forum_replies');
         $q->addQuery('user_username, project_name, project_color_identifier, contact_display_name as owner_name, user_id');
-        $q->addQuery('SUBSTRING(l.message_body,1,' . $max_msg_length . ') message_body');
+        $q->addQuery('SUBSTRING(l.message_body,1,' . (int) $max_msg_length . ') message_body');
         $q->addQuery('LENGTH(l.message_body) message_length, watch_user, l.message_parent, l.message_id');
         $q->addQuery('count(distinct v.visit_message) as visit_count, count(distinct c.message_id) as message_count');
 
@@ -111,8 +111,8 @@ class CForum extends w2p_Core_BaseObject
         $q->addJoin('projects', 'pr', 'pr.project_id = forum_project');
         $q->addJoin('forum_messages', 'l', 'l.message_id = forum_last_id');
         $q->addJoin('forum_messages', 'c', 'c.message_forum = forum_id');
-        $q->addJoin('forum_watch', 'w', 'watch_user = ' . $user_id . ' AND watch_forum = forum_id');
-        $q->addJoin('forum_visits', 'v', 'visit_user = ' . $user_id . ' AND visit_forum = forum_id and visit_message = c.message_id');
+        $q->addJoin('forum_watch', 'w', 'watch_user = ' . (int) $user_id . ' AND watch_forum = forum_id');
+        $q->addJoin('forum_visits', 'v', 'visit_user = ' . (int) $user_id . ' AND visit_forum = forum_id and visit_message = c.message_id');
         $q->addJoin('contacts', 'cts', 'contact_id = u.user_contact');
 
         $q = $project->setAllowedSQL($user_id, $q, null, 'pr');
@@ -120,16 +120,16 @@ class CForum extends w2p_Core_BaseObject
 
         switch ($filter) {
             case 1:
-                $q->addWhere('forum_owner = ' . $user_id);
+                $q->addWhere('forum_owner = ' . (int) $user_id);
                 break;
             case 2:
-                $q->addWhere('watch_user = ' . $user_id);
+                $q->addWhere('watch_user = ' . (int) $user_id);
                 break;
             case 3:
-                $q->addWhere('project_owner = ' . $user_id);
+                $q->addWhere('project_owner = ' . (int) $user_id);
                 break;
             case 4:
-                $q->addWhere('project_company = ' . $company_id);
+                $q->addWhere('project_company = ' . (int) $company_id);
                 break;
             case 5:
                 $q->addWhere('(project_active = 0 OR forum_project = 0)');
@@ -141,7 +141,7 @@ class CForum extends w2p_Core_BaseObject
 
         $q->addGroup('forum_id');
         $orderby = (property_exists($this, $orderby)) ? $orderby : 'forum_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
