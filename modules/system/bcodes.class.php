@@ -15,6 +15,7 @@ class CSystem_Bcode extends w2p_Core_BaseObject
     public $billingcode_status = null;
     public $billingcode_category = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('billingcode', 'billingcode_id', 'system');
@@ -25,6 +26,7 @@ class CSystem_Bcode extends w2p_Core_BaseObject
      *    don't want to destroy the old data. We just want to deactivate the
      *    billing code.
      */
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $this->clearErrors();
@@ -44,21 +46,25 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         return $this->_perms->checkModuleItem('system', 'delete');
     }
 
+    /** {@inheritDoc} */
     public function canEdit()
     {
         return canEdit('system');
     }
 
+    /** {@inheritDoc} */
     public function canCreate()
     {
         return canAdd('system');
     }
 
+    /** {@inheritDoc} */
     public function store($unused = null)
     {
         // Billing codes have always needed the system edit right, for new
@@ -71,6 +77,7 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         return parent::store();
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         $q = $this->_getQuery();
@@ -89,6 +96,12 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /**
+     * Billing codes with their company names, by id: of one company or all,
+     * active only by default.
+     *
+     * @param bool $activeOnly
+     */
     public function getBillingCodes($company_id = -1, $activeOnly = true)
     {
         $q = $this->_getQuery();
@@ -106,6 +119,12 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         return $q->loadHashList('billingcode_id');
     }
 
+    /**
+     * A task's logged costs in the period: totalCosts, otherCosts and
+     * uncountedHours (hours with no billing code).
+     *
+     * @return array
+     */
     public function calculateTaskCost($task_id, $start_date = null, $end_date = null)
     {
         $q = $this->_getQuery();
@@ -137,6 +156,12 @@ class CSystem_Bcode extends w2p_Core_BaseObject
         return $results;
     }
 
+    /**
+     * A project's logged costs in the period: totalCosts, otherCosts and
+     * uncountedHours (hours with no billing code).
+     *
+     * @return array
+     */
     public function calculateProjectCost($project_id, $start_date = null, $end_date = null)
     {
         $q = $this->_getQuery();

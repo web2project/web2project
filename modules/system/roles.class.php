@@ -28,6 +28,7 @@ class CSystem_Role extends w2p_Core_BaseObject {
 	public $role_name = null;
 	public $role_description = null;
 
+	/** {@inheritDoc} */
 	public function __construct($name = '', $description = '')
     {
 		$this->role_name = $name;
@@ -36,6 +37,7 @@ class CSystem_Role extends w2p_Core_BaseObject {
         parent::__construct('not-a-table', 'role_id');
 	}
 
+	/** {@inheritDoc} */
 	public function store($updateNulls = false)
     {
         $this->clearErrors();
@@ -82,11 +84,17 @@ class CSystem_Role extends w2p_Core_BaseObject {
 		}
 	}
 
+	/**
+	 * The properties kept when a role is serialized.
+	 *
+	 * @return array
+	 */
 	public function __sleep()
     {
         return array('role_id', 'role_name', 'role_description');
 	}
 
+    /** {@inheritDoc} */
     public function __wakeup()
     {
         /** @var w2p_Core_CAppUI $AppUI */
@@ -105,7 +113,13 @@ class CSystem_Role extends w2p_Core_BaseObject {
         return $roles;
     }
 
-    /** @deprecated */
+    /**
+     * Renames the array's keys from $from to $to; false when the lists differ
+     * in length.
+     *
+     * @deprecated
+     * @return bool
+     */
     public function rename_array(&$roles, $from, $to)
     {
         if (count($from) != count($to)) {

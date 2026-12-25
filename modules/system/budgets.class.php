@@ -16,24 +16,29 @@ class CSystem_Budget extends w2p_Core_BaseObject
     public $budget_amount = null;
     public $budget_category = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('budgets', 'budget_id', 'system');
     }
 
+    /** {@inheritDoc} */
     public function canEdit()
     {
         return canEdit('system');
     }
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         return canDelete('system');
     }
+    /** {@inheritDoc} */
     public function canCreate()
     {
         return canAdd('system');
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         // On PHP 8, 0 == '' is false, so the old `0 == trim(...)` let an empty
@@ -45,6 +50,10 @@ class CSystem_Budget extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /**
+     * Budget amounts with their company names, by id: of one company and
+     * department, or all.
+     */
     public function getBudgetAmounts($company_id = -1, $dept_id = -1)
     {
         $q = $this->_getQuery();
@@ -62,6 +71,7 @@ class CSystem_Budget extends w2p_Core_BaseObject
         return $q->loadHashList('budget_id');
     }
 
+    /** {@inheritDoc} */
     protected function  hook_preStore() {
         if ($this->budget_start_date) {
             $date = new w2p_Utilities_Date($this->budget_start_date);

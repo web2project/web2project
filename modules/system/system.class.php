@@ -10,6 +10,9 @@ class CSystem
     private $upgrader = null;
     protected $_w2Pconfig;
 
+	/**
+	 * The System module: upgrades and the update check.
+	 */
 	public function __construct() {
         $this->upgrader = new w2p_System_UpgradeManager();
 
@@ -17,21 +20,32 @@ class CSystem
         $this->_w2Pconfig = $w2Pconfig;
 	}
 
+    /**
+     * Whether the database is missing migrations.
+     */
     public function upgradeRequired() {
         $this->upgrader->getActionRequired();
         return $this->upgrader->upgradeRequired();
     }
 
+    /**
+     * Runs the missing migrations; returns the errors.
+     */
     public function upgradeSystem() {
         $this->upgrader->getActionRequired();
         return $this->upgrader->upgradeSystem();
     }
 
+    /**
+     * The migrations the last upgrade applied.
+     */
     public function getUpdatesApplied() {
         return $this->upgrader->getUpdatesApplied();
     }
 
-    /* The full report when the last upgradeSystem() stopped on an error, otherwise ''. */
+    /**
+     * The full report when the last upgradeSystem() stopped on an error, otherwise ''.
+     */
     public function getFailureReport() {
         return $this->upgrader->getFailureReport();
     }
@@ -40,6 +54,8 @@ class CSystem
      * Runs the update check once every 7 days while "Check for updates" is
      * on. A check that got no usable answer is tried again a day later, not
      * on every cron run, so a PostHog outage doesn't repeat the event.
+     *
+     * @return void
      */
     public function hook_cron()
     {
@@ -59,6 +75,8 @@ class CSystem
      * Whether the update check should run at $now: its last successful check
      * is 7 days old or more (or there was none), and its last attempt is a
      * day old or more. Both are 'Y-m-d H:i:s' strings, '' when never.
+     *
+     * @return bool
      */
     public static function updateCheckDue($lastCheck, $lastAttempt, $now)
     {
@@ -121,6 +139,8 @@ class CSystem
      * The capture event: this install's random id and the versions of
      * web2project, its modules, PHP, the database and a few extensions.
      * Nothing about users, projects or the host; the person profile is off.
+     *
+     * @return array
      */
     public function getUpdateCheckEvent()
     {
@@ -217,6 +237,8 @@ class CSystem
     /**
      * The release notes link from the payload, if it is an https:// address
      * (it is shown in System Admin), otherwise ''.
+     *
+     * @param array $release
      */
     public static function releaseUrl(array $release)
     {
@@ -225,11 +247,19 @@ class CSystem
         return preg_match('#^https://[^\s"<>]+$#i', $url) ? $url : '';
     }
 
+    /**
+     * A request to $url, with the update check's timeout.
+     *
+     * @return w2p_Utilities_HTTPRequest
+     */
     protected function _httpRequest($url)
     {
         return new w2p_Utilities_HTTPRequest($url, static::STATS_TIMEOUT);
     }
 
+    /**
+     * The database server's version, or an empty string.
+     */
     protected function _databaseServerVersion()
     {
         global $db;
@@ -241,6 +271,11 @@ class CSystem
         return '';
     }
 
+    /**
+     * A configuration value, or an empty string.
+     *
+     * @return string
+     */
     protected function _configValue($name)
     {
         $q = new w2p_Database_Query();
@@ -251,10 +286,14 @@ class CSystem
         return (string) $q->loadResult();
     }
 
-    /*
+    /**
      * Stores a config value, adding the row if it isn't there. The update
      * check's rows are in the group internal, which System Configuration
      * doesn't list; System Admin shows the results.
+     *
+     * @param string $group
+     *
+     * @return void
      */
     protected function _saveConfig($name, $value, $group = 'internal')
     {
