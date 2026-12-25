@@ -54,7 +54,7 @@ class w2p_Core_CustomField {
 
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_values');
-        $q->addWhere('value_field_id = ' . $this->field_id);
+        $q->addWhere('value_field_id = ' . (int) $this->field_id);
         $q->addWhere('value_object_id = ' . (int) $object_id);
         $q->exec();
         $row = $q->fetchRow();
@@ -91,7 +91,7 @@ class w2p_Core_CustomField {
             if ($this->value_id) {
                 $q->addUpdate('value_charvalue', $this->value_charvalue);
                 $q->addUpdate('value_intvalue', $this->value_intvalue);
-                $q->addWhere('value_id = ' . $this->value_id);
+                $q->addWhere('value_id = ' . (int) $this->value_id);
             } else {
                 $q->addInsert('value_module', '');
                 $q->addInsert('value_field_id', $this->field_id);

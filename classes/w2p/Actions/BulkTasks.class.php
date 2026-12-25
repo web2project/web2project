@@ -152,7 +152,7 @@ class w2p_Actions_BulkTasks extends CTask
                 }
                 $q->addTable('tasks');
                 $q->addUpdate('task_parent', $old_new_task_mapping[$old_parent]);
-                $q->addWhere('task_id   = ' . $old_new_task_mapping[$old_child]);
+                $q->addWhere('task_id   = ' . (int) $old_new_task_mapping[$old_child]);
                 $q->exec();
                 $q->clear();
             }

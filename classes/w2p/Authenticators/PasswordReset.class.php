@@ -114,7 +114,7 @@ class w2p_Authenticators_PasswordReset
         $q->clear();
         $q->addTable('password_resets');
         $q->addQuery('COUNT(*)');
-        $q->addWhere('reset_user = ' . $userId);
+        $q->addWhere('reset_user = ' . (int) $userId);
         $q->addWhere('reset_created > ' . $q->quote(gmdate('Y-m-d H:i:s', $now - self::THROTTLE)));
         $recent = (int) $q->loadResult();
         $q->clear();

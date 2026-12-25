@@ -69,7 +69,7 @@ abstract class w2p_System_Setup {
 
         $q = $this->_getQuery();
         $q->setDelete('module_config');
-        $q->addWhere("module_name = '$name'");
+        $q->addWhere('module_name = ' . $q->quote((string) $name));
         $q->exec();
 
         return $this->_perms->unregisterModule($name);
@@ -152,7 +152,7 @@ abstract class w2p_System_Setup {
                         $q = $this->_getQuery();
                         $q->addTable('modules');
                         $q->addQuery('mod_version');
-                        $q->addWhere("mod_directory = '".$requirement['require']."'");
+                        $q->addWhere('mod_directory = ' . $q->quote((string) $requirement['require']));
                         $version = $q->loadResult();
                     } else {
                         // And if all else fails, we check php libraries

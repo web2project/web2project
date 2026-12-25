@@ -1201,7 +1201,7 @@ class w2p_Core_CAppUI
             $q = new w2p_Database_Query;
             $q->addTable('user_access_log');
             $q->addUpdate('date_time_last_action', "'" . $q->dbfnNowWithTZ() . "'", false, true);
-            $q->addWhere('user_access_log_id = ' . $last_insert_id);
+            $q->addWhere('user_access_log_id = ' . (int) $last_insert_id);
             $q->exec();
         }
     }

@@ -88,7 +88,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
                     && (new CUser())->isAuthenticationStateSchemaAvailable()) {
                 $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
             }
-            $q->addWhere('user_id = ' . $this->user_id);
+            $q->addWhere('user_id = ' . (int) $this->user_id);
             if (!$q->exec()) {
                 die($this->AppUI->_('Could not update user credentials'));
             }
@@ -97,7 +97,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
             $q->addUpdate('contact_first_name', $first_name);
             $q->addUpdate('contact_last_name', $last_name);
             $q->addUpdate('contact_email', $email);
-            $q->addWhere('contact_id = ' . $row['user_contact']);
+            $q->addWhere('contact_id = ' . (int) $row['user_contact']);
             if (!$q->exec()) {
                 die($this->AppUI->_('Could not update user details'));
             }

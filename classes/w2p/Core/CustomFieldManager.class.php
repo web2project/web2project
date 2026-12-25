@@ -62,7 +62,7 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
     public function getStructure($moduleName) {
         $q = $this->_getQuery();
         $q->addTable('custom_fields_struct');
-        $q->addWhere("field_module = '$moduleName'");
+        $q->addWhere('field_module = ' . $q->quote((string) $moduleName));
         $q->addOrder('field_order ASC');
 
         return $q->loadList();
@@ -76,12 +76,12 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
         if ($field_id) {
             $q = $this->_getQuery();
             $q->setDelete('custom_fields_values');
-            $q->addWhere('value_field_id = ' . $field_id);
+            $q->addWhere('value_field_id = ' . (int) $field_id);
             $q->exec();
             $q->clear();
 
             $q->setDelete('custom_fields_lists');
-            $q->addWhere('field_id = ' . $field_id);
+            $q->addWhere('field_id = ' . (int) $field_id);
             $q->exec();
         }
 
