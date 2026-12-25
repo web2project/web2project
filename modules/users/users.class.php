@@ -194,7 +194,7 @@ class CUser extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         //Lets check if the user has allready default users preferences set, if not insert the default ones
         $q->addTable('user_preferences', 'upr');
-        $q->addWhere('upr.pref_user = ' . $this->user_id);
+        $q->addWhere('upr.pref_user = ' . (int) $this->user_id);
         $uprefs = $q->loadList();
         $q->clear();
 
@@ -291,7 +291,7 @@ class CUser extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $q->setDelete('user_preferences');
-        $q->addWhere('pref_user = ' . $this->user_id);
+        $q->addWhere('pref_user = ' . (int) $this->user_id);
         $q->exec();
     }
 
@@ -397,7 +397,7 @@ class CUser extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addQuery('feed_user');
         $q->addTable('user_feeds');
-        $q->addWhere("feed_token = '$token'");
+        $q->addWhere('feed_token = ' . $q->quote($token));
         $userId = (int) $q->loadResult();
 
         if ($userId && !$this->isActive($userId)) {
@@ -484,7 +484,7 @@ class CUser extends w2p_Core_BaseObject
         $query = $this->_getQuery();
         $query->addTable('users');
         $query->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
-        $query->addWhere('user_id = ' . $userId);
+        $query->addWhere('user_id = ' . (int) $userId);
         if (!$query->exec()) {
             $query->clear();
             throw new \RuntimeException('The user authentication epoch could not be updated.');
@@ -522,7 +522,7 @@ class CUser extends w2p_Core_BaseObject
         } else {
             $query->addQuery('user_id');
         }
-        $query->addWhere('user_id = ' . $userId);
+        $query->addWhere('user_id = ' . (int) $userId);
         $result = $query->exec(ADODB_FETCH_ASSOC);
         if (!$result) {
             $query->clear();
@@ -604,7 +604,7 @@ class CUser extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->setDelete('user_feeds');
         $q->addWhere('feed_user = ' . $userId);
-        $q->addWhere("feed_token = '$token'");
+        $q->addWhere('feed_token = ' . $q->quote($token));
         $q->exec();
 
         $token = bin2hex(random_bytes(20));
@@ -669,9 +669,9 @@ class CUser extends w2p_Core_BaseObject
         if ($userId > 0) {
             $q->addWhere('ual.user_id = ' . (int) $userId);
         }
-        $q->addWhere("ual.date_time_in  >= '$startDate'");
+        $q->addWhere('ual.date_time_in >= ' . $q->quote((string) $startDate));
         // logins that are still open have no date_time_out
-        $q->addWhere("(ual.date_time_out IS NULL OR ual.date_time_out <= '$endDate')");
+        $q->addWhere('(ual.date_time_out IS NULL OR ual.date_time_out <= ' . $q->quote((string) $endDate) . ')');
         $q->addOrder('ual.date_time_last_action DESC');
 
         return $q->loadList();
@@ -718,7 +718,7 @@ class CUser extends w2p_Core_BaseObject
         $q->addQuery('users.user_contact,users.user_id,co.contact_first_name,co.contact_last_name,co.contact_id');
         $q->addTable('users');
         $q->addJoin('contacts', 'co', 'co.contact_id = users.user_contact', 'inner');
-        $q->addWhere('users.user_contact = ' . $this->_AppUI->user_id);
+        $q->addWhere('users.user_contact = ' . (int) $this->_AppUI->user_id);
         $q->addOrder('contact_first_name, contact_last_name');
         $result = $q->loadList();
         $retres = array();
