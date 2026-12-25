@@ -22,7 +22,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         $this->fallback = isset($w2Pconfig['postnuke_allow_login']) ?
             $w2Pconfig['postnuke_allow_login'] : false;
 
-        trigger_error("w2p_Authenticators_PostNuke has been deprecated in v3.0 and will be removed by v4.0. There is no replacement as PostNuke is a dead project.", E_USER_NOTICE );
+        trigger_error("w2p_Authenticators_PostNuke has been deprecated in v3.0 and will be removed in v6.0. There is no replacement as PostNuke is a dead project.", E_USER_NOTICE );
     }
 
     /**

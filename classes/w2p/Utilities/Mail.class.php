@@ -593,7 +593,7 @@ class w2p_Utilities_Mail extends PHPMailer
      */
     public function CheckAdresses($aad)
     {
-        trigger_error("CheckAdresses() has been deprecated in v3.0 and will be removed by v4.0. Please use CheckAddresses() instead.", E_USER_NOTICE);
+        trigger_error("CheckAdresses() has been deprecated in v3.0 and will be removed in v6.0. Please use CheckAddresses() instead.", E_USER_NOTICE);
         return $this->CheckAddresses($aad);
     }
 

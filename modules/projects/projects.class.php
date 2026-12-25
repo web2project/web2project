@@ -763,7 +763,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public static function getContacts($notUsed, $projectId)
     {
-        trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed in v6.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         //TODO: We need to convert this from static to use ->overrideDatabase() for testing.
@@ -820,7 +820,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public static function getForums($notUsed, $projectId)
     {
-        trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed in v6.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         //TODO: We need to convert this from static to use ->overrideDatabase() for testing.
@@ -845,7 +845,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public static function getCompany($projectId)
     {
-        trigger_error("CProject::getCompany has been deprecated in v3.1 and will be removed by v4.0. Please use CProject->company() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getCompany has been deprecated in v3.1 and will be removed in v6.0. Please use CProject->company() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         $project->project_id = $projectId;
@@ -923,7 +923,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public static function updateTaskCount($projectId, $taskCount)
     {
-        trigger_error("CProject::updateTaskCount has been deprecated in v2.3 and will be removed by v4.0. Please use CProject::updateTaskCache instead.", E_USER_NOTICE);
+        trigger_error("CProject::updateTaskCount has been deprecated in v2.3 and will be removed in v6.0. Please use CProject::updateTaskCache instead.", E_USER_NOTICE);
 
         if ((int) $projectId) {
             $project = new CProject();
@@ -963,7 +963,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public static function hasTasks($projectId, $override = null)
     {
-        trigger_error("CProject::hasTasks() has been deprecated in v3.0 and will be removed in v4.0. Please use CTask->getTaskCount() instead.", E_USER_NOTICE);
+        trigger_error("CProject::hasTasks() has been deprecated in v3.0 and will be removed in v6.0. Please use CTask->getTaskCount() instead.", E_USER_NOTICE);
 
         $task = new CTask();
         $task->overrideDatabase($override);
@@ -1044,7 +1044,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public function getTotalProjectHours()
     {
-        trigger_error("CProject->getTotalProjectHours() has been deprecated in v3.0 and will be removed in v4.0. Please use the project_scheduled_hours column instead.", E_USER_NOTICE);
+        trigger_error("CProject->getTotalProjectHours() has been deprecated in v3.0 and will be removed in v6.0. Please use the project_scheduled_hours column instead.", E_USER_NOTICE);
 
         if ('' == $this->project_name)
         {

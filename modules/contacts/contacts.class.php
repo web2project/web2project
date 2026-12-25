@@ -509,7 +509,7 @@ class CContact extends w2p_Core_BaseObject
      */
     public static function searchContacts($unUsed = null, $where = '', $unUsed2 = '', $days = 0)
     {
-        trigger_error("The CContact::searchContacts() method has been deprecated and will be removed in v4.0. Use CContact->search() instead.", E_USER_NOTICE );
+        trigger_error("The CContact::searchContacts() method has been deprecated and will be removed in v6.0. Use CContact->search() instead.", E_USER_NOTICE );
 
         $contact = new CContact();
 
@@ -722,7 +722,7 @@ class CContact extends w2p_Core_BaseObject
      */
     public function getCompanyID()
     {
-        trigger_error("getCompanyID() has been deprecated in v3.0 and will be removed by v4.0. Please just use the object property itself.", E_USER_NOTICE);
+        trigger_error("getCompanyID() has been deprecated in v3.0 and will be removed in v6.0. Please just use the object property itself.", E_USER_NOTICE);
         return (int) $this->contact_company;
     }
 

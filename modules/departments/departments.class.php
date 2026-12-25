@@ -398,7 +398,7 @@ class CDepartment extends w2p_Core_BaseObject
      */
     public static function getContactList($AppUI, $deptId)
     {
-        trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
+        trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v6.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
 
         $department = new CDepartment();
         return $department->contacts($deptId);
@@ -413,7 +413,7 @@ class CDepartment extends w2p_Core_BaseObject
      */
     public static function getDepartmentList($AppUI, $companyId, $departmentId = 0)
     {
-        trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
+        trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v6.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
 
         $department = new CDepartment();
         return $department->departments($companyId, $departmentId);

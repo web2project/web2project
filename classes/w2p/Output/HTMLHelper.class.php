@@ -372,7 +372,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
      * @deprecated
      */
     public function createColumn($fieldName, $value) {
-        trigger_error("The method createColumn has been deprecated in v3.0 and will be removed by v4.0. Please use createCell instead.", E_USER_NOTICE );
+        trigger_error("The method createColumn has been deprecated in v3.0 and will be removed in v6.0. Please use createCell instead.", E_USER_NOTICE );
 
         return $this->createCell($fieldName, $value[$fieldName]);
     }
@@ -388,7 +388,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     public static function renderColumn(w2p_Core_CAppUI $AppUI, $fieldName, $row)
     {
         global $w2Pconfig;
-        trigger_error("The static method renderColumn has been deprecated and will be removed by v4.0.", E_USER_NOTICE);
+        trigger_error("The static method renderColumn has been deprecated and will be removed in v6.0.", E_USER_NOTICE);
 
         $last_underscore = strrpos($fieldName, '_');
         $suffix = ($last_underscore !== false) ? substr($fieldName, $last_underscore) : $fieldName;

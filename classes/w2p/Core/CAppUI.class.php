@@ -351,7 +351,7 @@ class w2p_Core_CAppUI
      */
     public function checkStyle()
     {
-        trigger_error("AppUI->checkStyle() has been deprecated in v3.0 and will be removed by v4.0. Please use AppUI->setStyle() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->checkStyle() has been deprecated in v3.0 and will be removed in v6.0. Please use AppUI->setStyle() instead.", E_USER_NOTICE);
 
         $this->setStyle();
     }
@@ -363,7 +363,7 @@ class w2p_Core_CAppUI
      */
     public function readDirs($path)
     {
-        trigger_error("AppUI->readDirs() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->readDirs() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->readDirs() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->readDirs() instead.", E_USER_NOTICE);
 
         $loader = new w2p_FileSystem_Loader();
         return $loader->readDirs($path);
@@ -403,7 +403,7 @@ class w2p_Core_CAppUI
      */
     public function makeFileNameSafe($file)
     {
-        trigger_error("AppUI->makeFileNameSafe() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->makeFileNameSafe() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->makeFileNameSafe() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->makeFileNameSafe() instead.", E_USER_NOTICE);
 
         $loader = new w2p_FileSystem_Loader();
         return $loader->makeFileNameSafe($file);
@@ -1215,7 +1215,7 @@ class w2p_Core_CAppUI
      */
     public function logout()
     {
-        trigger_error("The AppUI->logout() method has been deprecated in 2.0 and will be removed in v4.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
+        trigger_error("The AppUI->logout() method has been deprecated in 2.0 and will be removed in v6.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
     }
 
     /**

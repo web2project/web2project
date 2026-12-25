@@ -37,7 +37,7 @@ class CResource extends w2p_Core_BaseObject
      * @deprecated
      */
     public function &loadTypes() {
-        trigger_error("CResource->loadTypes() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->loadTypes() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         return $this->typeSelect();
     }
@@ -48,7 +48,7 @@ class CResource extends w2p_Core_BaseObject
      * @deprecated
      */
     public function typeSelect() {
-        trigger_error("CResource->typeSelect() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->typeSelect() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         return w2PgetSysVal('ResourceTypes');
     }
@@ -59,7 +59,7 @@ class CResource extends w2p_Core_BaseObject
      * @deprecated
      */
     public function getTypeName() {
-        trigger_error("CResource->getTypeName() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->getTypeName() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         $typelist = $this->typeSelect();
         return $typelist[$this->resource_type];

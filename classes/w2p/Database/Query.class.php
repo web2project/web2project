@@ -671,7 +671,7 @@ class w2p_Database_Query
      */
     private function deprecatedAlter($method)
     {
-        trigger_error('w2p_Database_Query->' . $method . '() has been deprecated in v3.0 and will be removed by v4.0.', E_USER_NOTICE);
+        trigger_error('w2p_Database_Query->' . $method . '() has been deprecated in v3.0 and will be removed in v6.0.', E_USER_NOTICE);
     }
 
     /**
@@ -1712,7 +1712,7 @@ class w2p_Database_Query
      */
     public function concat()
     {
-        trigger_error('concat() has been deprecated in v3.0 and will be removed by v4.0. Please concatenate in PHP instead.', E_USER_NOTICE);
+        trigger_error('concat() has been deprecated in v3.0 and will be removed in v6.0. Please concatenate in PHP instead.', E_USER_NOTICE);
 
         return call_user_func_array(array($this->_db, 'Concat'), func_get_args());
     }
@@ -1724,7 +1724,7 @@ class w2p_Database_Query
      */
     public function ifNull($field, $nullReplacementValue)
     {
-        trigger_error('ifNull() has been deprecated in v3.0 and will be removed by v4.0. There is no replacement.', E_USER_NOTICE);
+        trigger_error('ifNull() has been deprecated in v3.0 and will be removed in v6.0. There is no replacement.', E_USER_NOTICE);
 
         return $this->_db->IfNull($field, $nullReplacementValue);
     }

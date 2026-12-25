@@ -474,7 +474,7 @@ class CFile extends w2p_Core_BaseObject {
      * @deprecated
      */
     public function getTaskName() {
-        trigger_error("The CFile->getTaskName method has been deprecated in v3.0 and will be removed in v4.0. Please use just load a CTask object instead", E_USER_NOTICE );
+        trigger_error("The CFile->getTaskName method has been deprecated in v3.0 and will be removed in v6.0. Please use just load a CTask object instead", E_USER_NOTICE );
 
         $task = new CTask();
         $task->load((int)$this->file_task);
