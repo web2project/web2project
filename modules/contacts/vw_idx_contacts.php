@@ -130,10 +130,10 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                                         $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_country' && $carr[$z][$x][$key]) {
                                         $s .= '<div class="hilite">' . htmlspecialchars((string) ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]), ENT_QUOTES, 'UTF-8') . '</div>';
-                                    } elseif ($val != 'contact_country') {
-                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     } elseif ($val == 'contact_phone') {
                                         $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $text . '</span></div>';
+                                    } elseif ($val != 'contact_country') {
+                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     }
                                 }
                             }
