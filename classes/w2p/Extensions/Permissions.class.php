@@ -336,14 +336,14 @@ class w2p_Extensions_Permissions extends gacl_api
         $q = new w2p_Database_Query;
         $q->addTable('gacl_axo_map');
         $q->addQuery('acl_id');
-        $q->addWhere('value = \'' . $mod . '\'');
+        $q->addWhere('value = ' . $q->quote((string) $mod));
         $acls = $q->loadHashList('acl_id');
         $q->clear();
 
         foreach ($acls as $acl => $notUsed) {
             // Deleting gacl_aco_map entries
             $q->setDelete('gacl_aco_map');
-            $q->addWhere('acl_id = ' . $acl);
+            $q->addWhere('acl_id = ' . (int) $acl);
             if (!$q->exec()) {
                 $failure = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aco_map', $acl);
                 $res .= is_null($res) ? $failure : "\n\t" . $failure;
@@ -352,7 +352,7 @@ class w2p_Extensions_Permissions extends gacl_api
 
             // Deleting gacl_aro_map entries
             $q->setDelete('gacl_aro_map');
-            $q->addWhere('acl_id = ' . $acl);
+            $q->addWhere('acl_id = ' . (int) $acl);
             if (!$q->exec()) {
                 $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_aro_map', $acl);
             }
@@ -360,7 +360,7 @@ class w2p_Extensions_Permissions extends gacl_api
 
             // Deleting gacl_aco_map entries
             $q->setDelete('gacl_acl');
-            $q->addWhere('id = ' . $acl);
+            $q->addWhere('id = ' . (int) $acl);
             if (!$q->exec()) {
                 $res .= "\n\t" . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('gacl_acl', $acl);
             }
@@ -567,10 +567,10 @@ class w2p_Extensions_Permissions extends gacl_api
         switch (strtoupper($recurse)) {
             case 'RECURSE':
                 $q->addJoin($table, 'g2', 'g2.lft<g1.lft AND g2.rgt>g1.rgt');
-                $q->addWhere('g2.id=' . $group_id);
+                $q->addWhere('g2.id=' . (int) $group_id);
                 break;
             default:
-                $q->addWhere('g1.parent_id=' . $group_id);
+                $q->addWhere('g1.parent_id=' . (int) $group_id);
         }
 
         $result = array();
@@ -701,7 +701,7 @@ class w2p_Extensions_Permissions extends gacl_api
             $q = new w2p_Database_Query;
             $q->addTable('users');
             $q->addQuery('user_username');
-            $q->addWhere('user_id = ' . $user);
+            $q->addWhere('user_id = ' . (int) $user);
             $rq = $q->exec();
             if (!$rq) {
                 dprint(__file__, __line__, 0, 'Cannot add role, user ' . (int) $user . ' does not exist! ' . (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('users', (int) $user));
@@ -908,7 +908,7 @@ class w2p_Extensions_Permissions extends gacl_api
         $q->addTable($table, 'g1');
         $q->addTable($map_table, 'g2');
         $q->addQuery('g1.id, g1.name, g1.value, g1.parent_id');
-        $q->addWhere('g1.id = g2.group_id AND g2.' . $map_field . ' = ' . $id);
+        $q->addWhere('g1.id = g2.group_id AND g2.' . $map_field . ' = ' . (int) $id);
         $q->addOrder('g1.value');
 
         $result = array();
@@ -1206,12 +1206,12 @@ class w2p_Extensions_Permissions extends gacl_api
         $q = new w2p_Database_Query;
         $q->addTable($prefix . 'aro_groups_map');
         $q->addQuery('COUNT(*)');
-        $q->addWhere('acl_id = ' . $acl_id);
+        $q->addWhere('acl_id = ' . (int) $acl_id);
         $roleRows = (int) $q->loadResult();
         $q->clear();
         $q->addTable($prefix . 'aro_map');
         $q->addQuery('section_value, value');
-        $q->addWhere('acl_id = ' . $acl_id);
+        $q->addWhere('acl_id = ' . (int) $acl_id);
         $aros = $q->loadList();
         $q->clear();
         if ($roleRows || 1 != count($aros) || 'user' != $aros[0]['section_value'] || $user_id != (int) $aros[0]['value']) {
@@ -1223,7 +1223,7 @@ class w2p_Extensions_Permissions extends gacl_api
 
         $q->addTable($prefix . 'axo_groups_map');
         $q->addQuery('group_id');
-        $q->addWhere('acl_id = ' . $acl_id);
+        $q->addWhere('acl_id = ' . (int) $acl_id);
         foreach ($q->loadColumn() as $group_id) {
             $found = false;
             foreach ($modules as $module) {
@@ -1239,7 +1239,7 @@ class w2p_Extensions_Permissions extends gacl_api
 
         $q->addTable($prefix . 'axo_map');
         $q->addQuery('section_value, value');
-        $q->addWhere('acl_id = ' . $acl_id);
+        $q->addWhere('acl_id = ' . (int) $acl_id);
         foreach ($q->loadList() as $axo) {
             $found = false;
             foreach ($modules as $module) {
@@ -1448,7 +1448,7 @@ class w2p_Extensions_Permissions extends gacl_api
         }
         $q = new w2p_Database_Query;
         $q->setDelete($this->_db_acl_prefix . 'permissions');
-        $q->addWhere('acl_id = \'' . $acl_id . '\'');
+        $q->addWhere('acl_id = ' . (int) $acl_id);
         $result = $q->exec();
         $q->clear();
         return $result;
@@ -1468,7 +1468,7 @@ class w2p_Extensions_Permissions extends gacl_api
         }
         $q = new w2p_Database_Query;
         $q->setDelete($this->_db_acl_prefix . 'permissions');
-        $q->addWhere('module = \'' . $module . '\'');
+        $q->addWhere('module = ' . $q->quote((string) $module));
         $result = $q->exec();
         $q->clear();
         return $result;
@@ -1488,7 +1488,7 @@ class w2p_Extensions_Permissions extends gacl_api
         }
         $q = new w2p_Database_Query;
         $q->setDelete($this->_db_acl_prefix . 'permissions');
-        $q->addWhere('user_id = \'' . $user_id . '\'');
+        $q->addWhere('user_id = ' . (int) $user_id);
         $result = $q->exec();
         $q->clear();
         return $result;
@@ -1526,19 +1526,19 @@ class w2p_Extensions_Permissions extends gacl_api
         } else {
             //only recalculate permissions for users able to login (that have at least one role)
             $active_users = $this->getUsersWithRole();
-            $q->addWhere('d.id IN (' . implode(',', array_keys($active_users)) . ')');
+            $q->addWhere('d.id IN (' . implode(',', array_map('intval', array_keys($active_users))) . ')');
         }
         if ($role_id) {
             $role_users = $this->getRoleUsers($role_id);
             if ($role_users) {
-                $q->addWhere('d.value IN (' . implode(',', array_keys($role_users)) . ')');
+                $q->addWhere('d.value IN (' . implode(',', array_map('intval', array_keys($role_users))) . ')');
             } else {
                 //If there are no users affected then make it so nothing is recalculated
                 $q->addWhere('d.value = 0');
             }
         }
         if ($module) {
-            $q->addWhere('f.value = \'' . $module . '\'');
+            $q->addWhere('f.value = ' . $q->quote((string) $module));
         }
         //Make sure things without axos are not ported, this would make addon modules to carry wrong soft denials affecting visible addon modules
         $q->addWhere('f.value IS NOT NULL');
@@ -1581,29 +1581,29 @@ class w2p_Extensions_Permissions extends gacl_api
         $q = new w2p_Database_Query;
         $q->setDelete($this->_db_acl_prefix . 'permissions');
         if ($user_id) {
-            $q->addWhere('user_id = \'' . $user_id . '\'');
+            $q->addWhere('user_id = ' . (int) $user_id);
         }
         if ($user_aro_id) {
             $qui = new w2p_Database_Query;
             $qui->addTable($this->_db_acl_prefix . 'aro');
             $qui->addQuery('value');
-            $qui->addWhere('id = \'' . $user_aro_id . '\'');
+            $qui->addWhere('id = ' . (int) $user_aro_id);
             $id = $qui->loadResult();
             if ($id) {
-                $q->addWhere('user_id = \'' . $id . '\'');
+                $q->addWhere('user_id = ' . (int) $id);
             }
         }
         if ($role_id) {
             $role_users = $this->getRoleUsers($role_id);
             if ($role_users) {
-                $q->addWhere('user_id IN (' . implode(',', array_keys($role_users)) . ')');
+                $q->addWhere('user_id IN (' . implode(',', array_map('intval', array_keys($role_users))) . ')');
             } else {
                 //If there are no users affected then don not delete anything
                 $q->addWhere('user_id = 0');
             }
         }
         if ($module) {
-            $q->addWhere('module = \'' . $module . '\'');
+            $q->addWhere('module = ' . $q->quote((string) $module));
         }
         $q->exec();
         $q->clear();
@@ -1651,8 +1651,8 @@ class w2p_Extensions_Permissions extends gacl_api
         $q = new w2p_Database_Query;
         $q->addTable($this->_db_acl_prefix . 'permissions');
         $q->addQuery('access');
-        $q->addWhere('module = \'' . $module . '\'');
-        $q->addWhere('action = \'' . $op . '\'');
+        $q->addWhere('module = ' . $q->quote((string) $module));
+        $q->addWhere('action = ' . $q->quote((string) $op));
         $q->addWhere('item_id = 0');
         $q->addWhere('user_id = ' . (int) $userid);
         $q->addOrder('acl_id DESC');
@@ -1820,8 +1820,8 @@ class w2p_Extensions_Permissions extends gacl_api
                 $q = new w2p_Database_Query;
                 $q->addTable($this->_db_acl_prefix . 'permissions');
                 $q->addQuery('access, acl_id');
-                $q->addWhere('module = \'' . $module . '\'');
-                $q->addWhere('action = \'' . $op . '\'');
+                $q->addWhere('module = ' . $q->quote((string) $module));
+                $q->addWhere('action = ' . $q->quote((string) $op));
                 $q->addWhere('user_id = ' . (int) $userid);
                 $q->addWhere('(item_id = ' . (int) $item . ' OR item_id = 0)');
                 $q->addOrder('item_id DESC, acl_id DESC');
@@ -1845,8 +1845,8 @@ class w2p_Extensions_Permissions extends gacl_api
         $q = new w2p_Database_Query;
         $q->addTable($this->_db_acl_prefix . 'permissions');
         $q->addQuery('acl_id, access, item_id');
-        $q->addWhere('module = \'' . $module . '\'');
-        $q->addWhere('action = \'' . $op . '\'');
+        $q->addWhere('module = ' . $q->quote((string) $module));
+        $q->addWhere('action = ' . $q->quote((string) $op));
         $q->addWhere('user_id = ' . (int) $userid);
         $q->addOrder('acl_id DESC');
         if (W2P_PERFORMANCE_DEBUG) {
