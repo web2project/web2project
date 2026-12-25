@@ -996,7 +996,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $q = $this->_getQuery();
                 $q->addQuery('COUNT(*)');
                 $q->addTable($table['name']);
-                $q->addWhere($table['joinfield'] . ' = \'' . $this->$k . '\'');
+                $q->addWhere($table['joinfield'] . ' = ' . $q->quote((string) $this->$k));
                 $records = (int) $q->loadResult();
                 if ($records) {
                     $this->fail(self::FAILURE_CONFLICT, 'noDeleteRecord-' . $table['label'],
@@ -1068,7 +1068,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         $q = $this->_getQuery();
         $q->setDelete($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = \'' . $this->$k . '\'');
+        $q->addWhere($this->_tbl_key . ' = ' . $q->quote((string) $this->$k));
         $result = $q->exec();
 
         if ($result) {
@@ -1131,13 +1131,13 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (count($allow)) {
             if ((array_search('0', $allow)) === false) {
                 //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' IN (' . implode(',', $allow) . ')');
+                $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ')');
             }
             //Denials are only required if we were able to see anything in the first place so now we handle the denials
             if (count($deny)) {
                 if ((array_search('0', $deny)) === false) {
                     //If 0 (All Items of a module) are not on the denial array then just deny the denied items
-                    $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ')');
+                    $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ')');
                 } elseif ((array_search('0', $allow)) === false) {
                     //If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
                 } else {
