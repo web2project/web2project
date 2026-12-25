@@ -208,6 +208,52 @@ function w2PsafeOrderBy($value, $default)
 }
 
 /**
+ * A table or column name to put into SQL: $value when it is a plain name
+ *  (letters, digits and _, optionally with a table prefix such as t.task_id),
+ *  otherwise $default. For names read from module setup or other stored rows.
+ *
+ * @param mixed  $value
+ * @param string $default
+ *
+ * @return string
+ */
+function w2PsafeIdentifier($value, $default = '')
+{
+    if (!is_string($value)) {
+        return $default;
+    }
+
+    return preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $value) ? $value : $default;
+}
+
+/**
+ * A date and time to put into SQL, quoted, or '' when $value isn't one.
+ *  Takes a w2p_Utilities_Date or a 'Y-m-d H:i:s' string, which may already
+ *  be in single quotes (as some report pages pass it).
+ *
+ * @param w2p_Database_Query $q
+ * @param mixed              $value
+ *
+ * @return string
+ */
+function w2PsqlDateTime($q, $value)
+{
+    if ($value instanceof w2p_Utilities_Date) {
+        $value = $value->format(FMT_DATETIME_MYSQL);
+    }
+    if (!is_string($value)) {
+        return '';
+    }
+    $value = trim($value, " '");
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})( \d{2}:\d{2}:\d{2})?$/', $value, $parts)
+        || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        return '';
+    }
+
+    return $q->quote($value);
+}
+
+/**
  * Utility function to return a value from a named array or a specified
  *  default.
  *

@@ -1598,10 +1598,10 @@ function countFiles($folder)
     $q->addJoin('file_folders', 'ff', 'ff.file_folder_id = file_folder');
     $q->addWhere('file_folder = ' . (int) $folder);
     if (count($deny1) > 0) {
-        $q->addWhere('file_project NOT IN (' . implode(',', $deny1) . ')');
+        $q->addWhere('file_project NOT IN (' . implode(',', array_map('intval', $deny1)) . ')');
     }
     if (count($deny2) > 0) {
-        $q->addWhere('file_task NOT IN (' . implode(',', $deny2) . ')');
+        $q->addWhere('file_task NOT IN (' . implode(',', array_map('intval', $deny2)) . ')');
     }
     if ($project_id) {
         $q->addWhere('file_project = ' . (int) $project_id);
@@ -1612,7 +1612,7 @@ function countFiles($folder)
     if ($company_id) {
         $q->innerJoin('companies', 'co', 'co.company_id = p.project_company');
         $q->addWhere('company_id = ' . (int) $company_id);
-        $q->addWhere('company_id IN (' . $allowed_companies . ')');
+        $q->addWhere('company_id IN (' . implode(',', array_map('intval', explode(',', (string) $allowed_companies))) . ')');
     }
 
     $files_in_folder = $q->loadResult();
@@ -1663,13 +1663,13 @@ function displayFiles($AppUI, $folder_id = 0, $task_id = 0, $project_id = 0, $co
     $project = new CProject();
     $deny1 = $project->getDeniedRecords($AppUI->user_id);
     if (count($deny1) > 0) {
-        $q->addWhere('file_project NOT IN (' . implode(',', $deny1) . ')');
+        $q->addWhere('file_project NOT IN (' . implode(',', array_map('intval', $deny1)) . ')');
     }
     // Remove disallowed tasks
     $task = new CTask();
     $deny2 = $task->getDeniedRecords($AppUI->user_id);
     if (count($deny2) > 0) {
-        $q->addWhere('file_task NOT IN (' . implode(',', $deny2) . ')');
+        $q->addWhere('file_task NOT IN (' . implode(',', array_map('intval', $deny2)) . ')');
     }
 
     if ($folder_id > -1) {
@@ -1945,7 +1945,7 @@ function get_actual_end_date_pd($task_id, $task)
     if (!empty($mods['history']) && canView('history')) {
         $q->addQuery('MAX(history_datetime) as actual_end_date');
         $q->addTable('history');
-        $q->addWhere('history_table=\'tasks\' AND history_item=' . $task_id);
+        $q->addWhere('history_table=\'tasks\' AND history_item=' . (int) $task_id);
     } else {
         $q->addQuery('MAX(task_log_date) AS actual_end_date');
         $q->addTable('task_log');
@@ -2083,7 +2083,7 @@ function projects_list_data($user_id = false)
         $q->addWhere('pr.project_type = ' . (int) $project_type);
     }
     if (isset($department) && !$addPwOiD) {
-        $q->addWhere('project_departments.department_id in ( ' . implode(',', $dept_ids) . ' )');
+        $q->addWhere('project_departments.department_id in ( ' . implode(',', array_map('intval', $dept_ids)) . ' )');
     }
     if ($user_id && $addProjectsWithAssignedTasks) {
         $q->addWhere('(tu.user_id = ' . (int) $user_id . ' OR pr.project_owner = ' . (int) $user_id . ' )');
@@ -2095,11 +2095,11 @@ function projects_list_data($user_id = false)
     }
     // Show Projects where the Project Owner is in the given department
     if ($addPwOiD && !empty($owner_ids)) {
-        $q->addWhere('pr.project_owner IN (' . implode(',', $owner_ids) . ')');
+        $q->addWhere('pr.project_owner IN (' . implode(',', array_map('intval', $owner_ids)) . ')');
     }
     $orderby = ('project_company' == $orderby) ? 'company_name' : $orderby;
     $q->addGroup('pr.project_id');
-    $q->addOrder($orderby . ' ' .$orderdir);
+    $q->addOrder(w2PsafeOrderBy($orderby, 'project_end_date') . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
     $prj = new CProject();
     $q = $prj->setAllowedSQL($AppUI->user_id, $q, null, 'pr');
     $dpt = new CDepartment();
@@ -2698,7 +2698,7 @@ function projectSelectWithOptGroup($user_id, $select_name, $select_attribs, $sel
     $q->addQuery('DISTINCT pr.project_id, co.company_name, project_name');
     $q->addJoin('companies', 'co', 'co.company_id = pr.project_company');
     if (!empty($excludeProjWithId)) {
-        $q->addWhere('pr.project_id <> ' . $excludeProjWithId);
+        $q->addWhere('pr.project_id <> ' . (int) $excludeProjWithId);
     }
     $proj = new CProject();
     $q = $proj->setAllowedSQL($user_id, $q, null, 'pr');
@@ -3110,7 +3110,7 @@ function w2PgetSysVal($title)
     $q = new w2p_Database_Query;
     $q->addTable('sysvals');
     $q->addQuery('sysval_value_id, sysval_value');
-    $q->addWhere("sysval_title = '$title'");
+    $q->addWhere('sysval_title = ' . $q->quote((string) $title));
     $q->addOrder('sysval_value_id ASC');
     $rows = $q->loadList();
 
@@ -4278,12 +4278,12 @@ function getPermissions($perms, $user_id, $module, $action)
     $q = new w2p_Database_Query;
     $q->addTable($perms->_db_acl_prefix . 'permissions', 'gp');
     $q->addQuery('gp.*');
-    $q->addWhere('user_id = ' . $user_id);
+    $q->addWhere('user_id = ' . (int) $user_id);
     if ('all' != $module) {
-        $q->addWhere("module = '$module'");
+        $q->addWhere('module = ' . $q->quote((string) $module));
     }
     if ('all' != $action) {
-        $q->addWhere("action = '$action'");
+        $q->addWhere('action = ' . $q->quote((string) $action));
     }
 
     $q->addOrder('user_name');
@@ -4308,7 +4308,7 @@ function getPermissionField($row)
     $q = new w2p_Database_Query;
     $q->addTable('modules');
     $q->addQuery('permissions_item_field,permissions_item_label');
-    $q->addWhere('mod_directory = \'' . $row['module'] . '\'');
+    $q->addWhere('mod_directory = ' . $q->quote((string) $row['module']));
     $field = $q->loadHash();
 
     return $field;
@@ -4324,10 +4324,16 @@ function getPermissionField($row)
  */
 function getPermissionItem($row, $field)
 {
+    $table = w2PsafeIdentifier($row['module']);
+    $label = w2PsafeIdentifier($field['permissions_item_label']);
+    $column = w2PsafeIdentifier($field['permissions_item_field']);
+    if ('' === $table || '' === $label || '' === $column) {
+        return null;
+    }
     $q = new w2p_Database_Query;
-    $q->addTable($row['module']);
-    $q->addQuery($field['permissions_item_label']);
-    $q->addWhere($field['permissions_item_field'] . ' = \'' . $row['item_id'] . '\'');
+    $q->addTable($table);
+    $q->addQuery($label);
+    $q->addWhere($column . ' = ' . (int) $row['item_id']);
     $item = $q->loadResult();
 
     return $item;
@@ -4411,7 +4417,7 @@ function __extract_from_tasks_viewgantt($project_id, $AppUI)
 
     $q->addWhere('project_status != 7 AND task_dynamic = 1');
     if ($project_id) {
-        $q->addWhere('task_project = ' . $project_id);
+        $q->addWhere('task_project = ' . (int) $project_id);
     }
     $task = new CTask;
     $q = $task->setAllowedSQL($AppUI->user_id, $q);
@@ -4537,14 +4543,16 @@ function __extract_from_tasksperuser($use_period, $ss, $se, $log_userfilter, $pr
     }
 	}
 
-    if ('on' == $use_period) {
+    $ss = w2PsqlDateTime($q, $ss);
+    $se = w2PsqlDateTime($q, $se);
+    if ('on' == $use_period && '' !== $ss && '' !== $se) {
         $q->addWhere('(( task_start_date >= ' . $ss . ' AND task_start_date <= ' . $se . ' ) OR ' . '  ( task_end_date <= ' . $se . ' AND task_end_date >= ' . $ss . ' ))');
     }
     $q->addWhere('(task_percent_complete < 100)');
 
     $q->addJoin('user_tasks', 'ut', 'ut.task_id = t.task_id');
     if ($log_userfilter > -1) {
-        $q->addWhere('ut.user_id = ' . $log_userfilter);
+        $q->addWhere('ut.user_id = ' . (int) $log_userfilter);
     }
 
     // "All" reaches here as 'all' or, cast to int by the page, as 0. Filter
@@ -4748,7 +4756,7 @@ function __extract_from_modules_index($hidden_modules)
     $q->addQuery('*');
     $q->addTable('modules');
     foreach ($hidden_modules as $no_show) {
-        $q->addWhere('mod_directory <> \'' . $no_show . '\'');
+        $q->addWhere('mod_directory <> ' . $q->quote((string) $no_show));
     }
     $q->addOrder('mod_ui_order');
     $modules = $q->loadList();
@@ -4766,10 +4774,16 @@ function __extract_from_modules_index($hidden_modules)
  */
 function __extract_from_role_perms($module, $mod_data)
 {
+    $table = w2PsafeIdentifier($module['permissions_item_table']);
+    $label = w2PsafeIdentifier($module['permissions_item_label']);
+    $column = w2PsafeIdentifier($module['permissions_item_field']);
+    if ('' === $table || '' === $label || '' === $column) {
+        return null;
+    }
     $q = new w2p_Database_Query();
-    $q->addTable($module['permissions_item_table']);
-    $q->addQuery($module['permissions_item_label']);
-    $q->addWhere($module['permissions_item_field'] . '=' . $mod_data['name']);
+    $q->addTable($table);
+    $q->addQuery($label);
+    $q->addWhere($column . ' = ' . (int) $mod_data['name']);
     $data = $q->loadResult();
     $q->clear();
 
@@ -4788,7 +4802,7 @@ function __extract_from_ae_depend1($deps)
     $q = new w2p_Database_Query;
     $q->addTable('tasks');
     $q->addQuery('task_id, task_name');
-    $q->addWhere('task_id IN (' . $deps . ')');
+    $q->addWhere('task_id IN (' . implode(',', array_map('intval', explode(',', (string) $deps))) . ')');
     $taskDep = $q->loadHashList();
 
     return $taskDep;
@@ -5007,13 +5021,13 @@ function __extract_from_projects_gantt2($department, $addPwOiD, $project_type, $
     }
 // Show Projects where the Project Owner is in the given department
     if ($addPwOiD && !empty($owner_ids)) {
-        $q->addWhere('pr.project_owner IN (' . implode(',', $owner_ids) . ')');
+        $q->addWhere('pr.project_owner IN (' . implode(',', array_map('intval', $owner_ids)) . ')');
     }
 
     if ($showInactive != '1') {
         $q->addWhere('pr.project_active = 1');
         if (($template_status = w2PgetConfig('template_projects_status_id')) != '') {
-            $q->addWhere('pr.project_status <> ' . $template_status);
+            $q->addWhere('pr.project_status <> ' . (int) $template_status);
         }
     }
     $q = $pjobj->setAllowedSQL($AppUI->user_id, $q, null, 'pr');
@@ -5161,10 +5175,16 @@ function __extract_from_vw_usr($row)
  */
 function __extract_from_vw_usr_perms($module, $mod_data)
 {
+    $table = w2PsafeIdentifier($module['permissions_item_table']);
+    $label = w2PsafeIdentifier($module['permissions_item_label']);
+    $column = w2PsafeIdentifier($module['permissions_item_field']);
+    if ('' === $table || '' === $label || '' === $column) {
+        return null;
+    }
     $q = new w2p_Database_Query();
-    $q->addTable($module['permissions_item_table']);
-    $q->addQuery($module['permissions_item_label']);
-    $q->addWhere($module['permissions_item_field'] . '=' . $mod_data['value']);
+    $q->addTable($table);
+    $q->addQuery($label);
+    $q->addWhere($column . ' = ' . (int) $mod_data['value']);
     $data = $q->loadResult();
 
     return $data;
@@ -5275,7 +5295,7 @@ function __extract_from_forums_view_topics($AppUI, $forum_id, $f, $orderby, $ord
             break;
     }
     $q->addGroup('fm1.message_id, fm1.message_parent');
-    $q->addOrder($orderby . ' ' . $orderdir);
+    $q->addOrder(w2PsafeOrderBy($orderby, 'latest_reply') . ' ' . ('asc' === strtolower((string) $orderdir) ? 'ASC' : 'DESC'));
     $items = $q->loadList();
 
     return $items;
@@ -5353,14 +5373,14 @@ function __extract_from_tasks3($f, $q, $user_id, $task_id, $AppUI)
             break;
         case 'children':
             $q->addWhere('task_parent = ' . (int) $task_id);
-            $q->addWhere('tasks.task_id <> ' . $task_id);
+            $q->addWhere('tasks.task_id <> ' . (int) $task_id);
             break;
         case 'deepchildren':
             $taskobj = new CTask;
             $taskobj->load((int) $task_id);
             $deepchildren = $taskobj->getDeepChildren();
-            $q->addWhere('tasks.task_id IN (' . implode(',', $deepchildren) . ')');
-            $q->addWhere('tasks.task_id <> ' . $task_id);
+            $q->addWhere('tasks.task_id IN (' . implode(',', array_map('intval', $deepchildren)) . ')');
+            $q->addWhere('tasks.task_id <> ' . (int) $task_id);
             break;
         case 'myproj':
             $q->addWhere('project_owner = ' . (int) $user_id);
@@ -5460,7 +5480,7 @@ function __extract_from_tasks4($where_list, $project_id, $task_id)
         $q->addOrder('project_name');
     }
     if ($project_id > 0) {
-        $q->addWhere('p.project_id = ' . $project_id);
+        $q->addWhere('p.project_id = ' . (int) $project_id);
     }
 
     $projects = $q->loadList(-1, 'project_id');

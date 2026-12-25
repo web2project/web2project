@@ -309,4 +309,26 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
             w2p_content_disposition('.vcf'));
         $this->assertStringNotContainsString("\n", w2p_content_disposition("a\r\nSet-Cookie: x=1.vcf"));
     }
+
+    public function testSafeIdentifier(): void
+    {
+        $this->assertSame('task_id', w2PsafeIdentifier('task_id'));
+        $this->assertSame('t.task_id', w2PsafeIdentifier('t.task_id'));
+        foreach (array('task_id = 1', 'task_id;', '1task', 'a.b.c', '', null, 3, array('x'), 'name`') as $bad) {
+            $this->assertSame('', w2PsafeIdentifier($bad));
+        }
+        $this->assertSame('project_name', w2PsafeIdentifier('x OR 1=1', 'project_name'));
+    }
+
+    public function testSqlDateTime(): void
+    {
+        $q = new w2p_Database_Query();
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, '2031-05-01 10:00:00'));
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, "'2031-05-01 10:00:00'"));
+        $this->assertSame("'2031-05-01'", w2PsqlDateTime($q, '2031-05-01'));
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, new w2p_Utilities_Date('2031-05-01 10:00:00')));
+        foreach (array("2031-05-01' OR '1'='1", '2031-02-30', '20310501', '', null, 5, array()) as $bad) {
+            $this->assertSame('', w2PsqlDateTime($q, $bad));
+        }
+    }
 }
