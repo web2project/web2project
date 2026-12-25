@@ -45,10 +45,12 @@ class CCompany extends w2p_Core_BaseObject {
 	 */
 	public $company_type = null;
 
+	/** {@inheritDoc} */
 	public function __construct() {
 	  parent::__construct('companies', 'company_id');
 	}
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim((string) $this->company_name)) {
@@ -58,6 +60,7 @@ class CCompany extends w2p_Core_BaseObject {
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
 		$tables[] = array('label' => 'Projects', 'name' => 'projects', 'idfield' => 'project_id', 'joinfield' => 'project_company');
@@ -68,6 +71,7 @@ class CCompany extends w2p_Core_BaseObject {
 		return parent::canDelete('', null, $tables);
 	}
 
+    /** {@inheritDoc} */
     protected function hook_preStore() {
         $this->company_id = (int) $this->company_id;
         $this->company_owner = (int) $this->company_owner ? $this->company_owner : $this->_AppUI->user_id;
@@ -80,6 +84,11 @@ class CCompany extends w2p_Core_BaseObject {
         parent::hook_preStore();
     }
 
+    /**
+     * How Smart Search searches companies.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table']            = $this->_tbl;
         $search['table_module']     = $this->_tbl;
@@ -94,6 +103,15 @@ class CCompany extends w2p_Core_BaseObject {
         return $search;
     }
 
+    /**
+     * The companies the user may see, with counts of their active and inactive
+     * projects, by type, name and owner.
+     *
+     * @param string $searchString
+     * @param int    $ownerId
+     * @param string $orderby
+     * @param string $orderdir
+     */
     public function getCompanyList($notUsed = null, $companyType = -1, $searchString = '', $ownerId = 0, $orderby = 'company_name', $orderdir = 'ASC') {
 
         // Count only the projects this user can see; the counts used to
@@ -128,6 +146,7 @@ class CCompany extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /** {@inheritDoc} */
     public function loadAll($order = 'company_name', $where = null)
     {
         $filter = $this->getAllowedSQL($this->_AppUI->user_id, 'company_id');
@@ -138,6 +157,8 @@ class CCompany extends w2p_Core_BaseObject {
     }
 
     /**
+     * The company's projects the user may see, active or not.
+     *
      * @param w2p_Core_CAppUI $AppUI
      * @param mixed $companyId
      * @param int             $active
@@ -175,6 +196,9 @@ class CCompany extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /**
+     * The company's contacts the user may see, when Contacts is active.
+     */
     public function contacts($companyId)
     {
         $results = array();
@@ -206,6 +230,9 @@ class CCompany extends w2p_Core_BaseObject {
         return $results;
     }
 
+    /**
+     * The company's users, with their contacts.
+     */
     public function users($companyId)
     {
         $q = $this->_getQuery();
@@ -224,6 +251,10 @@ class CCompany extends w2p_Core_BaseObject {
         return $q->loadHashList('user_id');
     }
 
+    /**
+     * The company's departments, when Departments is active and the user can
+     * view it.
+     */
     public function departments($companyId)
     {
         if ($this->_AppUI->isActiveModule('departments') && canView('departments')) {
@@ -242,14 +273,24 @@ class CCompany extends w2p_Core_BaseObject {
         }
     }
 
-    /** @deprecated */
+    /**
+     * Use loadAll().
+     *
+     * @deprecated
+     */
     public function getCompanies() {
         trigger_error("The CCompany->getCompanies method has been deprecated in 3.2 and will be removed in v5.0. Please use CCompany->loadAll() instead.", E_USER_NOTICE );
 
         return $this->loadAll();
     }
     /**
+     * Use projects().
+     *
      * @deprecated
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param int $active
+     * @param string $sort
      */
     public static function getProjects(w2p_Core_CAppUI $AppUI, $companyId, $active = 1, $sort = 'project_name')
     {
@@ -259,6 +300,8 @@ class CCompany extends w2p_Core_BaseObject {
         return $company->projects($AppUI, $companyId, $active, $sort);
     }
     /**
+     * Use contacts().
+     *
      * @deprecated
      */
     public static function getContacts($notUsed, $companyId)
@@ -269,6 +312,8 @@ class CCompany extends w2p_Core_BaseObject {
         return $company->contacts($companyId);
     }
     /**
+     * Use users().
+     *
      * @deprecated
      */
     public static function getUsers($notUsed, $companyId) {
@@ -278,6 +323,8 @@ class CCompany extends w2p_Core_BaseObject {
         return $company->users($companyId);
     }
     /**
+     * Use departments().
+     *
      * @deprecated
      */
 	public static function getDepartments($notUsed, $companyId)

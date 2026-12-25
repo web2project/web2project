@@ -14,6 +14,13 @@ $canEdit = canEdit('users');
 $canDelete = canDelete('users');
 
 if (!function_exists('w2p_session_logout_form')) {
+	/**
+	 * A one-button form that posts the hidden fields to end a session.
+	 *
+	 * @param array $fields
+	 *
+	 * @return string
+	 */
 	function w2p_session_logout_form($label, array $fields)
 	{
 		$s = '<form method="post" action="./index.php?m=users&amp;tab=3" style="display: inline;" accept-charset="utf-8">';

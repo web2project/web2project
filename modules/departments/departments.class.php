@@ -28,6 +28,7 @@ class CDepartment extends w2p_Core_BaseObject
 	public $dept_email = null;
 	public $dept_type = null;
 
+	/** {@inheritDoc} */
 	public function __construct() {
         parent::__construct('departments', 'dept_id');
 	}
@@ -62,6 +63,13 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+	/**
+	 * The company's departments other than $removeDeptId, with their parents.
+	 *
+	 * @param int $removeDeptId
+	 *
+	 * @return array
+	 */
 	public function loadOtherDepts($notUsed, $company_id, $removeDeptId = 0) {
         $results = array();
         $q = $this->_getQuery();
@@ -81,6 +89,13 @@ class CDepartment extends w2p_Core_BaseObject
         return $results;
 	}
 
+	/**
+	 * The departments the user may see, by type, name and owner.
+	 *
+	 * @param string $searchString
+	 * @param string $orderby
+	 * @param string $orderdir
+	 */
 	public function getFilteredDepartmentList($notUsed = null, $deptType = -1, $searchString = '', $ownerId = 0, $orderby = 'dept_name', $orderdir = 'ASC') {
 
         $q = $this->_getQuery();
@@ -116,6 +131,7 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadList();
 	}
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if (0 == (int) $this->dept_company) {
@@ -131,6 +147,7 @@ class CDepartment extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         $rows = $this->loadAll('dept_id', 'dept_parent = '. (int)$this->dept_id);
@@ -216,6 +233,7 @@ class CDepartment extends w2p_Core_BaseObject
 		return $q->loadHashList($index);
 	}
 
+	/** {@inheritDoc} */
 	public function getAllowedSQL($uid, $index = null) {
         $uid = (int) $uid;
         if (!$uid) {
@@ -254,6 +272,7 @@ class CDepartment extends w2p_Core_BaseObject
 		return $where;
 	}
 
+	/** {@inheritDoc} */
 	public function setAllowedSQL($uid, $query, $index = null, $key = null)
     {
         $uid = (int) $uid;
@@ -299,6 +318,8 @@ class CDepartment extends w2p_Core_BaseObject
 	}
 
     /**
+     * The company's departments, or the subdepartments of one, id => name.
+     *
      * @param mixed $companyId
      * @param int $departmentId
      *
@@ -320,6 +341,9 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadHashList('dept_id');
     }
 
+    /**
+     * The department's contacts the user may see, when Contacts is active.
+     */
     public function contacts($departmentId)
     {
         $results = array();
@@ -338,6 +362,7 @@ class CDepartment extends w2p_Core_BaseObject
         return $results;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->dept_owner = (int) $this->dept_owner ? $this->dept_owner : $this->_AppUI->user_id;
@@ -348,6 +373,11 @@ class CDepartment extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * How Smart Search searches departments.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'departments';
         $search['table_module'] = 'departments';
@@ -363,6 +393,8 @@ class CDepartment extends w2p_Core_BaseObject
     }
 
     /**
+     * Use contacts().
+     *
      * @deprecated
      */
     public static function getContactList($AppUI, $deptId)
@@ -374,7 +406,11 @@ class CDepartment extends w2p_Core_BaseObject
     }
 
     /**
+     * Use departments().
+     *
      * @deprecated
+     *
+     * @param int|null $departmentId
      */
     public static function getDepartmentList($AppUI, $companyId, $departmentId = 0)
     {

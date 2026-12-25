@@ -18,6 +18,7 @@ class CUser extends w2p_Core_BaseObject
     public $user_contact = null;
     public $user_signature = null;
 
+    /** @var bool */
     protected $externally_created_user = false;
     /**
      * Set only while storeFromDirectory() runs.
@@ -41,6 +42,7 @@ class CUser extends w2p_Core_BaseObject
      */
     protected $_extra = array();
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('users', 'user_id');
@@ -48,6 +50,10 @@ class CUser extends w2p_Core_BaseObject
         $this->authenticator = new w2p_Authenticators_SQL();
     }
 
+    /**
+     * An extra property set on the user (such as one a query bound);
+     * non-public properties can't be read.
+     */
     public function __get($name)
     {
         if (array_key_exists($name, $this->_extra)) {
@@ -61,6 +67,12 @@ class CUser extends w2p_Core_BaseObject
         return null;
     }
 
+    /**
+     * Keeps a property the class doesn't declare as an extra; non-public
+     * properties can't be set.
+     *
+     * @return void
+     */
     public function __set($name, $value)
     {
         if (property_exists($this, $name)) {
@@ -69,16 +81,27 @@ class CUser extends w2p_Core_BaseObject
         $this->_extra[$name] = $value;
     }
 
+    /**
+     * Whether an extra property is set.
+     *
+     * @return bool
+     */
     public function __isset($name)
     {
         return isset($this->_extra[$name]);
     }
 
+    /**
+     * Removes an extra property.
+     *
+     * @return void
+     */
     public function __unset($name)
     {
         unset($this->_extra[$name]);
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim((string) $this->user_username)) {
@@ -94,6 +117,7 @@ class CUser extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function  hook_preCreate() {
         $this->perm_func = 'addLogin';
         $this->user_password = $this->authenticator->hashPassword($this->user_password);
@@ -101,6 +125,7 @@ class CUser extends w2p_Core_BaseObject
         parent::hook_preCreate();
     }
 
+    /** {@inheritDoc} */
     protected function  hook_preUpdate() {
         $this->perm_func = 'updateLogin';
         $tmpUser = new CUser();
@@ -144,6 +169,7 @@ class CUser extends w2p_Core_BaseObject
         }
     }
 
+    /** {@inheritDoc} */
     public function store($notUsed = null, $externally_created_user = false)
     {
         $this->externally_created_user = $externally_created_user;
@@ -160,6 +186,7 @@ class CUser extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         $this->_perms->{$this->perm_func}($this->user_id, $this->user_username);
@@ -215,6 +242,7 @@ class CUser extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     public function canCreate()
     {
         if ($this->user_exists($this->user_username)) {
@@ -229,6 +257,7 @@ class CUser extends w2p_Core_BaseObject
         return false;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         $tables[] = array('label' => 'Company Owner', 'name' => 'companies', 'idfield' => 'company_id', 'joinfield' => 'company_owner');
@@ -252,6 +281,7 @@ class CUser extends w2p_Core_BaseObject
         return parent::canDelete('', null, $tables);
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -265,6 +295,11 @@ class CUser extends w2p_Core_BaseObject
         $q->exec();
     }
 
+    /**
+     * How Smart Search searches users.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'users';
@@ -279,11 +314,13 @@ class CUser extends w2p_Core_BaseObject
         return $search;
     }
 
+    /** {@inheritDoc} */
     public function getAllowedRecords($uid, $fields = '*', $orderby = '', $index = null, $extra = null, $unused = null)
     {
         return w2PgetUsers();
     }
 
+    /** {@inheritDoc} */
     public function loadFull($userId, $notUsed = null)
     {
         $q = $this->_getQuery();
@@ -300,6 +337,11 @@ class CUser extends w2p_Core_BaseObject
         $q->loadObject($this, true, false);
     }
 
+    /**
+     * Deletes sessions with no user that have been idle for an hour.
+     *
+     * @return bool
+     */
     public function hook_cron()
     {
         // Remove sessions that never logged in (session_user is the access
@@ -370,6 +412,8 @@ class CUser extends w2p_Core_BaseObject
 
     /**
      * Whether an account is enabled for authentication.
+     *
+     * @param int $userId
      */
     public function isLoginEnabled(int $userId): bool
     {
@@ -378,6 +422,12 @@ class CUser extends w2p_Core_BaseObject
         return null !== $state && 'active' === $state['user_status'];
     }
 
+    /**
+     * Whether the user may sign in with a web2project password: active, and
+     * allowed to.
+     *
+     * @param int $userId
+     */
     public function isLocalLoginAllowed(int $userId): bool
     {
         $state = $this->loadAuthenticationState($userId);
@@ -389,6 +439,11 @@ class CUser extends w2p_Core_BaseObject
 
     /**
      * Whether a session's saved account status and authentication epoch are current.
+     *
+     * @param int $userId
+     * @param string $status
+     * @param int $authEpoch
+     * @param bool $authenticationStateAvailable
      */
     public function isSessionCurrent(
         int $userId,
@@ -414,6 +469,8 @@ class CUser extends w2p_Core_BaseObject
 
     /**
      * Invalidates every session for a user after a password change.
+     *
+     * @param int $userId
      */
     protected function incrementAuthEpoch(int $userId): void
     {
@@ -436,7 +493,14 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * The user's status, sign-in epoch and whether they may sign in locally;
+     * null for no user, or when the table doesn't have the columns yet (an
+     * upgrade is pending).
+     *
      * @return array{user_status: string, user_auth_epoch: int, user_allow_local_login: int}|null
+     *
+     * @param int $userId
+     * @param ?bool $authenticationStateAvailable
      */
     private function loadAuthenticationState(
         int $userId,
@@ -486,6 +550,9 @@ class CUser extends w2p_Core_BaseObject
         );
     }
 
+    /**
+     * Whether the users table has the sign-in state columns (checked once).
+     */
     public function isAuthenticationStateSchemaAvailable(): bool
     {
         if (null !== $this->authenticationStateSchemaAvailable) {
@@ -506,6 +573,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * The id of the user who has the contact, or an empty string.
+     *
      * @param int $contactId
      *
      * @return string the id of the user with this contact, or ''
@@ -518,6 +587,12 @@ class CUser extends w2p_Core_BaseObject
         return $users ? (string) key($users) : '';
     }
 
+    /**
+     * Sets the user's calendar feed token (letters and digits only); false
+     * without a user.
+     *
+     * @return bool
+     */
     public function generateToken($userId, $token = '')
     {
         if (!$userId) {
@@ -542,6 +617,11 @@ class CUser extends w2p_Core_BaseObject
         return true;
     }
 
+    /**
+     * The first letters of the usernames, in capitals.
+     *
+     * @return string
+     */
     public function getLetters()
     {
         $q = $this->_getQuery();
@@ -553,6 +633,9 @@ class CUser extends w2p_Core_BaseObject
         return strtoupper($letters);
     }
 
+    /**
+     * Whether a user has this username.
+     */
     public function user_exists($username)
     {
         $users = $this->loadAll('user_id', 'user_username = ' . $this->_getQuery()->quote((string) $username));
@@ -560,6 +643,9 @@ class CUser extends w2p_Core_BaseObject
         return (count($users) > 0) ? true : false;
     }
 
+    /**
+     * The user's department id.
+     */
     public function getDeptId($userId)
     {
         $this->loadFull($userId);
@@ -567,6 +653,9 @@ class CUser extends w2p_Core_BaseObject
         return $this->contact_department;
     }
 
+    /**
+     * The sign-ins of a user (or all users) in the period.
+     */
     public function getLogList($userId, $startDate, $endDate)
     {
         $q = $this->_getQuery();
@@ -588,6 +677,9 @@ class CUser extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /**
+     * The user's display name, or their username when their contact has none.
+     */
     public function getFullUserName()
     {
         $q = $this->_getQuery();
@@ -615,6 +707,11 @@ class CUser extends w2p_Core_BaseObject
         return $this->_perms->isUserPermitted($userId);
     }
 
+    /**
+     * The users with their contacts' names.
+     *
+     * @return array
+     */
     public function getList()
     {
         $q = $this->_getQuery();
@@ -635,6 +732,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getList().
+     *
      * @deprecated
      */
     public static function getUserList()
@@ -645,7 +744,11 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use loadFull().
+     *
      * @deprecated
+     *
+     * @return void
      */
     public function fullLoad($userId)
     {
@@ -655,6 +758,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getIdByToken().
+     *
      * @deprecated
      */
     public static function getUserIdByToken($token)
@@ -666,6 +771,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getIdByContactId().
+     *
      * @deprecated
      */
     public static function getUserIdByContactID($contactId)
@@ -677,6 +784,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getDeptId().
+     *
      * @deprecated
      */
     public static function getUserDeptId($user_id)
@@ -686,6 +795,9 @@ class CUser extends w2p_Core_BaseObject
 
         return $user->getDeptId($user_id);
     }
+    /**
+     * Use user_exists().
+     */
     public static function exists($username)
     {
         trigger_error("CUser::exists has been deprecated in v3.0 and will be removed by v4.0. Please use CUser->user_exists() instead.", E_USER_NOTICE);
@@ -694,6 +806,8 @@ class CUser extends w2p_Core_BaseObject
         return $user->user_exists($username);
     }
     /**
+     * Use getLetters().
+     *
      * @deprecated
      */
     public static function getFirstLetters()
@@ -704,7 +818,11 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use generateToken().
+     *
      * @deprecated
+     *
+     * @param string $token
      */
     public static function generateUserToken($userId, $token = '')
     {
@@ -715,6 +833,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getLogList().
+     *
      * @deprecated
      */
     public static function getLogs($userId, $startDate, $endDate)
@@ -726,6 +846,8 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * Use isActive().
+     *
      * @deprecated
      */
     public static function isUserActive($user_id)
