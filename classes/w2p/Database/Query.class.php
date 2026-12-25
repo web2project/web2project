@@ -68,6 +68,9 @@ class w2p_Database_Query
     protected $_db_funcs = null;
 
     /**
+     * A new query, for the connection and table prefix given (the global ones
+     * by default).
+     *
      * @param string $prefix   put in front of every table name; the dbprefix
      *                         setting when not given
      * @param object $query_db the connection to use; the global one when not
@@ -86,6 +89,8 @@ class w2p_Database_Query
      * Empties the statement so the object can build another one. The table
      * prefix, the connection and includeCount() stay. If exec() changed the
      * fetch mode, it is put back.
+     *
+     * @return void
      */
     public function clear()
     {
@@ -110,6 +115,8 @@ class w2p_Database_Query
 
     /**
      * Closes and lets go of the last result set; the statement itself stays.
+     *
+     * @return void
      */
     public function clearQuery()
     {
@@ -131,6 +138,8 @@ class w2p_Database_Query
 
     /**
      * Adds a table to the statement, under an alias when one is given.
+     *
+     * @return void
      */
     public function addTable($name, $id = null)
     {
@@ -139,6 +148,8 @@ class w2p_Database_Query
 
     /**
      * Adds fields to select: one expression, a list of them, or an array.
+     *
+     * @return void
      */
     public function addQuery($query)
     {
@@ -147,6 +158,8 @@ class w2p_Database_Query
 
     /**
      * Adds WHERE criteria, joined to the others with AND.
+     *
+     * @return void
      */
     public function addWhere($query)
     {
@@ -157,22 +170,40 @@ class w2p_Database_Query
 
     /**
      * Adds a join: $join is the ON condition, or a list of fields for USING.
+     *
+     * @param string $type
+     * @return void
      */
     public function addJoin($table, $alias, $join, $type = 'left')
     {
         $this->addClause('join', array('table' => $table, 'alias' => $alias, 'condition' => $join, 'type' => $type), false);
     }
 
+    /**
+     * Adds a LEFT JOIN.
+     *
+     * @return void
+     */
     public function leftJoin($table, $alias, $join)
     {
         $this->addJoin($table, $alias, $join, 'left');
     }
 
+    /**
+     * Adds an INNER JOIN.
+     *
+     * @return void
+     */
     public function innerJoin($table, $alias, $join)
     {
         $this->addJoin($table, $alias, $join, 'inner');
     }
 
+    /**
+     * Adds a RIGHT JOIN.
+     *
+     * @return void
+     */
     public function rightJoin($table, $alias, $join)
     {
         $this->addJoin($table, $alias, $join, 'right');
@@ -180,6 +211,8 @@ class w2p_Database_Query
 
     /**
      * Adds GROUP BY expressions.
+     *
+     * @return void
      */
     public function addGroup($group)
     {
@@ -188,6 +221,8 @@ class w2p_Database_Query
 
     /**
      * Adds HAVING criteria, joined to the others with AND.
+     *
+     * @return void
      */
     public function addHaving($query)
     {
@@ -196,6 +231,8 @@ class w2p_Database_Query
 
     /**
      * Adds ORDER BY expressions.
+     *
+     * @return void
      */
     public function addOrder($order)
     {
@@ -206,6 +243,9 @@ class w2p_Database_Query
 
     /**
      * Returns at most $limit rows, after skipping $start of them.
+     *
+     * @param int $start
+     * @return void
      */
     public function setLimit($limit, $start = -1)
     {
@@ -216,6 +256,10 @@ class w2p_Database_Query
     /**
      * Limits the rows to one page of $pagesize. Page 0 means the page in the
      * template's $tpl->page; size 0 means the page_size setting.
+     *
+     * @param int $page
+     * @param int $pagesize
+     * @return void
      */
     public function setPageLimit($page = 0, $pagesize = 0)
     {
@@ -232,6 +276,8 @@ class w2p_Database_Query
 
     /**
      * Asks a SELECT to count every row it matches; foundRows() reads it.
+     *
+     * @return void
      */
     public function includeCount()
     {
@@ -241,6 +287,8 @@ class w2p_Database_Query
     /**
      * Adds $name to the list property $varname: under the key $id, or at the
      * end when $id is null. The list is created when it doesn't exist.
+     *
+     * @return void
      */
     public function addMap($varname, $name, $id)
     {
@@ -257,6 +305,9 @@ class w2p_Database_Query
     /**
      * Adds a value to the list held in the property $clause. An array adds
      * each of its values, unless $check_array is false.
+     *
+     * @param bool $check_array
+     * @return void
      */
     public function addClause($clause, $value, $check_array = true)
     {
@@ -275,6 +326,10 @@ class w2p_Database_Query
     /**
      * Adds a value to an INSERT. With $set, $field and $value can be arrays
      * of the same length. With $func, the value is SQL and isn't quoted.
+     *
+     * @param bool $set
+     * @param bool $func
+     * @return void
      */
     public function addInsert($field, $value = null, $set = false, $func = false)
     {
@@ -284,6 +339,10 @@ class w2p_Database_Query
 
     /**
      * Adds a value to a REPLACE; the arguments work as for addInsert().
+     *
+     * @param bool $set
+     * @param bool $func
+     * @return void
      */
     public function addReplace($field, $value, $set = false, $func = false)
     {
@@ -294,6 +353,8 @@ class w2p_Database_Query
     /**
      * Fills value_list for addInsert() and addReplace(): with $set every
      * value is quoted; otherwise $func leaves it as SQL.
+     *
+     * @return void
      */
     private function addValues($list, $field, $value, $set, $func)
     {
@@ -314,6 +375,10 @@ class w2p_Database_Query
     /**
      * Adds a value to an UPDATE. With $set, $field and $value can be arrays
      * of the same length and the values are SQL, as they are with $func.
+     *
+     * @param bool $set
+     * @param bool $func
+     * @return void
      */
     public function addUpdate($field, $value = null, $set = false, $func = false)
     {
@@ -334,6 +399,8 @@ class w2p_Database_Query
 
     /**
      * Starts a DELETE FROM $table.
+     *
+     * @return void
      */
     public function setDelete($table)
     {
@@ -343,6 +410,8 @@ class w2p_Database_Query
 
     /**
      * Turns the SELECT being built into INSERT INTO $table SELECT ...
+     *
+     * @return void
      */
     public function addInsertSelect($table)
     {
@@ -352,6 +421,8 @@ class w2p_Database_Query
 
     /**
      * Starts a CREATE TABLE.
+     *
+     * @return void
      */
     public function createTable($table, $def = null)
     {
@@ -364,6 +435,8 @@ class w2p_Database_Query
 
     /**
      * Starts a CREATE TABLE IF NOT EXISTS.
+     *
+     * @return void
      */
     public function createTableIfNotExists($table, $def = null)
     {
@@ -373,6 +446,8 @@ class w2p_Database_Query
 
     /**
      * Sets a CREATE TABLE's definition, the part in brackets.
+     *
+     * @return void
      */
     public function createDefinition($def)
     {
@@ -381,6 +456,8 @@ class w2p_Database_Query
 
     /**
      * Starts a CREATE TEMPORARY TABLE, filled from the SELECT being built.
+     *
+     * @return void
      */
     public function createTemp($table)
     {
@@ -390,6 +467,8 @@ class w2p_Database_Query
 
     /**
      * Starts a DROP TABLE IF EXISTS.
+     *
+     * @return void
      */
     public function dropTable($table)
     {
@@ -399,6 +478,8 @@ class w2p_Database_Query
 
     /**
      * Starts a DROP TABLE IF EXISTS for a temporary table.
+     *
+     * @return void
      */
     public function dropTemp($table)
     {
@@ -407,6 +488,8 @@ class w2p_Database_Query
 
     /**
      * Starts an ALTER TABLE; addField() and the rest add the changes.
+     *
+     * @return void
      */
     public function alterTable($table)
     {
@@ -421,6 +504,8 @@ class w2p_Database_Query
      *
      * @param string $name       the column name
      * @param string $definition its SQL definition, such as 'text NOT NULL'
+     *
+     * @return void
      */
     public function addField($name, $definition)
     {
@@ -434,6 +519,8 @@ class w2p_Database_Query
      *
      * @param string $name       the column name
      * @param string $definition its new SQL definition, such as 'text default null'
+     *
+     * @return void
      */
     public function alterField($name, $definition)
     {
@@ -441,7 +528,12 @@ class w2p_Database_Query
         $this->addAlteration('CHANGE', '', $name . ' ' . $name . ' ' . $definition);
     }
 
-    /** @deprecated since v3.0 */
+    /**
+     * Adds DROP <column> to an ALTER TABLE. Deprecated.
+     *
+     * @deprecated since v3.0
+     * @return void
+     */
     public function dropField($name)
     {
         $spec = $name;
@@ -449,7 +541,12 @@ class w2p_Database_Query
         $this->addAlteration('DROP', '', $spec);
     }
 
-    /** @deprecated since v3.0 */
+    /**
+     * Adds ADD INDEX (<columns>) to an ALTER TABLE. Deprecated.
+     *
+     * @deprecated since v3.0
+     * @return void
+     */
     public function addIndex($name, $type)
     {
         $this->startAlterations();
@@ -458,7 +555,12 @@ class w2p_Database_Query
         $this->addAlteration('ADD', 'INDEX', $spec);
     }
 
-    /** @deprecated since v3.0 */
+    /**
+     * Adds ADD PRIMARY KEY (<columns>) to an ALTER TABLE. Deprecated.
+     *
+     * @deprecated since v3.0
+     * @return void
+     */
     public function addPrimary($name)
     {
         $this->startAlterations();
@@ -467,7 +569,12 @@ class w2p_Database_Query
         $this->addAlteration('ADD', 'PRIMARY KEY', $spec);
     }
 
-    /** @deprecated since v3.0 */
+    /**
+     * Adds DROP INDEX <name> to an ALTER TABLE. Deprecated.
+     *
+     * @deprecated since v3.0
+     * @return void
+     */
     public function dropIndex($name)
     {
         $spec = $name;
@@ -475,7 +582,12 @@ class w2p_Database_Query
         $this->addAlteration('DROP', 'INDEX', $spec);
     }
 
-    /** @deprecated since v3.0 */
+    /**
+     * Adds DROP PRIMARY KEY to an ALTER TABLE. Deprecated.
+     *
+     * @deprecated since v3.0
+     * @return void
+     */
     public function dropPrimary()
     {
         $spec = '';
@@ -483,6 +595,12 @@ class w2p_Database_Query
         $this->addAlteration('DROP', 'PRIMARY KEY', $spec);
     }
 
+    /**
+     * Starts an ALTER TABLE change list; a text definition from
+     * createDefinition() is replaced by it.
+     *
+     * @return void
+     */
     private function startAlterations()
     {
         // A text definition from createDefinition() is replaced, not added to.
@@ -491,11 +609,21 @@ class w2p_Database_Query
         }
     }
 
+    /**
+     * Logs that an ALTER TABLE helper is deprecated.
+     *
+     * @return void
+     */
     private function deprecatedAlter($method)
     {
         trigger_error('w2p_Database_Query->' . $method . '() has been deprecated in v3.0 and will be removed by v4.0.', E_USER_NOTICE);
     }
 
+    /**
+     * Adds one change to the ALTER TABLE list.
+     *
+     * @return void
+     */
     private function addAlteration($action, $type, $spec)
     {
         $this->startAlterations();
@@ -539,6 +667,12 @@ class w2p_Database_Query
         return $this->dataDictionaryGone(__FUNCTION__);
     }
 
+    /**
+     * Logs that a data-dictionary method is deprecated and does nothing;
+     * returns false.
+     *
+     * @return false
+     */
     private function dataDictionaryGone($method)
     {
         trigger_error('w2p_Database_Query->' . $method . '() has been deprecated in v5.1 and will be removed in v6.0. ' .
@@ -608,6 +742,8 @@ class w2p_Database_Query
 
     /**
      * The SQL for a SELECT, or false when it has no table.
+     *
+     * @return string|false
      */
     public function prepareSelect()
     {
@@ -659,6 +795,12 @@ class w2p_Database_Query
         return $this->valuesStatement('INSERT');
     }
 
+    /**
+     * The INSERT or REPLACE statement for the values added; false without a
+     * table.
+     *
+     * @return string|false
+     */
     private function valuesStatement($verb)
     {
         if (!$this->table_list) {
@@ -676,6 +818,8 @@ class w2p_Database_Query
 
     /**
      * The SQL for an UPDATE of the first table.
+     *
+     * @return string
      */
     public function prepareUpdate()
     {
@@ -690,6 +834,8 @@ class w2p_Database_Query
 
     /**
      * The SQL for a DELETE from the first table.
+     *
+     * @return string
      */
     public function prepareDelete()
     {
@@ -698,6 +844,8 @@ class w2p_Database_Query
 
     /**
      * The SQL for an ALTER TABLE with the changes added so far.
+     *
+     * @return string
      */
     public function prepareAlter()
     {
@@ -721,6 +869,8 @@ class w2p_Database_Query
 
     /**
      * The tables of a SELECT, for its FROM clause.
+     *
+     * @return string
      */
     private function fromClause()
     {
@@ -738,6 +888,8 @@ class w2p_Database_Query
 
     /**
      * The first table of the statement, with the prefix.
+     *
+     * @return string
      */
     private function mainTable()
     {
@@ -756,6 +908,8 @@ class w2p_Database_Query
 
     /**
      * An identifier (table or field name) in the connection's quotes.
+     *
+     * @return string
      */
     private function nameQuoted($name)
     {
@@ -765,6 +919,8 @@ class w2p_Database_Query
     /**
      * The JOIN clauses for a list of joins (see addJoin()); a string is the
      * name of a table to LEFT JOIN.
+     *
+     * @return string
      */
     public function make_join($join_clause)
     {
@@ -855,6 +1011,8 @@ class w2p_Database_Query
      * The LIMIT clause: nothing without a limit; with an offset above zero,
      * "offset, limit". Both are written as integers. A non-empty array is
      * written as it is, comma-separated, without the offset.
+     *
+     * @return string
      */
     public function make_limit_clause($limit, $offset)
     {
@@ -964,6 +1122,8 @@ class w2p_Database_Query
     /**
      * Logs a statement that couldn't be run (see failureDescription()) and
      * tells the user.
+     *
+     * @return void
      */
     protected function reportFailure()
     {
@@ -1004,6 +1164,9 @@ class w2p_Database_Query
      * counts them, keyed by the field $index unless it is -1.
      *
      * @return array
+     *
+     * @param int        $maxrows
+     * @param int|string $index   the column to key the rows by; -1 for none
      */
     public function loadList($maxrows = -1, $index = -1)
     {
@@ -1126,6 +1289,9 @@ class w2p_Database_Query
      * set to null.
      *
      * @return bool whether there was a row
+     *
+     * @param bool $bindAll
+     * @param bool $strip
      */
     public function loadObject(&$object, $bindAll = false, $strip = true)
     {
@@ -1157,6 +1323,11 @@ class w2p_Database_Query
         return true;
     }
 
+    /**
+     * Reports a failed loadObject(), clears the query and empties $object.
+     *
+     * @return bool
+     */
     private function loadObjectFailed(&$object)
     {
         $this->reportFailure();
@@ -1170,6 +1341,10 @@ class w2p_Database_Query
      * Copies the values of $hash to $obj, decoding HTML entities: to the
      * object's existing properties (those whose $prefix-named key is set),
      * or with $bindAll to a property for every key.
+     *
+     * @param bool $notUsed
+     * @param bool $bindAll
+     * @return void
      */
     public function bindHashToObject($hash, &$obj, $prefix = null, $notUsed = true, $bindAll = false)
     {
@@ -1230,6 +1405,8 @@ class w2p_Database_Query
 
     /**
      * SQL for the database's current date and time.
+     *
+     * @return string
      */
     public function dbfnNow()
     {
@@ -1247,6 +1424,10 @@ class w2p_Database_Query
     /**
      * SQL for the number of days from $date2 to $date1; either defaults to
      * now.
+     *
+     * @param string $date1
+     * @param string $date2
+     * @return string
      */
     public function dbfnDateDiff($date1 = '', $date2 = '')
     {
@@ -1258,6 +1439,10 @@ class w2p_Database_Query
 
     /**
      * SQL for $date plus $interval of $unit; the date defaults to now.
+     *
+     * @param int|float $interval
+     * @param string $unit
+     * @return string
      */
     public function dbfnDateAdd($date, $interval = 0, $unit = 'DAY')
     {
@@ -1296,6 +1481,8 @@ class w2p_Database_Query
      * object without clearing it.
      *
      * @return bool
+     *
+     * @param bool $verbose
      */
     public function insertObject($table, &$object, $keyName = null, $verbose = false)
     {
@@ -1419,6 +1606,8 @@ class w2p_Database_Query
      * Builds on this object without clearing it.
      *
      * @return bool
+     *
+     * @param bool $updateNulls
      */
     public function updateObject($table, &$object, $keyName, $updateNulls = true)
     {
@@ -1475,6 +1664,8 @@ class w2p_Database_Query
      * No longer available.
      *
      * @deprecated since v3.0
+     *
+     * @return void
      */
     public function loadArrayList()
     {
@@ -1485,6 +1676,8 @@ class w2p_Database_Query
      * No longer available.
      *
      * @deprecated since v3.0
+     *
+     * @return void
      */
     public function execXML()
     {

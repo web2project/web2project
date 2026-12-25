@@ -8,11 +8,25 @@ class w2p_Database_Connection
 {
     protected $db = null;
 
+    /**
+     * Wraps an ADOdb connection ($GLOBALS['db'] in most callers).
+     */
     public function __construct($db)
     {
         $this->db = $db;
     }
 
+    /**
+     * Connects to the database (persistently when $persist is set), turns off
+     * ONLY_FULL_GROUP_BY, sets the connection to UTC and the fetch mode to
+     * both named and numbered keys.
+     *
+     * @param string $user
+     * @param string $passwd
+     * @param bool   $persist
+     *
+     * @return void
+     */
     public function connect($host, $dbname, $user = 'root', $passwd = '', $persist = false)
     {
         global $ADODB_FETCH_MODE;
@@ -45,6 +59,9 @@ class w2p_Database_Connection
         $ADODB_FETCH_MODE = ADODB_FETCH_BOTH;
     }
 
+    /**
+     * The database's message for the last error.
+     */
     public function error()
     {
         if (!is_object($this->db)) {
@@ -54,6 +71,9 @@ class w2p_Database_Connection
         return $this->db->ErrorMsg();
     }
 
+    /**
+     * The database's number for the last error.
+     */
     public function errno()
     {
         if (!is_object($this->db)) {
@@ -122,6 +142,9 @@ class w2p_Database_Connection
         return 'database error';
     }
 
+    /**
+     * The id the last INSERT created.
+     */
     public function insert_id()
     {
         if (!is_object($this->db)) {
@@ -131,6 +154,10 @@ class w2p_Database_Connection
         return $this->db->Insert_ID();
     }
 
+    /**
+     * Runs a statement and returns its record set. On an error it runs the
+     * statement once more and, if that works, reloads the page.
+     */
     public function exec($sql, $w2p_performance_dbtime, $w2p_performance_old_dbqueries)
     {
         if (W2P_PERFORMANCE_DEBUG) {
@@ -159,6 +186,11 @@ class w2p_Database_Connection
         return $qid;
     }
 
+    /**
+     * Closes a record set.
+     *
+     * @return void
+     */
     public function free_result($cur)
     {
         if (!is_object($cur)) {
@@ -167,6 +199,9 @@ class w2p_Database_Connection
         $cur->Close();
     }
 
+    /**
+     * The number of rows in a record set.
+     */
     public function num_rows($qid)
     {
         if (!is_object($qid)) {
@@ -176,6 +211,9 @@ class w2p_Database_Connection
         return $qid->RecordCount();
     }
 
+    /**
+     * The next row of a record set.
+     */
     public function fetch_row(&$qid)
     {
         if (!is_object($qid)) {
@@ -185,6 +223,9 @@ class w2p_Database_Connection
         return $qid->FetchRow();
     }
 
+    /**
+     * The next row of a record set (the fetch mode decides its keys).
+     */
     public function fetch_assoc(&$qid)
     {
         if (!is_object($qid)) {
@@ -194,6 +235,10 @@ class w2p_Database_Connection
         return $qid->FetchRow();
     }
 
+    /**
+     * The next row of a record set, with numbered keys added when it has only
+     * named ones.
+     */
     public function fetch_array(&$qid)
     {
         if (!is_object($qid)) {
@@ -211,6 +256,9 @@ class w2p_Database_Connection
         return $result;
     }
 
+    /**
+     * The next row of a record set as an object.
+     */
     public function fetch_object($qid)
     {
         if (!is_object($qid)) {
@@ -220,21 +268,37 @@ class w2p_Database_Connection
         return $qid->FetchNextObject(false);
     }
 
+    /**
+     * A string escaped for SQL, without the surrounding quotes.
+     *
+     * @return string
+     */
     public function escape($str)
     {
         return substr($this->db->qstr($str), 1, -1);
     }
 
+    /**
+     * The name of the database layer: "ADODB".
+     *
+     * @return string
+     */
     public function version()
     {
         return 'ADODB';
     }
 
+    /**
+     * A Unix time as the database's date format.
+     */
     public function unix2dateTime($time)
     {
         return $this->db->DBDate($time);
     }
 
+    /**
+     * A database date as a Unix time.
+     */
     public function dateTime2unix($time)
     {
         return $this->db->UnixDate($time);
