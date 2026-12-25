@@ -18,11 +18,19 @@ class CLink extends w2p_Core_BaseObject
     public $link_icon = null;
     public $link_category = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('links', 'link_id');
     }
 
+    /**
+     * The links the user may see, of a project, task or category, matching the
+     * search.
+     *
+     * @param int    $category_id
+     * @param string $search
+     */
     public function getProjectTaskLinksByCategory($notUsed = null, $project_id = 0, $task_id = 0, $category_id = 0, $search = '')
     {
         // load the following classes to retrieved denied records
@@ -120,6 +128,7 @@ class CLink extends w2p_Core_BaseObject
         return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim((string) $this->link_name)) {
@@ -134,6 +143,7 @@ class CLink extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $q = $this->_getQuery();
@@ -151,6 +161,11 @@ class CLink extends w2p_Core_BaseObject
             ? (int) $this->_AppUI->user_id : (int) $stored['link_owner'];
     }
 
+    /**
+     * How Smart Search searches links.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'links';

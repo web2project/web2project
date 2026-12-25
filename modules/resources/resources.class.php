@@ -12,10 +12,12 @@ class CResource extends w2p_Core_BaseObject
     public $resource_max_allocation = null;
     public $resource_description = null;
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('resources', 'resource_id');
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         $this->_error = array();
@@ -30,6 +32,8 @@ class CResource extends w2p_Core_BaseObject
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function &loadTypes() {
@@ -39,6 +43,8 @@ class CResource extends w2p_Core_BaseObject
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function typeSelect() {
@@ -48,6 +54,8 @@ class CResource extends w2p_Core_BaseObject
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function getTypeName() {
@@ -57,6 +65,9 @@ class CResource extends w2p_Core_BaseObject
         return $typelist[$this->resource_type];
     }
 
+    /**
+     * The resources on a task, with their allocations, by id.
+     */
     public function getResourcesByTask($task_id)
     {
         $q = $this->_getQuery();
@@ -69,6 +80,10 @@ class CResource extends w2p_Core_BaseObject
         return $q->loadHashList('resource_id');
     }
 
+    /**
+     * How much of each resource the tasks in the period take, resource id =>
+     * percent.
+     */
     public function getTasksByResources($resources, $start_date, $end_date)
     {
         $q = $this->_getQuery();
@@ -137,6 +152,11 @@ class CResource extends w2p_Core_BaseObject
         return true;
     }
 
+    /**
+     * How Smart Search searches resources.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'resources';
         $search['table_module'] = 'resources';

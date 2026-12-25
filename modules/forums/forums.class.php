@@ -18,6 +18,7 @@ class CForum extends w2p_Core_BaseObject
     public $forum_description = null;
     public $forum_moderated = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('forums', 'forum_id');
@@ -49,6 +50,7 @@ class CForum extends w2p_Core_BaseObject
         return true;
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim($this->forum_name)) {
@@ -58,6 +60,11 @@ class CForum extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /**
+     * A message and its replies in the forum, oldest or newest first.
+     *
+     * @param string $sortDir
+     */
     public function getMessages($notUsed = null, $forum_id = 0, $message_id = 0, $sortDir = 'asc')
     {
         $q = $this->_getQuery();
@@ -75,6 +82,15 @@ class CForum extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /**
+     * The forums the user may see, with their latest message cut to
+     * $max_msg_length characters.
+     *
+     * @param int    $filter
+     * @param string $orderby
+     * @param string $orderdir
+     * @param int    $max_msg_length
+     */
     public function getAllowedForums($user_id, $company_id, $filter = -1, $orderby = 'forum_name', $orderdir = 'asc', $max_msg_length = 30)
     {
         $project = new CProject();
@@ -130,17 +146,20 @@ class CForum extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate() {
         $this->forum_created = $this->_AppUI->convertToSystemTZ($this->forum_created);
 
         parent::hook_preCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->forum_owner = (int) $this->forum_owner ? $this->forum_owner : $this->_AppUI->user_id;
     }
 
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $result = false;
@@ -159,6 +178,7 @@ class CForum extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -224,6 +244,7 @@ class CForum extends w2p_Core_BaseObject
         return $topics;
     }
 
+    /** {@inheritDoc} */
     public function getAllowedRecords($uid, $fields = '*', $orderby = '', $index = null, $extra = null, $unused = '')
     {
         $oPrj = new CProject();
@@ -249,6 +270,11 @@ class CForum extends w2p_Core_BaseObject
         return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra);
     }
 
+    /**
+     * How Smart Search searches forums.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'forums';

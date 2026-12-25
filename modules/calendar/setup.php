@@ -25,16 +25,19 @@ $config['permissions_item_label'] = 'event_name';
  */
 class CSetupEvents extends w2p_System_Setup
 {
+    /** {@inheritDoc} */
     public function remove()
     {
         return false;
     }
 
+    /** {@inheritDoc} */
     public function install()
     {
         return false;
     }
 
+    /** {@inheritDoc} */
     public function upgrade($old_version) {
         $result = false;
 
@@ -64,6 +67,8 @@ class CSetupEvents extends w2p_System_Setup
     }
 
     /**
+     * Renames the module from "calendar" to "events" in a table's column.
+     *
      * @return ADORecordSet|false
      */
     public function _renameModule($table, $field)

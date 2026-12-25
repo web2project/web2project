@@ -29,16 +29,22 @@ class CEvent extends w2p_Core_BaseObject
     public $event_updated = null;
     public $event_creator = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('events', 'event_id', 'events');
     }
 
-    /** @deprecated - this has a different method signature than the others */
+    /**
+     * Loads the event.
+     *
+     * @deprecated - this has a different method signature than the others
+     */
     public function loadFull($event_id, $notUsed = null) {
         return $this->load($event_id);
     }
 
+    /** {@inheritDoc} */
     public function canView()
     {
         if (!parent::canView()) {
@@ -83,6 +89,7 @@ class CEvent extends w2p_Core_BaseObject
         return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ($this->event_start_datetime > $this->event_end_datetime) {
@@ -92,6 +99,7 @@ class CEvent extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -103,6 +111,11 @@ class CEvent extends w2p_Core_BaseObject
         $q->exec();
     }
 
+    /**
+     * How Smart Search searches events.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'events';
@@ -336,6 +349,9 @@ class CEvent extends w2p_Core_BaseObject
 		return $eventList;
 	}
 
+	/**
+	 * The event's attendees, user id => name.
+	 */
 	public function getAssigned() {
 		$q = $this->_getQuery();
 		$q->addTable('users', 'u');
@@ -349,10 +365,9 @@ class CEvent extends w2p_Core_BaseObject
 		return $q->loadHashList();
 	}
 
-	/*
+	/**
 	 *  I'm  not sure of the logic behind this method.  It was implemented in
 	 * addedit.php but what it actually does is kind of a mess...
-	 *
 	 */
 	public function getAssigneeList($assignee_list) {
 		$q = $this->_getQuery();
@@ -365,6 +380,11 @@ class CEvent extends w2p_Core_BaseObject
 		return $q->loadHashList();
 	}
 
+	/**
+	 * Replaces the event's attendees with these user ids.
+	 *
+	 * @return void
+	 */
 	public function updateAssigned($assigned) {
 		// First remove the assigned from the user_events table
 		$q = $this->_getQuery();
@@ -391,6 +411,15 @@ class CEvent extends w2p_Core_BaseObject
 		}
 	}
 
+	/**
+	 * E-mails the attendees (and the owner, if they ask for it) about the new or
+	 * changed event, and its clashes.
+	 *
+	 * @param bool $update
+	 * @param bool $clash
+	 *
+	 * @return void
+	 */
 	public function notify($assignees, $update = false, $clash = false) {
 		$mail_owner = $this->_AppUI->getPref('MAILALL');
 		$assignee_list = explode(',', $assignees);
@@ -434,6 +463,9 @@ class CEvent extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The users' events between the dates and times; false without users.
+     */
     public function getEventsInWindow($start_date, $end_date, $start_time, $end_time, $users = null)
     {
         if (!isset($users)) {
@@ -462,6 +494,7 @@ class CEvent extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /** {@inheritDoc} */
     public function getAllowedRecords($uid, $fields = '*', $orderby = '', $index = null, $extra = null, $unused = '')
     {
         $oPrj = new CProject();
@@ -490,6 +523,7 @@ class CEvent extends w2p_Core_BaseObject
         return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra);
     }
 
+    /** {@inheritDoc} */
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
@@ -500,6 +534,7 @@ class CEvent extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         parent::hook_preStore();
@@ -547,6 +582,7 @@ class CEvent extends w2p_Core_BaseObject
         $this->event_updated = $q->dbfnNowWithTZ();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate()
     {
         parent::hook_preCreate();
@@ -555,6 +591,7 @@ class CEvent extends w2p_Core_BaseObject
         $this->event_created = $q->dbfnNowWithTZ();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         // The attendees come from the form; a save without them (from code)
@@ -570,6 +607,7 @@ class CEvent extends w2p_Core_BaseObject
         parent::hook_postStore();
     }
 
+    /** {@inheritDoc} */
     protected function  hook_postUpdate()
     {
         parent::hook_postUpdate();
@@ -587,11 +625,22 @@ class CEvent extends w2p_Core_BaseObject
         $q->exec();
     }
 
+    /**
+     * The user's events for the calendar.
+     */
     public function hook_calendar($userId)
     {
         return $this->getCalendarEvents($userId);
     }
 
+    /**
+     * The user's events in the next $days days, with each repeat of a
+     * recurring one.
+     *
+     * @param int $days
+     *
+     * @return array
+     */
     public function getCalendarEvents($userId, $days = 30)
     {
         $eventList = array();
@@ -656,7 +705,12 @@ class CEvent extends w2p_Core_BaseObject
         return $count;
     }
 
-    /** @deprecated */
+    /**
+     * Does nothing any more: returns false.
+     *
+     * @deprecated
+     * @return false
+     */
     public function checkClash()
     {
         return false;

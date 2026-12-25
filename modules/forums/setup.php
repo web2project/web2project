@@ -23,6 +23,7 @@ $config['mod_config'] = true; // show 'configure' link in viewmods
  */
 class CSetupForums extends w2p_System_Setup
 {
+	/** {@inheritDoc} */
 	public function configure() { // configure this module
 		/** @var w2p_Core_CAppUI $AppUI */
 		global $AppUI;

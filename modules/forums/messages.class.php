@@ -16,11 +16,13 @@ class CForum_Message extends w2p_Core_BaseObject
     public $message_body = null;
     public $message_published = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('forum_messages', 'message_id', 'forums');
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if (0 == (int) $this->message_forum) {
@@ -151,6 +153,8 @@ class CForum_Message extends w2p_Core_BaseObject
     }
 
     /**
+     * Whether the current user may see the message's forum.
+     *
      * @return bool
      */
     protected function inReadableForum()
@@ -173,6 +177,7 @@ class CForum_Message extends w2p_Core_BaseObject
         return true;
     }
 
+    /** {@inheritDoc} */
     public function hook_preStore()
     {
         // The author is whoever wrote the message: the current user for a new
@@ -188,6 +193,7 @@ class CForum_Message extends w2p_Core_BaseObject
         }
     }
 
+    /** {@inheritDoc} */
     public function store($unused = null)
     {
         $stored = false;
@@ -243,6 +249,7 @@ class CForum_Message extends w2p_Core_BaseObject
         return $stored;
     }
 
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $result = false;
@@ -274,6 +281,7 @@ class CForum_Message extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -286,6 +294,13 @@ class CForum_Message extends w2p_Core_BaseObject
         $q->clear();
     }
 
+    /**
+     * Loads the messages that reply to $parent_id.
+     *
+     * @param int $parent_id
+     *
+     * @return void
+     */
     public function loadByParent($parent_id = 0)
     {
 
@@ -297,6 +312,14 @@ class CForum_Message extends w2p_Core_BaseObject
         $q->loadObject($this, true, false);
     }
 
+    /**
+     * E-mails the users watching the forum (or every forum) about the new
+     * message.
+     *
+     * @param bool $debug
+     *
+     * @return void
+     */
     public function sendWatchMail($debug = false)
     {
         // Get the message from details.

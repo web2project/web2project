@@ -17,8 +17,11 @@ class CSmartSearch
 	public $table_orderby = null;
     public $table_groupby = null;
 	public $table_extra = null;
+	/** @var array */
 	public $search_fields = array();
+	/** @var array */
 	public $display_fields = array();
+	/** @var array */
 	public $table_joins = array();
 	public $keyword = null;
 	public $keywords = null;
@@ -54,6 +57,12 @@ class CSmartSearch
 		return true;
 	}
 
+	/**
+	 * The search's results for this module, as HTML; counts them in
+	 * $record_count.
+	 *
+	 * @return string
+	 */
 	public function fetchResults(&$permissions, &$record_count)
     {
 		/** @var w2p_Core_CAppUI $AppUI */
@@ -108,16 +117,29 @@ class CSmartSearch
 		return $outstring;
 	}
 
+	/**
+	 * Sets the word to search for.
+	 *
+	 * @return void
+	 */
 	public function setKeyword($keyw)
     {
 		$this->keyword = $keyw;
 	}
+	/**
+	 * Sets the advanced search options and their keywords.
+	 *
+	 * @return void
+	 */
 	public function setAdvanced($search_opts)
     {
 		$this->search_options = $search_opts;
 		$this->keywords = $search_opts['keywords'];
 	}
 
+	/**
+	 * The query for the search in this module's table.
+	 */
 	public function _buildQuery()
     {
 		$q = new w2p_Database_Query;

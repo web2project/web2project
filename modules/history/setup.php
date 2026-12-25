@@ -21,6 +21,7 @@ $config['mod_description'] = 'A module for tracking changes';
  */
 class CSetupHistory extends w2p_System_Setup
 {
+	/** {@inheritDoc} */
 	public function install() {
 		$q = $this->_getQuery();
 		$q->createTableIfNotExists('history');
@@ -47,6 +48,7 @@ class CSetupHistory extends w2p_System_Setup
         return parent::install();
 	}
 
+	/** {@inheritDoc} */
 	public function remove() {
         $q = $this->_getQuery();
 		$q->dropTable('history');

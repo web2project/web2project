@@ -4,10 +4,16 @@
  */
 
 class CReport {
+    /** @var string */
     protected $reportFilename = '';
+    /** @var string */
     protected $tempDir = '';
+    /** @var int */
     protected $expiresIn = 30;
 
+    /**
+     * A report with a new file name, written to files/temp.
+     */
     public function __construct()
     {
         $baseString = time();
@@ -15,6 +21,9 @@ class CReport {
         $this->tempDir = w2PgetConfig('root_dir').'/files/temp';
     }
 
+    /**
+     * The report's file name.
+     */
     public function getFilename()
     {
         return $this->reportFilename;
@@ -22,6 +31,8 @@ class CReport {
 
     /**
      * This cleanup task can be deleted once PDF generation is fully removed.
+     *
+     * @return void
      */
     public function hook_cron()
     {
