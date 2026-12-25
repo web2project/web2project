@@ -16,6 +16,8 @@ if (!$user->load($user_id)) {
 $user->loadFull($user_id);
 $canEdit   = $user->canEdit();
 $canDelete = $user->canDelete();
+$userStatus = $user->getStatus($user_id);
+$canChangeStatus = $canEdit && $user_id !== (int) $AppUI->user_id && null !== $userStatus;
 
 global $addPwT, $company_id, $dept_ids, $department, $min_view, $m, $a;
 
@@ -97,6 +99,24 @@ $titleBlock->show();
 $utypes = w2PgetSysVal('UserType');
 
 include $AppUI->getTheme()->resolveTemplate('users/view');
+if (null !== $userStatus) {
+    echo '<div class="std view users"><p><strong>' . $AppUI->_('Status') . ':</strong> '
+        . $AppUI->_('disabled' === $userStatus ? 'Disabled' : 'Active') . '</p>';
+    if ($canChangeStatus) {
+        echo '<form name="userStatus" action="./index.php?m=users" method="post" accept-charset="utf-8">';
+        echo '<input type="hidden" name="user_id" value="' . $user_id . '" />';
+        echo '<input type="hidden" name="dosql" value="do_user_status" />';
+        if ('disabled' === $userStatus) {
+            echo '<input type="hidden" name="status_action" value="enable" />';
+            echo '<input type="submit" value="' . $AppUI->_('Enable') . '" class="button btn btn-primary btn-mini" />';
+        } else {
+            echo '<input type="hidden" name="status_action" value="disable" />';
+            echo '<input type="submit" value="' . $AppUI->_('Disable') . '" class="button btn btn-primary btn-mini" />';
+        }
+        echo '</form>';
+    }
+    echo '</div>';
+}
 $titleBlock->showDeleteButton();
 
 // tabbed information boxes

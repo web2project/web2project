@@ -423,6 +423,68 @@ class CUser extends w2p_Core_BaseObject
     }
 
     /**
+     * The user's sign-in status, or null when there is no such user.
+     *
+     * @return string|null
+     */
+    public function getStatus(int $userId): ?string
+    {
+        $state = $this->loadAuthenticationState($userId);
+
+        return null === $state ? null : $state['user_status'];
+    }
+
+    /**
+     * Disables sign-in and ends the user's current sessions. Roles stay as
+     * they are, so enabling the account later restores the same access.
+     */
+    public function disable(int $userId): bool
+    {
+        return $this->setStatus($userId, 'disabled');
+    }
+
+    /**
+     * Re-enables sign-in for a disabled account. Existing roles are unchanged.
+     */
+    public function enable(int $userId): bool
+    {
+        return $this->setStatus($userId, 'active');
+    }
+
+    /**
+     * Sets user_status. Disabling also increments the authentication epoch
+     * so open sessions fail the next request.
+     */
+    private function setStatus(int $userId, string $status): bool
+    {
+        if ($userId < 1 || !in_array($status, array('active', 'disabled'), true)) {
+            return false;
+        }
+        if (!$this->isAuthenticationStateSchemaAvailable()) {
+            return false;
+        }
+        if (null === $this->loadAuthenticationState($userId, true)) {
+            return false;
+        }
+
+        $query = $this->_getQuery();
+        $query->addTable('users');
+        $query->addUpdate('user_status', $status);
+        $query->addWhere('user_id = ' . (int) $userId);
+        if (!$query->exec()) {
+            $query->clear();
+            return false;
+        }
+        $query->clear();
+
+        if ('disabled' === $status) {
+            $this->incrementAuthEpoch($userId);
+        }
+
+        return true;
+    }
+
+    /**
      * Whether the user may sign in with a web2project password: active, and
      * allowed to.
      *
