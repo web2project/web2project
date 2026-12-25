@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * A task without CTask's after-save and after-delete steps, for copying a
+ * project's tasks in bulk (importTasks()): the copies are fixed up together
+ * at the end instead of one by one.
+ */
 class w2p_Actions_BulkTasks extends CTask
 {
     protected function hook_postStore()

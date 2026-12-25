@@ -2,6 +2,9 @@
 
 namespace Web2project\Exceptions;
 
+/**
+ * Thrown by the *OrFail() methods when a record fails its checks; getErrors() lists them.
+ */
 class Validation extends \RuntimeException
 {
     /**

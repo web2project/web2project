@@ -5,6 +5,13 @@ namespace Web2project\Security;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Encrypts secrets (such as the LDAP bind password) with the W2P_APP_KEY
+ * sodium key before a SecretProvider stores them, and decrypts them on the
+ * way back. Each secret gets its own key, derived from W2P_APP_KEY, its scope
+ * and its name. A stored value of "env:NAME" is read from that environment
+ * variable instead.
+ */
 final class SecretStore
 {
     private const KEY_VERSION = 1;
@@ -12,11 +19,17 @@ final class SecretStore
 
     private SecretProvider $provider;
 
+    /**
+     * @param SecretProvider|null $provider where to keep the secrets; the database when null
+     */
     public function __construct(?SecretProvider $provider = null)
     {
         $this->provider = $provider ?? new DatabaseSecretProvider();
     }
 
+    /**
+     * Whether W2P_APP_KEY is set to a usable key and sodium is loaded.
+     */
     public static function hasValidKey(): bool
     {
         $key = self::configuredKey();
@@ -29,6 +42,12 @@ final class SecretStore
         return false !== $decoded && SODIUM_CRYPTO_SECRETBOX_KEYBYTES === strlen($decoded);
     }
 
+    /**
+     * The secret's value, or null when it isn't stored.
+     *
+     * @throws RuntimeException when it can't be decrypted, or names an
+     *   environment variable that isn't set
+     */
     public function get(SecretScope $scope, string $name): ?string
     {
         self::validateName($name);
@@ -55,6 +74,14 @@ final class SecretStore
         return $this->resolve($plaintext);
     }
 
+    /**
+     * Encrypts and stores a secret, replacing any already stored.
+     *
+     * @param string $kind what the secret is: a short lowercase identifier
+     *
+     * @throws InvalidArgumentException for a bad name or kind
+     * @throws RuntimeException without sodium or a valid W2P_APP_KEY
+     */
     public function put(SecretScope $scope, string $name, string $value, string $kind = 'credential'): void
     {
         self::validateName($name);
@@ -68,6 +95,9 @@ final class SecretStore
         $this->provider->write($scope, $name, $kind, $envelope, self::KEY_VERSION);
     }
 
+    /**
+     * Removes a stored secret.
+     */
     public function delete(SecretScope $scope, string $name): void
     {
         self::validateName($name);
@@ -97,6 +127,9 @@ final class SecretStore
         return $resolved;
     }
 
+    /**
+     * This secret's own key: W2P_APP_KEY hashed with its scope and name.
+     */
     private static function key(SecretScope $scope, string $name): string
     {
         if (!extension_loaded('sodium')) {
@@ -114,6 +147,9 @@ final class SecretStore
         return sodium_crypto_generichash($context, $key, SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
     }
 
+    /**
+     * W2P_APP_KEY from the environment, else from config.php; null when unset.
+     */
     private static function configuredKey(): ?string
     {
         $environment = getenv('W2P_APP_KEY');
@@ -126,6 +162,9 @@ final class SecretStore
         return isset($config['W2P_APP_KEY']) ? (string) $config['W2P_APP_KEY'] : null;
     }
 
+    /**
+     * @throws InvalidArgumentException unless $name is 1-128 letters, digits, '.', '_' or '-'
+     */
     private static function validateName(string $name): void
     {
         if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/', $name)) {

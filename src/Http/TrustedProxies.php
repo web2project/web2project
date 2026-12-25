@@ -41,6 +41,10 @@ final class TrustedProxies
     /** @var list<string> entries that are not an IP address or CIDR range */
     private array $invalid = array();
 
+    /**
+     * @param string $list IP addresses and CIDR ranges, separated by commas
+     *   or spaces; anything else is kept in invalidEntries()
+     */
     public function __construct(string $list)
     {
         foreach (preg_split('/[\s,]+/', trim($list), -1, PREG_SPLIT_NO_EMPTY) as $entry) {
@@ -72,6 +76,9 @@ final class TrustedProxies
         return $proxies;
     }
 
+    /**
+     * Whether no proxy is trusted, so apply() changes nothing.
+     */
     public function isEmpty(): bool
     {
         return array() === $this->ranges;
@@ -83,6 +90,9 @@ final class TrustedProxies
         return $this->invalid;
     }
 
+    /**
+     * Whether $ip is one of the trusted proxies or in one of their ranges.
+     */
     public function isTrusted(string $ip): bool
     {
         $address = self::pack($ip);
@@ -202,6 +212,9 @@ final class TrustedProxies
         return trim($parts[0]);
     }
 
+    /**
+     * A port number from 1 to 65535, in digits only.
+     */
     private static function isValidPort(string $port): bool
     {
         return '' !== $port && ctype_digit($port) && strlen($port) <= 5
@@ -284,6 +297,9 @@ final class TrustedProxies
         return $packed;
     }
 
+    /**
+     * Whether the first $bits bits of two packed addresses match.
+     */
     private static function inRange(string $address, string $network, int $bits): bool
     {
         $bytes = intdiv($bits, 8);

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Builds the search index of uploaded files: the words of a file's text go
+ * into files_index, which SmartSearch reads (CFile::hook_search()).
+ */
 class w2p_FileSystem_Indexer
 {
     protected $query = null;

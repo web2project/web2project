@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * A thin wrapper around the ADOdb connection: connecting, the last error, and
+ * failure descriptions that never include SQL or the database's own message.
+ */
 class w2p_Database_Connection
 {
     protected $db = null;

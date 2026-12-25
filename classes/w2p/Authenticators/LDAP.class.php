@@ -8,6 +8,11 @@
 use Web2project\Security\SecretScope;
 use Web2project\Security\SecretStore;
 
+/**
+ * Signs users in against an LDAP directory (System Configuration's LDAP
+ * settings). A directory user's first sign-in creates the web2project user
+ * and contact, with the "Role for New LDAP Users" when one is set.
+ */
 class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
 {
     public $ldap_host;

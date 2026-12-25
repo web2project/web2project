@@ -6,6 +6,10 @@
 
 include W2P_BASE_DIR . '/modules/projectdesigner/config.php';
 
+/**
+ * A user's Project Designer options (project_designer_options): which panels
+ * the Project Designer shows and how.
+ */
 class CProjectDesigner extends w2p_Core_BaseObject
 {
 

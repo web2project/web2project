@@ -4,8 +4,14 @@ namespace Web2project\Security;
 
 use RuntimeException;
 
+/**
+ * Keeps secrets in the app_secrets table (migration 081).
+ */
 final class DatabaseSecretProvider implements SecretProvider
 {
+    /**
+     * @throws RuntimeException when the query fails
+     */
     public function read(SecretScope $scope, string $name): ?array
     {
         $query = new \w2p_Database_Query();
@@ -33,6 +39,9 @@ final class DatabaseSecretProvider implements SecretProvider
         );
     }
 
+    /**
+     * @throws RuntimeException when the query fails
+     */
     public function write(
         SecretScope $scope,
         string $name,
@@ -57,6 +66,9 @@ final class DatabaseSecretProvider implements SecretProvider
         $query->clear();
     }
 
+    /**
+     * @throws RuntimeException when the query fails
+     */
     public function delete(SecretScope $scope, string $name): void
     {
         $query = new \w2p_Database_Query();

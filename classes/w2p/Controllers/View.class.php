@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Writes the hidden delete form, and its delIt() confirmation, for a record's
+ * view or edit page.
+ */
 class w2p_Controllers_View
 {
     protected $AppUI  = null;
