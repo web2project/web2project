@@ -431,20 +431,27 @@ class w2p_System_UpgradeManager {
         return (count($this->_getMigrations()) > $this->_getDatabaseVersion($dbConn));
     }
 
+    /**
+     * Bytes in a php.ini size: "8M", "512K", "2G" or a plain number. "-1"
+     *   (no limit) stays -1, and an empty value is 0.
+     *
+     * @param string $val
+     *
+     * @return int
+     */
     protected function _getIniSize($val) {
-       $val = trim($val);
-       if (strlen($val <= 1)) return $val;
-       $last = substr($val, -1);
-       switch($last) {
-           case 'k':
-           case 'K':
-               return (int) $val * 1024;
-           case 'm':
-           case 'M':
-               return (int)   $val * 1048576;
-           default:
-               return $val;
-       }
+        $val = trim((string) $val);
+        $number = (int) $val;
+        switch (strtolower(substr($val, -1))) {
+            case 'g':
+                return $number * 1073741824;
+            case 'm':
+                return $number * 1048576;
+            case 'k':
+                return $number * 1024;
+            default:
+                return $number;
+        }
     }
 
     protected function _getMigrations() {
