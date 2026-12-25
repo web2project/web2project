@@ -90,6 +90,12 @@ class CTask extends w2p_Core_BaseObject
      */
 
     protected $_depth = 0;
+
+    /**
+     * The project of a task being deleted: hook_preDelete() keeps it for
+     * hook_postDelete(), which recalculates that project.
+     */
+    protected $_project_id = null;
     /**
      * When calculating a task's start date only consider
      * end dates of tasks with these dynamic values.

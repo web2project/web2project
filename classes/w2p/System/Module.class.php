@@ -24,6 +24,10 @@ class w2p_System_Module extends w2p_Core_BaseObject {
     // Whether install() files the module under Admin Modules. Not a column:
     // protected, so insertObject()/updateObject() leave it out.
     protected $mod_admin = 0;
+    // The uploaded zip that deploy() installs, from its $_FILES entry.
+    protected $filename = '';
+    protected $filetype = '';
+    protected $filesize = 0;
 
     public function __construct() {
         parent::__construct('modules', 'mod_id', 'system');

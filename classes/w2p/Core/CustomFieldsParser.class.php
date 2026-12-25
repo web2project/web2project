@@ -13,6 +13,8 @@ class w2p_Core_CustomFieldsParser {
     public $table_name = 'tasks';
     public $field_name = 'task_custom';
     public $id_field_name = 'task_id';
+    // The visible field keys per record type, filled by _getVisibleKeysForType().
+    protected $visible_keys = array();
 
     /**
      * @param string $custom_record_type Field type: TaskCustomFields, CompanyCustomFields
@@ -183,9 +185,6 @@ class w2p_Core_CustomFieldsParser {
     }
 
     public function _getVisibleKeysForType($record_type) {
-        if (!isset($this->visible_keys)) {
-            $this->visible_keys = array();
-        }
 
         if (isset($this->visible_keys[$record_type])) {
             return $this->visible_keys[$record_type];

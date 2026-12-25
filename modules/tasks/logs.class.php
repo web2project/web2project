@@ -34,6 +34,12 @@ class CTask_Log extends w2p_Core_BaseObject
 	 */
 	public $task_log_project = null;
 
+    /**
+     * The task of a log being deleted: hook_preDelete() keeps it for
+     * hook_postDelete(), which updates that task's summary.
+     */
+    protected $_task_id = null;
+
 	/**
 	 * The name of the task log
 	 *
