@@ -123,12 +123,14 @@ if ($do_report) {
 		$q->addWhere('project_status <> ' . (int)$template_status);
 	}
 
-	if ($use_period) {
+	$ss = w2PsqlDateTime($q, $ss);
+	$se = w2PsqlDateTime($q, $se);
+	if ($use_period && '' !== $ss && '' !== $se) {
 		$q->addWhere('( (task_start_date >= ' . $ss . ' AND task_start_date <= ' . $se . ') OR ' . '(task_end_date <= ' . $se . ' AND task_end_date >= ' . $ss . ') )');
 	}
 
 	if ($project_id != 0) {
-		$q->addWhere('task_project=' . $project_id);
+		$q->addWhere('task_project=' . (int) $project_id);
 	}
 
 	$proj = new CProject();

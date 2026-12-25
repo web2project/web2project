@@ -44,7 +44,7 @@ switch ($table) {
 		$company = new CCompany();
 		$allowed = $company->getAllowedRecords($AppUI->user_id, 'company_id, company_name');
 		if (count($allowed)) {
-			$q->addWhere('company_id IN (' . implode(',', array_keys($allowed)) . ') ');
+			$q->addWhere('company_id IN (' . implode(',', array_map('intval', array_keys($allowed))) . ') ');
 		}
 
 		$hide_company = w2PgetParam($_GET, 'hide_company', 0);

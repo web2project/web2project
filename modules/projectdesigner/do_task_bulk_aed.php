@@ -202,7 +202,7 @@ if (is_array($selected) && count($selected)) {
                     if ($upd_task->store()) {
                         $q = new w2p_Database_Query;
                         $q->setDelete('task_dependencies');
-                        $q->addWhere('dependencies_task_id=' . $val);
+                        $q->addWhere('dependencies_task_id=' . (int) $val);
                         $q->exec();
                     } else {
                         $refused[] = $val;

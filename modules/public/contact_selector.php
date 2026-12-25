@@ -61,7 +61,7 @@ if ($contacts_submited == 1) {
 $company_name = '';
 
 // Remove any empty elements
-$contacts_id = array_filter(explode(',', $selected_contacts_id));
+$contacts_id = array_filter(array_map('intval', explode(',', (string) $selected_contacts_id)));
 $selected_contacts_id = implode(',', $contacts_id);
 
 $q = new w2p_Database_Query;

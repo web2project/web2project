@@ -216,7 +216,7 @@ $q->clear();
                     $q->addTable('users', 'u');
                     $q->addJoin('contacts', 'c', 'c.contact_id = u.user_contact', 'inner');
                     $q->addQuery("CONCAT_WS(' ', c.contact_first_name, c.contact_last_name)");
-                    $q->addWhere('u.user_id = ' . $logUserId);
+                    $q->addWhere('u.user_id = ' . (int) $logUserId);
                     $logUsers[$logUserId] = (string) $q->loadResult();
                 }
                 ?>

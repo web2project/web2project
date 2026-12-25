@@ -76,12 +76,12 @@ if ($do_report) {
 
 	if ($user_id > 0) {
 		$q->addTable('user_tasks', 'ut');
-		$q->addWhere('ut.user_id =' . $user_id);
+		$q->addWhere('ut.user_id =' . (int) $user_id);
 		$q->addWhere('ut.task_id = t.task_id');
 	}
 
 	if ($project_id != 0) {
-		$q->addWhere('task_project =' . $project_id);
+		$q->addWhere('task_project =' . (int) $project_id);
 	}
 
 	$q->addWhere('p.project_id   = t.task_project');
