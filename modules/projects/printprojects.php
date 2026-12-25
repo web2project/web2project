@@ -121,7 +121,7 @@ if ($suppressHeaders) {
             if ($currentTabId == 0 || $currentTabId == -1) {
                 $show_all_projects = true;
                 //set it to 0 again in case we are on a flat view
-                $currentTabId == 0;
+                $currentTabId = 0;
             }
 
             $project_status_filter = $currentTabId - 1;
