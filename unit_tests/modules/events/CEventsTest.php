@@ -97,6 +97,46 @@ class CEventsTest extends CommonSetup
         $this->assertNull($this->obj->event_name);
     }
 
+    public static function recurringEvents(): array
+    {
+        return array(
+            'daily, ends two days later' => array(2, '2026-01-05 09:00:00', '2026-01-07 10:30:00', '2026-01-05 10:30:00'),
+            'weekly, ends the same day' => array(3, '2026-03-02 14:15:00', '2026-03-02 16:45:00', '2026-03-02 16:45:00'),
+        );
+    }
+
+    /**
+     * A recurring event keeps its start day and takes only the end time from
+     * its end. hook_preStore() read event_start_date and event_end_date,
+     * which don't exist, so every save set the end to the current date and
+     * time.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('recurringEvents')]
+    public function testRecurringEventEndsOnItsStartDay($recurs, $start, $end, $expected)
+    {
+        $this->obj->event_recurs = $recurs;
+        $this->obj->event_times_recuring = 3;
+        $this->obj->event_start_datetime = $start;
+        $this->obj->event_end_datetime = $end;
+
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+        try {
+            $hook = new ReflectionMethod($this->obj, 'hook_preStore');
+            $hook->setAccessible(true);
+            $hook->invoke($this->obj);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame($expected, $this->obj->event_end_datetime);
+        $this->assertSame($start, $this->obj->event_start_datetime);
+        $this->assertSame(array(), $warnings);
+    }
+
     protected function userId()
     {
         $property = new ReflectionProperty('w2p_Core_BaseObject', '_AppUI');

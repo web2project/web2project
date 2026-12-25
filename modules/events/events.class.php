@@ -507,8 +507,8 @@ class CEvent extends w2p_Core_BaseObject
             //so that the event starts recurring from the start day onwards n times after the start date for the period given
             //Meaning: The event end date day is useless as far as recurring events are concerned.
 
-            $start_date = new w2p_Utilities_Date($this->event_start_date);
-            $end_date = new w2p_Utilities_Date($this->event_end_date);
+            $start_date = new w2p_Utilities_Date($this->event_start_datetime);
+            $end_date = new w2p_Utilities_Date($this->event_end_datetime);
             $hour = $end_date->getHour();
             $minute = $end_date->getMinute();
             $end_date->setDate($start_date->getDate());
