@@ -6,6 +6,13 @@
  */
 class w2p_Controllers_Permissions extends w2p_Controllers_Base
 {
+    /**
+     * Adds or deletes a permission from the user's permissions form; sets the
+     * message and resultPath.
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param array            $myArray
+     */
     public function process(\w2p_Core_CAppUI $AppUI, array $myArray)
     {
         if (!canEdit('users')) {

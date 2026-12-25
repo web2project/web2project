@@ -29,6 +29,10 @@ class w2p_Controllers_Base
     /** Either the $successPath or $errorPath depending on what happened */
     public $resultPath = '';
 
+    /**
+     * Saves or deletes the object from a form, then goes to the success or
+     * error page.
+     */
     public function __construct($object, $delete, $prefix, $successPath, $errorPath)
     {
         $this->object = $object;
@@ -38,6 +42,13 @@ class w2p_Controllers_Base
         $this->errorPath = $errorPath;
     }
 
+    /**
+     * Binds the form to the object and saves or deletes it; sets the message
+     * and resultPath.
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param array            $myArray
+     */
     public function process(\w2p_Core_CAppUI $AppUI, array $myArray)
     {
         if (!$this->object->bind($myArray)) {

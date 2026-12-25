@@ -8,6 +8,11 @@ class w2p_FileSystem_Indexer
 {
     protected $query = null;
 
+    /**
+     * Indexes the words of files for search.
+     *
+     * @param \w2p_Database_Query $query
+     */
     public function __construct(w2p_Database_Query $query)
     {
         $this->query = $query;
@@ -17,6 +22,8 @@ class w2p_FileSystem_Indexer
      * Parse file for indexing
      *
      * @todo convert to using the FileSystem methods
+     *
+     * @param \CFile $file
      */
     public function index(CFile $file) {
         /* Workaround for indexing large files:
@@ -80,6 +87,9 @@ class w2p_FileSystem_Indexer
         return isset($words) ? count($words) : 0;
     }
 
+    /**
+     * Removes a file's words from the index.
+     */
     public function clear($file_id)
     {
         $q = $this->query;

@@ -27,6 +27,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
     public $user_id;
     public $username;
 
+    /**
+     * Reads the LDAP settings, and whether to fall back to the database when
+     * LDAP fails.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -43,6 +47,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $this->filter = $this->w2Pconfig['ldap_user_filter'];
     }
 
+    /**
+     * The LDAP search password, from the secret store; a plain one still in
+     * the configuration is moved there.
+     */
     protected function loadLdapSearchPassword()
     {
         $store = new SecretStore();
@@ -82,6 +90,12 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return $secret;
     }
 
+    /**
+     * Replaces the plain LDAP search password in the configuration with a
+     * reference to the secret store.
+     *
+     * @return void
+     */
     private function replaceLegacyLdapPassword()
     {
         $query = new w2p_Database_Query();
@@ -127,6 +141,10 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return implode(' ', $uris);
     }
 
+    /**
+     * Whether the user signs in with these credentials: against LDAP, or the
+     * database when falling back. A new LDAP user gets a web2project account.
+     */
     public function authenticate($username, $password)
     {
         $this->username = $username;
@@ -188,12 +206,16 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return false;
     }
 
+    /**
+     * Whether there is a web2project user with this name.
+     */
     public function userExists($username)
     {
         $user = new CUser();
         return $user->user_exists($username);
     }
 
+    /** {@inheritDoc} */
     public function userId($username = null)
     {
         $q = $this->query;
@@ -205,6 +227,9 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return $row['user_id'];
     }
 
+    /**
+     * The contact id of the user's own contact.
+     */
     public function contactId($user_id)
     {
         $q = $this->query;
@@ -225,6 +250,8 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
      *
      * @param string $username
      * @param string $password
+     *
+     * @return void
      */
     protected function updateSqlPassword($username, $password)
     {

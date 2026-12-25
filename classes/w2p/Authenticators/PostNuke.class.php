@@ -11,6 +11,10 @@
 
 class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
 {
+    /**
+     * Reads whether to fall back to the database when the PostNuke sign-in is
+     * missing.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -21,6 +25,10 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         trigger_error("w2p_Authenticators_PostNuke has been deprecated in v3.0 and will be removed by v4.0. There is no replacement as PostNuke is a dead project.", E_USER_NOTICE );
     }
 
+    /**
+     * Signs in the user PostNuke sends (adding them if they are new), or falls
+     * back to the database.
+     */
     public function authenticate($username, $password)
     {
         global $db;
@@ -97,6 +105,11 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         return true;
     }
 
+    /**
+     * Adds a web2project user and contact for a PostNuke user.
+     *
+     * @return void
+     */
     public function createsqluser($username, $password, $email, $first, $last)
     {
         $hash_pass = $this->hashPassword($password);

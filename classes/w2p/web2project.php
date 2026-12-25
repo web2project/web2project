@@ -8,6 +8,8 @@
  * install path.
  *
  * @param string $className
+ *
+ * @return void
  */
 function web2project_autoload($className) {
     $library_name = 'w2p_';

@@ -7,11 +7,13 @@
  */
 class w2p_Actions_BulkTasks extends CTask
 {
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         // do nothing on purpose
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         // do nothing on purpose

@@ -7,6 +7,7 @@
 
 class w2p_Mocks_Email extends w2p_Utilities_Mail {
     
+    /** {@inheritDoc} */
     public function Send() {
         return true;
     }

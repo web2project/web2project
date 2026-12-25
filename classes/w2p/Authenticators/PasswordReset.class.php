@@ -22,6 +22,8 @@ class w2p_Authenticators_PasswordReset
     protected $query;
 
     /**
+     * Issues and checks lost-password links.
+     *
      * @param w2p_Database_Query|null $query
      */
     public function __construct($query = null)
@@ -226,6 +228,8 @@ class w2p_Authenticators_PasswordReset
      * Removes every token of a user.
      *
      * @param int $userId
+     *
+     * @return void
      */
     public function removeTokens($userId)
     {

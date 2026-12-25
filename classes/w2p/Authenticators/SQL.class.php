@@ -10,6 +10,9 @@ class w2p_Authenticators_SQL extends w2p_Authenticators_Base
     public $user_id;
     public $username;
 
+    /**
+     * Whether the username and password match a web2project user.
+     */
     public function authenticate($username, $password)
     {
         $this->username = $username;
