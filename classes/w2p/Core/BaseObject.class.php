@@ -1624,9 +1624,16 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
          *   needed to delete the custom field values from the object we just
          *   deleted.
          */
-        $custom_field = new w2p_Core_CustomField('notUsed', 'notUsed2',
-            'notUsed3', 'notUsed4', 'notUsed5', 'notUsed6');
-        $custom_field->deleteByObject($this->_old_key, $this->_tbl_module);
+        // Custom fields belong to a module's own records (a task, a project).
+        // A class with another table in the module (task logs, forum
+        // messages, file folders) shares ids with nothing there, so it has
+        // no values to remove: removing them by id would hit the module
+        // record with the same number.
+        if ($this->_tbl === $this->_tbl_module) {
+            $custom_field = new w2p_Core_CustomField('notUsed', 'notUsed2',
+                'notUsed3', 'notUsed4', 'notUsed5', 'notUsed6');
+            $custom_field->deleteByObject($this->_old_key, $this->_tbl_module);
+        }
 
         addHistory($this->_tbl, $this->{$this->_tbl_key}, 'delete', '', $this->_old_project);
         return $this;
