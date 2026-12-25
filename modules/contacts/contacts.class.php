@@ -223,7 +223,7 @@ class CContact extends w2p_Core_BaseObject
         $q->addQuery('method_name, method_value');
         $q->addWhere('contact_id = ' . (int) $this->contact_id);
         if (is_array($methodsArray)) {
-            $q->addWhere("method_name IN ('" . implode("','", $methodsArray) . "')");
+            $q->addWhere('method_name IN (' . implode(',', array_map(array($q, 'quote'), array_map('strval', $methodsArray))) . ')');
         }
         $q->addOrder('method_name');
         $contacts = $q->loadList();
@@ -474,7 +474,7 @@ class CContact extends w2p_Core_BaseObject
         $q->leftJoin('contacts_methods', 'cm', 'c.contact_id = cm.contact_id');
         $q->addWhere('(' . $where . ')');
         if ($days) {
-            $q->addWhere('contact_lastupdate >= ' . $q->dbfnDateAdd($q->dbfnNow(), -$days, 'DAY'));
+            $q->addWhere('contact_lastupdate >= ' . $q->dbfnDateAdd($q->dbfnNow(), -(int) $days, 'DAY'));
         }
         $q->addWhere('
 			(contact_private=0
@@ -635,7 +635,7 @@ class CContact extends w2p_Core_BaseObject
         $q->addQuery('p.project_id, p.project_name');
         $q->addTable('project_contacts', 'pc');
         $q->addJoin('projects', 'p', 'p.project_id = pc.project_id', 'inner');
-        $q->addWhere("contact_id =  $contactId");
+        $q->addWhere('contact_id = ' . (int) $contactId);
 
         return $q->loadList();
     }

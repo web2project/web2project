@@ -113,4 +113,15 @@ class QueryValuesTest extends CommonSetup
         $this->recorded(new CDepartment())->loadOtherDepts(null, 1, self::INJECTED);
         $this->assertNoInjectedSql();
     }
+
+    public function testUsersForumsCompaniesAndContacts()
+    {
+        $this->recorded(new CUser())->getLogList(0, "2031-05-01' OR '1'='1", '2031-05-02');
+        $this->recorded(new CForum())->getAllowedForums(self::INJECTED, self::INJECTED, 4, 'forum_name', 'asc, (1=1)', '30) OR (1=1');
+        $this->recorded(new CCompany())->getCompanyList(null, -1, '', self::INJECTED, 'company_name', 'ASC, (1=1)');
+        $contact = $this->recorded(new CContact());
+        $contact->contact_id = 7;
+        $contact->getContactMethods(array("phone') OR ('1'='1"));
+        $this->assertNoInjectedSql();
+    }
 }

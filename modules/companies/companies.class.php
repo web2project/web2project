@@ -136,12 +136,12 @@ class CCompany extends w2p_Core_BaseObject {
             $q->addWhere('c.company_name LIKE ' . $q->quoteLike($searchString));
         }
         if ($ownerId > 0) {
-            $q->addWhere('c.company_owner = '.$ownerId);
+            $q->addWhere('c.company_owner = ' . (int) $ownerId);
         }
         $q->addGroup('c.company_id');
         $orderby = (property_exists($this, $orderby) || in_array($orderby, array('countp', 'inactive')))
             ? $orderby : 'company_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
