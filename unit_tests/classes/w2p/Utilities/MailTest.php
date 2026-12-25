@@ -96,6 +96,48 @@ class w2p_Utilities_MailTest extends CommonSetup
             $q->exec();
         }
     }
+
+    /**
+     * A send that throws returns false, so callers can tell it failed.
+     */
+    public function testAThrownSendReturnsFalse(): void
+    {
+        $mail = new w2p_Utilities_MailTest_ThrowingMailer();
+        $mail->From('a@example.com');
+        $mail->To('c@example.com');
+        $mail->Subject('Throws');
+        $mail->Body('Hello');
+
+        $this->assertFalse($mail->Send());
+    }
+
+    /**
+     * The Clear wrappers empty the queued recipient lists and return nothing.
+     */
+    public function testClearWrappersEmptyTheQueuedRecipients(): void
+    {
+        $mail = new w2p_Utilities_Mail();
+        $mail->To('to@example.com');
+        $mail->Cc('cc@example.com');
+        $mail->Bcc('bcc@example.com');
+        $mail->AddReplyTo('reply@example.com');
+
+        $mail->ClearAddresses();
+        $this->assertSame(array(), $mail->queuedRecipients['to']);
+        $mail->ClearCCs();
+        $this->assertSame(array(), $mail->queuedRecipients['cc']);
+        $mail->ClearBCCs();
+        $this->assertSame(array(), $mail->queuedRecipients['bcc']);
+        $mail->ClearReplyTos();
+        $this->assertSame(array(), $mail->queuedRecipients['ReplyTo']);
+        $mail->To('to@example.com');
+        $mail->Cc('cc@example.com');
+        $mail->Bcc('bcc@example.com');
+        $mail->ClearAllRecipients();
+        $this->assertSame(array(), $mail->queuedRecipients['to']);
+        $this->assertSame(array(), $mail->queuedRecipients['cc']);
+        $this->assertSame(array(), $mail->queuedRecipients['bcc']);
+    }
 }
 
 class w2p_Utilities_MailTest_Mailer extends w2p_Utilities_Mail
@@ -106,5 +148,22 @@ class w2p_Utilities_MailTest_Mailer extends w2p_Utilities_Mail
     {
         parent::__construct();
         $this->helper = new ArrayObject();
+    }
+}
+
+class w2p_Utilities_MailTest_ThrowingMailer extends w2p_Utilities_Mail
+{
+    /**
+     * PHPMailer's Send() catches phpmailerException only, so a plain Exception
+     * from the mailer reaches w2p_Utilities_Mail::Send().
+     *
+     * @param string $header
+     * @param string $body
+     *
+     * @return bool
+     */
+    protected function MailSend($header, $body)
+    {
+        throw new Exception('send failed');
     }
 }

@@ -321,17 +321,21 @@ class w2p_Utilities_Mail extends PHPMailer
 
     /**
      *    Overload the Send method from PHPMailer to provide deferred mails
+     *
+     * @return bool
      */
-    public function Send()
+    public function Send(): bool
     {
         try {
             if ($this->defer) {
-                return $this->QueueMail();
+                return (bool) $this->QueueMail();
             } else {
-                return PHPMailer::Send();
+                return (bool) PHPMailer::Send();
             }
         } catch (Exception $exc) {
             error_log($exc->getMessage());
+
+            return false;
         }
     }
 
@@ -427,40 +431,40 @@ class w2p_Utilities_Mail extends PHPMailer
     }
 
     /** {@inheritDoc} */
-    public function ClearAddresses()
+    public function ClearAddresses(): void
     {
         $this->queuedRecipients['to'] = array();
-        return parent::ClearAddresses();
+        parent::ClearAddresses();
     }
 
     /** {@inheritDoc} */
-    public function ClearCCs()
+    public function ClearCCs(): void
     {
         $this->queuedRecipients['cc'] = array();
-        return parent::ClearCCs();
+        parent::ClearCCs();
     }
 
     /** {@inheritDoc} */
-    public function ClearBCCs()
+    public function ClearBCCs(): void
     {
         $this->queuedRecipients['bcc'] = array();
-        return parent::ClearBCCs();
+        parent::ClearBCCs();
     }
 
     /** {@inheritDoc} */
-    public function ClearReplyTos()
+    public function ClearReplyTos(): void
     {
         $this->queuedRecipients['ReplyTo'] = array();
-        return parent::ClearReplyTos();
+        parent::ClearReplyTos();
     }
 
     /** {@inheritDoc} */
-    public function ClearAllRecipients()
+    public function ClearAllRecipients(): void
     {
         $this->queuedRecipients['to'] = array();
         $this->queuedRecipients['cc'] = array();
         $this->queuedRecipients['bcc'] = array();
-        return parent::ClearAllRecipients();
+        parent::ClearAllRecipients();
     }
 
     /**
