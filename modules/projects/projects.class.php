@@ -148,7 +148,7 @@ class CProject extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('task_id');
-        $q->addWhere('task_project = ' . $this->_old_key);
+        $q->addWhere('task_project = ' . (int) $this->_old_key);
         $tasks_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -162,7 +162,7 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         $q->addTable('files');
         $q->addQuery('file_id');
-        $q->addWhere('file_project = ' . $this->_old_key);
+        $q->addWhere('file_project = ' . (int) $this->_old_key);
         $files_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -175,7 +175,7 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         $q->addTable('events');
         $q->addQuery('event_id');
-        $q->addWhere('event_project = ' . $this->_old_key);
+        $q->addWhere('event_project = ' . (int) $this->_old_key);
         $events_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -192,7 +192,7 @@ class CProject extends w2p_Core_BaseObject
             $q->clear();
             $q->addTable('links');
             $q->addQuery('link_id');
-            $q->addWhere('link_project = ' . $this->_old_key);
+            $q->addWhere('link_project = ' . (int) $this->_old_key);
             $links_to_delete = $q->loadColumn();
 
             $q->clear();
@@ -206,12 +206,12 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         // remove the project-contacts and project-departments map
         $q->setDelete('project_contacts');
-        $q->addWhere('project_id =' . $this->_old_key);
+        $q->addWhere('project_id =' . (int) $this->_old_key);
         $q->exec();
 
         $q->clear();
         $q->setDelete('project_departments');
-        $q->addWhere('project_id =' . $this->_old_key);
+        $q->addWhere('project_id =' . (int) $this->_old_key);
         $q->exec();
 
         // Remove the task that stood for this project inside its parent
@@ -397,7 +397,7 @@ class CProject extends w2p_Core_BaseObject
         if (count($aCpiesAllowed)) {
             if ((array_search('0', $aCpiesAllowed)) === false) {
                 //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (project_company IN (' . implode(',', array_keys($aCpiesAllowed)) . '))');
+                $q->addWhere('NOT (project_company IN (' . implode(',', array_map('intval', array_keys($aCpiesAllowed))) . '))');
             } else {
                 //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
             }
@@ -409,7 +409,7 @@ class CProject extends w2p_Core_BaseObject
         if (count($aDptsAllowed)) {
             if ((array_search('0', $aDptsAllowed)) === false) {
                 //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (department_id IN (' . implode(',', array_keys($aDptsAllowed)) . '))');
+                $q->addWhere('NOT (department_id IN (' . implode(',', array_map('intval', array_keys($aDptsAllowed))) . '))');
             } else {
                 //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
                 $q->addWhere('NOT (department_id IS NULL)');
@@ -770,7 +770,7 @@ class CProject extends w2p_Core_BaseObject
 
             $q->addWhere('
 				(contact_private=0
-					OR (contact_private=1 AND contact_owner=' . $this->_AppUI->user_id . ')
+					OR (contact_private=1 AND contact_owner=' . (int) $this->_AppUI->user_id . ')
 					OR contact_owner IS NULL OR contact_owner = 0
 				)');
 
@@ -1040,7 +1040,7 @@ class CProject extends w2p_Core_BaseObject
         $q->addTable('projects');
         $q->addQuery('SUM(t1.task_duration * t1.task_percent_complete * IF(t1.task_duration_type = 24, ' . $working_hours . ', t1.task_duration_type)) / SUM(t1.task_duration * IF(t1.task_duration_type = 24, ' . $working_hours . ', t1.task_duration_type)) AS project_percent_complete');
         $q->addJoin('tasks', 't1', 'projects.project_id = t1.task_project', 'inner');
-        $q->addWhere('project_id = ' . $project_id . ' AND t1.task_id = t1.task_parent');
+        $q->addWhere('project_id = ' . (int) $project_id . ' AND t1.task_id = t1.task_parent');
         $q->addWhere('task_status <> -1');
         $project_percent_complete = $q->loadResult();
         $q->clear();
@@ -1051,7 +1051,7 @@ class CProject extends w2p_Core_BaseObject
         $q->addTable('projects');
         $q->addUpdate('project_percent_complete', $project_percent_complete);
         $q->addUpdate('project_scheduled_hours', $project_scheduled_hours);
-        $q->addWhere('project_id = ' . $project_id);
+        $q->addWhere('project_id = ' . (int) $project_id);
         $q->exec();
 
         /** @var w2p_Core_CAppUI $AppUI */
