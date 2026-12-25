@@ -243,7 +243,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between ''user_username \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 3
+			count: 1
 			path: classes/w2p/Authenticators/LDAP.class.php
 
 		-
@@ -559,37 +559,7 @@ parameters:
 			path: classes/w2p/Authenticators/LDAP.class.php
 
 		-
-			message: '#^Binary operation "\." between ''LOWER\(con\.contact…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
 			message: '#^Binary operation "\." between ''\\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
-			message: '#^Binary operation "\." between ''reset_created \> '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
-			message: '#^Binary operation "\." between ''reset_expires \> '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
-			message: '#^Binary operation "\." between ''reset_token_hash \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
-			message: '#^Binary operation "\." between ''user_username \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Authenticators/PasswordReset.class.php
@@ -1027,7 +997,7 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
-			message: '#^Binary operation "\." between mixed and '' \= \\'''' results in an error\.$#'
+			message: '#^Binary operation "\." between mixed and '' \= '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Core/BaseObject.class.php
@@ -1045,9 +1015,9 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
@@ -1095,7 +1065,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
+			count: 4
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
@@ -1207,6 +1177,12 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: classes/w2p/Core/BaseObject.class.php
+
+		-
 			message: '#^Parameter \#1 \$fields of method w2p_Core_BaseObject\:\:storedValues\(\) expects array\<string\>, array\<int, string\|null\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1309,6 +1285,12 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: classes/w2p/Core/BaseObject.class.php
+
+		-
 			message: '#^Access to an undefined property w2p_Authenticators_Base\:\:\$username\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1316,12 +1298,6 @@ parameters:
 
 		-
 			message: '#^Binary operation "\." between '' '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CAppUI.class.php
-
-		-
-			message: '#^Binary operation "\." between '' AND user_username …'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Core/CAppUI.class.php
@@ -1348,12 +1324,6 @@ parameters:
 			message: '#^Binary operation "\." between ''\\'''' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
-			path: classes/w2p/Core/CAppUI.class.php
-
-		-
-			message: '#^Binary operation "\." between ''user_access_log_id …'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
 			path: classes/w2p/Core/CAppUI.class.php
 
 		-
@@ -1431,7 +1401,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 9
+			count: 10
 			path: classes/w2p/Core/CAppUI.class.php
 
 		-
@@ -1729,18 +1699,6 @@ parameters:
 			path: classes/w2p/Core/CAppUI.class.php
 
 		-
-			message: '#^Method w2p_Core_CAppUI\:\:setUserLocale\(\) should return array\<int, string\>\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: classes/w2p/Core/CAppUI.class.php
-
-		-
-			message: '#^Method w2p_Core_CAppUI\:\:setUserLocale\(\) should return array\<int, string\>\|null but returns array\<int, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: classes/w2p/Core/CAppUI.class.php
-
-		-
 			message: '#^Method w2p_Core_CAppUI\:\:setWarning\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1957,12 +1915,6 @@ parameters:
 			path: classes/w2p/Core/CustomField.class.php
 
 		-
-			message: '#^Binary operation "\." between ''value_field_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomField.class.php
-
-		-
 			message: '#^Binary operation "\." between ''value_field_id IN …'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -1983,7 +1935,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 3
+			count: 2
 			path: classes/w2p/Core/CustomField.class.php
 
 		-
@@ -2007,7 +1959,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
+			count: 4
 			path: classes/w2p/Core/CustomField.class.php
 
 		-
@@ -2293,6 +2245,12 @@ parameters:
 			path: classes/w2p/Core/CustomFieldManager.class.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: classes/w2p/Core/CustomFieldManager.class.php
+
+		-
 			message: '#^Method w2p_Core_CustomFieldManager\:\:getModuleList\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2331,12 +2289,6 @@ parameters:
 		-
 			message: '#^Method w2p_Core_CustomFieldManager\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
 			identifier: return.missing
-			count: 1
-			path: classes/w2p/Core/CustomFieldManager.class.php
-
-		-
-			message: '#^Part \$moduleName \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
 			count: 1
 			path: classes/w2p/Core/CustomFieldManager.class.php
 
@@ -2569,42 +2521,6 @@ parameters:
 			path: classes/w2p/Core/CustomFields.class.php
 
 		-
-			message: '#^Binary operation "\." between ''cfs\.field_module \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Binary operation "\." between ''cfv\.value_charvalue…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Binary operation "\." between ''cfv\.value_object_id…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Binary operation "\." between ''field_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Binary operation "\." between ''field_module \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Binary operation "\." between ''m\.'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -2703,7 +2619,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
+			count: 3
+			path: classes/w2p/Core/CustomFields.class.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
 			path: classes/w2p/Core/CustomFields.class.php
 
 		-
@@ -2926,12 +2848,6 @@ parameters:
 			message: '#^Parameter \#2 \$item_id of function canView expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
-			message: '#^Part \$module \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
 			path: classes/w2p/Core/CustomFields.class.php
 
 		-
@@ -3193,12 +3109,6 @@ parameters:
 			path: classes/w2p/Core/CustomFieldsParser.class.php
 
 		-
-			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomOptionList.class.php
-
-		-
 			message: '#^Binary operation "\." between '' id\="'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -3206,12 +3116,6 @@ parameters:
 
 		-
 			message: '#^Binary operation "\." between ''\<select name\="'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Core/CustomOptionList.class.php
-
-		-
-			message: '#^Binary operation "\." between ''field_id \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Core/CustomOptionList.class.php
@@ -3237,24 +3141,18 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
+			count: 6
 			path: classes/w2p/Core/CustomOptionList.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 2
 			path: classes/w2p/Core/CustomOptionList.class.php
 
 		-
 			message: '#^Method w2p_Core_CustomOptionList\:\:__construct\(\) has parameter \$field_id with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: classes/w2p/Core/CustomOptionList.class.php
-
-		-
-			message: '#^Method w2p_Core_CustomOptionList\:\:delete\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: classes/w2p/Core/CustomOptionList.class.php
 
@@ -3381,7 +3279,7 @@ parameters:
 		-
 			message: '#^Cannot call method Execute\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 4
+			count: 3
 			path: classes/w2p/Database/Connection.class.php
 
 		-
@@ -3591,12 +3489,6 @@ parameters:
 		-
 			message: '#^Method w2p_Database_Connection\:\:unix2dateTime\(\) has parameter \$time with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: classes/w2p/Database/Connection.class.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: classes/w2p/Database/Connection.class.php
 
@@ -4669,32 +4561,8 @@ parameters:
 			path: classes/w2p/Database/Query.class.php
 
 		-
-			message: '#^Method w2p_Database_Query\:\:quote\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: classes/w2p/Database/Query.class.php
-
-		-
-			message: '#^Method w2p_Database_Query\:\:quote\(\) has parameter \$string with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: classes/w2p/Database/Query.class.php
-
-		-
-			message: '#^Method w2p_Database_Query\:\:quoteLike\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: classes/w2p/Database/Query.class.php
-
-		-
-			message: '#^Method w2p_Database_Query\:\:quoteLike\(\) has parameter \$match with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: classes/w2p/Database/Query.class.php
-
-		-
-			message: '#^Method w2p_Database_Query\:\:quoteLike\(\) has parameter \$string with no type specified\.$#'
-			identifier: missingType.parameter
+			message: '#^Method w2p_Database_Query\:\:quote\(\) should return int\|string but returns mixed\.$#'
+			identifier: return.type
 			count: 1
 			path: classes/w2p/Database/Query.class.php
 
@@ -5059,43 +4927,7 @@ parameters:
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
-			message: '#^Binary operation "\." between ''acl_id \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''action \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
 			message: '#^Binary operation "\." between ''c\.value\=d\.section…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''f\.value \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''g1\.id \= g2\.group_id…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''g1\.parent_id\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''g2\.id\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Extensions/Permissions.class.php
@@ -5119,24 +4951,6 @@ parameters:
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
-			message: '#^Binary operation "\." between ''id \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''mod_directory \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''module \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 5
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
 			message: '#^Binary operation "\." between ''section_value\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -5146,12 +4960,6 @@ parameters:
 			message: '#^Binary operation "\." between ''user\:'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: classes/w2p/Extensions/Permissions.class.php
-
-		-
-			message: '#^Binary operation "\." between ''user_id \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
@@ -5385,13 +5193,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 26
+			count: 34
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 5
+			count: 14
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
@@ -10009,18 +9817,6 @@ parameters:
 			path: classes/w2p/System/EventQueue.class.php
 
 		-
-			message: '#^Binary operation "\." between ''queue_module \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/EventQueue.class.php
-
-		-
-			message: '#^Binary operation "\." between ''queue_type \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/EventQueue.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''\: '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -10411,18 +10207,6 @@ parameters:
 			path: classes/w2p/System/Module.class.php
 
 		-
-			message: '#^Binary operation "\." between ''mod_directory \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/Module.class.php
-
-		-
-			message: '#^Binary operation "\." between ''mod_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/Module.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -10449,7 +10233,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 9
+			count: 10
+			path: classes/w2p/System/Module.class.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 6
 			path: classes/w2p/System/Module.class.php
 
 		-
@@ -10651,24 +10441,6 @@ parameters:
 			path: classes/w2p/System/Module.class.php
 
 		-
-			message: '#^Part \$configName \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: classes/w2p/System/Module.class.php
-
-		-
-			message: '#^Part \$module \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: classes/w2p/System/Module.class.php
-
-		-
-			message: '#^Part \$moduleName \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: classes/w2p/System/Module.class.php
-
-		-
 			message: '#^Property w2p_System_Module\:\:\$filename \(string\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -10795,12 +10567,6 @@ parameters:
 			path: classes/w2p/System/Module.class.php
 
 		-
-			message: '#^Binary operation "\." between ''pref_name \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/Preferences.class.php
-
-		-
 			message: '#^Cannot access property \$user_id on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -10903,12 +10669,6 @@ parameters:
 			path: classes/w2p/System/Session.class.php
 
 		-
-			message: '#^Binary operation "\." between ''session_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 5
-			path: classes/w2p/System/Session.class.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -11005,12 +10765,6 @@ parameters:
 			path: classes/w2p/System/Setup.class.php
 
 		-
-			message: '#^Binary operation "\." between ''mod_directory \= \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: classes/w2p/System/Setup.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' version should be '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -11091,6 +10845,12 @@ parameters:
 		-
 			message: '#^Cannot call method unregisterModule\(\) on mixed\.$#'
 			identifier: method.nonObject
+			count: 1
+			path: classes/w2p/System/Setup.class.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
 			path: classes/w2p/System/Setup.class.php
 
@@ -14029,12 +13789,6 @@ parameters:
 			path: createuser.php
 
 		-
-			message: '#^Binary operation "\." between ''contact_email \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: do_user_aed.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -14395,9 +14149,15 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
+			message: '#^Binary operation "\-" between mixed and 0 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/cleanup_functions.php
+
+		-
 			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: includes/cleanup_functions.php
 
 		-
@@ -14476,18 +14236,6 @@ parameters:
 			message: '#^Binary operation "\." between ''\('' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''\(\( task_start_date …'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''\(UPPER\(user…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
 			path: includes/cleanup_functions.php
 
 		-
@@ -14719,31 +14467,7 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\." between ''company_id IN \('' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''history_table\=…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\." between ''m\=projects&a\=view…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''mod_directory \<\> \\'''' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''mod_directory \= \\'''' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: includes/cleanup_functions.php
@@ -14755,61 +14479,7 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\." between ''p\.project_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''pr\.project_status \<…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''task_id IN \('' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''task_log_date \<\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''task_log_date \>\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''task_project \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''tasks\.task_id \<\> '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\." between ''user_access_log_id,…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''user_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between ''ut\.user_id \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: includes/cleanup_functions.php
@@ -14817,7 +14487,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 15
+			count: 13
 			path: includes/cleanup_functions.php
 
 		-
@@ -14828,12 +14498,6 @@ parameters:
 
 		-
 			message: '#^Binary operation "\." between mixed and '' \:\: '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' \= \\'''' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: includes/cleanup_functions.php
@@ -14869,12 +14533,6 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''\='' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''permissions'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -14883,7 +14541,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 71
+			count: 58
 			path: includes/cleanup_functions.php
 
 		-
@@ -15819,13 +15477,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 98
+			count: 109
 			path: includes/cleanup_functions.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 46
+			count: 55
 			path: includes/cleanup_functions.php
 
 		-
@@ -17731,6 +17389,12 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 8
+			path: includes/cleanup_functions.php
+
+		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''mb_strtoupper'' given\.$#'
 			identifier: argument.type
 			count: 1
@@ -17955,13 +17619,13 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 5
 			path: includes/cleanup_functions.php
 
 		-
 			message: '#^Parameter \#2 \$array of function implode expects array\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 5
+			count: 1
 			path: includes/cleanup_functions.php
 
 		-
@@ -18099,24 +17763,6 @@ parameters:
 		-
 			message: '#^Parameter \#8 \$user_id of function displayTask_r expects int, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Part \$module \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Part \$title \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
 			count: 1
 			path: includes/cleanup_functions.php
 
@@ -18447,6 +18093,12 @@ parameters:
 		-
 			message: '#^Function w2Psgn\(\) has parameter \$x with no type specified\.$#'
 			identifier: missingType.parameter
+			count: 1
+			path: includes/main_functions.php
+
+		-
+			message: '#^Function w2PsqlDateTime\(\) should return string but returns int\|string\.$#'
+			identifier: return.type
 			count: 1
 			path: includes/main_functions.php
 
@@ -18904,12 +18556,6 @@ parameters:
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: index.php
-
-		-
-			message: '#^Result of method w2p_Output_PageHandler\:\:loadExtras\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 2
 			path: index.php
 
 		-
@@ -19549,12 +19195,6 @@ parameters:
 			path: modules/companies/addedit.php
 
 		-
-			message: '#^Binary operation "\." between ''c\.company_name LIKE '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/companies/companies.class.php
-
-		-
 			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
 			identifier: staticMethod.resultUnused
 			count: 1
@@ -20119,24 +19759,6 @@ parameters:
 			path: modules/contacts/contacts.class.php
 
 		-
-			message: '#^Binary operation "\." between ''cm\.method_value \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Binary operation "\." between ''contact_email \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Binary operation "\." between ''user_username LIKE '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -20163,7 +19785,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 3
+			count: 2
 			path: modules/contacts/contacts.class.php
 
 		-
@@ -20265,7 +19887,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 25
+			count: 26
 			path: modules/contacts/contacts.class.php
 
 		-
@@ -20425,6 +20047,12 @@ parameters:
 			path: modules/contacts/contacts.class.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/contacts/contacts.class.php
+
+		-
 			message: '#^Parameter \#1 \$string of function mb_strlen expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -20458,12 +20086,6 @@ parameters:
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 3
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Part \$contactId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
 			path: modules/contacts/contacts.class.php
 
 		-
@@ -21751,12 +21373,6 @@ parameters:
 			path: modules/departments/departments.class.php
 
 		-
-			message: '#^Binary operation "\." between ''dept_name LIKE '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/departments/departments.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''\.'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 7
@@ -21958,6 +21574,12 @@ parameters:
 			message: '#^Method CDepartment\:\:setAllowedSQL\(\) has parameter \$key with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
+			path: modules/departments/departments.class.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 4
 			path: modules/departments/departments.class.php
 
 		-
@@ -22573,13 +22195,13 @@ parameters:
 			path: modules/events/events.class.php
 
 		-
-			message: '#^Binary operation "\." between ''\\'''' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''\(event_start…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: modules/events/events.class.php
 
 		-
-			message: '#^Binary operation "\." between ''user_id IN \('' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''\\'''' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: modules/events/events.class.php
@@ -22605,7 +22227,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 5
 			path: modules/events/events.class.php
 
 		-
@@ -22765,9 +22387,21 @@ parameters:
 			path: modules/events/events.class.php
 
 		-
+			message: '#^Cannot call method quote\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: modules/events/events.class.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 18
+			path: modules/events/events.class.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 7
 			path: modules/events/events.class.php
 
 		-
@@ -22939,6 +22573,12 @@ parameters:
 			path: modules/events/events.class.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/events/events.class.php
+
+		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -22975,9 +22615,9 @@ parameters:
 			path: modules/events/events.class.php
 
 		-
-			message: '#^Parameter \#2 \$array of function implode expects array\|null, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: modules/events/events.class.php
 
 		-
@@ -23008,42 +22648,6 @@ parameters:
 			message: '#^Parameter \#6 \$event_times_recuring of static method CEvent\:\:getRecurrentEventforPeriod\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 4
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$db_end \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$db_start \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$end_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$end_time \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$start_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Part \$start_time \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
 			path: modules/events/events.class.php
 
 		-
@@ -24379,6 +23983,12 @@ parameters:
 			path: modules/files/files.class.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/files/files.class.php
+
+		-
 			message: '#^Parameter \#1 \$project_id of method w2p_Core_BaseObject\:\:canSeeProjectAndTask\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -24553,18 +24163,6 @@ parameters:
 			path: modules/files/files.class.php
 
 		-
-			message: '#^Binary operation "\." between ''company_id IN \('' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/files/folders.class.php
-
-		-
-			message: '#^Binary operation "\." between ''file_folder_id\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/files/folders.class.php
-
-		-
 			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
 			identifier: staticMethod.resultUnused
 			count: 1
@@ -24573,13 +24171,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 15
+			count: 16
 			path: modules/files/folders.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 2
 			path: modules/files/folders.class.php
 
 		-
@@ -24652,6 +24250,12 @@ parameters:
 			message: '#^Method CFile_Folder\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
 			identifier: return.missing
 			count: 1
+			path: modules/files/folders.class.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 5
 			path: modules/files/folders.class.php
 
 		-
@@ -25075,36 +24679,6 @@ parameters:
 			path: modules/forums/do_watch_forum.php
 
 		-
-			message: '#^Binary operation "\." between ''forum_owner \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Binary operation "\." between ''project_company \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Binary operation "\." between ''project_owner \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Binary operation "\." between ''visit_user \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Binary operation "\." between ''watch_user \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/forums/forums.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' AND '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -25131,7 +24705,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 11
+			count: 17
 			path: modules/forums/forums.class.php
 
 		-
@@ -26011,12 +25585,6 @@ parameters:
 			path: modules/history/index_table.php
 
 		-
-			message: '#^Binary operation "\." between ''history_table \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/history/index_table.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''&amp;a\=view&amp…'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -26357,18 +25925,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: modules/links/index_table.php
-
-		-
-			message: '#^Binary operation "\." between ''\(link_name LIKE '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/links/links.class.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/links/links.class.php
 
 		-
 			message: '#^Cannot access offset ''table'' on mixed\.$#'
@@ -28333,12 +27889,6 @@ parameters:
 			path: modules/projects/projects.class.php
 
 		-
-			message: '#^Binary operation "\." between ''project_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/projects/projects.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' AND '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -28437,7 +27987,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 33
+			count: 35
 			path: modules/projects/projects.class.php
 
 		-
@@ -31705,12 +31255,6 @@ parameters:
 			path: modules/reports/reports/taskenddate.php
 
 		-
-			message: '#^Binary operation "\." between ''task_project \='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/reports/reports/taskenddate.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 8
@@ -31815,7 +31359,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
+			count: 4
 			path: modules/reports/reports/taskenddate.php
 
 		-
@@ -32701,12 +32245,6 @@ parameters:
 			path: modules/reports/reports/tasksperuser.php
 
 		-
-			message: '#^Binary operation "\." between ''task_project\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/reports/reports/tasksperuser.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -32781,7 +32319,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 2
+			count: 3
 			path: modules/reports/reports/tasksperuser.php
 
 		-
@@ -33151,6 +32689,12 @@ parameters:
 			path: modules/resources/resources.class.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: modules/resources/resources.class.php
+
+		-
 			message: '#^Method CResource\:\:getResourcesByTask\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -33223,18 +32767,6 @@ parameters:
 			path: modules/resources/resources.class.php
 
 		-
-			message: '#^Part \$end_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/resources/resources.class.php
-
-		-
-			message: '#^Part \$start_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/resources/resources.class.php
-
-		-
 			message: '#^Property CResource\:\:\$resource_description has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -33271,12 +32803,6 @@ parameters:
 			path: modules/resources/resources.class.php
 
 		-
-			message: '#^Binary operation "\." between ''resource_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/resources/setup.php
-
-		-
 			message: '#^Cannot access offset ''resource_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -33297,6 +32823,12 @@ parameters:
 		-
 			message: '#^Cannot access offset ''resource_type_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/resources/setup.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
 			path: modules/resources/setup.php
 
@@ -33652,12 +33184,6 @@ parameters:
 			message: '#^Binary operation "\." between mixed and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
-			path: modules/smartsearch/smartsearch.class.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 4
 			path: modules/smartsearch/smartsearch.class.php
 
 		-
@@ -34129,12 +33655,6 @@ parameters:
 			path: modules/system/bcodes.class.php
 
 		-
-			message: '#^Binary operation "\." between ''billingcode_name \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/system/bcodes.class.php
-
-		-
 			message: '#^Cannot access offset ''billingcode_category'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -34161,7 +33681,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 5
 			path: modules/system/bcodes.class.php
 
 		-
@@ -34246,18 +33766,6 @@ parameters:
 			message: '#^Method CSystem_Bcode\:\:getBillingCodes\(\) has parameter \$company_id with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: modules/system/bcodes.class.php
-
-		-
-			message: '#^Part \$end_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: modules/system/bcodes.class.php
-
-		-
-			message: '#^Part \$start_date \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
 			path: modules/system/bcodes.class.php
 
 		-
@@ -34687,24 +34195,6 @@ parameters:
 			path: modules/system/customfields/addedit.php
 
 		-
-			message: '#^Binary operation "\." between ''\<a href\="javascript…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/system/customfields/addedit.php
-
-		-
-			message: '#^Binary operation "\." between ''\<li id\="listitem_'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/system/customfields/addedit.php
-
-		-
-			message: '#^Binary operation "\." between mixed and ''\</li\>'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/system/customfields/addedit.php
-
-		-
 			message: '#^Call to an undefined method object\:\:fieldDescription\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -34749,7 +34239,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
+			count: 5
+			path: modules/system/customfields/addedit.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
 			path: modules/system/customfields/addedit.php
 
 		-
@@ -34809,12 +34305,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$string of function strip_tags expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/system/customfields/do_customselect_aed.php
-
-		-
-			message: '#^Result of method w2p_Core_CustomOptionList\:\:store\(\) \(void\) is used\.$#'
-			identifier: method.void
 			count: 1
 			path: modules/system/customfields/do_customselect_aed.php
 
@@ -36139,12 +35629,6 @@ parameters:
 			path: modules/system/system.class.php
 
 		-
-			message: '#^Binary operation "\." between ''config_name \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: modules/system/system.class.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''/flags\?v\=2'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -36515,12 +35999,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: modules/system/systemconfig.php
-
-		-
-			message: '#^Binary operation "\." between ''sysval_title \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/system/sysvals.class.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -37849,12 +37327,6 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
-			message: '#^Binary operation "\." between ''CONCAT\('' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
 			message: '#^Binary operation "\." between ''End\: '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -37885,51 +37357,9 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
-			message: '#^Binary operation "\." between ''pc\.project_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''project_status \<\> '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''task_id \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''task_path…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 7
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''task_project \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''task_represents…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
 			message: '#^Binary operation "\." between ''tasks_'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''td\.dependencies_req…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37940,12 +37370,6 @@ parameters:
 
 		-
 			message: '#^Binary operation "\." between ''u\.user_username,…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Binary operation "\." between ''ut\.user_id \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: modules/tasks/tasks.class.php
@@ -38349,7 +37773,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 50
+			count: 61
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -39009,7 +38433,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 6
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -39097,9 +38521,15 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/tasks/tasks.class.php
+
+		-
 			message: '#^Parameter \#2 \$array of function implode expects array\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -39148,12 +38578,6 @@ parameters:
 			message: '#^Parameter \#9 \$repeat_count of method w2p_System_EventQueue\:\:add\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Part \$project_id \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -40609,12 +40033,6 @@ parameters:
 			path: modules/tasks/vw_tasks.php
 
 		-
-			message: '#^Binary operation "\." between ''project_status \<\> '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/tasks/vw_tasks.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -40815,7 +40233,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 12
+			count: 13
 			path: modules/tasks/vw_tasks.php
 
 		-
@@ -41209,24 +40627,6 @@ parameters:
 			path: modules/users/users.class.php
 
 		-
-			message: '#^Binary operation "\." between ''pref_user \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Binary operation "\." between ''upr\.pref_user \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Binary operation "\." between ''user_username \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/users/users.class.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 3
@@ -41313,13 +40713,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 9
+			count: 11
 			path: modules/users/users.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 8
+			count: 10
 			path: modules/users/users.class.php
 
 		-
@@ -41632,18 +41032,6 @@ parameters:
 			message: '#^Parameter \#2 \$property of function property_exists expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Part \$endDate \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Part \$startDate \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
 			path: modules/users/users.class.php
 
 		-
@@ -42581,18 +41969,6 @@ parameters:
 			identifier: cast.string
 			count: 7
 			path: src/Http/TrustedProxies.php
-
-		-
-			message: '#^Binary operation "\." between ''secret_name \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/Security/DatabaseSecretProvider.php
-
-		-
-			message: '#^Binary operation "\." between ''secret_scope \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/Security/DatabaseSecretProvider.php
 
 		-
 			message: '#^Cannot access offset ''secret_ciphertext'' on mixed\.$#'
@@ -51023,18 +50399,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Database/QueryInsertTest.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' LIKE '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/classes/w2p/Database/QueryTest.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/classes/w2p/Database/QueryTest.php
 
 		-
 			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects string, string\|false\|null given\.$#'
@@ -60481,12 +59845,6 @@ parameters:
 			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
 
 		-
-			message: '#^Binary operation "\." between ''config_name \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
-
-		-
 			message: '#^Binary operation "\." between ''config_name IN \('' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -62195,12 +61553,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
-
-		-
-			message: '#^Binary operation "\." between ''feed_token \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: unit_tests/modules/users/UserAuthenticationStateTest.php
 
 		-
 			message: '#^Binary operation "\." between ''user_id \= '' and mixed results in an error\.$#'
