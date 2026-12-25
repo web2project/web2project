@@ -48,7 +48,7 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         $q = $this->_getQuery();
         $q->addTable('modules');
         $q->addQuery('mod_id');
-        $q->addWhere('mod_directory = \'' . $this->mod_directory . '\'');
+        $q->addWhere('mod_directory = ' . $q->quote((string) $this->mod_directory));
         $result = (int) $q->loadResult();
         if ($result) {
             // the module is already installed
@@ -104,7 +104,7 @@ class w2p_System_Module extends w2p_Core_BaseObject {
             $q->clear();
             $q->addTable('modules');
             $q->addUpdate('mod_ui_order', $i);
-            $q->addWhere('mod_id = ' . $module['mod_id']);
+            $q->addWhere('mod_id = ' . (int) $module['mod_id']);
             $q->exec();
             $i++;
         }
@@ -344,7 +344,7 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         $q = $this->_getQuery();
         $q->addTable('module_config');
         $q->addQuery('distinct(module_config_name)');
-        $q->addWhere("module_name = '$module'");
+        $q->addWhere('module_name = ' . $q->quote((string) $module));
         $q->addOrder('module_config_name ASC');
         return $q->loadColumn();
     }
@@ -358,8 +358,8 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         $q = $this->_getQuery();
         $q->addTable('module_config');
         $q->addQuery('module_config_value, module_config_text');
-        $q->addWhere("module_name = '$module'");
-        $q->addWhere("module_config_name = '$configName'");
+        $q->addWhere('module_name = ' . $q->quote((string) $module));
+        $q->addWhere('module_config_name = ' . $q->quote((string) $configName));
         $q->addOrder('module_config_order, module_config_value ASC');
 
         return $q->loadHashList();
@@ -399,9 +399,9 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         $q = new w2p_Database_Query();
         $q->addTable('module_config');
         $q->addQuery('module_config_value, module_config_text');
-        $q->addWhere("module_name = '$module'");
+        $q->addWhere('module_name = ' . $q->quote((string) $module));
         if ('' != $configName) {
-            $q->addWhere("module_config_name = '$configName'");
+            $q->addWhere('module_config_name = ' . $q->quote((string) $configName));
         }
         $q->addOrder('module_config_order, module_config_value ASC');
         return $q->loadHashList();
@@ -423,8 +423,8 @@ class w2p_System_Module extends w2p_Core_BaseObject {
 
         $q = new w2p_Database_Query;
         $q->setDelete('module_config');
-        $q->addWhere("module_name = '$moduleName'");
-        $q->addWhere("module_config_name = '$configName'");
+        $q->addWhere('module_name = ' . $q->quote((string) $moduleName));
+        $q->addWhere('module_config_name = ' . $q->quote((string) $configName));
         $q->exec();
         $q->clear();
 
