@@ -165,6 +165,8 @@
 'Test Connection and Query',
 'Text Area',
 'Text Input',
+'The option could not be deleted.',
+'The option could not be saved.',
 'This will delete all data associated with the module!',
 'Time Format',
 'Title',

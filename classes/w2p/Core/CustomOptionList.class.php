@@ -26,7 +26,7 @@ class w2p_Core_CustomOptionList {
 
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_lists');
-        $q->addWhere('field_id = ' . $this->field_id);
+        $q->addWhere('field_id = ' . (int) $this->field_id);
         $q->addOrder('list_value');
         if (!$q->exec()) {
             return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_lists', (int) $this->field_id);
@@ -40,34 +40,45 @@ class w2p_Core_CustomOptionList {
     /**
      * Adds every option in the list as a new row of custom_fields_lists.
      *
-     * @return void
+     * On success the options are keyed by their new ids, and list_option_id
+     * holds the last one. Stops at the first option that can't be saved.
+     *
+     * @return bool
      */
     public function store() {
         if (!is_array($this->options)) {
             $this->options = array();
         }
 
-        $newoptions = $this->options;
-
-        //insert the new option
-        foreach ($newoptions as $opt) {
+        $field_id = (int) $this->field_id;
+        $stored = array();
+        foreach ($this->options as $opt) {
             $q = new w2p_Database_Query;
             $q->addTable('custom_fields_lists');
             $q->addQuery('MAX(list_option_id)');
-            $max_id = $q->loadResult();
-            $optid = $max_id ? $max_id + 1 : 1;
+            $max_id = (int) $q->loadResult();
+            $optid = $max_id + 1;
 
             $q = new w2p_Database_Query;
             $q->addTable('custom_fields_lists');
-            $q->addInsert('field_id', $this->field_id);
+            $q->addInsert('field_id', $field_id);
             $q->addInsert('list_option_id', $optid);
-            $q->addInsert('list_value', $opt);
-            $q->exec();
+            $q->addInsert('list_value', (string) $opt);
+            if (!$q->exec()) {
+                return false;
+            }
+            $stored[$optid] = $opt;
+            $this->list_option_id = $optid;
         }
+        $this->options = $stored;
+
+        return true;
     }
 
     /**
      * Deletes the option in list_option_id.
+     *
+     * @return bool
      */
     public function delete() {
         $q = new w2p_Database_Query;
@@ -75,7 +86,7 @@ class w2p_Core_CustomOptionList {
         $q->addWhere('field_id = ' . (int) $this->field_id);
         $q->addWhere('list_option_id = ' . (int) $this->list_option_id);
 
-        return $q->exec();
+        return (bool) $q->exec();
     }
 
     /**

@@ -93,24 +93,42 @@ function addItem() {
     var value = document.getElementById('select_newitem').value;
     value = value.replace(/<\/?[^>]+>/gi, '');
 
-    document.getElementById('select_newitem').value = '';
+    if ('' === value) {
+        return;
+    }
     $.post('?m=system&u=customfields',
         {field_id: "<?php echo $field_id; ?>", field_value: value, dosql: "do_customselect_aed", __nonce: "<?php echo $AppUI->getFormToken(); ?>"},
-        function(data) {
-            itemList.append('<li>' + value + '</li>');
+        null, 'json'
+    ).done(function(data) {
+        if (!data || !data.ok) {
+            alert(<?php echo json_encode($AppUI->_('The option could not be saved.', UI_OUTPUT_RAW), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+            return;
         }
-    );
+        document.getElementById('select_newitem').value = '';
+        var id = parseInt(data.id, 10);
+        var link = $('<a>').attr('href', 'javascript:deleteItem(' + id + ')')
+            .append($('<img>').attr('src', <?php echo json_encode(w2PfindImage('remove.png'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>)
+                .attr('alt', <?php echo json_encode($AppUI->_('Remove', UI_OUTPUT_RAW), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>));
+        $('<li>').attr('id', 'listitem_' + id).append(link).append('\u00a0').append(document.createTextNode(value))
+            .insertBefore(itemList.children('li').last());
+    }).fail(function() {
+        alert(<?php echo json_encode($AppUI->_('The option could not be saved.', UI_OUTPUT_RAW), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+    });
 }
 
 function deleteItem(id) {
     $.post('?m=system&u=customfields',
-        {field_id: "<?php echo $field_id; ?>", list_option_id: id, 
+        {field_id: "<?php echo $field_id; ?>", list_option_id: id,
             dosql: "do_customselect_aed", del: 1, __nonce: "<?php echo $AppUI->getFormToken(); ?>"
         },
-        function() {
+        null, 'json'
+    ).done(function(data) {
+        if (data && data.ok) {
             $('#listitem_' + id).remove();
         }
-    );
+    }).fail(function() {
+        alert(<?php echo json_encode($AppUI->_('The option could not be deleted.', UI_OUTPUT_RAW), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+    });
 }
 
 </script>
@@ -156,10 +174,10 @@ function deleteItem(id) {
                     $select_items = $select_options->getOptions();
 
                     foreach ($select_items as $id => $item) {
-                        echo '<li id="listitem_'.$id.'">';
-                        echo '<a href="javascript:deleteItem(' . $id . ')">';
+                        echo '<li id="listitem_' . (int) $id . '">';
+                        echo '<a href="javascript:deleteItem(' . (int) $id . ')">';
                         echo '<img src="' . w2PfindImage('remove.png') . '" alt="' . $AppUI->_('Remove') . '" /></a>&nbsp;';
-                        echo $item.'</li>';
+                        echo htmlspecialchars((string) $item, ENT_QUOTES, 'UTF-8') . '</li>';
                     }
                     echo '<li><input type="text" name="select_newitem" id="select_newitem" class="text" aria-label="' . $AppUI->_('List of Options', UI_OUTPUT_HTML) . '" />&nbsp;
                             <input type="button" value="'.$AppUI->_('Add').'" onclick="javascript:addItem()" class="text" /></li>';
