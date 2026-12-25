@@ -854,22 +854,15 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
-     * The billing codes of a company and those for all companies, id => name:
-     * the active ones, or with $all the inactive ones.
-     *
-     * @param bool $all
+     * The billing codes of a company and those for all companies, id => name,
+     * active and deleted.
      */
-    public static function getBillingCodes($companyId, $all = false)
+    public static function getBillingCodes($companyId)
     {
         $q = new w2p_Database_Query();
         $q->addTable('billingcode');
         $q->addQuery('billingcode_id, billingcode_name');
         $q->addOrder('billingcode_name');
-        if ($all) {
-            $q->addWhere('billingcode_status = 1');
-        } else {
-            $q->addWhere('billingcode_status = 0');
-        }
         $q->addWhere('(billingcode_company = 0 OR billingcode_company = ' . (int) $companyId . ')');
 
         return $q->loadHashList();

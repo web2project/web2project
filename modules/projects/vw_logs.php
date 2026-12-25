@@ -9,7 +9,7 @@ global $AppUI, $project, $project_id, $canEdit, $m, $tab;
 
 $company_id = $project->company();
 
-$task_log_costcodes =  array(0 => '(all)') + CProject::getBillingCodes($company_id, true);
+$task_log_costcodes =  array(0 => '(all)') + CProject::getBillingCodes($company_id);
 
 $users = w2PgetUsers();
 
