@@ -169,6 +169,56 @@ class w2p_Database_Query
     }
 
     /**
+     * Adds `$column = $value`, quoting a string and writing NULL as IS NULL.
+     *   An invalid column name adds nothing.
+     *
+     * @param string          $column
+     * @param int|string|null $value
+     *
+     * @return void
+     */
+    public function addWhereEquals($column, $value)
+    {
+        $column = w2PsafeIdentifier((string) $column);
+        if ('' === $column) {
+            return;
+        }
+        if (null === $value) {
+            $this->addWhere($column . ' IS NULL');
+
+            return;
+        }
+        if (is_int($value)) {
+            $this->addWhere($column . ' = ' . $value);
+
+            return;
+        }
+        $this->addWhere($column . ' = ' . $this->quote((string) $value));
+    }
+
+    /**
+     * Adds `$column IN (...)` with each id cast to an integer. An empty list
+     *   becomes IN (0). An invalid column name adds nothing.
+     *
+     * @param string     $column
+     * @param array<int|string> $ids
+     *
+     * @return void
+     */
+    public function addWhereIn($column, array $ids)
+    {
+        $column = w2PsafeIdentifier((string) $column);
+        if ('' === $column) {
+            return;
+        }
+        $ints = array_map('intval', $ids);
+        if (!$ints) {
+            $ints = array(0);
+        }
+        $this->addWhere($column . ' IN (' . implode(',', $ints) . ')');
+    }
+
+    /**
      * Adds a join: $join is the ON condition, or a list of fields for USING.
      *
      * @param string $type
