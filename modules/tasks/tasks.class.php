@@ -135,9 +135,14 @@ class CTask extends w2p_Core_BaseObject
         parent::__construct('tasks', 'task_id');
     }
 
+    /**
+     * The task's name, for anything that prints a task.
+     *
+     * @return string
+     */
     public function __toString()
     {
-        return $this->link . '/' . $this->type . '/' . $this->length;
+        return (string) $this->task_name;
     }
 
     
