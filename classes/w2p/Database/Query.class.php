@@ -327,10 +327,15 @@ class w2p_Database_Query
     /**
      * Asks a SELECT to count every row it matches; foundRows() reads it.
      *
+     * Nothing in core calls this. A later SELECT can count with COUNT(*).
+     *
+     * @deprecated since v5.1, to be removed in v6.0
+     *
      * @return void
      */
     public function includeCount()
     {
+        trigger_error('w2p_Database_Query->includeCount() has been deprecated in v5.1 and will be removed in v6.0. Count the rows with COUNT(*) instead.', E_USER_NOTICE);
         $this->include_count = true;
     }
 
@@ -1154,10 +1159,15 @@ class w2p_Database_Query
     /**
      * How many rows the last SELECT matched, without its LIMIT, when
      * includeCount() was called; false otherwise.
+     *
+     * Nothing in core calls this. A later SELECT can count with COUNT(*).
+     *
+     * @deprecated since v5.1, to be removed in v6.0
      */
     public function foundRows()
     {
         global $db;
+        trigger_error('w2p_Database_Query->foundRows() has been deprecated in v5.1 and will be removed in v6.0. Count the rows with COUNT(*) instead.', E_USER_NOTICE);
 
         if (!$this->include_count) {
             return false;
