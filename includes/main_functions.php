@@ -143,31 +143,11 @@ function w2PgetConfig($key, $default = null)
 }
 
 /**
- * Utility function to return a value from a named array or a specified
- *  default.
+ * The first of $candidates that PHP knows as a time zone, else the system
+ * time zone (system_timezone), PHP's default or UTC. Empty values and
+ * anything that isn't a string are skipped.
  *
- * A string value has its HTML tags removed (strip_tags()); nothing else is
- *  filtered, and array values are returned as they are. The result is NOT
- *  safe for SQL or HTML: cast it ((int)), quote it (w2p_Database_Query::quote())
- *  or escape it (w2PformSafe()/htmlspecialchars()) where it is used.
- *
- *  Earlier versions also ran preg_replace() with a pattern meant to remove
- *  quotes, brackets and semicolons. It wasn't a character class, so it only
- *  matched that exact sequence and never removed anything.
- *
- * @param array<mixed> $arr  Source array, usually $_GET or $_POST
- * @param string       $name Key to read
- * @param mixed        $def  Default when the key is missing
- *
- * @return mixed
- */
-/**
- * A sort column taken from the request, safe to pass to addOrder(): a
- * column name (optionally table-qualified) with an optional ASC/DESC.
- * Anything else gives $default, since ORDER BY can't be quoted.
- *
- * @param mixed  $value
- * @param string $default
+ * @param mixed ...$candidates time zone names to try, in order
  *
  * @return string
  */
@@ -205,6 +185,16 @@ function w2PvalidTimezone(...$candidates)
     return 'UTC';
 }
 
+/**
+ * A sort column taken from the request, safe to pass to addOrder(): a
+ * column name (optionally table-qualified) with an optional ASC/DESC.
+ * Anything else gives $default, since ORDER BY can't be quoted.
+ *
+ * @param mixed  $value
+ * @param string $default
+ *
+ * @return string
+ */
 function w2PsafeOrderBy($value, $default)
 {
     if (!is_string($value)) {
@@ -215,6 +205,25 @@ function w2PsafeOrderBy($value, $default)
     return preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?( (ASC|DESC))?$/i', $value) ? $value : $default;
 }
 
+/**
+ * Utility function to return a value from a named array or a specified
+ *  default.
+ *
+ * A string value has its HTML tags removed (strip_tags()); nothing else is
+ *  filtered, and array values are returned as they are. The result is NOT
+ *  safe for SQL or HTML: cast it ((int)), quote it (w2p_Database_Query::quote())
+ *  or escape it (w2PformSafe()/htmlspecialchars()) where it is used.
+ *
+ *  Earlier versions also ran preg_replace() with a pattern meant to remove
+ *  quotes, brackets and semicolons. It wasn't a character class, so it only
+ *  matched that exact sequence and never removed anything.
+ *
+ * @param array<mixed> $arr  Source array, usually $_GET or $_POST
+ * @param string       $name Key to read
+ * @param mixed        $def  Default when the key is missing
+ *
+ * @return mixed
+ */
 function w2PgetParam(&$arr, $name, $def = null)
 {
     $key = preg_replace("/[^A-Za-z0-9_]/", "", $name);

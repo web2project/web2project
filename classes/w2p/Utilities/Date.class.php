@@ -338,11 +338,11 @@ class w2p_Utilities_Date extends Date {
                 return $this;
             }
             $this->addDays(1);
-            $this->setTime($start, '0', '0');
+            $this->setTime($start, 0, 0);
         }
 
         if ($preserveHours) {
-            $this->setTime($do->getHour(), '0', '0');
+            $this->setTime($do->getHour(), 0, 0);
         }
 
         return $this;
@@ -367,10 +367,10 @@ class w2p_Utilities_Date extends Date {
                 return $this;
             }
             $this->addDays(-1);
-            $this->setTime($end, '0', '0');
+            $this->setTime($end, 0, 0);
         }
         if ($preserveHours) {
-            $this->setTime($do->getHour(), '0', '0');
+            $this->setTime($do->getHour(), 0, 0);
         }
 
         return $this;
@@ -382,8 +382,8 @@ class w2p_Utilities_Date extends Date {
      * Works in both directions: forwards/prospective and backwards/retrospective
      *   Respects non-working days
      *
-     * @param string  $duration       (positive = forward, negative = backward)
-     * @param string  $durationType   1 = hour; 24 = day;
+     * @param int|float|string $duration     hours or days (positive = forward, negative = backward)
+     * @param int|string       $durationType 1 = hours, 24 = days
      *
      * @return $this                   Shifted DateObj
      */

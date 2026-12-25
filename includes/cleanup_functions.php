@@ -2498,10 +2498,14 @@ function w2PfindImage($name, $module = null)
  *	with IE6.
  *	Workaround to display png images with alpha-transparency in IE6.0
  *
- *	@param string $src The name of the image
- *	@param string $notUsed The image width
- *	@param string $notUsed2 The image height
- *	@param string $alt The alt text for the image
+ *	@param string     $src      The name of the image
+ *	@param int|string $notUsed  Not used (was the image width)
+ *	@param int|string $notUsed2 Not used (was the image height)
+ *	@param string     $alt      The alt text for the image
+ *	@param string     $title    The image's title
+ *	@param string|null $module  The module whose images folder holds it
+ *
+ *	@return string
  */
 function w2PshowImage($src, $notUsed = '', $notUsed2 = '', $alt = '', $title = '', $module = null)
 {
