@@ -25,12 +25,11 @@ class OverallReportDatesTest extends CommonSetup
         $this->insert('tasks', array('task_id' => self::TASK, 'task_project' => self::PROJECT,
             'task_name' => 'Overall report task', 'task_parent' => self::TASK,
             'task_path_enumeration' => (string) self::TASK));
-        // 1 hour on 1 May, 2 hours on 10 May, 4 hours on 20 May, each with
-        // its own billing code (the report lists one log per billing code)
-        $code = 0;
+        // 1 hour on 1 May, 2 hours on 10 May, 4 hours on 20 May, all on the
+        // same billing code: the report must count every log, not one per code.
         foreach (array('2031-05-01' => 1, '2031-05-10' => 2, '2031-05-20' => 4) as $date => $hours) {
             $this->insert('task_log', array('task_log_task' => self::TASK, 'task_log_name' => 'Overall report log',
-                'task_log_costcode' => (string) ++$code,
+                'task_log_costcode' => '1',
                 'task_log_date' => $date, 'task_log_hours' => $hours, 'task_log_creator' => 1,
                 'task_log_record_creator' => 1));
         }
@@ -80,6 +79,19 @@ class OverallReportDatesTest extends CommonSetup
         $this->assertEquals(3, $this->hours('20310501', '20310510'));
         $this->assertEquals(6, $this->hours('2031-05-10', '2031-05-20'));
         $this->assertEquals(7, $this->hours('20310501', '20310531'));
+    }
+
+    /**
+     * Two logs on the same day with the same billing code both count.
+     */
+    public function testCountsEveryLogWhenTheyShareABillingCode(): void
+    {
+        $this->insert('task_log', array('task_log_task' => self::TASK, 'task_log_name' => 'Overall report extra',
+            'task_log_costcode' => '1', 'task_log_date' => '2031-05-01', 'task_log_hours' => 8,
+            'task_log_creator' => 1, 'task_log_record_creator' => 1));
+
+        $this->assertEquals(9, $this->hours('20310501', '20310501'));
+        $this->assertEquals(15, $this->hours('20310501', '20310531'));
     }
 
     public function testNoDatesOrAllLogsCountEverything(): void

@@ -3962,7 +3962,7 @@ function showcompany($company_id, $restricted = false)
         $q->addTable('projects');
         $q->addTable('tasks');
         $q->addTable('task_log');
-        $q->addQuery('task_log_costcode, task_log_hours as hours');
+        $q->addQuery('SUM(task_log_hours) AS hours');
         $q->addWhere('project_id = ' . (int) $project);
         $q->addWhere('project_active = 1');
         if (($template_status = w2PgetConfig('template_projects_status_id')) != '') {
@@ -3986,12 +3986,8 @@ function showcompany($company_id, $restricted = false)
         $q->addWhere('project_id = task_project');
         $q->addWhere('task_id = task_log_task');
 
-        $task_logs = $q->loadHashList();
-        $q->clear();
-
-        foreach ($task_logs as $task_log) {
-            $project_hours += $task_log;
-        }
+        $sum = $q->loadResult();
+        $project_hours = is_numeric($sum) ? (float) $sum : 0.0;
         $project_row .= '<td style="text-align:right;">' . sprintf('%.2f', round($project_hours, 2)) . '</td></tr>';
         $hours += $project_hours;
         if ($project_hours > 0) {
