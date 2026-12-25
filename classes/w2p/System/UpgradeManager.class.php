@@ -4,14 +4,21 @@
  */
 
 class w2p_System_UpgradeManager {
+    /** @var string */
     protected $action = '';
 
+    /** @var string */
     protected $configDir = '';
+    /** @var string */
     protected $configFile = '';
+    /** @var string */
     protected $uploadDir = '';
+    /** @var string */
     protected $languageDir = '';
+    /** @var string */
     protected $tempDir = '';
     protected $configOptions = array();
+    /** @var array migration file names */
     protected $updatesApplied = array();
     protected $_w2Pconfig = '';
 
@@ -21,15 +28,24 @@ class w2p_System_UpgradeManager {
      */
     protected $failure = null;
     /* The database version before this run, and the migrations this run will apply. */
+    /** @var int */
     protected $startVersion = 0;
+    /** @var array migration file names */
     protected $pendingMigrations = array();
 
+    /**
+     * Reads the configuration the installer works with.
+     */
     public function __construct()
     {
         global $w2Pconfig;
         $this->_w2Pconfig = $w2Pconfig;
     }
 
+    /**
+     * What the installer has to do: "install", "upgrade" or "conversion" (from
+     * dotProject).
+     */
     public function getActionRequired() {
         if ($this->action == '') {
             $this->_prepareConfiguration();
@@ -63,34 +79,60 @@ class w2p_System_UpgradeManager {
         return $this->action;
     }
 
+    /**
+     * The folder config.php is written to.
+     */
     public function getConfigDir() {
         return $this->configDir;
     }
 
+    /**
+     * The path of config.php.
+     */
     public function getConfigFile() {
         return $this->configFile;
     }
 
+    /**
+     * The folder uploaded files go to.
+     */
     public function getUploadDir() {
         return $this->uploadDir;
     }
 
+    /**
+     * The locales folder.
+     */
     public function getLanguageDir() {
         return $this->languageDir;
     }
 
+    /**
+     * The folder for temporary files.
+     */
     public function getTempDir() {
         return $this->tempDir;
     }
 
+    /**
+     * The database settings the installer was given.
+     */
     public function getConfigOptions() {
         return $this->configOptions;
     }
 
+    /**
+     * Sets the database settings the installer uses.
+     *
+     * @return void
+     */
     protected function _setConfigOptions($dbConfig) {
         $this->configOptions = $dbConfig;
     }
 
+    /**
+     * Runs the migrations the database hasn't had; returns the errors.
+     */
     public function upgradeSystem() {
         /** @var w2p_Core_CAppUI|null $AppUI */
         global $AppUI;
@@ -122,7 +164,7 @@ class w2p_System_UpgradeManager {
         return $allErrors;
     }
 
-    /*
+    /**
      * Applies the migrations numbered above $currentVersion, in order, and
      * records each one in w2pversion once all of its statements have run. The
      * first statement that fails stops the run: that migration is not recorded,
@@ -198,7 +240,11 @@ class w2p_System_UpgradeManager {
     protected static $legacyOffModes = array('STRICT_TRANS_TABLES', 'STRICT_ALL_TABLES',
         'NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'ERROR_FOR_DIVISION_BY_ZERO', 'TRADITIONAL');
 
-    /* The connection's sql_mode, or null if it can't be read. */
+    /**
+     * The connection's sql_mode, or null if it can't be read.
+     *
+     * @return string|null
+     */
     protected function _sessionSqlMode($dbConn) {
         $res = $dbConn->Execute('SELECT @@SESSION.sql_mode');
         if ($res && is_object($res) && !$res->EOF) {
@@ -207,16 +253,23 @@ class w2p_System_UpgradeManager {
         return null;
     }
 
+    /**
+     * Sets the connection's SQL mode, unless it already has it.
+     *
+     * @return void
+     */
     protected function _setSessionSqlMode($dbConn, $sqlMode) {
         if (null !== $sqlMode && $sqlMode !== $this->_sessionSqlMode($dbConn)) {
             $dbConn->Execute('SET SESSION sql_mode = ' . $dbConn->qstr($sqlMode));
         }
     }
 
-    /*
+    /**
      * Runs a migration before STRICT_FROM_MIGRATION (or, for a site that ran
      * 3.x's 056, before STRICT_FROM_MIGRATION_AFTER_OLD_056) without the
      * strict and zero-date flags, and a later one in the server's mode.
+     *
+     * @return void
      */
     protected function _setMigrationSqlMode($dbConn, $migrationNumber, $serverSqlMode) {
         if (null === $serverSqlMode) {
@@ -232,7 +285,7 @@ class w2p_System_UpgradeManager {
         $this->_setSessionSqlMode($dbConn, $mode);
     }
 
-    /*
+    /**
      * Adds the w2pversion row for a migration that completed. Returns true, or
      * the last statement tried when none worked (its error is still on the
      * connection).
@@ -269,7 +322,7 @@ class w2p_System_UpgradeManager {
         return $sql;
     }
 
-    /*
+    /**
      * Null when nothing has failed. Otherwise an array with: migration (file
      * name), statement_number and statement_count (within the file),
      * statements_run (how many before it succeeded), line (in the file),
@@ -283,10 +336,17 @@ class w2p_System_UpgradeManager {
         return $this->failure;
     }
 
+    /**
+     * The migrations the last run applied.
+     */
     public function getUpdatesApplied() {
         return $this->updatesApplied;
     }
 
+    /**
+     * Converts a dotProject database: its own migrations, then web2project's;
+     * returns the errors.
+     */
     public function convertDotProject() {
         $dpVersion = '';
         set_time_limit(0);
@@ -349,6 +409,9 @@ class w2p_System_UpgradeManager {
         return $allErrors;
     }
 
+    /**
+     * The text of config.php for these settings, from config-dist.php.
+     */
     public function createConfigString($dbConfig) {
         $configFile = file_get_contents(W2P_BASE_DIR . '/includes/config-dist.php');
         $configFile = str_replace('[DBTYPE]', $dbConfig['dbtype'], $configFile);
@@ -399,6 +462,10 @@ class w2p_System_UpgradeManager {
         return $checks;
     }
 
+    /**
+     * The largest upload PHP allows (upload, post and memory limits), such as
+     * "8M".
+     */
     public function getMaxFileUpload() {
         $maxfileuploadsize = min($this->_getIniSize(ini_get('upload_max_filesize')), $this->_getIniSize(ini_get('post_max_size')));
         $memory_limit = $this->_getIniSize(ini_get('memory_limit'));
@@ -413,6 +480,9 @@ class w2p_System_UpgradeManager {
         return $maxfileuploadsize;
     }
 
+    /**
+     * Whether the database settings connect.
+     */
     public function testDatabaseCredentials($w2Pconfig) {
         $result = false;
 
@@ -426,6 +496,11 @@ class w2p_System_UpgradeManager {
         return $result;
     }
 
+    /**
+     * Whether the database is missing migrations.
+     *
+     * @return bool
+     */
     public function upgradeRequired() {
         $dbConn = $this->_openDBConnection();
         return (count($this->_getMigrations()) > $this->_getDatabaseVersion($dbConn));
@@ -454,6 +529,11 @@ class w2p_System_UpgradeManager {
         }
     }
 
+    /**
+     * The migration files in install/sql, in order.
+     *
+     * @return list<string> the file names, in order
+     */
     protected function _getMigrations() {
         $migrations = array();
 
@@ -470,6 +550,9 @@ class w2p_System_UpgradeManager {
         return $migrations;
     }
 
+    /**
+     * The database's migration number (w2pversion), 0 when it has none.
+     */
     protected function _getDatabaseVersion($dbConn) {
 
         $sql = "SELECT max(db_version) FROM w2pversion";
@@ -484,6 +567,11 @@ class w2p_System_UpgradeManager {
         return $currentVersion;
     }
 
+    /**
+     * Sets the folders and files the installer works with.
+     *
+     * @return void
+     */
     protected function _prepareConfiguration() {
         $this->configDir = W2P_BASE_DIR.'/includes';
         $this->configFile = W2P_BASE_DIR.'/includes/config.php';
@@ -492,7 +580,7 @@ class w2p_System_UpgradeManager {
         $this->tempDir = W2P_BASE_DIR.'/files/temp';
     }
 
-    /*
+    /**
      * Runs one file from install/sql. Stops at the first statement that fails
      * with an error that isn't ignorable (see _isIgnorableError()), records the
      * failure and returns its summary. Returns an empty array when the whole
@@ -514,6 +602,12 @@ class w2p_System_UpgradeManager {
         return $this->_applySQL($query, $sqlfile, $dbConn);
     }
 
+    /**
+     * Runs the statements of a migration, ignoring "already exists" errors;
+     * returns the errors of the first that fails.
+     *
+     * @return list<string>
+     */
     protected function _applySQL($query, $name, $dbConn) {
         $statements = array();
         foreach ($this->_splitSQLStatements($query) as $piece) {
@@ -557,13 +651,15 @@ class w2p_System_UpgradeManager {
         return array();
     }
 
-    /*
+    /**
      * Errors that mean the database is already as the statement would leave
      * it: adding a column, key or primary key that is already there, dropping
      * one that is already gone, or inserting a row (INSERT ... VALUES) that is
      * already there. Older migrations repeat each other, so these come up on
      * upgrades from earlier versions. A duplicate row from INSERT ... SELECT is
      * not ignored: there it means part of a copy is missing.
+     *
+     * @return bool
      */
     protected function _isIgnorableError($errorMessage, $sql) {
         $alreadyInPlace = array('Duplicate column name', 'column/key exists', 'Multiple primary key defined',
@@ -579,14 +675,19 @@ class w2p_System_UpgradeManager {
             && !preg_match('/\bSELECT\b/i', $sql);
     }
 
+    /**
+     * The connection's last error number, 0 when it has none.
+     */
     protected function _errorNumber($dbConn) {
         return method_exists($dbConn, 'ErrorNo') ? (int) $dbConn->ErrorNo() : 0;
     }
 
-    /*
+    /**
      * Stores the failure. $error is array(number, message); when it is null
      * the connection's last error is used, so call this straight after the
      * failed Execute().
+     *
+     * @return void
      */
     protected function _recordFailure($dbConn, $migration, $statement, $statementNumber, $statementCount,
             $line, $note, $error = null) {
@@ -632,7 +733,11 @@ class w2p_System_UpgradeManager {
         );
     }
 
-    /* "none", "a.sql", "a.sql, b.sql" or "a.sql through f.sql (6 migrations)". */
+    /**
+     * "none", "a.sql", "a.sql, b.sql" or "a.sql through f.sql (6 migrations)".
+     *
+     * @return string
+     */
     protected function _describeRun($migrations) {
         $count = count($migrations);
         if (0 == $count) {
@@ -644,7 +749,11 @@ class w2p_System_UpgradeManager {
         return reset($migrations) . ' through ' . end($migrations) . ' (' . $count . ' migrations)';
     }
 
-    /* One line for the error list: where it stopped and the server's error. */
+    /**
+     * One line for the error list: where it stopped and the server's error.
+     *
+     * @return string
+     */
     public function getFailureSummary() {
         $f = $this->failure;
         if (null === $f) {
@@ -662,9 +771,11 @@ class w2p_System_UpgradeManager {
         return $where . ': ' . $error . ' The upgrade stopped here.';
     }
 
-    /*
+    /**
      * Plain text describing the failure in full, for the upgrade pages and for
      * bug reports. Empty when nothing failed. Escape it before putting it in HTML.
+     *
+     * @return string
      */
     public function getFailureReport() {
         $f = $this->failure;
@@ -733,12 +844,14 @@ class w2p_System_UpgradeManager {
         return implode("\n", $lines);
     }
 
-    /*
+    /**
      * Splits a migration file into statements. A ';' ends a statement only
      * outside quotes and comments, so a ';' in a comment or a string value no
      * longer cuts a statement in two. Comments are dropped (MySQL's versioned
      * comments, /*! ... *\/, are kept because the server runs them), so a
      * piece made only of comments comes back empty and is skipped.
+     *
+     * @return array
      */
     protected function _splitSQLUpdates($sql) {
         return array_map(function ($statement) {
@@ -746,9 +859,11 @@ class w2p_System_UpgradeManager {
         }, $this->_splitSQLStatements($sql));
     }
 
-    /*
+    /**
      * As _splitSQLUpdates(), but each piece is array('sql' => ..., 'line' => ...)
      * with the line its first character is on (0 for a piece with no SQL).
+     *
+     * @return array
      */
     protected function _splitSQLStatements($sql) {
         $statements = array();
@@ -820,6 +935,10 @@ class w2p_System_UpgradeManager {
         return $statements;
     }
 
+    /**
+     * A connection with the installer's settings, or false when it can't
+     * connect.
+     */
     protected function _openDBConnection() {
         /*
          * While this seems like a good place to use the core classes, it's
@@ -848,6 +967,10 @@ class w2p_System_UpgradeManager {
         return $db;
     }
 
+    /**
+     * Cleans up converted dotProject data (system value lists, the db folder);
+     * returns the number of rows changed.
+     */
     protected function _scrubDotProjectData($dbConn) {
         /*
          * While this seems like a good place to use the core classes, it's

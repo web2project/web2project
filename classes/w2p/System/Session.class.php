@@ -13,16 +13,30 @@ class w2p_System_Session
 {
     protected $q = null;
 
+    /**
+     * Session handler: nothing to open.
+     *
+     * @return bool
+     */
     public function open()
     {
         return true;
     }
 
+    /**
+     * Session handler: nothing to close.
+     *
+     * @return bool
+     */
     public function close()
     {
         return true;
     }
 
+    /**
+     * Session handler: the session's data, or an empty string when it doesn't
+     * exist or has expired.
+     */
     public function read($id)
     {
         $q = new w2p_Database_Query;
@@ -53,6 +67,12 @@ class w2p_System_Session
         return $data;
     }
 
+    /**
+     * Session handler: saves the session's data, creating the row on the first
+     * write.
+     *
+     * @return bool
+     */
     public function write($id, $data)
     {
         /** @var w2p_Core_CAppUI|null $AppUI */
@@ -93,6 +113,12 @@ class w2p_System_Session
         return true;
     }
 
+    /**
+     * Session handler: ends the session and records the sign-out in
+     * user_access_log.
+     *
+     * @return bool
+     */
     public function destroy($id)
     {
         $q = new w2p_Database_Query;
@@ -118,6 +144,13 @@ class w2p_System_Session
         return true;
     }
 
+    /**
+     * Session handler: deletes sessions past their idle time or maximum
+     * lifetime and records their sign-outs; with session_gc_scan_queue on,
+     * also runs the event queue.
+     *
+     * @return bool
+     */
     public function gc()
     {
         /** @var w2p_Core_CAppUI|null $AppUI */
@@ -158,6 +191,10 @@ class w2p_System_Session
         return true;
     }
 
+    /**
+     * A session_* setting in seconds; a value may end in h, d, m (30 days) or
+     * y. A day when unset.
+     */
     public function convertTime($key)
     {
         $key = 'session_' . $key;
@@ -189,6 +226,12 @@ class w2p_System_Session
         return $numpart;
     }
 
+    /**
+     * Starts the session with web2project's handler, name and cookie settings
+     * (strict mode on).
+     *
+     * @return void
+     */
     public function start()
     {
         session_name('web2project');

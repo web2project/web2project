@@ -11,12 +11,17 @@ class w2p_System_Config extends w2p_Core_BaseObject
     public $config_group;
     public $config_type;
 
+    /** @var bool */
     protected $keepReminders = false;
     
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('config', 'config_id', 'system');
     }
 
+    /**
+     * The options of a select setting, by config_list_id.
+     */
     public function getChildren($id) {
         $q = $this->_getQuery();
         $q->addTable('config_list');
@@ -92,13 +97,16 @@ class w2p_System_Config extends w2p_Core_BaseObject
         return $errors;
     }
 
+    /** {@inheritDoc} */
     public function canCreate() {
         return $this->_perms->checkModule($this->_tbl_module, 'add');
     }
+    /** {@inheritDoc} */
     public function canEdit() {
         return $this->_perms->checkModule($this->_tbl_module, 'edit');
     }
 
+    /** {@inheritDoc} */
     public function hook_postStore()
     {
         if ('task_reminder_control' == $this->config_name) {
@@ -106,6 +114,12 @@ class w2p_System_Config extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * After System Configuration is saved: removes the queued task reminders
+     * unless task reminders are still on.
+     *
+     * @return void
+     */
     public function cleanUp()
     {
         if (!$this->keepReminders) {

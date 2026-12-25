@@ -17,6 +17,8 @@ class w2p_System_Preferences {
     protected $_query = null;
 
     /**
+     * One user preference row (user_preferences).
+     *
      * @todo refactor
      */
     public function __construct()
@@ -51,7 +53,12 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Fills the preference from an array; returns an error message when it
+     * isn't one.
+     *
      * @todo refactor
+     *
+     * @return string|null
      */
     public function bind($hash)
     {
@@ -65,7 +72,11 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Preferences need no checks: always true.
+     *
      * @todo refactor
+     *
+     * @return bool
      */
     public function isValid()
     {
@@ -73,7 +84,11 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Preferences need no checks: no errors.
+     *
      * @todo refactor
+     *
+     * @return array
      */
     public function check()
     {
@@ -81,6 +96,9 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Saves the preference, replacing the user's earlier value; returns an
+     * error message when it fails.
+     *
      * @todo refactor
      */
     public function store()
@@ -99,6 +117,9 @@ class w2p_System_Preferences {
     }
 
     /**
+     * Deletes the user's value for this preference; returns an error message
+     * when it fails.
+     *
      * @todo refactor
      */
     public function delete()

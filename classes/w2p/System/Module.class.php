@@ -25,15 +25,25 @@ class w2p_System_Module extends w2p_Core_BaseObject {
     // protected, so insertObject()/updateObject() leave it out.
     protected $mod_admin = 0;
     // The uploaded zip that deploy() installs, from its $_FILES entry.
+    /** @var string */
     protected $filename = '';
+    /** @var string */
     protected $filetype = '';
+    /** @var int */
     protected $filesize = 0;
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('modules', 'mod_id', 'system');
         $this->modules  = W2P_BASE_DIR.'/modules/';
     }
 
+    /**
+     * Adds the module to the modules table, after the others in the menu;
+     * false if it is already there.
+     *
+     * @return bool
+     */
     public function install() {
         $q = $this->_getQuery();
         $q->addTable('modules');
@@ -67,6 +77,7 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         w2p_Core_CAppUI::clearActiveModules();
@@ -74,6 +85,12 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return parent::hook_postStore();
     }
 
+    /**
+     * Renumbers every module's menu position 1, 2, 3... in their current
+     * order.
+     *
+     * @return void
+     */
     protected function _compactModuleUIOrder() {
         $q = $this->_getQuery();
         $q->addTable('modules');
@@ -93,6 +110,10 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         }
     }
 
+    /**
+     * Removes the module from the modules table; returns a failure description
+     * when the delete fails.
+     */
     public function remove() {
         $q = $this->_getQuery();
         $q->setDelete('modules');
@@ -120,6 +141,12 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         }
     }
 
+    /**
+     * Moves the module in the menu: "moveup", "movedn", "movefirst" or
+     * "movelast".
+     *
+     * @return void
+     */
     public function move($dirn) {
         $new_ui_order = $this->mod_ui_order;
 
@@ -167,19 +194,28 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         }
     }
 
+    /** {@inheritDoc} */
     public function check() {
         $errorArray = array();
 
         return $errorArray;
     }
 
+    /** {@inheritDoc} */
     public function canEdit() {
         return $this->_perms->checkModule($this->_tbl_module, 'edit');
     }
+    /** {@inheritDoc} */
     public function canCreate() {
         return $this->_perms->checkModule($this->_tbl_module, 'add');
     }
 
+    /**
+     * Why an uploaded module can't be installed: keyed messages, empty when it
+     * can.
+     *
+     * @return array
+     */
     public function validate() {
         $errorArray = array();
         $baseErrorMsg = get_class($this) . '::deploy-validate failed - ';
@@ -197,6 +233,12 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return $errorArray;
     }
 
+    /**
+     * Unpacks an uploaded module zip into modules/; true, or the problems
+     * found.
+     *
+     * @param array $fileinfo
+     */
     public function deploy(array $fileinfo) {
         $this->filename = $fileinfo['tmp_name'];
         $this->filetype = $fileinfo['type'];
@@ -250,6 +292,11 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return true;
     }
 
+    /**
+     * Deletes a module folder that failed to unpack.
+     *
+     * @return void
+     */
     protected function cleanUp($moduleName) {
         $modulePath = $this->modules.$moduleName;
 
@@ -263,17 +310,36 @@ class w2p_System_Module extends w2p_Core_BaseObject {
     }
 
     // overridable functions
+    /**
+     * Does nothing; kept for old add-ons.
+     *
+     * @return null
+     */
     public function moduleInstall() {
         return null;
     }
+    /**
+     * Does nothing; kept for old add-ons.
+     *
+     * @return null
+     */
     public function moduleRemove() {
         return null;
     }
+    /**
+     * Does nothing; kept for old add-ons.
+     *
+     * @return null
+     */
     public function moduleUpgrade() {
         return null;
     }
 
 //TODO: break these out to a separate w2p_Core_ModuleConfig class
+    /**
+     * The list views of a module whose columns can be chosen (module_config
+     * names).
+     */
     public function getCustomizableViews($module) {
         $q = $this->_getQuery();
         $q->addTable('module_config');
@@ -283,6 +349,11 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return $q->loadColumn();
     }
 
+    /**
+     * The columns a module's list shows, column => heading, in order.
+     *
+     * @param string $configName
+     */
     public function loadSettings($module, $configName = 'index_list') {
         $q = $this->_getQuery();
         $q->addTable('module_config');
@@ -294,6 +365,10 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return $q->loadHashList();
     }
     
+    /**
+     * Replaces the columns a module's list shows; false without a module or
+     * list name.
+     */
     public function storeSettings($moduleName, $configName, $displayColumns, $displayText) {
         if ('' == $moduleName || '' == $configName) {
             return false;
@@ -314,8 +389,11 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         }
     }
 
-    /*
+    /**
+     * The column settings of a module, for one list or for all of them.
+     *
      * @deprecated
+     * @param string $configName
      */
     public static function getSettings($module, $configName = '') {
         $q = new w2p_Database_Query();
@@ -329,8 +407,12 @@ class w2p_System_Module extends w2p_Core_BaseObject {
         return $q->loadHashList();
     }
 
-    /*
+    /**
+     * Replaces a list's column settings (columns, order, values and headings);
+     * false without a module or list name.
+     *
      * @deprecated
+     * @return bool
      */
     public static function saveSettings($moduleName, $configName,
             $displayColumns, $displayOrder, $configValue, $configText) {

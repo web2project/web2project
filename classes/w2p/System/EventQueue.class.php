@@ -26,10 +26,15 @@ class w2p_System_EventQueue {
     /** Migration 082 adds the columns that count failed runs. */
     const RETRY_DB_VERSION = 82;
 
+    /** @var string */
     public $table = 'event_queue';
+    /** @var array */
     public $update_list = array();
+    /** @var array */
     public $delete_list = array();
+    /** @var array */
     public $failure_list = array();
+    /** @var int */
     public $event_count = 0;
 
     /**
@@ -111,6 +116,8 @@ class w2p_System_EventQueue {
      * Remove the event from the queue.
      *
      * @param int $id the entry's queue_id
+     *
+     * @return void
      */
     public function remove($id) {
         $q = new w2p_Database_Query;
@@ -224,6 +231,12 @@ class w2p_System_EventQueue {
         return (bool) $q->exec();
     }
 
+    /**
+     * Whether the entry has been marked dead (only with the retry columns of
+     * migration 082).
+     *
+     * @return bool
+     */
     private function isDead($id) {
         if ((int) $id < 1 || !$this->retriesAvailable()) {
             return false;
@@ -290,6 +303,9 @@ class w2p_System_EventQueue {
 
     /**
      * Records why execute() failed and logs it; returns false for execute().
+     *
+     * @param array $fields
+     * @return false
      */
     private function fail(array $fields, $reason, $permanent, $detail = '') {
         $this->last_failure = array('reason' => $reason, 'permanent' => $permanent);
@@ -303,6 +319,8 @@ class w2p_System_EventQueue {
      *
      * @param array  $fields the queue row
      * @param string $reason what happened
+     *
+     * @return void
      */
     protected function logFailure(array $fields, $reason) {
         error_log('Event queue: entry ' . (int) $fields['queue_id'] . ' failed: ' . $reason);
@@ -320,6 +338,8 @@ class w2p_System_EventQueue {
      *
      * Only one scan runs at a time for a database; a scan that starts while
      * another is running returns at once and runs nothing.
+     *
+     * @return void
      */
     public function scan() {
         // Two scans at once (cron starting while a slow run still sends
@@ -351,6 +371,8 @@ class w2p_System_EventQueue {
 
     /**
      * Releases a lock taken with tryLock().
+     *
+     * @return void
      */
     public static function releaseLock($name) {
         $GLOBALS['db']->GetOne('SELECT RELEASE_LOCK(' . self::lockName($name) . ')');
@@ -359,6 +381,8 @@ class w2p_System_EventQueue {
     /**
      * The SQL expression for a lock's name: w2p_<name>_ and the MD5 of the
      * database's name, which keeps it under MySQL's 64 characters.
+     *
+     * @return string
      */
     private static function lockName($name) {
         if (!preg_match('/^[a-z_]{1,24}$/', $name)) {
@@ -368,6 +392,11 @@ class w2p_System_EventQueue {
         return "CONCAT('w2p_" . $name . "_', MD5(DATABASE()))";
     }
 
+    /**
+     * Runs the due entries; scan() calls it while it holds the queue's lock.
+     *
+     * @return void
+     */
     private function scanUnlocked() {
         $q = new w2p_Database_Query;
         $q->addTable($this->table);
@@ -406,6 +435,8 @@ class w2p_System_EventQueue {
      *
      * @param array    $fields the queue row; updated in place
      * @param int|null $now    the current time, defaults to time()
+     *
+     * @return void
      */
     public function update_event(&$fields, $now = null) {
         if ($fields['queue_repeat_interval'] && $fields['queue_repeat_count']) {
@@ -433,6 +464,8 @@ class w2p_System_EventQueue {
      *
      * @param array    $fields the queue row; updated in place
      * @param int|null $now    the current time, defaults to time()
+     *
+     * @return void
      */
     public function record_failure(&$fields, $now = null) {
         $now = (null === $now) ? time() : (int) $now;
@@ -466,6 +499,11 @@ class w2p_System_EventQueue {
         return self::$retriesAvailable;
     }
 
+    /**
+     * Deletes the entries in delete_list and saves the ones in update_list.
+     *
+     * @return void
+     */
     public function commit_updates() {
         $q = new w2p_Database_Query;
         if (count($this->delete_list)) {
