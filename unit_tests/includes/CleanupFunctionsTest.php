@@ -249,4 +249,35 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('2012-05-01 09:00:00', __extract_from_projects_gantt3($row));
         $this->assertSame('2012-05-09 17:00:00', __extract_from_projects_gantt4($row));
     }
+
+    public static function durations(): array
+    {
+        return array(
+            'an hour and a half'  => array('1:30', 5400),
+            'padded'              => array('01:30', 5400),
+            'more than a day'     => array('25:00', 90000),
+            'negative'            => array('-1:30', -5400),
+            'negative minutes'    => array('-0:15', -900),
+            'hours only'          => array('8', 28800),
+            'spaces'              => array(' 2:05 ', 7500),
+        );
+    }
+
+    /**
+     * HM2seconds() reads what seconds2HM() writes. Its range checks
+     *   (> 23 && < 0) could never be true and are gone; "-1:30" gave -1800
+     *   and "8" an "Undefined array key" warning.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('durations')]
+    public function testHM2seconds($HM, $seconds)
+    {
+        $this->assertSame($seconds, HM2seconds($HM));
+    }
+
+    public function testHM2secondsReadsWhatSeconds2HMWrites()
+    {
+        foreach (array(0, 60, 5400, 90000, -900, -5400) as $seconds) {
+            $this->assertSame($seconds, HM2seconds(seconds2HM($seconds)), seconds2HM($seconds));
+        }
+    }
 }

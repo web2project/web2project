@@ -3283,16 +3283,21 @@ function seconds2HM($sec, $padHours = true)
     return $HM;
 }
 
+/**
+ * Seconds in a duration written as hours and minutes, the reverse of
+ *   seconds2HM(): "1:30" is 5400, "25:00" 90000, "-1:30" -5400 and "8" 28800.
+ *
+ * @param string $HM
+ *
+ * @return int
+ */
 function HM2seconds($HM)
 {
-    list($h, $m) = explode (":", $HM);
-    if (intval($h) > 23 && intval($h) < 0) $h = 0;
-    if (intval($m) > 59 && intval($m) < 0) $m = 0;
-    $seconds = 0;
-    $seconds += (intval($h) * 3600);
-    $seconds += (intval($m) * 60);
+    $HM = trim((string) $HM);
+    $sign = (0 === strpos($HM, '-')) ? -1 : 1;
+    list($h, $m) = explode(':', ltrim($HM, '-'), 2) + array(0, 0);
 
-    return $seconds;
+    return $sign * ((int) $h * 3600 + (int) $m * 60);
 }
 
 /**
