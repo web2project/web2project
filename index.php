@@ -338,8 +338,9 @@ if (W2P_PERFORMANCE_DEBUG) {
 
 
 $pageHandler = new w2p_Output_PageHandler();
-$all_tabs   = $pageHandler->loadExtras($_SESSION, $AppUI, $m, 'tabs');
-$all_crumbs = $pageHandler->loadExtras($_SESSION, $AppUI, $m, 'crumbs');
+// Other modules' tabs and crumbs for this module, kept in the session
+$pageHandler->loadExtras($_SESSION, $AppUI, $m, 'tabs');
+$pageHandler->loadExtras($_SESSION, $AppUI, $m, 'crumbs');
 
 $module_file = W2P_BASE_DIR . '/modules/' . $m . '/' . ($u ? ($u . '/') : '') . $a . '.php';
 if (file_exists($module_file)) {
