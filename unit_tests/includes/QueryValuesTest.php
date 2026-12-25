@@ -99,4 +99,18 @@ class QueryValuesTest extends CommonSetup
         $this->recorded(new CTask())->updateHoursWorked2(self::INJECTED, 1);
         $this->assertNoInjectedSql();
     }
+
+    public function testEvents()
+    {
+        $this->recorded(new CEvent())->getAssigneeList(self::INJECTED);
+        $this->recorded(new CEvent())->getEventsInWindow("2031-05-01 00:00:00' OR '1'='1", '2031-05-02', '0900', '1700', array(self::INJECTED));
+        $this->assertNoInjectedSql();
+        $this->assertStringContainsString("'2031-05-01 00:00:00\\' OR \\'1\\'=\\'1'", implode("\n", $this->query->statements));
+    }
+
+    public function testDepartments()
+    {
+        $this->recorded(new CDepartment())->loadOtherDepts(null, 1, self::INJECTED);
+        $this->assertNoInjectedSql();
+    }
 }

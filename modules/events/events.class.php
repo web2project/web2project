@@ -276,7 +276,7 @@ class CEvent extends w2p_Core_BaseObject
 
 			switch ($filter) {
 				case 'my':
-					$$query_set->addJoin('user_events', 'ue', 'ue.event_id = e.event_id AND ue.user_id = ' . $user_id);
+					$$query_set->addJoin('user_events', 'ue', 'ue.event_id = e.event_id AND ue.user_id = ' . (int) $user_id);
 					$$query_set->addWhere('(ue.user_id = ' . (int)$user_id . ') AND (event_private = 0 OR event_owner=' . (int)$user_id . ')');
 					break;
 				case 'own':
@@ -290,7 +290,9 @@ class CEvent extends w2p_Core_BaseObject
 			if ($query_set == 'q') { // assemble query for non-recurring events
 				$$query_set->addWhere('(event_recurs <= 0)');
 				// following line is only good for *non-recurring* events
-				$$query_set->addWhere("(event_start_datetime <= '$db_end' AND event_end_datetime >= '$db_start' OR event_start_datetime BETWEEN '$db_start' AND '$db_end')");
+				$start = $$query_set->quote((string) $db_start);
+				$end = $$query_set->quote((string) $db_end);
+				$$query_set->addWhere('(event_start_datetime <= ' . $end . ' AND event_end_datetime >= ' . $start . ' OR event_start_datetime BETWEEN ' . $start . ' AND ' . $end . ')');
 				$eventList = $$query_set->loadList();
 			} elseif ($query_set == 'r') { // assemble query for recurring events
 				$$query_set->addWhere('(event_recurs > 0)');
@@ -375,7 +377,7 @@ class CEvent extends w2p_Core_BaseObject
 		$q->addTable('users', 'u');
 		$q->addTable('contacts', 'con');
 		$q->addQuery('user_id, contact_display_name');
-		$q->addWhere('user_id IN ('.$assignee_list.')');
+		$q->addWhere('user_id IN (' . implode(',', array_map('intval', explode(',', (string) $assignee_list))) . ')');
 		$q->addWhere('user_contact = contact_id');
 
 		return $q->loadHashList();
@@ -444,7 +446,7 @@ class CEvent extends w2p_Core_BaseObject
 		$q->addQuery('user_id, con.contact_id, contact_email');
         $q->addQuery('contact_display_name, contact_display_name as contact_name');
         $q->addWhere('u.user_contact = con.contact_id');
-        $q->addWhere('user_id in (' . implode(',', $assignee_list) . ')');
+        $q->addWhere('user_id in (' . implode(',', array_map('intval', $assignee_list)) . ')');
         $users = $q->loadHashList('user_id');
 
         $mail = new w2p_Utilities_Mail();
@@ -485,12 +487,12 @@ class CEvent extends w2p_Core_BaseObject
         $q->addTable('events', 'e');
         $q->leftJoin('projects', 'projects', 'e.event_project = projects.project_id');
         $q->addJoin('user_events', 'ue', 'ue.event_id = e.event_id');
-        $q->addWhere("event_start_datetime >= '$start_date' " .
-     	  		"AND event_end_datetime <= '$end_date' " .
-     	  		"AND EXTRACT(HOUR_MINUTE FROM e.event_end_datetime) >= '$start_time' " .
-     	  		"AND EXTRACT(HOUR_MINUTE FROM e.event_start_datetime) <= '$end_time' " .
-     	  		"AND ( e.event_owner in (" . implode(',', $users) . ") " .
-     	 		"OR ue.user_id in (" . implode(',', $users) . "))");
+        $userList = implode(',', array_map('intval', $users));
+        $q->addWhere('event_start_datetime >= ' . $q->quote((string) $start_date) .
+            ' AND event_end_datetime <= ' . $q->quote((string) $end_date) .
+            ' AND EXTRACT(HOUR_MINUTE FROM e.event_end_datetime) >= ' . $q->quote((string) $start_time) .
+            ' AND EXTRACT(HOUR_MINUTE FROM e.event_start_datetime) <= ' . $q->quote((string) $end_time) .
+            ' AND ( e.event_owner in (' . $userList . ') OR ue.user_id in (' . $userList . '))');
 
         return $q->loadList();
     }
