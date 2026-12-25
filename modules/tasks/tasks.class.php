@@ -89,6 +89,7 @@ class CTask extends w2p_Core_BaseObject
      * 31 = ON, dep tracking, others do track
      */
 
+    /** @var int */
     protected $_depth = 0;
 
     /**
@@ -130,6 +131,7 @@ class CTask extends w2p_Core_BaseObject
     const DURATION_TYPE_HOURS = 1;
     const DURATION_TYPE_DAYS = 24;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('tasks', 'task_id');
@@ -152,6 +154,7 @@ class CTask extends w2p_Core_BaseObject
  * 
  * In short, Here Be Dragons.
  */ 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ($this->task_name == '') {
@@ -300,6 +303,7 @@ class CTask extends w2p_Core_BaseObject
      *   parameter any more.
      */
 
+    /** {@inheritDoc} */
     public function load($oid = null, $strip = false, $skipUpdate = false)
     {
         if ($skipUpdate) {
@@ -308,13 +312,18 @@ class CTask extends w2p_Core_BaseObject
         return parent::load($oid, $strip);
     }
 
+    /** {@inheritDoc} */
     protected function hook_postLoad()
     {
         $this->budget = $this->getBudget();
     }
 
     /**
+     * Use load().
+     *
      * @deprecated
+     *
+     * @param bool $strip
      */
     public function peek($oid = null, $strip = false)
     {
@@ -322,6 +331,10 @@ class CTask extends w2p_Core_BaseObject
         return $this->load($oid, $strip);
     }
 
+    /**
+     * The hours the project's non-dynamic tasks are scheduled for (day-long
+     * tasks at the working day's length).
+     */
     public function getHoursScheduled($project_id)
     {
         $q = $this->_getQuery();
@@ -342,6 +355,12 @@ class CTask extends w2p_Core_BaseObject
          */
         return $children_allocated_hours + $children_allocated_days;
     }
+    /**
+     * Recalculates the project's dynamic tasks from their subtasks, deepest
+     * first.
+     *
+     * @return void
+     */
     public function updateDynamics()
     {
         $q = $this->_getQuery();
@@ -483,6 +502,11 @@ class CTask extends w2p_Core_BaseObject
 
 // end of copy()
 
+    /**
+     * Copies the task's assignees to another task.
+     *
+     * @return void
+     */
     public function copyAssignedUsers($destTask_id)
     {
 
@@ -503,6 +527,12 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * Copies the task and its subtasks, all the way down; returns the copy.
+     *
+     * @param int $destProject_id
+     * @param int $destTask_id
+     */
     public function deepCopy($destProject_id = 0, $destTask_id = 0)
     {
         $children = $this->getChildren();
@@ -522,6 +552,7 @@ class CTask extends w2p_Core_BaseObject
         return $newObj;
     }
 
+    /** {@inheritDoc} */
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         parent::bind($hash, $prefix, $checkSlashes, $bindAll);
@@ -536,6 +567,9 @@ class CTask extends w2p_Core_BaseObject
         return true;
     }
 
+    /**
+     * The task's budget, category => amount.
+     */
     public function getBudget()
     {
         $q = $this->_getQuery();
@@ -546,6 +580,13 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('budget_category');
     }
 
+    /**
+     * Replaces the task's budget with category => amount.
+     *
+     * @param array $budgets
+     *
+     * @return bool
+     */
     public function storeBudget(array $budgets)
     {
         $q = $this->_getQuery();
@@ -567,6 +608,8 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Saves the task, filling in missing dates; returns whether it saved.
+     *
      * @todo Parent store could be partially used
      */
     public function store($unused = null)
@@ -609,6 +652,7 @@ class CTask extends w2p_Core_BaseObject
         return $stored;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate()
     {
         $q = $this->_getQuery();
@@ -618,6 +662,7 @@ class CTask extends w2p_Core_BaseObject
         parent::hook_preCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         $this->_project_id = $this->task_project;
@@ -625,6 +670,7 @@ class CTask extends w2p_Core_BaseObject
         parent::hook_preDelete();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postCreate()
     {
         if ($this->task_parent) {
@@ -634,6 +680,7 @@ class CTask extends w2p_Core_BaseObject
         
         parent::hook_postCreate();
     }
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->importing_tasks = false;
@@ -661,6 +708,7 @@ class CTask extends w2p_Core_BaseObject
         parent::hook_preStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
          // TODO $oTsk is a global set by store() and is the task before update.
@@ -753,6 +801,7 @@ class CTask extends w2p_Core_BaseObject
         parent::hook_postStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $this->task_id = $this->_old_key;
@@ -766,6 +815,12 @@ class CTask extends w2p_Core_BaseObject
         parent::hook_postDelete();
     }
 
+    /**
+     * Sets the task's path (its ancestors' ids) and moves its subtasks' paths
+     * with it.
+     *
+     * @return void
+     */
     protected function _updatePathEnumeration()
     {
         $q = $this->_getQuery();
@@ -812,6 +867,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /** {@inheritDoc} */
     protected function hook_postUpdate()
     {
         $q = $this->_query;
@@ -830,11 +886,16 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Creates or updates the task that stands for a subproject in its parent
+     * project.
+     *
      * @param w2p_Core_CAppUI $AppUI
      * @param CProject $project_id
      *
      * The point of this function is to create/update a task to represent a
      *   subproject.
+     *
+     * @return void
      */
     public static function storeTokenTask(w2p_Core_CAppUI $AppUI, $project_id)
     {
@@ -890,6 +951,9 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Deletes the task and its subtasks, with their assignments,
+     * dependencies, contacts and resources.
+     *
      * @todo Parent store could be partially used
      * @todo Can't delete a task with children
      */
@@ -987,6 +1051,11 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHash();
     }
 
+    /**
+     * Removes the tasks this task depends on.
+     *
+     * @return void
+     */
     public function removeDependencies()
     {
 
@@ -998,6 +1067,14 @@ class CTask extends w2p_Core_BaseObject
         $q->clear();
 	}
 
+    /**
+     * Replaces the tasks this task depends on with the comma-separated ids
+     * (leaving out its parent).
+     *
+     * @param int $parent_id
+     *
+     * @return void
+     */
     public function updateDependencies($cslist, $parent_id = 0)
     {
 
@@ -1029,6 +1106,8 @@ class CTask extends w2p_Core_BaseObject
      *
      * @param int $task_id
      * @param mixed $lastEndDate
+     *
+     * @return void
      */
     public function pushDependencies($task_id, $lastEndDate)
     {
@@ -1117,6 +1196,12 @@ class CTask extends w2p_Core_BaseObject
 
 // end of staticGetDependencies ()
 
+    /**
+     * E-mails the task's owner that it was added or updated; returns an empty
+     * string.
+     *
+     * @return string
+     */
     public function notifyOwner()
     {
         $project = new CProject();
@@ -1254,6 +1339,8 @@ class CTask extends w2p_Core_BaseObject
     /**
      * Email the task log to assignees, task contacts, project contacts, and others
      * based upon the information supplied by the user.
+     *
+     * @return bool
      */
     public function email_log(&$log, $assignees, $task_contacts, $project_contacts, $others, $extras, $specific_user = 0)
     {
@@ -1376,6 +1463,8 @@ class CTask extends w2p_Core_BaseObject
      * @param int|null $user_id    Only tasks this user is assigned to
      *
      * WARNING: This is actually called staticly so $this is not available.
+     *
+     * @return array
      */
     public static function getTasksForPeriod($start_date, $end_date, $company_id = 0, $user_id = null)
     {
@@ -1518,6 +1607,7 @@ class CTask extends w2p_Core_BaseObject
         return (bool) $perms->checkModuleItem('projects', 'view', $project_id);
     }
 
+    /** {@inheritDoc} */
     public function canAccess($user_id = 0, $task_data_not_loaded=true)
     {
         // Let's see if this user has admin privileges
@@ -1755,7 +1845,11 @@ class CTask extends w2p_Core_BaseObject
 // end of dependentTasks()
 
     /**
+     * Use pushDependencies().
+     *
      * @deprecated since version 3.0
+     *
+     * @return void
      */
     public function shiftDependentTasks()
     {
@@ -1765,7 +1859,11 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Use pushDependencies().
+     *
      * @deprecated since version 3.0
+     *
+     * @return void
      */
     public function update_dep_dates($task_id)
     {
@@ -1836,6 +1934,8 @@ class CTask extends w2p_Core_BaseObject
     /**
      * Function that returns the amount of hours this
      * task consumes per user each day
+     *
+     * @param bool $use_percent_assigned
      */
     public function getTaskDurationPerDay($use_percent_assigned = false)
     {
@@ -1876,6 +1976,8 @@ class CTask extends w2p_Core_BaseObject
      * Function that returns the amount of hours this task consumes per user each week
      *
      * @todo wtf - dkc 25 Nov 2012
+     *
+     * @param bool $use_percent_assigned
      */
     public function getTaskDurationPerWeek($use_percent_assigned = false)
     {
@@ -1906,6 +2008,11 @@ class CTask extends w2p_Core_BaseObject
     }
 
     // unassign a user from task
+    /**
+     * Unassigns the user from the task.
+     *
+     * @return void
+     */
     public function removeAssigned($user_id)
     {
         $q = $this->_getQuery();
@@ -1920,6 +2027,9 @@ class CTask extends w2p_Core_BaseObject
      * @return string|false the Names of the over-assigned users (if any), otherwise false
      *
      * @todo - a given function/method should return one data type consistently - dkc 25 Nov 2012
+     *
+     * @param bool $del
+     * @param bool $rmUsers
      */
     public function updateAssigned($cslist, $perc_assign, $del = true, $rmUsers = false)
     {
@@ -1965,6 +2075,9 @@ class CTask extends w2p_Core_BaseObject
         return $overAssignment;
     }
 
+    /**
+     * The task's assignees, with their share of it.
+     */
     public function assignees($taskId)
     {
         $q = $this->_getQuery();
@@ -1982,12 +2095,18 @@ class CTask extends w2p_Core_BaseObject
 
         return $q->loadHashList('user_id');
     }
+    /**
+     * Use assignees().
+     */
     public function getAssignedUsers($taskId)
     {
         trigger_error("The CTask->getAssignedUsers method has been deprecated in v3.2 and will be removed in v5.0. Please use CTask->assignees instead.", E_USER_NOTICE );
         return $this->assignees($taskId);
     }
 
+    /**
+     * Use assignees().
+     */
     public function getAssigned()
     {
         trigger_error("The CTask->getAssigned method has been deprecated in v3.2 and will be removed in v5.0. Please use CTask->assignees instead.", E_USER_NOTICE );
@@ -1999,6 +2118,9 @@ class CTask extends w2p_Core_BaseObject
      *   list of the dependencies for $taskId (aka tasks leading into $taskId).
      */
 
+    /**
+     * The tasks this task depends on.
+     */
     public function getDependencyList($taskId)
     {
         $q = $this->_getQuery();
@@ -2017,6 +2139,9 @@ class CTask extends w2p_Core_BaseObject
      *   of tasks that are dependent on $taskId (aka coming after $taskId).
      */
 
+    /**
+     * The tasks that depend on this task.
+     */
     public function getDependentTaskList($taskId)
     {
         $q = $this->_getQuery();
@@ -2032,6 +2157,9 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('dependencies_task_id');
     }
 
+    /**
+     * The task's departments, when Departments is active.
+     */
     public function getTaskDepartments($notUsed, $taskId)
     {
         if ($this->_AppUI->isActiveModule('departments')) {
@@ -2052,6 +2180,9 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The task's contacts, when the user can view contacts.
+     */
     public function getContacts($notUsed, $task_id)
     {
         if (canView('contacts')) {
@@ -2078,6 +2209,9 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The task's contacts: the same as getContacts().
+     */
     public function getTaskContacts($notUsed, $task_id)
     {
         return $this->getContacts($this->_AppUI, $task_id);
@@ -2165,6 +2299,9 @@ class CTask extends w2p_Core_BaseObject
         return $hash;
     }
 
+    /**
+     * The user's own priority for the task, or null.
+     */
     public function getUserSpecificTaskPriority($user_id = 0, $task_id = null)
     {
         // use task_id of given object if the optional parameter task_id is empty
@@ -2179,6 +2316,14 @@ class CTask extends w2p_Core_BaseObject
         return ($priority) ? $priority['user_task_priority'] : null;
     }
 
+    /**
+     * Sets the user's own priority for the task.
+     *
+     * @param int $user_task_priority
+     * @param int $user_id
+     *
+     * @return void
+     */
     public function updateUserSpecificTaskPriority($user_task_priority = 0, $user_id = 0, $task_id = null)
     {
         // use task_id of given object if the optional parameter task_id is empty
@@ -2193,6 +2338,9 @@ class CTask extends w2p_Core_BaseObject
         $q->clear();
     }
 
+    /**
+     * The name, short name and colour of the task's project.
+     */
     public function getProject()
     {
         $q = $this->_getQuery();
@@ -2204,7 +2352,9 @@ class CTask extends w2p_Core_BaseObject
         return $projects;
     }
 
-    //Returns task children IDs
+    /**
+     * Returns task children IDs
+     */
     public function getChildren($task_id = 0)
     {
         if (!$task_id) {
@@ -2220,6 +2370,9 @@ class CTask extends w2p_Core_BaseObject
         return $result;
     }
 
+    /**
+     * The project's top-level tasks.
+     */
     public function getRootTasks($project_id)
     {
         $q = $this->_getQuery();
@@ -2232,6 +2385,9 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('task_id');
     }
 
+    /**
+     * The project's subtasks.
+     */
     public function getNonRootTasks($project_id)
     {
         $q = $this->_getQuery();
@@ -2244,7 +2400,11 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadHashList('task_id');
     }
 
-    // Returns task deep children IDs
+    /**
+     * Returns task deep children IDs
+     *
+     * @return array
+     */
     public function getDeepChildren()
     {
         $children = $this->getChildren();
@@ -2434,6 +2594,8 @@ class CTask extends w2p_Core_BaseObject
     /**
      * This function recursively updates all tasks project
      * to the one passed as parameter
+     *
+     * @return void
      */
     protected function updateSubTasksProject($new_project, $task_id = 0)
     {
@@ -2460,6 +2622,14 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * Whether the user may change the task's dates and duration: anyone,
+     * unless restrict_task_time_editing limits it to the task's owner, the
+     * project's owner and administrators.
+     *
+     * @param int $project_owner
+     * @param int $user_id
+     */
     public function canUserEditTimeInformation($project_owner = 0, $user_id = 0)
     {
         if (!$project_owner) {
@@ -2674,6 +2844,14 @@ class CTask extends w2p_Core_BaseObject
         return true;
     }
 
+    /**
+     * Removes the task's reminders once it is complete (or anyway, with
+     * $dont_check).
+     *
+     * @param bool $dont_check
+     *
+     * @return void
+     */
     public function clearReminder($dont_check = false)
     {
         $ev = new w2p_System_EventQueue();
@@ -2688,6 +2866,7 @@ class CTask extends w2p_Core_BaseObject
         }
     }
 
+    /** {@inheritDoc} */
     public function getAllowedRecords($uid, $fields = '*', $orderby = '', $index = null, $extra = null, $unused = '')
     {
         $oPrj = new CProject();
@@ -2714,6 +2893,11 @@ class CTask extends w2p_Core_BaseObject
     }
 
 //TODO: this method should be moved to CTaskLog
+    /**
+     * The task's logs, or only those that report a problem.
+     *
+     * @param bool|int $problem
+     */
     public function getTaskLogs($taskId, $problem = false)
     {
         $q = $this->_getQuery();
@@ -2732,6 +2916,11 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /**
+     * The user's open tasks for the calendar.
+     *
+     * @return array
+     */
     public function hook_calendar($userId)
     {
         /*
@@ -2755,6 +2944,11 @@ class CTask extends w2p_Core_BaseObject
         return $taskArray;
     }
 
+    /**
+     * How Smart Search searches tasks.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'tasks';
@@ -2776,6 +2970,12 @@ class CTask extends w2p_Core_BaseObject
         return $search;
     }
 
+    /**
+     * The user's unfinished tasks that start or end within $days days, in
+     * active projects.
+     *
+     * @param int $days
+     */
     public function getTaskList($userId, $days = 30)
     {
         /*
@@ -2813,6 +3013,13 @@ class CTask extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+    /**
+     * The tasks the user may access, of one project or all.
+     *
+     * @param string $orderby
+     *
+     * @return array
+     */
     public function getAllowedTaskList($notUsed = null, $task_project = 0, $orderby='')
     {
         $results = array();
@@ -2844,6 +3051,9 @@ class CTask extends w2p_Core_BaseObject
         return $results;
     }
 
+    /**
+     * The number of tasks in the project.
+     */
     public function getTaskCount($projectId)
     {
         $q = $this->_getQuery();
@@ -2854,6 +3064,8 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Use pinTask().
+     *
      * @deprecated
      */
     public static function pinUserTask($userId, $taskId)
@@ -2863,6 +3075,9 @@ class CTask extends w2p_Core_BaseObject
         $task = new CTask();
         return $task->pinTask($userId, $taskId);
     }
+    /**
+     * Pins the task for the user; returns whether it worked.
+     */
     public function pinTask($userId, $taskId)
     {
         $q = $this->_getQuery();
@@ -2874,6 +3089,8 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Use unpinTask().
+     *
      * @deprecated
      */
     public static function unpinUserTask($userId, $taskId)
@@ -2883,6 +3100,9 @@ class CTask extends w2p_Core_BaseObject
         $task = new CTask();
         return $task->unpinTask($userId, $taskId);
     }
+    /**
+     * Unpins the task for the user; returns whether it worked.
+     */
     public function unpinTask($userId, $taskId)
     {
         $q = $this->_getQuery();
@@ -2894,7 +3114,11 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * Use updateHoursWorked2().
+     *
      * @deprecated
+     *
+     * @return void
      */
     public static function updateHoursWorked($taskId, $totalHours)
     {
@@ -2903,6 +3127,11 @@ class CTask extends w2p_Core_BaseObject
         $task = new CTask();
         $task->updateHoursWorked2($taskId, $totalHours);
     }
+    /**
+     * Sets the hours worked on the task and updates its project's.
+     *
+     * @return void
+     */
     public function updateHoursWorked2($taskId, $totalHours)
     {
         $q = $this->_getQuery();
