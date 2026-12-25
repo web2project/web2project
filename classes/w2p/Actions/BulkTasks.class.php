@@ -90,7 +90,16 @@ class w2p_Actions_BulkTasks extends CTask
 
             $_newTask = new w2p_Actions_BulkTasks();
             $_newTask->bind($orig_task);
-            $_newTask->store();
+            if (!$_newTask->store()) {
+                // Stop at the first task that can't be saved; the copies
+                // made so far are removed below.
+                $messages = array_filter((array) $_newTask->getError());
+                $prefix = $this->_AppUI->_('Task') . ' ' . $orig_task['task_name'] . ': ';
+                foreach ($messages ?: array($this->_AppUI->_('saveFailed')) as $message) {
+                    $errors[] = $prefix . $message;
+                }
+                break;
+            }
 
             $task_map[$orig_id] = $_newTask->task_id;
 
@@ -104,6 +113,8 @@ class w2p_Actions_BulkTasks extends CTask
                 $newTask->task_id = $new_id;
                 $newTask->delete();
             }
+
+            return $errors;
         } else {
             $q = $this->_getQuery();
 
