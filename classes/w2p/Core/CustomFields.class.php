@@ -50,7 +50,7 @@ class w2p_Core_CustomFields {
         // Get Custom Fields for this Module
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_struct');
-        $q->addWhere('field_module = \'' . $this->m . '\' AND field_page = \'' . $this->a . '\'');
+        $q->addWhere('field_module = ' . $q->quote((string) $this->m) . ' AND field_page = ' . $q->quote((string) $this->a));
         if ($published) {
             $q->addWhere('field_published = 1');
         }
@@ -155,7 +155,7 @@ class w2p_Core_CustomFields {
         $q->addUpdate('field_extratags', $field_extratags);
         $q->addUpdate('field_order', $field_order);
         $q->addUpdate('field_published', $field_published);
-        $q->addWhere('field_id = ' . $field_id);
+        $q->addWhere('field_id = ' . (int) $field_id);
         if (!$q->exec()) {
             $error_msg = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_struct', (int) $field_id);
             $q->clear();
@@ -259,7 +259,7 @@ class w2p_Core_CustomFields {
         global $db;
         $q = new w2p_Database_Query;
         $q->setDelete('custom_fields_struct');
-        $q->addWhere('field_id = ' . $field_id);
+        $q->addWhere('field_id = ' . (int) $field_id);
         if (!$q->exec()) {
             $q->clear();
             return (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('custom_fields_struct', (int) $field_id);
@@ -312,6 +312,12 @@ class w2p_Core_CustomFields {
      * SmartSearch.
      */
     public function search($moduleTable, $moduleTableId, $moduleTableName, $keyword) {
+        $moduleTable = w2PsafeIdentifier($moduleTable);
+        $moduleTableId = w2PsafeIdentifier($moduleTableId);
+        $moduleTableName = w2PsafeIdentifier($moduleTableName);
+        if ('' === $moduleTable || '' === $moduleTableId || '' === $moduleTableName) {
+            return array();
+        }
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_values', 'cfv');
         $q->addQuery('m.' . $moduleTableId);
@@ -329,7 +335,7 @@ class w2p_Core_CustomFields {
     public static function getCustomFieldList($module) {
         $q = new w2p_Database_Query;
         $q->addTable('custom_fields_struct', 'cfs');
-        $q->addWhere("cfs.field_module = '$module'");
+        $q->addWhere('cfs.field_module = ' . $q->quote((string) $module));
         $q->addOrder('cfs.field_order');
 
         return $q->loadList();
@@ -346,8 +352,8 @@ class w2p_Core_CustomFields {
             $q->addQuery('cfv.value_charvalue, cfl.list_value');
             $q->leftJoin('custom_fields_values', 'cfv', 'cfv.value_field_id = cfs.field_id');
             $q->leftJoin('custom_fields_lists', 'cfl', 'cfl.list_option_id = cfv.value_intvalue');
-            $q->addWhere("cfs.field_module = '$module'");
-            $q->addWhere('cfv.value_object_id ='. $objectId);
+            $q->addWhere('cfs.field_module = ' . $q->quote((string) $module));
+            $q->addWhere('cfv.value_object_id = ' . (int) $objectId);
             return $q->loadList();
         }
     }
