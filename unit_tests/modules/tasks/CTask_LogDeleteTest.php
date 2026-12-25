@@ -76,6 +76,21 @@ class CTask_LogDeleteTest extends CommonSetup
     }
 
     /**
+     * hook_postDelete() ran the parent's hook_postStore(), which stores the
+     *   request's custom field values: a delete posted with a task field
+     *   wrote it over the task with the log's id.
+     */
+    public function testDeletingALogStoresNoCustomFieldValues()
+    {
+        $_POST = array(self::FIELD => 'posted with the delete');
+        $log = new CTask_LogDeleteTest_Log();
+        $log->task_log_id = self::ID;
+        $this->deleteHook($log, $log);
+
+        $this->assertSame(array('the task value'), $this->values());
+    }
+
+    /**
      * Task logs have no custom fields of their own: removing values by the
      *   log's id would remove the task's with the same number.
      */

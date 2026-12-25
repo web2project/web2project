@@ -234,7 +234,7 @@ class CTask_Log extends w2p_Core_BaseObject
     {
         $this->updateTaskSummary(null, $this->_task_id);
 
-        parent::hook_postStore();
+        parent::hook_postDelete();
     }
 	/**
 	 * Updates the variable information on the task.
