@@ -1,5 +1,5 @@
-# Lint and unit tests on every push and pull request to master and the
-# dev-* branches (#634). Later jobs: Keycloak sign-in (#459), the OpenAPI
+# Lint, unit tests and PHPStan on every push and pull request to master and
+# the dev-* branches (#634). Later jobs: Keycloak sign-in (#459), the OpenAPI
 # diff gate (#489) and the Rector dry run for the PSR-4 move (#635).
 name: CI
 
@@ -111,3 +111,49 @@ jobs:
       - name: PHPUnit
         working-directory: unit_tests
         run: ../vendor/bin/phpunit --do-not-cache-result --display-deprecations
+
+  phpstan:
+    name: PHPStan (level 10, new errors only)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      # phpstan.neon.dist sets phpVersion 80300, so one PHP version is enough.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, gd, intl, xml, sodium, ldap
+          coverage: none
+          tools: composer
+
+      - name: Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.3-
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # base.php and the pages require it; PHPStan reads it but doesn't analyse it.
+      - name: includes/config.php
+        run: cp includes/config-dist.php includes/config.php
+
+      # PHPStan's result cache: a run that changes a few files checks only
+      # those and what depends on them.
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/phpstan
+          key: phpstan-${{ github.ref }}-${{ github.sha }}
+          restore-keys: |
+            phpstan-${{ github.ref }}-
+            phpstan-
+
+      # Errors listed in phpstan-baseline.neon are the code's existing ones;
+      # anything else fails the job, with an annotation on its line.
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=github

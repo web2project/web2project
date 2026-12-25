@@ -1,5 +1,13 @@
 # PHPStan configuration for web2project.
 # Run: vendor/bin/phpstan analyse
+#
+# phpstan-baseline.neon lists the errors the code already had, so the CI job
+# fails only on new ones. After fixing some, regenerate it (the job also
+# fails when a listed error no longer occurs):
+#   vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
+includes:
+  - phpstan-baseline.neon
+
 # lib/ is third-party code: it is read for class/function symbols only, never analysed.
 # vendor/ is reached through Composer's autoloader and never analysed.
 parameters:
@@ -16,10 +24,17 @@ parameters:
       - unit_tests/reports (?)
     analyse:
       - lib
+      # Each site's own settings (gitignored); CI writes one from config-dist.php.
+      - includes/config.php
       # Deprecated since 3.0 and broken: still read for its class name, but not analysed.
       - classes/w2p/Authenticators/PostNuke.class.php
   # Set in base.php; turned on by hand when measuring performance.
+  # The paths and URL depend on where the code is: read them as strings, not
+  # as the bootstrap's values, so results don't change with the checkout.
   dynamicConstantNames:
     - W2P_PERFORMANCE_DEBUG
+    - W2P_BASE_DIR
+    - W2P_BASE_URL
+    - DP_BASE_DIR
   scanDirectories:
     - lib
