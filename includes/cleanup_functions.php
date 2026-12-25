@@ -3904,6 +3904,27 @@ function resetPassword()
 
 // from modules/reports/overall.php
 /**
+ * A report's date as Y-m-d, or '' when it isn't a real date.
+ *
+ * The report form posts dates as YYYYMMDD; Y-m-d is accepted too.
+ *
+ * @param mixed $value the date as posted
+ * @return string
+ */
+function __report_log_date($value)
+{
+    $value = is_scalar($value) ? (string) $value : '';
+    if (!preg_match('/^(\d{4})-?(\d{2})-?(\d{2})$/', $value, $parts)) {
+        return '';
+    }
+    if (!checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        return '';
+    }
+
+    return $parts[1] . '-' . $parts[2] . '-' . $parts[3];
+}
+
+/**
  * A company's projects and hours for the task log report.
  *
  * @param bool $restricted
@@ -3948,11 +3969,15 @@ function showcompany($company_id, $restricted = false)
             $q->addWhere('project_status <> ' . (int) $template_status);
         }
 
-        if ($log_start_date != 0 && !$log_all) {
-            $q->addWhere('task_log_date >=' . $log_start_date);
-        }
-        if ($log_end_date != 0 && !$log_all) {
-            $q->addWhere('task_log_date <=' . $log_end_date);
+        if (!$log_all) {
+            $from = __report_log_date($log_start_date);
+            if ($from !== '') {
+                $q->addWhere('task_log_date >= ' . $q->quote($from));
+            }
+            $to = __report_log_date($log_end_date);
+            if ($to !== '') {
+                $q->addWhere('task_log_date <= ' . $q->quote($to));
+            }
         }
         if ($restricted) {
             $q->addWhere('task_log_creator = ' . (int) $AppUI->user_id);
