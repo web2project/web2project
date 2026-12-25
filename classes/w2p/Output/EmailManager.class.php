@@ -122,7 +122,7 @@ class w2p_Output_EmailManager
         return $this->getFileNotify($file);
     }
 
-    public function getTaskNotify(CTask $task, $user, $projname)
+    public function getTaskNotify(CTask $task, $user, $projname, $comment = '')
     {
         $body = $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ":\t" . $projname . "\n";
         $body .= $this->_AppUI->_('Task', UI_OUTPUT_RAW) . ":\t\t" . $task->task_name . "\n";
@@ -160,7 +160,7 @@ class w2p_Output_EmailManager
             $body .= ("\n\n" . $this->_AppUI->_('Creator', UI_OUTPUT_RAW) . ':' . "\n" . $user['creator_name'] . ', ' . $user['creator_email']);
         }
         $body .= ("\n\n" . $this->_AppUI->_('Owner', UI_OUTPUT_RAW) . ':' . "\n" . $user['owner_name'] . ', ' . $user['owner_email']);
-        if (isset($comment) && $comment != '') {
+        if ('' !== (string) $comment) {
             $body .= "\n\n" . $comment;
         }
 
@@ -253,11 +253,6 @@ class w2p_Output_EmailManager
 
         $body .= (intval($isNotNew)) ? $this->_AppUI->_('Updater') : $this->_AppUI->_('Creator');
         $body .= ': ' . $this->_AppUI->user_display_name;
-
-        if ($project->_message == 'deleted') {
-            $body .= "\n\n" . $this->_AppUI->_('Project') . $project->project_name . $this->_AppUI->_('was deleted') . '.';
-            $body .= "\n" . $this->_AppUI->_('deleted by') . ': ' . $this->_AppUI->user_display_name;
-        }
 
         return $body;
     }

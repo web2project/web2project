@@ -1146,7 +1146,7 @@ class CTask extends w2p_Core_BaseObject
 
             $mail = new w2p_Utilities_Mail();
             $mail->To($users[0]['owner_email'], true);
-            $mail->Subject($projname . '::' . $this->task_name . ' ' . $this->_AppUI->_($this->_action, UI_OUTPUT_RAW));
+            $mail->Subject($projname . '::' . $this->task_name . ' ' . $this->_AppUI->_($this->notifyAction(), UI_OUTPUT_RAW));
             $mail->Body($body, isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : '');
             $mail->Send();
         }
@@ -1154,7 +1154,24 @@ class CTask extends w2p_Core_BaseObject
         return '';
     }
 
-//TODO: additional comment will be included in email body
+    /**
+     * The word for what happened to the task in a notice's subject: "added"
+     * right after store() created it, "updated" otherwise.
+     *
+     * @return string
+     */
+    protected function notifyAction()
+    {
+        return ('Create' === $this->_event) ? 'added' : 'updated';
+    }
+
+    /**
+     * E-mails the task's assignees; $comment is added to the message.
+     *
+     * @param string $comment
+     *
+     * @return string
+     */
     public function notify($comment = '')
     {
 		$project = new CProject();
@@ -1194,11 +1211,11 @@ class CTask extends w2p_Core_BaseObject
         foreach ($users as $row) {
             if ($mail_owner || $row['assignee_id'] != $this->_AppUI->user_id) {
                 $emailManager = new w2p_Output_EmailManager($this->_AppUI);
-                $body = $emailManager->getTaskNotify($this, $row, $projname);
+                $body = $emailManager->getTaskNotify($this, $row, $projname, $comment);
 
                 $mail = new w2p_Utilities_Mail();
                 $mail->To($row['assignee_email'], true);
-                $mail->Subject($projname . '::' . $this->task_name . ' ' . $this->_AppUI->_($this->_action, UI_OUTPUT_RAW));
+                $mail->Subject($projname . '::' . $this->task_name . ' ' . $this->_AppUI->_($this->notifyAction(), UI_OUTPUT_RAW));
                 $mail->Body($body, (isset($GLOBALS['locale_char_set']) ? $GLOBALS['locale_char_set'] : ''));
                 $mail->Send();
             }
