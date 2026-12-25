@@ -155,8 +155,14 @@ class w2p_Database_Connection
     }
 
     /**
-     * Runs a statement and returns its record set. On an error it runs the
-     * statement once more and, if that works, reloads the page.
+     * Runs a statement once and returns its record set, or false when it
+     * fails (logged with failureDescription()).
+     *
+     * Until 5.1 a failing statement was run a second time and, if that
+     * worked, the page printed a script that reloaded it. Nothing in core
+     * calls this method; queries go through w2p_Database_Query.
+     *
+     * @deprecated 5.1 use w2p_Database_Query; removed in 6.0
      */
     public function exec($sql, $w2p_performance_dbtime, $w2p_performance_old_dbqueries)
     {
@@ -170,12 +176,6 @@ class w2p_Database_Connection
         $qid = $this->db->Execute($sql);
         if ($this->error()) {
             dprint(__file__, __line__, 0, 'Error executing a statement: ' . $this->failureDescription());
-            // Useless statement, but it is being executed only on error,
-            // and it stops infinite loop.
-            $this->db->Execute($sql);
-            if (!$this->error()) {
-                echo '<script language="JavaScript"> location.reload(); </script>';
-            }
         }
 
         if (W2P_PERFORMANCE_DEBUG) {
