@@ -17,13 +17,20 @@
 class w2p_Extensions_Permissions extends gacl_api
 {
 
+    /** @var string */
     public $config_file = '';
+    /** @var string */
     public $_db_acl_prefix = 'gacl_';
     protected $_query;
+    /** @var string */
     protected $_debug_msg = '';
     // The ADOdb connection phpgacl queries through (gacl uses $this->db).
     public $db;
 
+    /**
+     * The permission system (phpGACL), on web2project's database unless other
+     * options are given.
+     */
     public function __construct($opts = null)
     {
         global $db;
@@ -46,7 +53,12 @@ class w2p_Extensions_Permissions extends gacl_api
         $this->db = $db;
     }
 
-    /** @deprecated since 3.2 */
+    /**
+     * Does nothing.
+     *
+     * @deprecated since 3.2
+     * @return void
+     */
     protected function _overrideDatabase($override) { }
 
     /**
@@ -59,6 +71,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return parent::get_group_id((string) $value, (string) $name, $group_type);
     }
 
+    /**
+     * Whether the user may log in; also recalculates their permissions.
+     */
     public function checkLogin($login)
     {
         // Simple ARO<->ACO check, no AXO's required.
@@ -71,6 +86,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
+    /**
+     * Whether the user (the current one by default) may do $op on the module.
+     */
     public function checkModule($module, $op, $userid = null)
     {
         if (!$userid) {
@@ -81,6 +99,10 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
+    /**
+     * Whether the user (the current one by default) may do $op on the module's
+     * item; on the module when no item is given.
+     */
     public function checkModuleItem($module, $op, $item = null, $userid = null)
     {
         if ('system' == $module) {
@@ -117,6 +139,8 @@ class w2p_Extensions_Permissions extends gacl_api
      * If we get an ACL ID, and we get access = false, then the item is
      * actively denied.  Any other combination is a soft-deny (i.e. not
      * strictly allowed, but not actively denied.
+     *
+     * @return bool
      */
     public function checkModuleItemDenied($module, $op, $item, $user_id = null)
     {
@@ -131,6 +155,10 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
+    /**
+     * Adds a user to the permission system; returns its object id (0 on
+     * failure).
+     */
     public function addLogin($login, $username)
     {
         $res = $this->add_object('user', $username, $login, 1, 0, 'aro');
@@ -145,6 +173,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Adds the user, or renames them if their name changed.
+     */
     public function updateLogin($login, $username)
     {
         $id = $this->get_object_id('user', $login, 'aro');
@@ -165,6 +196,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Removes a user and their permissions from the permission system.
+     */
     public function deleteLogin($login)
     {
         $id = $this->get_object_id('user', $login, 'aro');
@@ -180,6 +214,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $id;
     }
 
+    /**
+     * Adds a module to the permission system and to the "all" module group.
+     */
     public function addModule($mod, $modname)
     {
         $res = $this->add_object('app', $modname, $mod, 1, 0, 'axo');
@@ -195,6 +232,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Adds the section a module's records are kept under.
+     */
     public function addModuleSection($mod)
     {
         $res = $this->add_object_section(ucfirst($mod) . ' Record', $mod, 0, 0, 'axo');
@@ -208,6 +248,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Adds a record of the module to the permission system.
+     */
     public function addModuleItem($mod, $itemid, $itemdesc)
     {
         $res = $this->add_object($mod, $itemdesc, $itemid, 0, 0, 'axo');
@@ -218,6 +261,13 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Adds an object to a group (by default a module to "all").
+     *
+     * @param string $group
+     * @param string $section
+     * @param string $type
+     */
     public function addGroupItem($item, $group = 'all', $section = 'app', $type = 'axo')
     {
         $res = false;
@@ -227,6 +277,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Removes a module and its permissions from the permission system.
+     */
     public function deleteModule($mod)
     {
         $id = $this->get_object_id('app', $mod, 'axo');
@@ -244,6 +297,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $id;
     }
 
+    /**
+     * Removes the section a module's records are kept under.
+     */
     public function deleteModuleSection($mod)
     {
         $id = $this->get_object_section_section_id(null, $mod, 'axo');
@@ -319,6 +375,13 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Removes an object from a group (by default a module from "all").
+     *
+     * @param string $group
+     * @param string $section
+     * @param string $type
+     */
     public function deleteGroupItem($item, $group = 'all', $section = 'app', $type = 'axo')
     {
         if ($gid = $this->get_group_id($group, null, $type)) {
@@ -327,6 +390,10 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Whether the user may view the module, or may log in when no module is
+     * given.
+     */
     public function isUserPermitted($userid, $module = null)
     {
         if ($module) {
@@ -337,6 +404,12 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
+    /**
+     * The users who may view the module (or log in, with no module), and the
+     * current user: user id => name.
+     *
+     * @return array
+     */
     public function getPermittedUsers($module = null)
     {
         // Not as pretty as I'd like, but we can do it reasonably well.
@@ -357,6 +430,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $userlist;
     }
 
+    /**
+     * The user's and their roles' view permissions on the module's records.
+     */
     public function getItemACLs($module, $uid = null)
     {
         if (!$uid) {
@@ -367,6 +443,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $this->w2Psearch_acl('application', 'view', 'user', $uid, $module);
     }
 
+    /**
+     * The ids of the user's own permissions.
+     */
     public function getUserACLs($uid = null)
     {
         if (!$uid) {
@@ -375,12 +454,21 @@ class w2p_Extensions_Permissions extends gacl_api
         return $this->search_acl('application', false, 'user', $uid, null, false, false, false, false);
     }
 
+    /**
+     * The ids of the role's permissions.
+     */
     public function getRoleACLs($role_id)
     {
         $role = $this->getRole($role_id);
         return $this->search_acl('application', false, false, false, $role['name'], false, false, false, false);
     }
 
+    /**
+     * A role's id, parent_id, value, name, lft and rgt, or false when it
+     * doesn't exist.
+     *
+     * @return array|false
+     */
     public function getRole($role_id)
     {
         $data = $this->get_group_data($role_id);
@@ -391,6 +479,11 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
+    /**
+     * The ids of the module's records the user is denied.
+     *
+     * @return array
+     */
     public function &getDeniedItems($module, $uid = null)
     {
         $items = array();
@@ -413,7 +506,12 @@ class w2p_Extensions_Permissions extends gacl_api
         return $items;
     }
 
-    // This is probably redundant.
+    /**
+     * The ids of the module's records the user is allowed. This is probably
+     * redundant.
+     *
+     * @return array
+     */
     public function &getAllowedItems($module, $uid = null)
     {
         $items = array();
@@ -433,9 +531,16 @@ class w2p_Extensions_Permissions extends gacl_api
         return $items;
     }
 
-    // Copied from get_group_children in the parent class, this version returns
-    // all of the fields, rather than just the group ids.  This makes it a bit
-    // more efficient as it doesn't need the get_group_data call for each row.
+    /**
+     * Copied from get_group_children in the parent class, this version returns
+     * all of the fields, rather than just the group ids.  This makes it a bit
+     * more efficient as it doesn't need the get_group_data call for each row.
+     *
+     * @param string $group_type
+     * @param string $recurse
+     *
+     * @return array|false
+     */
     public function getChildren($group_id, $group_type = 'ARO', $recurse = 'NO_RECURSE')
     {
 
@@ -477,6 +582,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
+    /**
+     * Adds a role (spaces in its value become underscores).
+     */
     public function insertRole($value, $name)
     {
         $role_parent = $this->get_group_id('role');
@@ -484,6 +592,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $this->add_group($value, $name, $role_parent);
     }
 
+    /**
+     * Renames a role and recalculates its users' permissions.
+     */
     public function updateRole($id, $value, $name)
     {
         $res = $this->edit_group($id, $value, $name);
@@ -494,6 +605,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Deletes a role and its assignments, unless it is an admin role.
+     */
     public function deleteRole($id)
     {
         $res = false;
@@ -571,6 +685,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return true;
     }
 
+    /**
+     * Gives a user a role, adding the user to the permission system if needed.
+     */
     public function insertUserRole($role, $user)
     {
         $role = (int) $role;
@@ -605,6 +722,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Takes a role away from a user.
+     */
     public function deleteUserRole($role, $user)
     {
         $role = (int) $role;
@@ -620,8 +740,10 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
-    // Returns the group ids of all groups this user is mapped to.
-    // Not provided in original phpGacl, but useful.
+    /**
+     * Returns the group ids of all groups this user is mapped to.
+     * Not provided in original phpGacl, but useful.
+     */
     public function getUserRoles($user)
     {
         $id = $this->get_object_id('user', $user, 'aro');
@@ -632,8 +754,10 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
-    // Returns the group of users under a role
-    // Not provided in original phpGacl, but useful.
+    /**
+     * Returns the group of users under a role
+     * Not provided in original phpGacl, but useful.
+     */
     public function getRoleUsers($role = null)
     {
         if (!$role) {
@@ -660,13 +784,18 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
+    /**
+     * The users who have a role and so can log in.
+     */
     public function getActiveUsers()
     {
         return $this->getUsersWithRole();
     }
 
-    // Returns the group of users that have a role (and therefore can login)
-    // Not provided in original phpGacl, but useful.
+    /**
+     * Returns the group of users that have a role (and therefore can login)
+     * Not provided in original phpGacl, but useful.
+     */
     public function getUsersWithRole()
     {
         $q = new w2p_Database_Query;
@@ -685,8 +814,12 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
-    // Return a list of module groups and modules that a user can
-    // be permitted access to.
+    /**
+     * Return a list of module groups and modules that a user can
+     * be permitted access to.
+     *
+     * @return array
+     */
     public function getModuleList()
     {
         $result = array();
@@ -713,13 +846,20 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
-    // An assignable module is one where there is a module sub-group
-    // Effectivly we just list those module in the section "modname"
+    /**
+     * An assignable module is one where there is a module sub-group
+     * Effectivly we just list those module in the section "modname"
+     */
     public function getAssignableModules()
     {
         return $this->get_object_sections(null, 0, 'axo', 'value not in ("sys", "app")');
     }
 
+    /**
+     * The permissions (access, view, add, edit, delete), id => name.
+     *
+     * @return array
+     */
     public function getPermissionList()
     {
         $list = $this->get_objects_full('application', 0, 'aco');
@@ -734,6 +874,14 @@ class w2p_Extensions_Permissions extends gacl_api
         return $result;
     }
 
+    /**
+     * The ids of the groups an object belongs to; false for an unknown group
+     * type.
+     *
+     * @param string $group_type
+     *
+     * @return array|false
+     */
     public function get_group_map($id, $group_type = 'ARO')
     {
 
@@ -776,6 +924,13 @@ class w2p_Extensions_Permissions extends gacl_api
       Function:    get_object()
       \*====================================================================== */
 
+    /**
+     * An object's row, found by value and section; false when there is none.
+     *
+     * @param int $return_hidden
+     *
+     * @return array|false
+     */
     public function get_object_full($value = null, $section_value = null, $return_hidden = 1, $object_type = null)
     {
 
@@ -838,6 +993,13 @@ class w2p_Extensions_Permissions extends gacl_api
       returns format suitable for add_acl and is_conflicting_acl
       \*====================================================================== */
 
+    /**
+     * The objects of a section, with all their fields; false on failure.
+     *
+     * @param int $return_hidden
+     *
+     * @return array|false
+     */
     public function get_objects_full($section_value = null, $return_hidden = 1, $object_type = null, $limit_clause = null)
     {
         switch (strtolower(trim($object_type))) {
@@ -890,6 +1052,13 @@ class w2p_Extensions_Permissions extends gacl_api
         return $retarr;
     }
 
+    /**
+     * The object sections, with all their fields; false on failure.
+     *
+     * @param int $return_hidden
+     *
+     * @return array|false
+     */
     public function get_object_sections($section_value = null, $return_hidden = 1, $object_type = null, $limit_clause = null)
     {
         switch (strtolower(trim($object_type))) {
@@ -1095,6 +1264,8 @@ class w2p_Extensions_Permissions extends gacl_api
     }
 
     /**
+     * The current user's session.
+     *
      * @return w2p_Core_CAppUI
      */
     protected function _AppUI()
@@ -1104,6 +1275,10 @@ class w2p_Extensions_Permissions extends gacl_api
         return $AppUI;
     }
 
+    /**
+     * Adds the permission posted from a user's permissions tab; false if the
+     * form isn't one the user may send.
+     */
     public function addUserPermission()
     {
         // Need to have a user id,
@@ -1186,6 +1361,9 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * Adds the permission posted from a role's permissions page.
+     */
     public function addRolePermission()
     {
         if (!is_array($_POST['permission_type'])) {
@@ -1242,12 +1420,16 @@ class w2p_Extensions_Permissions extends gacl_api
     }
 
     // Some function overrides.
+    /** {@inheritDoc} */
     public function debug_text($text)
     {
         $this->_debug_msg = $text;
         dprint(__file__, __line__, 9, $text);
     }
 
+    /**
+     * The last debug message.
+     */
     public function msg()
     {
         return $this->_debug_msg;
@@ -1487,6 +1669,14 @@ class w2p_Extensions_Permissions extends gacl_api
         return $res;
     }
 
+    /**
+     * access => 1 when the user may view the record (from getViewableItems());
+     * empty when they may not, or without a user, module and record.
+     *
+     * @param array $mod_class
+     *
+     * @return array
+     */
     public function w2Pacl_nuclear($userid, $module, $item, $mod_class = array())
     {
         /** @var w2p_Core_CAppUI $AppUI */
@@ -1646,6 +1836,10 @@ class w2p_Extensions_Permissions extends gacl_api
         }
     }
 
+    /**
+     * The user's and their roles' permissions to do $op on the module's
+     * records.
+     */
     public function w2Psearch_acl($notUsed, $op, $notUsed2, $userid, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
@@ -1674,6 +1868,13 @@ class w2p_Extensions_Permissions extends gacl_api
      * searching but it does not apply any permissions of its own.
      */
 
+    /**
+     * Adds a module to the permission system, if it isn't there.
+     *
+     * @param string $section_value
+     *
+     * @return bool
+     */
     public function registerModule($module_name, $module_value, $section_value = 'app')
     {
         $q = new w2p_Database_Query;
