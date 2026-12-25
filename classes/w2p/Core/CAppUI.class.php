@@ -418,7 +418,8 @@ class w2p_Core_CAppUI
      * @param bool   $set Whether to apply it to the session; when false the
      *   locale is only worked out and returned
      *
-     * @return array<int, string>|null the locale details when $set is false
+     * @return array<int, mixed> the locale details: locale and character
+     *   set, language, locale, base locale
      */
     public function setUserLocale($loc = '', $set = true)
     {
@@ -453,9 +454,9 @@ class w2p_Core_CAppUI
             $this->user_locale = $base_locale;
             $this->user_lang = $user_lang;
             $locale_char_set = $lcs;
-        } else {
-            return $user_lang;
         }
+
+        return $user_lang;
     }
 
     /**

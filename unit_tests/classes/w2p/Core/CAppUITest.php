@@ -871,4 +871,23 @@ class w2p_Core_CAppUITest extends CommonSetup
         $AppUI->holdObject($link);
         $this->assertSame($link, $AppUI->restoreObject());
     }
+
+    /**
+     * setUserLocale() returns the locale details whether or not it applies
+     *   them; only applying changes the session's locale.
+     */
+    public function testSetUserLocaleReturnsTheDetailsEitherWay(): void
+    {
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setUserLocale('en_US');
+        $before = $AppUI->user_lang;
+
+        $details = $AppUI->setUserLocale('fr_FR', false);
+        $this->assertSame('fr_FR', $details[2]);
+        $this->assertSame($before, $AppUI->user_lang);
+
+        $applied = $AppUI->setUserLocale('fr_FR');
+        $this->assertSame($details, $applied);
+        $this->assertSame($applied, $AppUI->user_lang);
+    }
 }
