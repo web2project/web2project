@@ -36675,13 +36675,7 @@ parameters:
 		-
 			message: '#^Comparison operation "\<" between 0 and 0 is always false\.$#'
 			identifier: smaller.alwaysFalse
-			count: 2
-			path: modules/tasks/gantt.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 2
+			count: 1
 			path: modules/tasks/gantt.php
 
 		-

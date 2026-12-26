@@ -154,18 +154,6 @@ foreach ($projects as $p) {
         }
     }
 }
-$hide_task_groups = false;
-if ($hide_task_groups) {
-	for ($i = 0, $i_cmp = count($gantt_arr); $i < $i_cmp; $i++) {
-		// remove task groups
-		if ($i != count($gantt_arr) - 1 && $gantt_arr[$i + 1][1] > $gantt_arr[$i][1]) {
-			// it's not a leaf => remove
-			array_splice($gantt_arr, $i, 1);
-			continue;
-		}
-	}
-}
-
 $row = 0;
 for ($i = 0, $i_cmp = count($gantt_arr); $i < $i_cmp; $i++) {
     $a = $gantt_arr[$i][0];
@@ -176,10 +164,6 @@ for ($i = 0, $i_cmp = count($gantt_arr); $i < $i_cmp; $i++) {
     $tmpTask->load($a['task_id']);
     $canAccess = $tmpTask->canAccess();
     if ($canAccess) {
-        if ($hide_task_groups) {
-            $level = 0;
-        }
-
         $name = $a['task_name'];
         $name = ((mb_strlen($name) > 35) ? (mb_substr($name, 0, 30) . '...') : $name);
         $name = str_repeat('   ', $level) . $name;
