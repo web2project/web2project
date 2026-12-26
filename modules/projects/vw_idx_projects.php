@@ -8,7 +8,6 @@ if (!defined('W2P_BASE_DIR')) {
 global $AppUI, $project, $project_statuses, $tab, $company_id, $owner, $project_type, $orderby, $orderdir, $m;
 
 $currentTabId = $tab;
-$is_tabbed = false;
 $project_status_filter = $currentTabId - 1;
 
 switch($tab) {
@@ -132,11 +131,7 @@ $items = $paginator->getItemsOnPage($page);
                     $level = $st_project[1];
 
                     if ($project_id) {
-                        if ($is_tabbed) {
-                            $row = $all_projects[getProjectIndex($all_projects, $project_id)];
-                        } else {
-                            $row = $items[getProjectIndex($items, $project_id)];
-                        }
+                        $row = $items[getProjectIndex($items, $project_id)];
                     }
                     $none = false;
                     $end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
@@ -228,7 +223,3 @@ $items = $paginator->getItemsOnPage($page);
 	<?php } ?>
     <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'bottom'); ?>
 </form>
-<?php
-if ($is_tabbed) {
-	echo $pageNav;
-}
