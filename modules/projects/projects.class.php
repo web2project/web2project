@@ -341,7 +341,7 @@ class CProject extends w2p_Core_BaseObject
 
         $oDpt = new CDepartment();
         $oDpt->overrideDatabase($this->_query);
-        $where += $oDpt->getAllowedSQL($uid, 'dept_id');
+        $where = array_merge($where, $oDpt->getAllowedSQL($uid, 'dept_id'));
 
         $project_where = parent::getAllowedSQL($uid, $index);
         return array_merge($where, $project_where);

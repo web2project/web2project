@@ -455,7 +455,6 @@ $this->obj->overrideDatabase($this->mockDB);
 
         $project = $this->projectWith(array('companies' => array(array(1), array()), 'departments' => array(array(3), array()),
             'projects' => array(array('0'), array())));
-        $this->markTestIncomplete('getAllowedSQL() joins the department conditions with +, which drops them when there are company conditions.');
         $this->assertSame(array('project_company IN (1)', '(dept_id IN (3) OR dept_id IS NULL)'), $project->getAllowedSQL(1));
     }
 
