@@ -2013,14 +2013,15 @@ class CTask extends w2p_Core_BaseObject
     /**
      * Unassigns the user from the task.
      *
-     * @return void
+     * @return bool whether the delete ran (true also when the user wasn't assigned)
      */
     public function removeAssigned($user_id)
     {
         $q = $this->_getQuery();
         $q->setDelete('user_tasks');
         $q->addWhere('task_id = ' . (int) $this->task_id . ' AND user_id = ' . (int) $user_id);
-        $q->exec();
+
+        return false !== $q->exec();
     }
 
     /**

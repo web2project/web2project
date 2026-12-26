@@ -36445,21 +36445,9 @@ parameters:
 			path: modules/tasks/do_task_assign_aed.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: modules/tasks/do_task_assign_aed.php
-
-		-
 			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: modules/tasks/do_task_assign_aed.php
-
-		-
-			message: '#^Result of method CTask\:\:removeAssigned\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
 			path: modules/tasks/do_task_assign_aed.php
 
 		-
@@ -60749,6 +60737,24 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: unit_tests/modules/tasks/CTaskPermissionsTest.php
+
+		-
+			message: '#^Method CTaskRemoveAssignedTest\:\:testAFailedDeleteReturnsFalse\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/tasks/CTaskRemoveAssignedTest.php
+
+		-
+			message: '#^Method CTaskRemoveAssignedTest\:\:testRemovesTheAssignmentAndSaysSo\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/tasks/CTaskRemoveAssignedTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/tasks/CTaskRemoveAssignedTest.php
 
 		-
 			message: '#^Method CTaskToStringTest\:\:testATaskPrintsAsItsName\(\) has no return type specified\.$#'

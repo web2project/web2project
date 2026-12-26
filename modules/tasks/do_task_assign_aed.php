@@ -68,10 +68,10 @@ for ($i = 0; $i <= $sizeof; $i++) {
 				$AppUI->setMsg('Some Users could not be unassigned from Task', UI_MSG_ERROR);
 			}
 		} elseif (($rm || $del)) {
-			if (($msg = $obj->removeAssigned($user_id))) {
-				$AppUI->setMsg($msg, UI_MSG_ERROR);
-			} else {
+			if ($obj->removeAssigned($user_id)) {
 				$AppUI->setMsg('User unassigned from Task', UI_MSG_OK);
+			} else {
+				$AppUI->setMsg('User could not be unassigned from Task', UI_MSG_ERROR);
 			}
 		}
 		if (isset($hassign) && !$del == 1) {
