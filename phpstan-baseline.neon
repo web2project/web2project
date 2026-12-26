@@ -14407,15 +14407,9 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\-" between mixed and 0 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 1
+			count: 2
 			path: includes/cleanup_functions.php
 
 		-
@@ -19555,20 +19549,8 @@ parameters:
 			path: modules/companies/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/companies/addedit.php
-
-		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/companies/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/companies/addedit.php
 
@@ -20095,12 +20077,6 @@ parameters:
 			path: modules/contacts/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/contacts/addedit.php
-
-		-
 			message: '#^Parameter \#1 \(mixed\) of echo cannot be converted to string\.$#'
 			identifier: echo.nonString
 			count: 3
@@ -20109,12 +20085,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/contacts/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/contacts/addedit.php
 
@@ -21739,12 +21709,6 @@ parameters:
 			path: modules/departments/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/departments/addedit.php
-
-		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -21753,12 +21717,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/departments/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/departments/addedit.php
 
@@ -25045,20 +25003,8 @@ parameters:
 			path: modules/forums/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/forums/addedit.php
-
-		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/forums/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/forums/addedit.php
 
@@ -26251,12 +26197,6 @@ parameters:
 			path: modules/links/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/links/addedit.php
-
-		-
 			message: '#^Parameter \#2 \$object of class w2p_Controllers_View constructor expects w2p_Core_BaseObject, object given\.$#'
 			identifier: argument.type
 			count: 1
@@ -26271,12 +26211,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$msg of method w2p_Theme_TitleBlock\:\:addDeleteButton\(\) expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/links/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/links/addedit.php
 
@@ -27727,12 +27661,6 @@ parameters:
 			path: modules/projects/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/projects/addedit.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -27771,12 +27699,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/projects/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/projects/addedit.php
 
@@ -33163,20 +33085,8 @@ parameters:
 			path: modules/resources/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/resources/addedit.php
-
-		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/resources/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/resources/addedit.php
 
@@ -36985,12 +36895,6 @@ parameters:
 			path: modules/tasks/addedit.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/tasks/addedit.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -37017,12 +36921,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$module of class w2p_Theme_TitleBlock constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/tasks/addedit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: modules/tasks/addedit.php
 

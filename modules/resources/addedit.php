@@ -23,10 +23,11 @@ $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
     $object_id = (int) $object->getId();
+    $loaded = true;
 } else {
-    $object->load($object_id);
+    $loaded = $object->load($object_id);
 }
-if (!$object && $object_id > 0) {
+if (!$loaded && $object_id > 0) {
     $AppUI->setMsg('Resource');
     $AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
     $AppUI->redirect('m=' . $m);

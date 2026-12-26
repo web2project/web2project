@@ -32,6 +32,7 @@ $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
     $object_id = (int) $object->getId();
+    $loaded = true;
     $_assignees = explode(',', $AppUI->_assigned);
     $_user = new CUser();
     foreach($_assignees as $key) {
@@ -39,7 +40,7 @@ if ($obj) {
     	$assigned[$key] = $_user->contact_display_name;
     }
 } else {
-    $object->load($object_id);
+    $loaded = $object->load($object_id);
     $assigned = $object->getAssigned();
 }
 
@@ -48,7 +49,7 @@ if ($object_id == 0) {
 } 
 
 // load the record data
-if (!$object && $object_id > 0) {
+if (!$loaded && $object_id > 0) {
     $AppUI->setMsg('Event');
     $AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
     $AppUI->redirect('m=' . $m);
