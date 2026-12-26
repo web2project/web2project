@@ -27,7 +27,7 @@ class CSetupForums extends w2p_System_Setup
 	public function configure() { // configure this module
 		/** @var w2p_Core_CAppUI $AppUI */
 		global $AppUI;
-		$AppUI->redirect('m=forums&a=configure'); // load module specific configuration page
-		return true;
+		// redirect() ends the request: the module's own configuration page takes over
+		$AppUI->redirect('m=forums&a=configure');
 	}
 }

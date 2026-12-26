@@ -25009,12 +25009,6 @@ parameters:
 			path: modules/forums/projects_tab.view.forums.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: modules/forums/setup.php
-
-		-
 			message: '#^Binary operation "\." between ''\?m\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
