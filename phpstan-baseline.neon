@@ -30805,18 +30805,6 @@ parameters:
 			path: modules/reports/reports/stats.php
 
 		-
-			message: '#^Call to function is_null\(\) with array will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: modules/reports/reports/stats.php
-
-		-
-			message: '#^Call to function is_null\(\) with array\{all\: array, name\: mixed, hours\: \(float\|int\), completed\: int\<0, max\>, inprogress\: int\<0, max\>, pending\: int\<0, max\>, overdue\: int\<0, max\>\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: modules/reports/reports/stats.php
-
-		-
 			message: '#^Cannot access offset ''completed'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 10
@@ -30916,12 +30904,6 @@ parameters:
 			message: '#^Parameter \#1 \(mixed\) of echo cannot be converted to string\.$#'
 			identifier: echo.nonString
 			count: 9
-			path: modules/reports/reports/stats.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
 			path: modules/reports/reports/stats.php
 
 		-
