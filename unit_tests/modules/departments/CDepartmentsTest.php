@@ -276,6 +276,10 @@ class CDepartmentsTest extends CommonSetup
             $this->assertSame(array(99852, 99853), array_map('intval', array_keys($department->getAllowedRecords(1, 'dept_id, dept_name', 'dept_name', 'dept_id', $extra))));
 
             $this->assertSame(array(), $department->getAllowedRecords(0));
+
+            // where alone, without from, join and on
+            $records = $department->getAllowedRecords(1, 'dept_id', 'dept_id', 'dept_id', array('where' => 'dept_company = 99851'));
+            $this->assertSame(array(99852, 99853), array_map('intval', array_keys($records)));
         });
     }
 
