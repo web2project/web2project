@@ -29737,12 +29737,6 @@ parameters:
 			path: modules/public/selector.php
 
 		-
-			message: '#^Binary operation "\." between ''\<br /\>table \= '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/public/selector.php
-
-		-
 			message: '#^Binary operation "\." between ''no'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -29794,12 +29788,6 @@ parameters:
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
-			path: modules/public/selector.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
 			path: modules/public/selector.php
 
 		-
