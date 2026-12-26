@@ -38389,12 +38389,6 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
-			message: '#^Result of method CTask\:\:clearReminder\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 2
-			path: modules/tasks/tasks.class.php
-
-		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
 			count: 12

@@ -2672,12 +2672,12 @@ class CTask extends w2p_Core_BaseObject
             return;
         }
 
-        if (!$this->task_end_date) { // No end date, can't do anything.
-            return $this->clearReminder(true); // Also no point if it is changed to null
-        }
+        // No end date (or it was changed to none), or the task is done:
+        // there is nothing to remind about, so drop any reminder queued.
+        if (!$this->task_end_date || $this->task_percent_complete >= 100) {
+            $this->clearReminder(true);
 
-        if ($this->task_percent_complete >= 100) {
-            return $this->clearReminder(true);
+            return;
         }
 
         $eq = new w2p_System_EventQueue();
