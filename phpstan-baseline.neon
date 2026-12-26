@@ -35191,12 +35191,6 @@ parameters:
 			path: modules/system/syskeys/do_syskey_aed.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: modules/system/syskeys/do_syskey_aed.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
