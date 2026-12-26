@@ -113,7 +113,7 @@ class CCompaniesTest extends CommonSetup
 
         $item = new CCompany();
         $item->overrideDatabase($this->mockDB);
-        $this->post_data['company_id'] = $this->obj->contact_id;
+        $this->post_data['company_id'] = $this->obj->company_id;
         $this->mockDB->stageHash($this->post_data);
         $item->load($this->obj->company_id);
 
@@ -348,25 +348,54 @@ class CCompaniesTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testCanDelete().
+     * A company with a project can't be deleted; an empty one can
      */
     public function testCanDelete()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $company = new CCompany();
+            $company->load(99861);
+            $this->assertTrue($company->canDelete());
+
+            $this->insertRow('projects', array('project_id' => 99862, 'project_company' => 99861, 'project_owner' => 1,
+                'project_name' => 'Company test project', 'project_active' => 1, 'project_status' => 3));
+            try {
+                $company = new CCompany();
+                $company->load(99861);
+                $this->assertFalse($company->canDelete());
+                $this->assertArrayHasKey('noDeleteRecord-Projects', $company->getError());
+            } finally {
+                $this->deleteRows('projects', 'project_id = 99862');
+            }
+        });
     }
 
     /**
-     * @todo Implement testGetCompanyList().
+     * The company list: by name, type and owner, with its project counts
      */
     public function testGetCompanyList()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $this->insertRow('projects', array('project_id' => 99863, 'project_company' => 99861, 'project_owner' => 1,
+                'project_name' => 'Active project', 'project_active' => 1, 'project_status' => 3));
+            $this->insertRow('projects', array('project_id' => 99864, 'project_company' => 99861, 'project_owner' => 1,
+                'project_name' => 'Archived project', 'project_active' => 0, 'project_status' => 3));
+            try {
+                $company = new CCompany();
+                $list = $company->getCompanyList(null, -1, 'Company test');
+                $this->assertCount(1, $list);
+                $this->assertSame(99861, (int) $list[0]['company_id']);
+                $this->assertSame(1, (int) $list[0]['countp']);
+                $this->assertSame(1, (int) $list[0]['inactive']);
+
+                $this->assertCount(1, $company->getCompanyList(null, 3, 'Company test'));
+                $this->assertCount(0, $company->getCompanyList(null, 2, 'Company test'));
+                $this->assertCount(0, $company->getCompanyList(null, -1, 'Company test', 2), 'owned by someone else');
+                $this->assertCount(0, $company->getCompanyList(null, -1, '%_none_%'), 'the search is literal');
+            } finally {
+                $this->deleteRows('projects', 'project_id IN (99863, 99864)');
+            }
+        });
     }
 
     public function testGetCompanies()
@@ -384,47 +413,100 @@ class CCompaniesTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testGetProjects().
+     * getProjects() is deprecated: it says so and gives the company's
+     *   active or inactive projects
      */
     public function testGetProjects()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $this->insertRow('projects', array('project_id' => 99865, 'project_company' => 99861, 'project_owner' => 1,
+                'project_name' => 'Listed project', 'project_active' => 1, 'project_status' => 3));
+            try {
+                $active = $inactive = array();
+                $notices = $this->captureNotices(function () use (&$active, &$inactive) {
+                    $active = CCompany::getProjects($this->_AppUI, 99861);
+                    $inactive = CCompany::getProjects($this->_AppUI, 99861, 0);
+                });
+
+                $this->assertCount(2, $notices);
+                $this->assertSame(array(99865), array_map('intval', array_column($active, 'project_id')));
+                $this->assertSame('Admin Person', $active[0]['contact_name']);
+                $this->assertSame(array(), $inactive);
+            } finally {
+                $this->deleteRows('projects', 'project_id = 99865');
+            }
+        });
     }
 
     /**
-     * @todo Implement testGetContacts().
+     * getContacts() is deprecated: it says so and gives the company's
+     *   contacts, without other people's private ones
      */
     public function testGetContacts()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $this->insertRow('contacts', array('contact_id' => 99866, 'contact_first_name' => 'Pat', 'contact_last_name' => 'Public',
+                'contact_display_name' => 'Pat Public', 'contact_owner' => 2, 'contact_private' => 0, 'contact_company' => 99861));
+            $this->insertRow('contacts', array('contact_id' => 99867, 'contact_first_name' => 'Pri', 'contact_last_name' => 'Vate',
+                'contact_display_name' => 'Pri Vate', 'contact_owner' => 2, 'contact_private' => 1, 'contact_company' => 99861));
+            try {
+                $list = array();
+                $notices = $this->captureNotices(function () use (&$list) {
+                    $list = CCompany::getContacts(null, 99861);
+                });
+
+                $this->assertCount(1, $notices);
+                $this->assertSame(array(99866), array_map('intval', array_keys($list)));
+                $this->assertSame('Pat Public', $list[99866]['contact_name']);
+            } finally {
+                $this->deleteRows('contacts', 'contact_id IN (99866, 99867)');
+            }
+        });
     }
 
     /**
-     * @todo Implement testGetUsers().
+     * getUsers() is deprecated: it says so and gives the company's users
      */
     public function testGetUsers()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $this->insertRow('contacts', array('contact_id' => 99868, 'contact_first_name' => 'Uma', 'contact_last_name' => 'User',
+                'contact_display_name' => 'Uma User', 'contact_owner' => 1, 'contact_private' => 0, 'contact_company' => 99861));
+            $this->insertRow('users', array('user_id' => 99869, 'user_contact' => 99868, 'user_username' => 'w2p_unit_uma',
+                'user_password' => '', 'user_type' => 0, 'user_signature' => ''));
+            try {
+                $list = array();
+                $notices = $this->captureNotices(function () use (&$list) {
+                    $list = CCompany::getUsers(null, 99861);
+                });
+
+                $this->assertCount(1, $notices);
+                $this->assertSame(array(99869), array_map('intval', array_keys($list)));
+                $this->assertSame('Uma User', $list[99869]['contact_name']);
+            } finally {
+                $this->deleteRows('users', 'user_id = 99869');
+                $this->deleteRows('contacts', 'contact_id = 99868');
+            }
+        });
     }
 
     /**
-     * @todo Implement testGetDepartments().
+     * getDepartments() is deprecated: it says so, and gives nothing while
+     *   the Departments module is inactive (as it is in the test database)
      */
     public function testGetDepartments()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withCompany(function () {
+            $this->assertFalse((bool) $this->_AppUI->isActiveModule('departments'), 'the test database has Departments inactive');
+
+            $list = 'not called';
+            $notices = $this->captureNotices(function () use (&$list) {
+                $list = CCompany::getDepartments(null, 99861);
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertNull($list);
+        });
     }
 
     /*
@@ -445,5 +527,20 @@ class CCompaniesTest extends CommonSetup
         $company->company_primary_url = null;
         $this->assertTrue($company->store());
         $this->assertNull($company->company_primary_url);
+    }
+
+    /**
+     * Runs $test with company 99861 (type 3, owned by user 1) in the
+     *   database.
+     */
+    private function withCompany(callable $test): void
+    {
+        $this->insertRow('companies', array('company_id' => 99861, 'company_name' => 'Company test 99861',
+            'company_type' => 3, 'company_owner' => 1));
+        try {
+            $test();
+        } finally {
+            $this->deleteRows('companies', 'company_id = 99861');
+        }
     }
 }
