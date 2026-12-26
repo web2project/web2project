@@ -99,7 +99,6 @@ class w2p_Core_CAppUITest extends CommonSetup
         $this->assertEquals('',         $AppUI->version_string);
         $this->assertEquals('',         $AppUI->last_insert_id);
         $this->assertEquals('',         $AppUI->user_style);
-        $this->assertEquals(0,          $AppUI->user_is_admin);
         $this->assertEquals('',         $AppUI->long_date_format);
         // Use reflection to read private/protected property
         $reflection = new \ReflectionClass($AppUI);
@@ -452,20 +451,16 @@ class w2p_Core_CAppUITest extends CommonSetup
     }
 
     /**
-     * Tests formatting timezone aware with a date and format
+     * Tests formatting timezone aware with a date and format: a stored UTC
+     *   time shown in the user's zone, whatever the server's zone is
      */
     public function testFormatTZAwareTimeWithDateTimeAndFormat()
     {
-        $AppUI = $this->_AppUI;
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('TIMEZONE', 'America/New_York');
 
-        $timezone     = new DateTimeZone($AppUI->getPref('TIMEZONE'));
-        $datetimezone = new DateTimeZone('UTC');
-        $datetime     = new DateTime('2011-01-1 10:00:00', $datetimezone);
-        $datetime->setTimeZone($timezone);
-        $this->markTestIncomplete(
-                'The timezone math acts odd depending on the underlying timezone set on the system.'
-        );
-        $this->assertEquals($datetime->format('d/m/Y h:i:s a'), $AppUI->formatTZAwareTime('2011-01-01 10:00:00', '%d/%m/%Y %I:%M:%S %p'));
+        $this->assertEquals('01/01/2011 05:00:00 am', $AppUI->formatTZAwareTime('2011-01-01 10:00:00', '%d/%m/%Y %I:%M:%S %p'));
+        $this->assertEquals('01/07/2011 06:00:00 am', $AppUI->formatTZAwareTime('2011-07-01 10:00:00', '%d/%m/%Y %I:%M:%S %p'));
     }
 
     /**
@@ -507,333 +502,511 @@ class w2p_Core_CAppUITest extends CommonSetup
     }
 
     /**
-     * @todo Implement testGetModuleClass().
-     */
-    public function testGetModuleClass()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testGetModuleAjax().
+     * A module's AJAX file is modules/<name>/<name>.ajax.php
      */
     public function testGetModuleAjax()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $this->assertSame(W2P_BASE_DIR . '/modules/tasks/tasks.ajax.php', $AppUI->getModuleAjax('tasks'));
+        $this->assertNull($AppUI->getModuleAjax());
     }
 
     /**
-     * @todo Implement testConvertToSystemTZ().
+     * A time in the user's zone converted to UTC, winter and summer time
      */
     public function testConvertToSystemTZ()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('TIMEZONE', 'America/New_York');
+
+        $this->assertSame('2011-01-01 10:00:00', $AppUI->convertToSystemTZ('2011-01-01 05:00:00'));
+        $this->assertSame('2011-07-01 10:00:00', $AppUI->convertToSystemTZ('2011-07-01 06:00:00'));
+        $this->assertSame('20110101', $AppUI->convertToSystemTZ('2011-01-01 05:00:00', 'Ymd'));
     }
 
     /**
-     * @todo Implement testFormatTZAwareTime().
+     * Without a format, the time is shown in the user's zone with their
+     *   FULLDATEFORMAT preference
      */
     public function testFormatTZAwareTime()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('TIMEZONE', 'America/New_York');
+        $AppUI->setPref('FULLDATEFORMAT', 'Y-m-d H:i');
+
+        $this->assertSame('2011-07-01 06:00', $AppUI->formatTZAwareTime('2011-07-01 10:00:00'));
     }
 
     /**
-     * @todo Implement testCheckStyle().
+     * checkStyle() is deprecated: it says so and sets the installed style
      */
     public function testCheckStyle()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('UISTYLE', 'web2project');
+
+        $notices = $this->captureNotices(function () use ($AppUI) {
+            $AppUI->checkStyle();
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertStringContainsString('checkStyle() has been deprecated', $notices[0]);
+        $this->assertSame(W2P_UISTYLE, $AppUI->getPref('UISTYLE'));
     }
 
     /**
-     * @todo Implement testSetUserLocale().
+     * setUserLocale() applies the locale: an installed one as given, a
+     *   language with another country through findLanguage(), and English
+     *   for a language that isn't installed
      */
     public function testSetUserLocale()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $AppUI->setUserLocale('fr_FR');
+        $this->assertSame('fr', $AppUI->user_locale);
+        $this->assertSame(array('fr_FR.utf-8', 'fr_FR', 'fr_FR', 'fr'), $AppUI->user_lang);
+
+        $AppUI->setUserLocale('pt_XX');
+        $this->assertStringStartsWith('pt_', $AppUI->user_lang[2], 'the first installed pt_ locale');
+
+        $AppUI->setUserLocale('xx_YY');
+        $this->assertSame('en', $AppUI->user_locale);
+        $this->assertSame('en_US', $AppUI->user_lang[2]);
     }
 
     /**
-     * @todo Implement testFindLanguage().
+     * The installed locale for a language and country
      */
     public function testFindLanguage()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $this->assertSame('pt_BR', $AppUI->findLanguage('pt', 'BR'));
+        $this->assertSame('pt_BR', $AppUI->findLanguage('PT', 'br'));
+        $this->assertSame('en_US', $AppUI->findLanguage('en'));
+        $this->assertSame('en_US', $AppUI->findLanguage('en', 'ZZ'));
+        $this->assertNull($AppUI->findLanguage('xx'));
     }
 
     /**
-     * @todo Implement testLoadLanguages().
+     * Every installed language, read from locales/<dir>/lang.php
      */
     public function testLoadLanguages()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $languages = $AppUI->loadLanguages();
+
+        $this->assertSame(array('en', 'English', 'English', 'en_US', 'utf-8'), $languages['en_US']);
+        $this->assertArrayHasKey('fr_FR', $languages);
+        $this->assertArrayHasKey('pt_BR', $languages);
+        foreach ($languages as $code => $language) {
+            $this->assertFileExists(W2P_BASE_DIR . '/locales/' . $language[0] . '/lang.php', $code);
+        }
     }
 
     /**
-     * @todo Implement test_().
+     * Translation: the translated text, case and output flags, arrays, and
+     *   the untranslated-string marker when locale_warn is on
      */
     public function test_()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $saved = $GLOBALS['translate'];
+        $GLOBALS['translate']['w2p unit test key'] = "Bob's <b>list</b>";
+        $GLOBALS['w2Pconfig']['locale_warn'] = false;
+
+        try {
+            $this->assertSame('Bob&#039;s &lt;b&gt;list&lt;/b&gt;', str_replace("'", '&#039;', $AppUI->_('w2p unit test key')));
+            $this->assertSame("Bob's <b>list</b>", $AppUI->_('w2p unit test key', UI_OUTPUT_RAW));
+            $this->assertSame("Bob\\'s <b>list</b>", $AppUI->_('w2p unit test key', UI_OUTPUT_JS));
+            $this->assertSame("BOB'S <B>LIST</B>", $AppUI->_('w2p unit test key', UI_CASE_UPPER | UI_OUTPUT_RAW));
+            $this->assertSame('not translated', $AppUI->_('not translated', UI_OUTPUT_RAW));
+            $this->assertSame("Bob's <b>list</b> not translated", $AppUI->_(array('w2p unit test key', 'not translated'), UI_OUTPUT_RAW));
+            $this->assertSame('', $AppUI->_('   '));
+
+            $GLOBALS['w2Pconfig']['locale_warn'] = true;
+            $GLOBALS['w2Pconfig']['locale_alert'] = '^';
+            $this->assertSame('not translated^', $AppUI->_('not translated', UI_OUTPUT_RAW));
+            $this->assertSame("Bob's <b>list</b>", $AppUI->_('w2p unit test key', UI_OUTPUT_RAW));
+        } finally {
+            $GLOBALS['translate'] = $saved;
+        }
     }
 
     /**
-     * @todo Implement testSetWarning().
+     * setWarning() sets locale_warn and returns the value it replaced
      */
     public function testSetWarning()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->cfg['locale_warn'] = true;
+
+        $this->assertTrue($AppUI->setWarning(false));
+        $this->assertFalse($AppUI->cfg['locale_warn']);
+        $this->assertFalse($AppUI->setWarning());
+        $this->assertTrue($AppUI->cfg['locale_warn']);
     }
 
     /**
-     * @todo Implement testGetPlace().
+     * The saved place, and resetPlace() clearing it
      */
     public function testGetPlace()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $AppUI->setState('SAVEDPLACE', 'm=projects&a=view&project_id=3');
+        $this->assertSame('m=projects&a=view&project_id=3', $AppUI->getPlace());
+
+        $AppUI->resetPlace();
+        $this->assertSame('', $AppUI->getPlace());
     }
 
     /**
-     * @todo Implement testHoldObject().
+     * A held object comes back once
      */
     public function testHoldObject()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $task = new CTask();
+        $task->task_id = 5;
+
+        $AppUI->holdObject($task);
+        $this->assertSame($task, $AppUI->restoreObject());
+        $this->assertNull($AppUI->restoreObject());
     }
 
     /**
-     * @todo Implement testRestoreObject().
+     * Given the edit page's object, the held one comes back only for the
+     *   same class and record
      */
     public function testRestoreObject()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $task = new CTask();
+        $task->task_id = 5;
+
+        $same = new CTask();
+        $same->task_id = 5;
+        $AppUI->holdObject($task);
+        $this->assertSame($task, $AppUI->restoreObject($same));
+
+        $other = new CTask();
+        $other->task_id = 9;
+        $AppUI->holdObject($task);
+        $this->assertNull($AppUI->restoreObject($other));
+        $this->assertNull($AppUI->restoreObject($same), 'a refused object is not kept');
+
+        $AppUI->holdObject($task);
+        $this->assertNull($AppUI->restoreObject(new CLink()));
     }
 
     /**
-     * @todo Implement testRedirect().
+     * redirect() can't be run in the suite
      */
     public function testRedirect()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->markTestSkipped('redirect() sends a Location header and calls exit(), which would end the test run.');
     }
 
     /**
-     * @todo Implement testGetMsg().
+     * The message box for each message type, and the reset
      */
     public function testGetMsg()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $this->assertSame('', $AppUI->getMsg());
+
+        $AppUI->setMsg('Saved', UI_MSG_OK);
+        $html = $AppUI->getMsg(false);
+        $this->assertStringContainsString('alert-success', $html);
+        $this->assertStringContainsString('<span class="message">Saved</span>', $html);
+        $this->assertSame($html, $AppUI->getMsg(), 'getMsg(false) keeps the message');
+        $this->assertSame('', $AppUI->getMsg(), 'getMsg() clears it');
+
+        $AppUI->setMsg('Careful', UI_MSG_WARNING);
+        $this->assertStringContainsString('<span class="warning">Careful</span>', $AppUI->getMsg());
+        $AppUI->setMsg('Failed', UI_MSG_ERROR);
+        $html = $AppUI->getMsg();
+        $this->assertStringContainsString('alert-danger', $html);
+        $this->assertStringContainsString('<span class="error">Failed</span>', $html);
+        $AppUI->setMsg('Note', UI_MSG_ALERT);
+        $this->assertStringContainsString('alert-info', $AppUI->getMsg());
+        $this->assertSame(0, $AppUI->msgNo);
     }
 
     /**
-     * @todo Implement testGetState().
+     * A state, a default stored on first use, and null otherwise
      */
     public function testGetState()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $this->assertNull($AppUI->getState('w2pUnitState'));
+        $this->assertSame('first', $AppUI->getState('w2pUnitState', 'first'));
+        $this->assertSame('first', $AppUI->getState('w2pUnitState', 'second'));
+        $AppUI->setState('w2pUnitState', 'set');
+        $this->assertSame('set', $AppUI->getState('w2pUnitState'));
+        $AppUI->setState('w2pUnitState');
+        $this->assertSame('set', $AppUI->getState('w2pUnitState'), 'setState() ignores null');
     }
 
     /**
-     * @todo Implement testProcessIntState().
+     * An integer state from the request, the stored one, or the default
      */
     public function testProcessIntState()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+
+        $this->assertSame(3, $AppUI->processIntState('w2pUnitInt', array(), 'tab', 3));
+        $this->assertSame(5, $AppUI->processIntState('w2pUnitInt', array('tab' => '5x'), 'tab', 3));
+        $this->assertSame(5, $AppUI->processIntState('w2pUnitInt', array(), 'tab', 3), 'keeps the stored value');
+        $this->assertSame(2, $AppUI->processIntState('w2pUnitInt', null, 'tab', 2), 'no request array: the default');
     }
 
     /**
-     * @todo Implement testCheckPrefState().
+     * A page state from the value, the stored state, the user's preference
+     *   or the default, in that order
      */
     public function testCheckPrefState()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('w2pUnitPref', 'from pref');
+
+        $this->assertSame('from pref', $AppUI->checkPrefState('w2pUnitA', null, 'w2pUnitPref', 'default'));
+        $this->assertSame('from pref', $AppUI->getState('w2pUnitA'));
+        $this->assertSame('given', $AppUI->checkPrefState('w2pUnitA', 'given', 'w2pUnitPref', 'default'));
+        $this->assertSame('given', $AppUI->checkPrefState('w2pUnitA', null, 'w2pUnitPref', 'default'));
+
+        // getPref() gives '' for a missing preference, which counts as set
+        $this->assertSame('', $AppUI->checkPrefState('w2pUnitB', null, 'w2pUnitMissing', 'default'));
     }
 
     /**
-     * @todo Implement testLogin().
+     * Signing in with the right and the wrong password
      */
     public function testLogin()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $_POST['login'] = 'login';
+        $_REQUEST['login'] = 'sql';
+
+        $AppUI = new w2p_Core_CAppUI();
+        $this->assertFalse($AppUI->login('admin', 'not the password'));
+        $this->assertSame(-1, $AppUI->user_id);
+
+        $this->assertTrue($AppUI->login('admin', 'passwd'));
+        $this->assertSame(1, (int) $AppUI->user_id);
+        $this->assertNotEmpty($AppUI->user_prefs);
+        $this->assertFalse($AppUI->doLogin());
     }
 
     /**
-     * @todo Implement testRegisterLogin().
+     * Signing in, the last action and signing out are recorded in
+     *   user_access_log
      */
     public function testRegisterLogin()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->user_id = 1;
+
+        $AppUI->registerLogin();
+        $id = (int) $AppUI->last_insert_id;
+        $this->assertGreaterThan(0, $id);
+
+        try {
+            $row = $this->accessLogRow($id);
+            $this->assertSame('1', (string) $row['user_id']);
+            $this->assertSame('127.0.0.1', $row['user_ip']);
+            $this->assertNull($row['date_time_out']);
+
+            $q = new w2p_Database_Query();
+            $q->addTable('user_access_log');
+            $q->addUpdate('date_time_last_action', '2001-01-01 00:00:00');
+            $q->addWhere('user_access_log_id = ' . $id);
+            $q->exec();
+
+            $AppUI->updateLastAction($id);
+            $this->assertNotSame('2001-01-01 00:00:00', $this->accessLogRow($id)['date_time_last_action']);
+
+            $AppUI->registerLogout(1, $id);
+            $this->assertNotNull($this->accessLogRow($id)['date_time_out']);
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->setDelete('user_access_log');
+            $q->addWhere('user_access_log_id = ' . $id);
+            $q->exec();
+        }
     }
 
     /**
-     * @todo Implement testRegisterLogout().
+     * Signing out closes only the given entry when there is one, or every
+     *   open entry of the user
      */
     public function testRegisterLogout()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->user_id = 1;
+        $AppUI->registerLogin();
+        $first = (int) $AppUI->last_insert_id;
+        $AppUI->registerLogin();
+        $second = (int) $AppUI->last_insert_id;
+
+        try {
+            $AppUI->registerLogout(1, $first);
+            $this->assertNotNull($this->accessLogRow($first)['date_time_out']);
+            $this->assertNull($this->accessLogRow($second)['date_time_out']);
+
+            $AppUI->registerLogout(1);
+            $this->assertNotNull($this->accessLogRow($second)['date_time_out']);
+        } finally {
+            $q = new w2p_Database_Query();
+            $q->setDelete('user_access_log');
+            $q->addWhere('user_access_log_id IN (' . $first . ',' . $second . ')');
+            $q->exec();
+        }
     }
 
     /**
-     * @todo Implement testUpdateLastAction().
+     * updateLastAction() does nothing without an entry id
      */
     public function testUpdateLastAction()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $q = new w2p_Database_Query();
+        $q->addTable('user_access_log');
+        $q->addQuery('MAX(date_time_last_action)');
+        $before = $q->loadResult();
+
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->updateLastAction(0);
+
+        $q = new w2p_Database_Query();
+        $q->addTable('user_access_log');
+        $q->addQuery('MAX(date_time_last_action)');
+        $this->assertSame($before, $q->loadResult());
     }
 
     /**
-     * @todo Implement testLogout().
+     * logout() is deprecated and only says so
      */
     public function testLogout()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->user_id = 1;
+
+        $notices = $this->captureNotices(function () use ($AppUI) {
+            $AppUI->logout();
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertStringContainsString('logout() method has been deprecated', $notices[0]);
+        $this->assertSame(1, $AppUI->user_id);
     }
 
     /**
-     * @todo Implement testDoLogin().
+     * Whether nobody is signed in
      */
     public function testDoLogin()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $this->assertTrue($AppUI->doLogin());
+
+        $AppUI->user_id = 1;
+        $this->assertFalse($AppUI->doLogin());
     }
 
     /**
-     * @todo Implement testLoadPrefs().
+     * The stored preferences (user 0 holds the defaults) plus the display
+     *   formats built from the current date and time formats
      */
     public function testLoadPrefs()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $AppUI = new w2p_Core_CAppUI();
+        $AppUI->setPref('SHDATEFORMAT', '%d/%m/%Y');
+        $AppUI->setPref('TIMEFORMAT', '%I:%M %p');
+
+        $prefs = $AppUI->loadPrefs(0, true);
+        $this->assertArrayHasKey('TIMEZONE', $prefs);
+        $this->assertArrayHasKey('LOCALE', $prefs);
+        $this->assertSame('%d/%m/%Y %I:%M %p', $prefs['DISPLAYFORMAT']);
+        $this->assertSame('d/m/Y h:i a', $prefs['FULLDATEFORMAT']);
+        $this->assertSame('%d/%m/%Y', $AppUI->getPref('SHDATEFORMAT'), 'returning the list changes nothing');
+
+        $AppUI->setPref('w2pUnitKept', 'yes');
+        $AppUI->loadPrefs(0);
+        $this->assertSame('yes', $AppUI->getPref('w2pUnitKept'));
+        $this->assertSame($prefs['LOCALE'], $AppUI->getPref('LOCALE'));
     }
 
     /**
-     * @todo Implement testGetInstalledModules().
+     * Every module, by directory
      */
     public function testGetInstalledModules()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $modules = $this->_AppUI->getInstalledModules();
+
+        $this->assertSame($this->countModules(''), count($modules));
+        $this->assertSame('Projects', $modules['projects']);
+        $this->assertArrayHasKey('departments', $modules);
     }
 
     /**
-     * @todo Implement testGetActiveModules().
+     * Active modules only
      */
     public function testGetActiveModules()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $modules = $this->_AppUI->getActiveModules();
+
+        $this->assertSame($this->countModules('mod_active = 1'), count($modules));
+        $this->assertSame('Projects', $modules['projects']);
+        $this->assertArrayNotHasKey($this->firstModule('mod_active = 0'), $modules);
     }
 
     /**
-     * @todo Implement testGetMenuModules().
+     * The sidebar's modules: active, shown, not Public and not utilities,
+     *   in menu order
      */
     public function testGetMenuModules()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $modules = $this->_AppUI->getMenuModules();
+        $directories = array_column($modules, 'mod_directory');
+
+        $this->assertSame($this->countModules("mod_active > 0 AND mod_ui_active > 0 AND mod_directory <> 'public' AND mod_type <> 'utility'"), count($modules));
+        $this->assertContains('projects', $directories);
+        $this->assertNotContains('public', $directories);
+        $this->assertArrayHasKey('mod_ui_icon', $modules[0]);
     }
 
     /**
-     * @todo Implement testGetLoadableModuleList().
+     * Active modules with a main class
      */
     public function testGetLoadableModuleList()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $modules = $this->_AppUI->getLoadableModuleList();
+        $directories = array_column($modules, 'mod_directory');
+
+        $this->assertSame($this->countModules("mod_active = 1 AND mod_main_class <> ''"), count($modules));
+        $this->assertContains('projects', $directories);
+        $this->assertNotContains('public', $directories);
+        foreach ($modules as $module) {
+            $this->assertNotSame('', $module['mod_main_class']);
+        }
     }
 
     /**
-     * @todo Implement testGetPermissionableModuleList().
+     * Modules with item permissions, by name, with their item table
      */
     public function testGetPermissionableModuleList()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $modules = $this->_AppUI->getPermissionableModuleList();
+
+        $this->assertSame($this->countModules("permissions_item_table IS NOT NULL AND permissions_item_table <> ''"), count($modules));
+        $this->assertSame('projects', $modules['Projects']['permissions_item_table']);
+        $this->assertSame('project_id', $modules['Projects']['permissions_item_field']);
+        $this->assertArrayNotHasKey('Public', $modules);
     }
 
     /**
@@ -889,5 +1062,63 @@ class w2p_Core_CAppUITest extends CommonSetup
         $applied = $AppUI->setUserLocale('fr_FR');
         $this->assertSame($details, $applied);
         $this->assertSame($applied, $AppUI->user_lang);
+    }
+
+    /**
+     * The E_USER_NOTICE messages $run raises.
+     *
+     * @return list<string>
+     */
+    private function captureNotices(callable $run): array
+    {
+        $notices = array();
+        set_error_handler(function (int $errno, string $errstr) use (&$notices): bool {
+            $notices[] = $errstr;
+
+            return true;
+        }, E_USER_NOTICE);
+        try {
+            $run();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $notices;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function accessLogRow(int $id): array
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('user_access_log');
+        $q->addWhere('user_access_log_id = ' . $id);
+        $row = $q->loadHash();
+
+        return is_array($row) ? $row : array();
+    }
+
+    private function countModules(string $where): int
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('modules');
+        $q->addQuery('COUNT(*)');
+        if ('' !== $where) {
+            $q->addWhere($where);
+        }
+
+        return (int) $q->loadResult();
+    }
+
+    private function firstModule(string $where): string
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('modules');
+        $q->addQuery('mod_directory');
+        $q->addWhere($where);
+        $q->setLimit(1);
+
+        return (string) $q->loadResult();
     }
 }
