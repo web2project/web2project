@@ -11,10 +11,25 @@ class w2p_Core_BaseObjectFailureTest extends CommonSetup
     /** @var w2p_Core_BaseObject the object refusedStore() built */
     protected $lastObject;
 
+    private int $lastCompany = 0;
+    private int $lastDepartment = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->obj = new CCompany();
+        $this->lastCompany = $this->maxId('companies', 'company_id');
+        $this->lastDepartment = $this->maxId('departments', 'dept_id');
+    }
+
+    /**
+     * The companies and departments the tests saved go again.
+     */
+    protected function tearDown(): void
+    {
+        $this->deleteRows('departments', 'dept_id > ' . $this->lastDepartment);
+        $this->deleteRows('companies', 'company_id > ' . $this->lastCompany);
+        parent::tearDown();
     }
 
     /**

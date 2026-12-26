@@ -2,6 +2,25 @@
 
 class w2p_Core_BaseObjectListAllowedTest extends CommonSetup
 {
+    private int $lastProject = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->lastProject = $this->maxId('projects', 'project_id');
+    }
+
+    /**
+     * The projects the tests saved go again.
+     */
+    protected function tearDown(): void
+    {
+        $this->deleteRows('project_departments', 'project_id > ' . $this->lastProject);
+        $this->deleteRows('project_contacts', 'project_id > ' . $this->lastProject);
+        $this->deleteRows('projects', 'project_id > ' . $this->lastProject);
+        parent::tearDown();
+    }
+
     /**
      * @return array{id: string, name: string}
      */

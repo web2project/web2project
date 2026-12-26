@@ -128,6 +128,21 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * The highest $key in $table, 0 when it is empty: take it in setUp() and
+     *   deleteRows($table, "$key > $max") in tearDown() to remove what a test
+     *   saved through store().
+     */
+    protected function maxId(string $table, string $key): int
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable($table);
+        $q->addQuery('MAX(' . $key . ')');
+        $max = $q->loadResult();
+
+        return is_numeric($max) ? (int) $max : 0;
+    }
+
+    /**
      * Deletes the rows of $table that match $where.
      */
     protected function deleteRows(string $table, string $where): void

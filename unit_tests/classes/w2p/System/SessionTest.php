@@ -81,8 +81,9 @@ class w2p_System_SessionTest extends CommonSetup
             $session->start();
             $this->assertSame('1', ini_get('session.use_strict_mode'));
         } finally {
+            // Destroying it, rather than closing it, leaves no row behind.
             if (PHP_SESSION_ACTIVE === session_status()) {
-                session_write_close();
+                session_destroy();
             }
             ini_set('session.use_strict_mode', $original);
         }
