@@ -497,8 +497,22 @@ $this->obj->overrideDatabase($this->mockDB);
 
             $this->assertContains(99901, $denied, 'denied itself');
             $this->assertNotContains(99902, $denied);
-            $this->markTestIncomplete('getDeniedRecords() denies a project only when its company and its department are both denied; getAllowedRecords() needs both allowed.');
             $this->assertContains(99903, $denied, 'of another company');
+
+            // A department the user may not see denies its projects too,
+            // even when their company is allowed.
+            $this->insertRow('departments', array('dept_id' => 99909, 'dept_company' => 99900, 'dept_name' => 'Hidden', 'dept_parent' => 0, 'dept_owner' => 1));
+            $this->insertRow('project_departments', array('project_id' => 99902, 'department_id' => 99909));
+            try {
+                $project = $this->projectWith(array('companies' => array(array('0'), array()),
+                    'departments' => array(array('0'), array(99909)), 'projects' => array(array('0'), array())));
+                $denied = array_map('intval', $project->getDeniedRecords(1));
+                $this->assertContains(99902, $denied, 'in a denied department');
+                $this->assertNotContains(99901, $denied, 'no department: the company decides');
+            } finally {
+                $this->deleteRows('project_departments', 'project_id = 99902');
+                $this->deleteRows('departments', 'dept_id = 99909');
+            }
         });
     }
 

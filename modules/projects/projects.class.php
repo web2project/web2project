@@ -329,7 +329,9 @@ class CProject extends w2p_Core_BaseObject
             // There are no allowed companies, so don't allow projects.
             $extra['where'] = '1 = 0';
         }
-        return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias);
+        // project_departments (joined above) has a project_id column too, so
+        // the allowed and denied project ids name the projects table.
+        return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias ?: 'projects');
     }
 
     /** {@inheritDoc} */
@@ -369,60 +371,31 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
-     * 	Overload of the w2PObject::getDeniedRecords
-     * 	to ensure that the projects owned by denied companies are denied.
+     * The projects the user may not see: those the projects permissions deny
+     * and every other project getAllowedRecords() leaves out, so the two
+     * apply the same company and department rules.
      *
-     * 	@author handco <handco@sourceforge.net>
-     * 	@see    w2PObject::getAllowedRecords
+     * A project is allowed when its company is allowed and it has an allowed
+     * department or none; until 5.1 this denied a project only when its
+     * company and its department were both denied.
+     *
+     * @param int $uid
+     *
+     * @return list<int>
      */
     public function getDeniedRecords($uid)
     {
-        $aBuf1 = parent::getDeniedRecords($uid);
+        $denied = array_map('intval', parent::getDeniedRecords($uid));
 
-        $oCpy = new CCompany();
-        $oCpy->overrideDatabase($this->_query);
-        // Retrieve which projects are allowed due to the company rules
-        $aCpiesAllowed = $oCpy->getAllowedRecords($uid, 'company_id,company_name');
-
-        //Department permissions
-        $oDpt = new CDepartment();
-        $oDpt->overrideDatabase($this->_query);
-        $aDptsAllowed = $oDpt->getAllowedRecords($uid, 'dept_id,dept_name');
+        $allowed = array_map('intval', array_keys($this->getAllowedRecords($uid, 'projects.project_id', '', 'project_id')));
 
         $q = $this->_getQuery();
         $q->addTable('projects');
-        $q->addQuery('projects.project_id');
-        $q->addJoin('project_departments', 'pd', 'pd.project_id = projects.project_id');
-
-        if (count($aCpiesAllowed)) {
-            if ((array_search('0', $aCpiesAllowed)) === false) {
-                //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (project_company IN (' . implode(',', array_map('intval', array_keys($aCpiesAllowed))) . '))');
-            } else {
-                //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-            }
-        } else {
-            //if the user is not allowed any company then lets shut him off
-            $q->addWhere('0=1');
-        }
-
-        if (count($aDptsAllowed)) {
-            if ((array_search('0', $aDptsAllowed)) === false) {
-                //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (department_id IN (' . implode(',', array_map('intval', array_keys($aDptsAllowed))) . '))');
-            } else {
-                //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-                $q->addWhere('NOT (department_id IS NULL)');
-            }
-        } else {
-            //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-            $q->addWhere('NOT (department_id IS NULL)');
-        }
-
-        $aBuf2 = $q->loadColumn();
+        $q->addQuery('project_id');
+        $all = array_map('intval', $q->loadColumn());
         $q->clear();
 
-        return array_merge($aBuf1, $aBuf2);
+        return array_values(array_unique(array_merge($denied, array_diff($all, $allowed))));
     }
 
     /**
