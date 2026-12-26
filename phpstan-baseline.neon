@@ -8305,7 +8305,7 @@ parameters:
 			path: classes/w2p/Output/HTML/TaskTable.class.php
 
 		-
-			message: '#^Binary operation "\." between '' \<span class\="badge…''\|'' \<span class\=…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between '' \<span class\="badge…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: classes/w2p/Output/HTML/TaskTable.class.php
@@ -51683,6 +51683,54 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: unit_tests/classes/w2p/Output/HTML/FormHelperTest.php
+
+		-
+			message: '#^Cannot call method _\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Method w2p_Output_HTML_TaskTable@anonymous/unit_tests/classes/w2p/Output/HTML/TaskTableTest\.php\:18\:\:exposedStatusText\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Method w2p_Output_HTML_TaskTable@anonymous/unit_tests/classes/w2p/Output/HTML/TaskTableTest\.php\:18\:\:exposedStatusText\(\) has parameter \$class with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Method w2p_Output_HTML_TaskTableTest\:\:testEveryStatusIsAVisibleBadge\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Parameter \#1 \$class of method w2p_Output_HTML_TaskTable\:\:statusText\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableTest.php
 
 		-
 			message: '#^Binary operation "\." between ''1420 Cedar Lane,…'' and mixed results in an error\.$#'
