@@ -9,6 +9,7 @@ New core classes live here, under the `Web2project\` namespace, one class per fi
 | `Web2project\Security\SecretProvider` | `src/Security/SecretProvider.php` |
 | `Web2project\Security\DatabaseSecretProvider` | `src/Security/DatabaseSecretProvider.php` |
 | `Web2project\Http\TrustedProxies` | `src/Http/TrustedProxies.php` |
+| `Web2project\Help\HelpTopic` | `src/Help/HelpTopic.php` |
 | `Web2project\Auth\Provider\Oidc` | `src/Auth/Provider/Oidc.php` |
 
 ### Secret storage

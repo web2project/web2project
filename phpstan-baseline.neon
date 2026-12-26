@@ -45535,18 +45535,6 @@ parameters:
 			path: style/bootstrap/header.php
 
 		-
-			message: '#^Variable \$a might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: style/bootstrap/header.php
-
-		-
-			message: '#^Variable \$m might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: style/bootstrap/header.php
-
-		-
 			message: '#^Cannot access offset ''company_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
