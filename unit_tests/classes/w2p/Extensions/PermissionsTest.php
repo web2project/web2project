@@ -28,6 +28,21 @@ class w2p_Extensions_PermissionsTest extends CommonSetup
     }
 
     /**
+     * The System module's item checks were a call to the function named
+     *   'can' . ucfirst($op): a fatal error for any other operation.
+     */
+    public function testSystemItemChecksAllowOnlyKnownOperations()
+    {
+        $perms = $this->_AppUI->acl();
+
+        foreach (array('access', 'view', 'add', 'edit', 'delete') as $op) {
+            $this->assertSame((bool) getPermission('system', $op), (bool) $perms->checkModuleItem('system', $op, 1), $op);
+        }
+        $this->assertFalse($perms->checkModuleItem('system', 'frobnicate', 1));
+        $this->assertFalse($perms->checkModuleItem('system', '', 1));
+    }
+
+    /**
      * GHSA-qqx6-f7cc-3wf2: the role id must be a real role, never a raw
      * request value, the 'role' root group or another ARO group.
      */

@@ -114,8 +114,11 @@ class w2p_Extensions_Permissions extends gacl_api
              *   permissions are checkable as you'd expect from whichever
              *   controllers. The System module is standalone.
              */
-            $_function_name = 'can' . ucfirst($op);
-            return $_function_name('system');
+            if (!in_array($op, array('access', 'view', 'add', 'edit', 'delete'), true)) {
+                return false;
+            }
+
+            return getPermission('system', $op);
         }
         if (!$userid) {
             $userid = $GLOBALS['AppUI']->user_id;
