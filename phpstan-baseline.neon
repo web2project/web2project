@@ -47119,8 +47119,8 @@ parameters:
 			path: unit_tests/classes/w2p/Core/BaseObjectFailureTest.php
 
 		-
-			message: '#^Access to an undefined property w2p_Core_CAppUI\:\:\$user_is_admin\.$#'
-			identifier: property.notFound
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
 			count: 1
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
@@ -47305,9 +47305,81 @@ parameters:
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
-			message: '#^Cannot access offset ''locale_warn'' on mixed\.$#'
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''DISPLAYFORMAT'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''FULLDATEFORMAT'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''LOCALE'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''Projects'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''locale_alert'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''locale_warn'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''mod_main_class'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''permissions_item_field'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''permissions_item_table'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''projects'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset ''w2p unit test key'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
@@ -47341,15 +47413,45 @@ parameters:
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
+			message: '#^Cannot call method getActiveModules\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot call method getInstalledModules\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot call method getLoadableModuleList\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot call method getMenuModules\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
 			message: '#^Cannot call method getModuleAjax\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
+			message: '#^Cannot call method getPermissionableModuleList\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
 			message: '#^Cannot call method getPref\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 18
+			count: 17
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
@@ -47421,6 +47523,18 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
+			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Method w2p_Core_CAppUITest\:\:accessLogRow\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
+			identifier: return.type
 			count: 1
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
@@ -47558,12 +47672,6 @@ parameters:
 
 		-
 			message: '#^Method w2p_Core_CAppUITest\:\:testGetModuleAjaxValid\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/Core/CAppUITest.php
-
-		-
-			message: '#^Method w2p_Core_CAppUITest\:\:testGetModuleClass\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
@@ -47767,6 +47875,12 @@ parameters:
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
 			message: '#^Parameter \#1 \$format of method DateTime\:\:format\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 3
@@ -47775,7 +47889,13 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$timezone of class DateTimeZone constructor expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 9
+			count: 8
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
+			identifier: argument.type
+			count: 5
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
@@ -47785,15 +47905,27 @@ parameters:
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 4
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, null given\.$#'
 			identifier: argument.type
 			count: 2
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/classes/w2p/Core/CAppUITest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 6
 			path: unit_tests/classes/w2p/Core/CAppUITest.php
 
 		-
@@ -47985,7 +48117,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''dbname'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -48033,25 +48165,25 @@ parameters:
 		-
 			message: '#^Cannot call method getActionRequired\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 9
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getConfigDir\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 3
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getConfigFile\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getConfigOptions\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 3
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -48063,13 +48195,13 @@ parameters:
 		-
 			message: '#^Cannot call method getFailureReport\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 3
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getLanguageDir\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -48081,31 +48213,37 @@ parameters:
 		-
 			message: '#^Cannot call method getTempDir\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getUpdatesApplied\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 4
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method getUploadDir\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method testDatabaseCredentials\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 6
+			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
+
+		-
+			message: '#^Cannot call method upgradeRequired\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
 			message: '#^Cannot call method upgradeSystem\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 3
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -48139,12 +48277,6 @@ parameters:
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
-			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetConfigFile\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
-
-		-
 			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetConfigOptions\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -48157,31 +48289,13 @@ parameters:
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
-			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetLanguageDir\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
-
-		-
 			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetMaxFileUpload\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
-			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetTempDir\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
-
-		-
 			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetUpdatesApplied\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
-
-		-
-			message: '#^Method w2p_Core_UpgradeManagerTest\:\:testGetUploadDir\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
@@ -48229,6 +48343,12 @@ parameters:
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
+			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
+
+		-
 			message: '#^Parameter \#2 \$array of function implode expects array\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -48249,7 +48369,7 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$message of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -50473,6 +50593,12 @@ parameters:
 			path: unit_tests/classes/w2p/Extensions/PermissionsTest.php
 
 		-
+			message: '#^Cannot call method checkFileName\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: unit_tests/classes/w2p/FileSystem/LoaderTest.php
+
+		-
 			message: '#^Cannot call method makeFileNameSafe\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 4
@@ -51501,7 +51627,7 @@ parameters:
 		-
 			message: '#^Cannot call method createCell\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 45
+			count: 56
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
 		-
@@ -51513,7 +51639,7 @@ parameters:
 		-
 			message: '#^Cannot call method stageRowData\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 4
+			count: 5
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
 		-
@@ -51603,7 +51729,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 15
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
 		-
@@ -55695,7 +55821,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''company_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 10
+			count: 11
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
@@ -55717,9 +55843,27 @@ parameters:
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
+			message: '#^Cannot access offset ''contact_name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
 			message: '#^Cannot access offset ''countp'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 9
+			count: 10
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot access offset ''inactive'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
@@ -55730,6 +55874,18 @@ parameters:
 
 		-
 			message: '#^Cannot access offset 2 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot access offset 99866 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot access offset 99869 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: unit_tests/modules/companies/CCompaniesTest.php
@@ -55779,7 +55935,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$company_id on mixed\.$#'
 			identifier: property.nonObject
-			count: 6
+			count: 7
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
@@ -55831,12 +55987,6 @@ parameters:
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
-			message: '#^Cannot access property \$contact_id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: unit_tests/modules/companies/CCompaniesTest.php
-
-		-
 			message: '#^Cannot call method bind\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 6
@@ -55856,6 +56006,12 @@ parameters:
 
 		-
 			message: '#^Cannot call method getError\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot call method isActiveModule\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: unit_tests/modules/companies/CCompaniesTest.php
@@ -55894,6 +56050,12 @@ parameters:
 			message: '#^Cannot call method store\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 7
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
@@ -56023,6 +56185,30 @@ parameters:
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
+			message: '#^Parameter \#1 \$AppUI of static method CCompany\:\:getProjects\(\) expects w2p_Core_CAppUI, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -56044,6 +56230,12 @@ parameters:
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
+			path: unit_tests/modules/companies/CCompaniesTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
+			identifier: argument.type
+			count: 5
 			path: unit_tests/modules/companies/CCompaniesTest.php
 
 		-
@@ -56101,6 +56293,18 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
+			message: '#^Cannot access offset ''project_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
+			message: '#^Cannot access offset ''project_name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
 			message: '#^Cannot access offset ''values'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -56109,7 +56313,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$contact_company on mixed\.$#'
 			identifier: property.nonObject
-			count: 3
+			count: 4
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
@@ -56215,6 +56419,12 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
+			message: '#^Cannot call method getCompanyID\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
 			message: '#^Cannot call method getContactMethods\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -56281,6 +56491,12 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
 			message: '#^Cannot use array destructuring on mixed\.$#'
 			identifier: offsetAccess.nonArray
 			count: 5
@@ -56335,12 +56551,6 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method CContactsTest\:\:testClearOldUpdatekeys\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/contacts/CContactsTest.php
-
-		-
 			message: '#^Method CContactsTest\:\:testDelete\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -56372,12 +56582,6 @@ parameters:
 
 		-
 			message: '#^Method CContactsTest\:\:testGetContactByEmail\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/contacts/CContactsTest.php
-
-		-
-			message: '#^Method CContactsTest\:\:testGetContactByUpdatekey\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
@@ -56419,12 +56623,6 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method CContactsTest\:\:testHook_calendar\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/contacts/CContactsTest.php
-
-		-
 			message: '#^Method CContactsTest\:\:testIsUser\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -56438,12 +56636,6 @@ parameters:
 
 		-
 			message: '#^Method CContactsTest\:\:testLoadFull\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/contacts/CContactsTest.php
-
-		-
-			message: '#^Method CContactsTest\:\:testNotify\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
@@ -56557,32 +56749,44 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:checkModuleItem\(\) has no return type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
@@ -56617,6 +56821,12 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertContains\(\) expects iterable, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -56635,14 +56845,26 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:459\:\:\$allowProjects has no type specified\.$#'
+			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: unit_tests/modules/contacts/CContactsTest.php
+
+		-
 			message: '#^Binary operation "\." between ''getFilteredDepartme…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Cannot access offset ''contact_name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
@@ -56661,13 +56883,25 @@ parameters:
 		-
 			message: '#^Cannot access offset ''dept_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Cannot access offset 99852 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Cannot access offset 99855 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
 			message: '#^Cannot access property \$dept_company on mixed\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 3
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -56679,7 +56913,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$dept_name on mixed\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 5
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -56721,7 +56955,13 @@ parameters:
 		-
 			message: '#^Cannot call method bind\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 7
+			count: 8
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Cannot call method check\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -56770,6 +57010,12 @@ parameters:
 			message: '#^Cannot call method store\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 8
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -56899,6 +57145,42 @@ parameters:
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
+			message: '#^Method CDepartmentsTest_Permissions\:\:getAllowedItems\(\) has parameter \$module with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Method CDepartmentsTest_Permissions\:\:getAllowedItems\(\) has parameter \$uid with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Method CDepartmentsTest_Permissions\:\:getDeniedItems\(\) has parameter \$module with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Method CDepartmentsTest_Permissions\:\:getDeniedItems\(\) has parameter \$uid with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/departments/CDepartmentsTest.php
+
+		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -56907,7 +57189,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$override of method w2p_Core_BaseObject\:\:overrideDatabase\(\) expects w2p_Database_Query\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 5
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -56919,7 +57201,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 4
 			path: unit_tests/modules/departments/CDepartmentsTest.php
 
 		-
@@ -57303,7 +57585,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$file_folder_name on mixed\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 5
 			path: unit_tests/modules/files/CFile_FoldersTest.php
 
 		-
@@ -57315,7 +57597,13 @@ parameters:
 		-
 			message: '#^Cannot call method bind\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 5
+			count: 6
+			path: unit_tests/modules/files/CFile_FoldersTest.php
+
+		-
+			message: '#^Cannot call method check\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
 			path: unit_tests/modules/files/CFile_FoldersTest.php
 
 		-
@@ -57343,6 +57631,12 @@ parameters:
 			path: unit_tests/modules/files/CFile_FoldersTest.php
 
 		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: unit_tests/modules/files/CFile_FoldersTest.php
+
+		-
 			message: '#^Method CFile_FoldersTest\:\:testCheck\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -57356,18 +57650,6 @@ parameters:
 
 		-
 			message: '#^Method CFile_FoldersTest\:\:testDelete\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/files/CFile_FoldersTest.php
-
-		-
-			message: '#^Method CFile_FoldersTest\:\:testGetProjectTaskLinksByCategory\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/files/CFile_FoldersTest.php
-
-		-
-			message: '#^Method CFile_FoldersTest\:\:testHook_search\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/files/CFile_FoldersTest.php
@@ -57411,24 +57693,18 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$override of method w2p_Core_BaseObject\:\:overrideDatabase\(\) expects w2p_Database_Query\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 4
 			path: unit_tests/modules/files/CFile_FoldersTest.php
 
 		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 2
 			path: unit_tests/modules/files/CFile_FoldersTest.php
 
 		-
-			message: '#^Access to an undefined property CFile\:\:\$link_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: unit_tests/modules/files/CFilesTest.php
-
-		-
-			message: '#^Access to an undefined property CFile\:\:\$link_url\.$#'
-			identifier: property.notFound
+			message: '#^Binary operation "\." between ''copy\-of\-'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
 
@@ -57481,6 +57757,18 @@ parameters:
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
+			message: '#^Cannot access offset ''index_max_file_size'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot access offset ''parser_text/plain'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
 			message: '#^Cannot access property \$file_datetime on mixed\.$#'
 			identifier: property.nonObject
 			count: 3
@@ -57495,7 +57783,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$file_id on mixed\.$#'
 			identifier: property.nonObject
-			count: 12
+			count: 13
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
@@ -57519,12 +57807,18 @@ parameters:
 		-
 			message: '#^Cannot access property \$file_real_filename on mixed\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 3
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
-			message: '#^Cannot access property \$link_id on mixed\.$#'
+			message: '#^Cannot access property \$user_id on mixed\.$#'
 			identifier: property.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method addHelpDeskTaskLog\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
 
@@ -57559,13 +57853,31 @@ parameters:
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
+			message: '#^Cannot call method cancelCheckout\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
 			message: '#^Cannot call method check\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
+			message: '#^Cannot call method checkout\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
 			message: '#^Cannot call method delete\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method duplicateFile\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
@@ -57589,6 +57901,36 @@ parameters:
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
+			message: '#^Cannot call method moveFile\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method moveTemp\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method notify\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method notifyContacts\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot call method setFileSystem\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
 			message: '#^Cannot call method stageHash\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 12
@@ -57604,6 +57946,12 @@ parameters:
 			message: '#^Cannot call method store\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 9
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
@@ -57632,12 +57980,6 @@ parameters:
 
 		-
 			message: '#^Method CFilesTest\:\:testCanAdmin\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/files/CFilesTest.php
-
-		-
-			message: '#^Method CFilesTest\:\:testCancelCheckout\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
@@ -57793,12 +58135,6 @@ parameters:
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
-			message: '#^Method CFilesTest\:\:testNotifyContacts\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/files/CFilesTest.php
-
-		-
 			message: '#^Method CFilesTest\:\:testObjectProperties\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -57819,6 +58155,114 @@ parameters:
 		-
 			message: '#^Method CFilesTest\:\:testStoreUpdate\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:duplicate\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:duplicate\(\) has parameter \$AppUI with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:duplicate\(\) has parameter \$actual_file_name with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:duplicate\(\) has parameter \$old_project_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:exists\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:exists\(\) has parameter \$filename with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:exists\(\) has parameter \$project_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:isWritable\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:move\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:move\(\) has parameter \$actual_file_name with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:move\(\) has parameter \$old_project_id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:moveTemp\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:moveTemp\(\) has parameter \$AppUI with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:moveTemp\(\) has parameter \$upload_info with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:read\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:read\(\) has parameter \$filename with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Method CFilesTest_FileSystem\:\:read\(\) has parameter \$project_id with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
 
@@ -57850,6 +58294,18 @@ parameters:
 			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/files/CFilesTest\.php\:199\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Parameter \#1 \$list of closure expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 4
 			path: unit_tests/modules/files/CFilesTest.php
 
 		-
@@ -57897,6 +58353,12 @@ parameters:
 		-
 			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/files/CFilesTest\.php\:199\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: unit_tests/modules/files/CFilesTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
 			count: 1
 			path: unit_tests/modules/files/CFilesTest.php
 
@@ -57963,7 +58425,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$link_name on mixed\.$#'
 			identifier: property.nonObject
-			count: 5
+			count: 6
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
@@ -57993,13 +58455,13 @@ parameters:
 		-
 			message: '#^Cannot access property \$link_url on mixed\.$#'
 			identifier: property.nonObject
-			count: 5
+			count: 6
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
 			message: '#^Cannot call method bind\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 9
+			count: 10
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
@@ -58010,6 +58472,12 @@ parameters:
 
 		-
 			message: '#^Cannot call method canEdit\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: unit_tests/modules/links/CLinksTest.php
+
+		-
+			message: '#^Cannot call method check\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
 			path: unit_tests/modules/links/CLinksTest.php
@@ -58147,33 +58615,45 @@ parameters:
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:checkModuleItem\(\) has no return type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:checkModuleItem\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
+			path: unit_tests/modules/links/CLinksTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/links/CLinksTest.php
+
+		-
+			message: '#^Parameter \#1 \$list of closure expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 5
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
@@ -58191,7 +58671,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$override of method w2p_Core_BaseObject\:\:overrideDatabase\(\) expects w2p_Database_Query\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 4
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
@@ -58203,11 +58683,11 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 4
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
-			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:280\:\:\$allowProjects has no type specified\.$#'
+			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/links/CLinksTest\.php\:304\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: unit_tests/modules/links/CLinksTest.php
@@ -58387,6 +58867,12 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
+			message: '#^Cannot access offset ''mail_defer'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
 			message: '#^Cannot access offset ''project_color_identifier'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
@@ -58425,19 +58911,19 @@ parameters:
 		-
 			message: '#^Cannot access offset ''project_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 29
+			count: 30
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
 			message: '#^Cannot access offset ''project_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 31
+			count: 32
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
 			message: '#^Cannot access offset ''project_parent'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 23
+			count: 24
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58543,6 +59029,12 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
+			message: '#^Cannot access offset ''to'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
 			message: '#^Cannot access offset ''user_username'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 10
@@ -58551,13 +59043,13 @@ parameters:
 		-
 			message: '#^Cannot access offset 0 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 101
+			count: 114
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
 			message: '#^Cannot access offset 1 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 75
+			count: 76
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58647,7 +59139,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$project_original_parent on mixed\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 3
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58677,7 +59169,7 @@ parameters:
 		-
 			message: '#^Cannot access property \$project_status on mixed\.$#'
 			identifier: property.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58797,7 +59289,7 @@ parameters:
 		-
 			message: '#^Cannot call method getStructuredProjects\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 4
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58857,7 +59349,7 @@ parameters:
 		-
 			message: '#^Cannot call method stageList\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 35
+			count: 36
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -58875,6 +59367,12 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Method CProjectsTest\:\:queuedMails\(\) should return list\<array\<string, mixed\>\> but returns array\<array\<mixed, mixed\>\>\.$#'
+			identifier: return.type
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
@@ -58897,6 +59395,12 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
+			message: '#^Method CProjectsTest\:\:taskNames\(\) should return list\<string\> but returns array\<string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
 			message: '#^Method CProjectsTest\:\:testAProjectWithNoDatedTasksHasNoActualFinish\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -58904,12 +59408,6 @@ parameters:
 
 		-
 			message: '#^Method CProjectsTest\:\:testActualFinishIsTheLastTasksEnd\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/projects/CProjectsTest.php
-
-		-
-			message: '#^Method CProjectsTest\:\:testCanDelete\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
@@ -58946,12 +59444,6 @@ parameters:
 
 		-
 			message: '#^Method CProjectsTest\:\:testCreateProjectNoCreator\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/projects/CProjectsTest.php
-
-		-
-			message: '#^Method CProjectsTest\:\:testCreateProjectNoID\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
@@ -59215,12 +59707,6 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method CProjectsTest\:\:testShownavbarLinksPrj\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: unit_tests/modules/projects/CProjectsTest.php
-
-		-
 			message: '#^Method CProjectsTest\:\:testStoreCreate\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -59245,32 +59731,74 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:checkModuleItem\(\) has no return type specified\.$#'
+			message: '#^Method CProjectsTest_Permissions\:\:getAllowedItems\(\) has parameter \$module with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Method CProjectsTest_Permissions\:\:getAllowedItems\(\) has parameter \$uid with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Method CProjectsTest_Permissions\:\:getDeniedItems\(\) has parameter \$module with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Method CProjectsTest_Permissions\:\:getDeniedItems\(\) has parameter \$uid with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 3
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
+			identifier: argument.type
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
@@ -59293,9 +59821,15 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
-			count: 42
+			count: 44
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -59311,7 +59845,25 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1246\:\:\$allowProjects has no type specified\.$#'
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/projects/CProjectsTest.php
+
+		-
+			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
@@ -59319,7 +59871,7 @@ parameters:
 		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 3
+			count: 2
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -61171,6 +61723,18 @@ parameters:
 			path: unit_tests/modules/tasks/TaskSchedulingTest.php
 
 		-
+			message: '#^Access to an undefined property CUser\:\:\$contact_display_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Access to an undefined property CUser\:\:\$contact_first_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
 			message: '#^Access to an undefined property object\:\:\$_role\.$#'
 			identifier: property.notFound
 			count: 1
@@ -61184,6 +61748,12 @@ parameters:
 
 		-
 			message: '#^Cannot access offset ''activate_external_user_creation'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Cannot access offset ''contact_first_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
@@ -61204,6 +61774,12 @@ parameters:
 			message: '#^Cannot access offset ''user_password'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
@@ -61297,8 +61873,20 @@ parameters:
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
 			message: '#^Method CUsersTest\:\:denyAll\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Method CUsersTest\:\:feedTokens\(\) should return list\<string\> but returns array\<string\>\.$#'
+			identifier: return.type
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
@@ -61453,32 +62041,50 @@ parameters:
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:175\:\:w2Pacl_nuclear\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:184\:\:w2Pacl_nuclear\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:175\:\:w2Pacl_nuclear\(\) has parameter \$mod_class with no value type specified in iterable type array\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:184\:\:w2Pacl_nuclear\(\) has parameter \$mod_class with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:175\:\:w2Pacl_nuclear\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:184\:\:w2Pacl_nuclear\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:175\:\:w2Pacl_nuclear\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:184\:\:w2Pacl_nuclear\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:175\:\:w2Pacl_nuclear\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/users/CUsersTest\.php\:184\:\:w2Pacl_nuclear\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
+			identifier: argument.type
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
 
@@ -61489,6 +62095,12 @@ parameters:
 			path: unit_tests/modules/users/CUsersTest.php
 
 		-
+			message: '#^Parameter \#1 \$string of function strtoupper expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
 			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -61496,6 +62108,12 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/users/CUsersTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: unit_tests/modules/users/CUsersTest.php
