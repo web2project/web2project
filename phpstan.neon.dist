@@ -40,6 +40,12 @@ parameters:
     - W2P_BASE_DIR
     - W2P_BASE_URL
     - DP_BASE_DIR
+    # Each locale defines these with its own value; which file PHPStan reads
+    # first depends on the file system, so the values made results differ
+    # between machines (LOCALE_FIRST_DAY is 0 in en and de, 1 elsewhere).
+    - LOCALE_FIRST_DAY
+    - LOCALE_TIME_FORMAT
+    - LOCALE_DATE_FORMAT
   scanDirectories:
     - lib
 

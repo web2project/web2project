@@ -14065,12 +14065,6 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\-" between mixed and 0 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -14085,7 +14079,7 @@ parameters:
 		-
 			message: '#^Binary operation "\-" between mixed and int results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 1
+			count: 2
 			path: includes/cleanup_functions.php
 
 		-
