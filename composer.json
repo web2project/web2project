@@ -32,5 +32,10 @@
         "psr-4": {
             "Web2project\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Web2project\\Dev\\PHPStan\\": "dev/PHPStan/"
+        }
     }
 }

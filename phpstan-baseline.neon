@@ -571,6 +571,12 @@ parameters:
 			path: classes/w2p/Authenticators/PasswordReset.class.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: classes/w2p/Authenticators/PasswordReset.class.php
+
+		-
 			message: '#^Binary operation "\." between ''user_username \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -1288,6 +1294,18 @@ parameters:
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
 			count: 1
+			path: classes/w2p/Core/BaseObject.class.php
+
+		-
+			message: '#^SQL passed to addOrder\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 3
+			path: classes/w2p/Core/BaseObject.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 10
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
@@ -2185,6 +2203,12 @@ parameters:
 			path: classes/w2p/Core/CustomField.class.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: classes/w2p/Core/CustomField.class.php
+
+		-
 			message: '#^Binary operation "\." between ''\<input type\=…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -2893,6 +2917,12 @@ parameters:
 			path: classes/w2p/Core/CustomFields.class.php
 
 		-
+			message: '#^SQL passed to addJoin\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: classes/w2p/Core/CustomFields.class.php
+
+		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -3099,6 +3129,12 @@ parameters:
 		-
 			message: '#^Property w2p_Core_CustomFieldsParser\:\:\$visible_keys type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
+			count: 1
+			path: classes/w2p/Core/CustomFieldsParser.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: classes/w2p/Core/CustomFieldsParser.class.php
 
@@ -4873,6 +4909,12 @@ parameters:
 			path: classes/w2p/Database/Query.class.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 6
+			path: classes/w2p/Database/Query.class.php
+
+		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -6100,6 +6142,12 @@ parameters:
 			message: '#^Property w2p_Extensions_Permissions\:\:\$db has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
+			path: classes/w2p/Extensions/Permissions.class.php
+
+		-
+			message: '#^SQL passed to leftJoin\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
@@ -7888,6 +7936,12 @@ parameters:
 			message: '#^Property w2p_Output_GanttRenderer\:\:\$todayText has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
+			path: classes/w2p/Output/GanttRenderer.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
 			path: classes/w2p/Output/GanttRenderer.class.php
 
 		-
@@ -17761,6 +17815,12 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 11
+			path: includes/cleanup_functions.php
+
+		-
 			message: '#^Variable \$multiple might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
@@ -19141,6 +19201,12 @@ parameters:
 			path: modules/calendar/setup.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: modules/calendar/setup.php
+
+		-
 			message: '#^Binary operation "\." between ''\?m\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -19413,6 +19479,18 @@ parameters:
 		-
 			message: '#^Property CCompany\:\:\$company_zip has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: modules/companies/companies.class.php
+
+		-
+			message: '#^SQL passed to addJoin\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
+			path: modules/companies/companies.class.php
+
+		-
+			message: '#^SQL passed to addOrder\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/companies/companies.class.php
 
@@ -20245,6 +20323,12 @@ parameters:
 			path: modules/contacts/contacts.class.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 3
+			path: modules/contacts/contacts.class.php
+
+		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 3
@@ -20607,6 +20691,12 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$name of function w2PgetParam expects string, mixed given\.$#'
 			identifier: argument.type
+			count: 1
+			path: modules/contacts/select_contact_company.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/contacts/select_contact_company.php
 
@@ -21691,6 +21781,24 @@ parameters:
 			path: modules/departments/departments.class.php
 
 		-
+			message: '#^SQL passed to addOrder\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: modules/departments/departments.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 7
+			path: modules/departments/departments.class.php
+
+		-
+			message: '#^SQL passed to leftJoin\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: modules/departments/departments.class.php
+
+		-
 			message: '#^Cannot call method redirect\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -22762,6 +22870,12 @@ parameters:
 			message: '#^Property Date\:\:\$hour \(int\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
+			path: modules/events/events.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 3
 			path: modules/events/events.class.php
 
 		-
@@ -24157,6 +24271,12 @@ parameters:
 			path: modules/files/files.class.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 4
+			path: modules/files/files.class.php
+
+		-
 			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
 			identifier: staticMethod.resultUnused
 			count: 1
@@ -24885,6 +25005,12 @@ parameters:
 		-
 			message: '#^Property CForum\:\:\$forum_updated has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: modules/forums/forums.class.php
+
+		-
+			message: '#^SQL passed to addOrder\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/forums/forums.class.php
 
@@ -26068,6 +26194,12 @@ parameters:
 			message: '#^Property CLink\:\:\$link_url has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
+			path: modules/links/links.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
 			path: modules/links/links.class.php
 
 		-
@@ -28687,6 +28819,12 @@ parameters:
 			path: modules/projects/projects.class.php
 
 		-
+			message: '#^SQL passed to leftJoin\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: modules/projects/projects.class.php
+
+		-
 			message: '#^Binary operation "\." between ''\?m\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -30021,6 +30159,12 @@ parameters:
 		-
 			message: '#^Part \$call_back \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
+			count: 1
+			path: modules/public/contact_selector.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/public/contact_selector.php
 
@@ -32361,6 +32505,12 @@ parameters:
 		-
 			message: '#^Parameter \#8 \$user_id of function displayTask_r expects int, mixed given\.$#'
 			identifier: argument.type
+			count: 1
+			path: modules/reports/reports/tasksperuser.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/reports/reports/tasksperuser.php
 
@@ -38800,6 +38950,12 @@ parameters:
 			message: '#^Result of method CTask\:\:clearReminder\(\) \(void\) is used\.$#'
 			identifier: method.void
 			count: 2
+			path: modules/tasks/tasks.class.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 14
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -53983,6 +54139,12 @@ parameters:
 			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 1
+			path: unit_tests/classes/w2p/System/UpgradeManagerScrubTest.php
+
+		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -57607,6 +57769,12 @@ parameters:
 			path: unit_tests/modules/events/CEventPeriodUserTest.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
+			path: unit_tests/modules/events/CEventPeriodUserTest.php
+
+		-
 			message: '#^Cannot access property \$event_description on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -61069,6 +61237,12 @@ parameters:
 			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 2
+			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
+
+		-
 			message: '#^Binary operation "\." between ''task_project \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -61101,6 +61275,12 @@ parameters:
 		-
 			message: '#^Property CTaskDynamicsTest\:\:\$projectId has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
 			count: 1
 			path: unit_tests/modules/tasks/CTaskDynamicsTest.php
 
@@ -62473,6 +62653,12 @@ parameters:
 			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
 
 		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 3
+			path: unit_tests/modules/users/UserAuthenticationCompatibilityTest.php
+
+		-
 			message: '#^Binary operation "\." between ''user_id \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
@@ -62536,6 +62722,12 @@ parameters:
 			message: '#^Property w2p_Core_CAppUI\:\:\$user_id \(int\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
+			path: unit_tests/modules/users/UserAuthenticationStateTest.php
+
+		-
+			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
+			identifier: w2p.queryConcatenation
+			count: 4
 			path: unit_tests/modules/users/UserAuthenticationStateTest.php
 
 		-

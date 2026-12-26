@@ -22,6 +22,8 @@ parameters:
       - vendor
       - files
       - unit_tests/reports (?)
+      # Code written to trip the project's own rules; their tests check it.
+      - unit_tests/dev/PHPStan/data
     analyse:
       - lib
       # Each site's own settings (gitignored); CI writes one from config-dist.php.
@@ -38,3 +40,9 @@ parameters:
     - DP_BASE_DIR
   scanDirectories:
     - lib
+
+# The project's own rules (dev/PHPStan, autoloaded from composer.json's autoload-dev).
+# QueryConcatenationRule: SQL passed to addWhere(), addJoin(), addOrder() and the
+# like, concatenated with a value that may not be quoted.
+rules:
+  - Web2project\Dev\PHPStan\QueryConcatenationRule
