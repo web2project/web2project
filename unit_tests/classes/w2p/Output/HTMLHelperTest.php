@@ -242,6 +242,17 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
 $this->markTestIncomplete('These tests have yet to be written because we need to think about dependency injection for our database mock..');
     }
 
+    /**
+     * The deprecated owner column still names the user, without an
+     * undefined $s warning.
+     */
+    public function testRenderColumn_owner()
+    {
+        $result = w2p_Output_HTMLHelper::renderColumn($this->_AppUI, 'project_owner', array('project_owner' => 1));
+
+        $this->assertSame('<td nowrap="nowrap">Admin Person</td>', $result);
+    }
+
     public function testRenderContactTableEmpty()
     {
         $result = $this->obj->renderContactTable('companies', array());

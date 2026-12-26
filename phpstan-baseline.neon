@@ -8991,7 +8991,7 @@ parameters:
 		-
 			message: '#^Binary operation "\.\=" between mixed and mixed results in an error\.$#'
 			identifier: assignOp.invalid
-			count: 3
+			count: 2
 			path: classes/w2p/Output/HTMLHelper.class.php
 
 		-
@@ -9039,7 +9039,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 3
+			count: 4
 			path: classes/w2p/Output/HTMLHelper.class.php
 
 		-
@@ -9225,12 +9225,6 @@ parameters:
 		-
 			message: '#^Property w2p_Output_HTMLHelper\:\:\$tableRowData type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: classes/w2p/Output/HTMLHelper.class.php
-
-		-
-			message: '#^Undefined variable\: \$s$#'
-			identifier: variable.undefined
 			count: 1
 			path: classes/w2p/Output/HTMLHelper.class.php
 
@@ -13126,12 +13120,6 @@ parameters:
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
-			path: classes/w2p/Utilities/Date.class.php
-
-		-
-			message: '#^Class Date_TimeZone does not have a constructor and must be instantiated without any parameters\.$#'
-			identifier: new.noConstructor
-			count: 2
 			path: classes/w2p/Utilities/Date.class.php
 
 		-
@@ -52225,6 +52213,12 @@ parameters:
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
 		-
+			message: '#^Method w2p_Output_HTMLHelperTest\:\:testRenderColumn_owner\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
+
+		-
 			message: '#^Method w2p_Output_HTMLHelperTest\:\:testRenderContactTable\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -52233,6 +52227,12 @@ parameters:
 		-
 			message: '#^Method w2p_Output_HTMLHelperTest\:\:testRenderContactTableEmpty\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
+
+		-
+			message: '#^Parameter \#1 \$AppUI of static method w2p_Output_HTMLHelper\:\:renderColumn\(\) expects w2p_Core_CAppUI, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
@@ -54393,13 +54393,19 @@ parameters:
 		-
 			message: '#^Cannot access offset ''id'' on object\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 6
+			count: 8
 			path: unit_tests/classes/w2p/Utilities/DateTest.php
 
 		-
 			message: '#^Cannot access offset ''offset'' on object\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
+			path: unit_tests/classes/w2p/Utilities/DateTest.php
+
+		-
+			message: '#^Cannot access offset ''system_timezone'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
 			path: unit_tests/classes/w2p/Utilities/DateTest.php
 
 		-
@@ -55059,6 +55065,12 @@ parameters:
 		-
 			message: '#^Method w2p_Utilities_DateTest\:\:testCharacterizeWorkingDaysInSpan\(\) has parameter \$to with no type specified\.$#'
 			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/classes/w2p/Utilities/DateTest.php
+
+		-
+			message: '#^Method w2p_Utilities_DateTest\:\:testCompareConvertTzUsesUtc\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Utilities/DateTest.php
 

@@ -392,6 +392,35 @@ class w2p_Utilities_DateTest extends CommonSetup
     }
 
     /**
+     * compare(..., true) converts both dates to UTC, even when the system
+     * time zone is not UTC. PEAR's Date_TimeZone constructor does not run
+     * on PHP 8, so passing that object used to convert to the system zone.
+     */
+    public function testCompareConvertTzUsesUtc()
+    {
+        global $w2Pconfig;
+
+        $oldTz = $w2Pconfig['system_timezone'];
+        $oldDefault = date_default_timezone_get();
+        $w2Pconfig['system_timezone'] = 'America/Chicago';
+        date_default_timezone_set('America/Chicago');
+
+        try {
+            $date1 = new w2p_Utilities_Date('2010-08-07 00:00:00', 'America/Halifax');
+            $date2 = new w2p_Utilities_Date('2010-08-06 22:00:00', 'America/Chicago');
+
+            $this->assertEquals(0, $date1->compare($date1, $date2, true));
+            $this->assertSame('UTC', $date1->tz['id']);
+            $this->assertSame('UTC', $date2->tz['id']);
+            $this->assertSame('2010-08-07 03:00:00', $date1->format('%Y-%m-%d %H:%M:%S'));
+            $this->assertSame('2010-08-07 03:00:00', $date2->format('%Y-%m-%d %H:%M:%S'));
+        } finally {
+            $w2Pconfig['system_timezone'] = $oldTz;
+            date_default_timezone_set($oldDefault);
+        }
+    }
+
+    /**
      * Tests addDays function with a full positive day
      */
     public function testAddDaysPositiveFullDay()

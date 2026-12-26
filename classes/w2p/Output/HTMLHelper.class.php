@@ -392,11 +392,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
 
         $last_underscore = strrpos($fieldName, '_');
         $suffix = ($last_underscore !== false) ? substr($fieldName, $last_underscore) : $fieldName;
+        $s = '';
 
         switch ($suffix) {
             case '_creator':
             case '_owner':
-                $s .= CContact::getContactByUserid($row[$fieldName]);
+                $s = CContact::getContactByUserid($row[$fieldName]);
                 break;
             case '_budget':
                 $s = $w2Pconfig['currency_symbol'];
@@ -414,6 +415,6 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $s = htmlspecialchars($row[$fieldName], ENT_QUOTES);
         }
 
-        return '<td nowrap="nowrap">' . $s . '</td>';
+        return '<td nowrap="nowrap">' . (string) $s . '</td>';
     }
 }

@@ -139,8 +139,8 @@ class w2p_Utilities_Date extends Date {
      */
     public function compare($d1, $d2, $convertTZ = false) {
         if ($convertTZ) {
-            $d1->convertTZ(new Date_TimeZone('UTC'));
-            $d2->convertTZ(new Date_TimeZone('UTC'));
+            $d1->convertTZ('UTC');
+            $d2->convertTZ('UTC');
         }
 
         $date_calc = new Date_Calc();
