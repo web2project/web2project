@@ -1064,27 +1064,6 @@ class w2p_Core_CAppUITest extends CommonSetup
         $this->assertSame($applied, $AppUI->user_lang);
     }
 
-    /**
-     * The E_USER_NOTICE messages $run raises.
-     *
-     * @return list<string>
-     */
-    private function captureNotices(callable $run): array
-    {
-        $notices = array();
-        set_error_handler(function (int $errno, string $errstr) use (&$notices): bool {
-            $notices[] = $errstr;
-
-            return true;
-        }, E_USER_NOTICE);
-        try {
-            $run();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $notices;
-    }
 
     /**
      * @return array<string, mixed>

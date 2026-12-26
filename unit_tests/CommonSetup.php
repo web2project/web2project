@@ -138,6 +138,29 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
         $q->exec();
     }
 
+    /**
+     * The E_USER_NOTICE messages $run raises (deprecated methods say so
+     *   with one), caught so they don't count as the test's notices.
+     *
+     * @return list<string>
+     */
+    protected function captureNotices(callable $run): array
+    {
+        $notices = array();
+        set_error_handler(function (int $errno, string $errstr) use (&$notices): bool {
+            $notices[] = $errstr;
+
+            return true;
+        }, E_USER_NOTICE);
+        try {
+            $run();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $notices;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
