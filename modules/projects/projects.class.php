@@ -686,7 +686,7 @@ class CProject extends w2p_Core_BaseObject
     {
         $subject = (intval($isNotNew)) ? "Project Updated: $this->project_name " : "Project Submitted: $this->project_name ";
 
-        $users = CProject::getContacts($this->_AppUI, $this->project_id);
+        $users = (array) $this->getContactList();
         if (count($users)) {
             $emailManager = new w2p_Output_EmailManager($this->_AppUI);
             $body = $emailManager->getProjectNotify($this, $isNotNew);

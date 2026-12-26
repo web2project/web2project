@@ -661,8 +661,7 @@ $this->obj->overrideDatabase($this->mockDB);
                 $result = $project->notifyContacts(true);
             });
             $this->assertSame('', $result);
-            // notifyContacts() still calls the deprecated getContacts()
-            $this->assertCount(1, $notices);
+            $this->assertSame(array(), $notices, 'no deprecated calls');
 
             $mails = $this->queuedMails();
             $this->assertCount(1, $mails);
