@@ -772,10 +772,16 @@ class CUser extends w2p_Core_BaseObject
     /**
      * The users with their contacts' names.
      *
+     * It lists the users whose contact id equals the signed-in user's user
+     * id, which is rarely what anyone wants; only getUserList() calls it.
+     *
+     * @deprecated 5.1 use w2PgetUsers() or loadAll(); removed in 6.0
+     *
      * @return array
      */
     public function getList()
     {
+        trigger_error("CUser->getList() has been deprecated in v5.1 and will be removed in v6.0. Please use w2PgetUsers() or CUser->loadAll() instead.", E_USER_NOTICE);
         $q = $this->_getQuery();
         $q->addQuery('users.user_contact,users.user_id,co.contact_first_name,co.contact_last_name,co.contact_id');
         $q->addTable('users');
@@ -800,7 +806,7 @@ class CUser extends w2p_Core_BaseObject
      */
     public static function getUserList()
     {
-        trigger_error("The CUser::getUserList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CUser->getList instead.", E_USER_NOTICE );
+        trigger_error("The CUser::getUserList static method has been deprecated in 3.1 and will be removed in v6.0. Please use w2PgetUsers() or CUser->loadAll() instead.", E_USER_NOTICE );
         $user = new CUser();
         return $user->getList();
     }

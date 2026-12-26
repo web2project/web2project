@@ -414,7 +414,8 @@ class CUsersTest extends CommonSetup
     }
 
     /**
-     * getUserList() is deprecated: it says so and gives getList()'s users
+     * getUserList() and getList() are deprecated (removed in 6.0): they say
+     *   so and give getList()'s users
      */
     public function testGetUserList()
     {
@@ -423,7 +424,9 @@ class CUsersTest extends CommonSetup
             $list = CUser::getUserList();
         });
 
-        $this->assertCount(1, $notices);
+        $this->assertCount(2, $notices, 'getUserList() and the getList() it calls');
+        $this->assertStringContainsString('removed in v6.0', $notices[0]);
+        $this->assertStringContainsString('removed in v6.0', $notices[1]);
         // getList() matches users.user_contact to the signed-in user's id;
         // the admin's user and contact ids are both 1.
         $this->assertSame(array(1), array_map('intval', array_column($list, 'user_id')));
