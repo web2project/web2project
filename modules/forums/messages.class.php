@@ -191,6 +191,8 @@ class CForum_Message extends w2p_Core_BaseObject
         } else {
             $this->message_author = (int) $this->_AppUI->user_id;
         }
+
+        return $this;
     }
 
     /** {@inheritDoc} */
@@ -292,6 +294,8 @@ class CForum_Message extends w2p_Core_BaseObject
         $q->addWhere('visit_message = ' . (int) $this->message_id);
         $q->exec(); // No error if this fails, it is not important.
         $q->clear();
+
+        return $this;
     }
 
     /**

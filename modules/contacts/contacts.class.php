@@ -103,7 +103,7 @@ class CContact extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->contact_lastupdate = $q->dbfnNowWithTZ();
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /** {@inheritDoc} */
@@ -125,7 +125,7 @@ class CContact extends w2p_Core_BaseObject
         $methods['values'] = $values;
         $this->setContactMethods($methods);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
     /** {@inheritDoc} */
@@ -136,7 +136,7 @@ class CContact extends w2p_Core_BaseObject
         $q->addWhere('contact_id=' . (int) $this->_old_key);
         $q->exec();
         
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
     /**

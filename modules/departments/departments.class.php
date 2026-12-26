@@ -370,6 +370,8 @@ class CDepartment extends w2p_Core_BaseObject
         if (null !== $this->dept_url) {
             $this->dept_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->dept_url);
         }
+
+        return $this;
     }
 
     /**

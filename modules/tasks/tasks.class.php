@@ -317,6 +317,8 @@ class CTask extends w2p_Core_BaseObject
     protected function hook_postLoad()
     {
         $this->budget = $this->getBudget();
+
+        return $this;
     }
 
     /**
@@ -660,7 +662,7 @@ class CTask extends w2p_Core_BaseObject
         $this->task_created = $q->dbfnNowWithTZ();
         $this->task_path_enumeration = -1;
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
     /** {@inheritDoc} */
@@ -668,7 +670,7 @@ class CTask extends w2p_Core_BaseObject
     {
         $this->_project_id = $this->task_project;
 
-        parent::hook_preDelete();
+        return parent::hook_preDelete();
     }
 
     /** {@inheritDoc} */
@@ -679,7 +681,7 @@ class CTask extends w2p_Core_BaseObject
             $this->importing_tasks = true;
         }
         
-        parent::hook_postCreate();
+        return parent::hook_postCreate();
     }
     /** {@inheritDoc} */
     protected function hook_preStore()
@@ -706,7 +708,7 @@ class CTask extends w2p_Core_BaseObject
         $this->task_duration_type = (int) $this->task_duration_type ? $this->task_duration_type : 1;
         $this->task_priority = (int) $this->task_priority ? $this->task_priority : 0;
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /** {@inheritDoc} */
@@ -799,7 +801,7 @@ class CTask extends w2p_Core_BaseObject
         );
 		$this->addReminder();
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
     /** {@inheritDoc} */
@@ -813,7 +815,7 @@ class CTask extends w2p_Core_BaseObject
         CProject::updateTaskCache(
             $this->_project_id, $last_task_data['task_id'], $last_task_data['last_date'], $this->getTaskCount($this->_project_id));
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
     /**
@@ -883,7 +885,7 @@ class CTask extends w2p_Core_BaseObject
         $q->addWhere('task_id = ' . (int) $this->task_id);
         $q->exec();
 
-        parent::hook_postUpdate();
+        return parent::hook_postUpdate();
     }
 
     /**

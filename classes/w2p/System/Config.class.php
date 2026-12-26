@@ -112,6 +112,8 @@ class w2p_System_Config extends w2p_Core_BaseObject
         if ('task_reminder_control' == $this->config_name) {
             $this->keepReminders = true;
         }
+
+        return $this;
     }
 
     /**

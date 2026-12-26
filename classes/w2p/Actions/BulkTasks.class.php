@@ -11,12 +11,16 @@ class w2p_Actions_BulkTasks extends CTask
     protected function hook_postStore()
     {
         // do nothing on purpose
+
+        return $this;
     }
 
     /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         // do nothing on purpose
+
+        return $this;
     }
 
     /**

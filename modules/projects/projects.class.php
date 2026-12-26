@@ -109,6 +109,8 @@ class CProject extends w2p_Core_BaseObject
     /** {@inheritDoc} */
     protected function hook_postLoad() {
         $this->budget = $this->getBudget();
+
+        return $this;
     }
 
     /**
@@ -238,7 +240,7 @@ class CProject extends w2p_Core_BaseObject
 
         // hook_postDelete, not hook_preDelete: the base class removes the
         // project's custom field values and records the delete in history.
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
     /**
@@ -515,7 +517,7 @@ class CProject extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->project_created = $q->dbfnNowWithTZ();
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
     /** {@inheritDoc} */
     protected function hook_preStore()
@@ -578,7 +580,7 @@ class CProject extends w2p_Core_BaseObject
             $this->project_original_parent = $this->project_id;
         }
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /**
@@ -602,7 +604,7 @@ class CProject extends w2p_Core_BaseObject
             $q->clear();
         }
 
-        parent::hook_postCreate();
+        return parent::hook_postCreate();
     }
 
     /** {@inheritDoc} */
@@ -651,7 +653,7 @@ class CProject extends w2p_Core_BaseObject
 
         CTask::storeTokenTask($this->_AppUI, $this->project_id);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
     /**
      * E-mails the project's owner that it was submitted or updated.

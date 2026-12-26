@@ -82,6 +82,6 @@ class CSystem_Budget extends w2p_Core_BaseObject
             $this->budget_end_date = $date->format(FMT_DATETIME_MYSQL);
         }
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 }

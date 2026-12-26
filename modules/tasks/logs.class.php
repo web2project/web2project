@@ -200,7 +200,7 @@ class CTask_Log extends w2p_Core_BaseObject
 			}
 		}
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /** {@inheritDoc} */
@@ -208,7 +208,7 @@ class CTask_Log extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->task_log_created = $q->dbfnNowWithTZ();
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
     /** {@inheritDoc} */
@@ -216,7 +216,7 @@ class CTask_Log extends w2p_Core_BaseObject
     {
         $this->updateTaskSummary(null, $this->task_log_task);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
     /** {@inheritDoc} */
@@ -227,6 +227,8 @@ class CTask_Log extends w2p_Core_BaseObject
 
         $this->load($this->task_log_id);
         $this->_task_id = $this->task_log_task;
+
+        return $this;
     }
 
     /** {@inheritDoc} */
@@ -234,7 +236,7 @@ class CTask_Log extends w2p_Core_BaseObject
     {
         $this->updateTaskSummary(null, $this->_task_id);
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 	/**
 	 * Updates the variable information on the task.

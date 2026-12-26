@@ -150,13 +150,15 @@ class CForum extends w2p_Core_BaseObject
     protected function hook_preCreate() {
         $this->forum_created = $this->_AppUI->convertToSystemTZ($this->forum_created);
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
     /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->forum_owner = (int) $this->forum_owner ? $this->forum_owner : $this->_AppUI->user_id;
+
+        return $this;
     }
 
     /** {@inheritDoc} */
@@ -188,6 +190,8 @@ class CForum extends w2p_Core_BaseObject
         $q->setDelete('forum_visits');
         $q->addWhere('visit_forum = ' . (int) $this->forum_id);
         $q->exec();
+
+        return $this;
     }
 
     /**

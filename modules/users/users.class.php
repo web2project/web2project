@@ -122,7 +122,7 @@ class CUser extends w2p_Core_BaseObject
         $this->perm_func = 'addLogin';
         $this->user_password = $this->authenticator->hashPassword($this->user_password);
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
     /** {@inheritDoc} */
@@ -147,7 +147,7 @@ class CUser extends w2p_Core_BaseObject
             $this->user_password = $this->authenticator->hashPassword($password);
         }
 
-        parent::hook_preUpdate();
+        return parent::hook_preUpdate();
     }
 
     /**
@@ -215,7 +215,7 @@ class CUser extends w2p_Core_BaseObject
             }
         }
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
     /**
@@ -293,6 +293,8 @@ class CUser extends w2p_Core_BaseObject
         $q->setDelete('user_preferences');
         $q->addWhere('pref_user = ' . (int) $this->user_id);
         $q->exec();
+
+        return $this;
     }
 
     /**

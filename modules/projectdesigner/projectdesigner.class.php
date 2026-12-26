@@ -41,7 +41,7 @@ class CProjectDesigner extends w2p_Core_BaseObject
         }
         $this->pd_option_id = $pd_options_id;
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /**

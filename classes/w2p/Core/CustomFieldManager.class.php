@@ -85,6 +85,6 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
             $q->exec();
         }
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 }

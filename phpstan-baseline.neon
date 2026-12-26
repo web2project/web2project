@@ -157,18 +157,6 @@ parameters:
 			path: classes/w2p/Actions/BulkTasks.class.php
 
 		-
-			message: '#^Method w2p_Actions_BulkTasks\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: classes/w2p/Actions/BulkTasks.class.php
-
-		-
-			message: '#^Method w2p_Actions_BulkTasks\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: classes/w2p/Actions/BulkTasks.class.php
-
-		-
 			message: '#^Method w2p_Actions_BulkTasks\:\:parentsFirst\(\) has parameter \$task_list with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2301,12 +2289,6 @@ parameters:
 		-
 			message: '#^Method w2p_Core_CustomFieldManager\:\:getTypes\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: classes/w2p/Core/CustomFieldManager.class.php
-
-		-
-			message: '#^Method w2p_Core_CustomFieldManager\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: classes/w2p/Core/CustomFieldManager.class.php
 
@@ -9754,12 +9736,6 @@ parameters:
 			message: '#^Method w2p_System_Config\:\:getChildren\(\) has parameter \$id with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: classes/w2p/System/Config.class.php
-
-		-
-			message: '#^Method w2p_System_Config\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
 			path: classes/w2p/System/Config.class.php
 
 		-
@@ -19141,12 +19117,6 @@ parameters:
 			path: modules/companies/addedit.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/companies/companies.class.php
-
-		-
 			message: '#^Cannot access an offset on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -19275,12 +19245,6 @@ parameters:
 		-
 			message: '#^Method CCompany\:\:getUsers\(\) has parameter \$notUsed with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/companies/companies.class.php
-
-		-
-			message: '#^Method CCompany\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/companies/companies.class.php
 
@@ -19759,12 +19723,6 @@ parameters:
 			path: modules/contacts/contacts.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
 			message: '#^Cannot access an offset on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -19935,24 +19893,6 @@ parameters:
 		-
 			message: '#^Method CContact\:\:getProjects\(\) has parameter \$contactId with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Method CContact\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Method CContact\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/contacts/contacts.class.php
-
-		-
-			message: '#^Method CContact\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/contacts/contacts.class.php
 
@@ -21487,12 +21427,6 @@ parameters:
 			path: modules/departments/departments.class.php
 
 		-
-			message: '#^Method CDepartment\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
-			path: modules/departments/departments.class.php
-
-		-
 			message: '#^Method CDepartment\:\:hook_search\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -22467,36 +22401,6 @@ parameters:
 		-
 			message: '#^Method CEvent\:\:hook_calendar\(\) has parameter \$userId with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Method CEvent\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Method CEvent\:\:hook_postUpdate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Method CEvent\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Method CEvent\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Method CEvent\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/events/events.class.php
 
@@ -23683,24 +23587,6 @@ parameters:
 			path: modules/files/files.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preUpdate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/files/files.class.php
-
-		-
 			message: '#^Cannot access offset ''table'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -23847,36 +23733,6 @@ parameters:
 		-
 			message: '#^Method CFile\:\:getTaskName\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Method CFile\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Method CFile\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Method CFile\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Method CFile\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/files/files.class.php
-
-		-
-			message: '#^Method CFile\:\:hook_preUpdate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/files/files.class.php
 
@@ -24139,12 +23995,6 @@ parameters:
 			path: modules/files/files.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/files/folders.class.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 16
@@ -24219,12 +24069,6 @@ parameters:
 		-
 			message: '#^Method CFile_Folder\:\:getParentFolderName\(\) should return string but returns mixed\.$#'
 			identifier: return.type
-			count: 1
-			path: modules/files/folders.class.php
-
-		-
-			message: '#^Method CFile_Folder\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/files/folders.class.php
 
@@ -24667,12 +24511,6 @@ parameters:
 			path: modules/forums/forums.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
 			message: '#^Cannot access offset ''table'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -24747,24 +24585,6 @@ parameters:
 		-
 			message: '#^Method CForum\:\:getMessages\(\) has parameter \$notUsed with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Method CForum\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Method CForum\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/forums/forums.class.php
-
-		-
-			message: '#^Method CForum\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/forums/forums.class.php
 
@@ -24976,18 +24796,6 @@ parameters:
 			message: '#^Method CForum_Message\:\:canDelete\(\) has parameter \$joins with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: modules/forums/messages.class.php
-
-		-
-			message: '#^Method CForum_Message\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/forums/messages.class.php
-
-		-
-			message: '#^Method CForum_Message\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
 			path: modules/forums/messages.class.php
 
 		-
@@ -25951,12 +25759,6 @@ parameters:
 			path: modules/links/links.class.php
 
 		-
-			message: '#^Method CLink\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/links/links.class.php
-
-		-
 			message: '#^Method CLink\:\:hook_search\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -26695,20 +26497,8 @@ parameters:
 			path: modules/projectdesigner/printproject.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/projectdesigner/projectdesigner.class.php
-
-		-
 			message: '#^Cannot access offset ''pd_option_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: modules/projectdesigner/projectdesigner.class.php
-
-		-
-			message: '#^Method CProjectDesigner\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/projectdesigner/projectdesigner.class.php
 
@@ -27901,24 +27691,6 @@ parameters:
 			path: modules/projects/projects.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_postCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
 			message: '#^Cannot access offset ''contact_email'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -28191,42 +27963,6 @@ parameters:
 		-
 			message: '#^Method CProject\:\:hasTasks\(\) has parameter \$projectId with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_postCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_postLoad\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/projects/projects.class.php
 
@@ -34081,12 +33817,6 @@ parameters:
 			path: modules/system/budgeting_allocated.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/system/budgets.class.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -34131,12 +33861,6 @@ parameters:
 		-
 			message: '#^Method CSystem_Budget\:\:getBudgetAmounts\(\) has parameter \$dept_id with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: modules/system/budgets.class.php
-
-		-
-			message: '#^Method CSystem_Budget\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/system/budgets.class.php
 
@@ -37135,18 +36859,6 @@ parameters:
 			path: modules/tasks/logs.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -37173,36 +36885,6 @@ parameters:
 		-
 			message: '#^Method CTask_Log\:\:getAllowedRecords\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Method CTask_Log\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Method CTask_Log\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Method CTask_Log\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Method CTask_Log\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/logs.class.php
-
-		-
-			message: '#^Method CTask_Log\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/tasks/logs.class.php
 
@@ -37455,30 +37137,6 @@ parameters:
 		-
 			message: '#^Call to function method_exists\(\) with w2p_Extensions_Permissions and ''checkModuleItem'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_postCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_postUpdate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preStore\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
 			count: 1
 			path: modules/tasks/tasks.class.php
 
@@ -38181,54 +37839,6 @@ parameters:
 		-
 			message: '#^Method CTask\:\:hook_calendar\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_postCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_postDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_postLoad\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_postUpdate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Method CTask\:\:hook_preStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/tasks/tasks.class.php
 
@@ -40639,18 +40249,6 @@ parameters:
 			path: modules/users/users.class.php
 
 		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preCreate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Call to w2p_Core_BaseObject\:\:hook_preUpdate\(\) on a separate line has no effect\.$#'
-			identifier: staticMethod.resultUnused
-			count: 1
-			path: modules/users/users.class.php
-
-		-
 			message: '#^Cannot access an offset on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -40929,30 +40527,6 @@ parameters:
 		-
 			message: '#^Method CUser\:\:getUserList\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Method CUser\:\:hook_postStore\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Method CUser\:\:hook_preCreate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Method CUser\:\:hook_preDelete\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: modules/users/users.class.php
-
-		-
-			message: '#^Method CUser\:\:hook_preUpdate\(\) should return w2p_Core_BaseObject but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: modules/users/users.class.php
 

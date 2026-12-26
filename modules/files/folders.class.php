@@ -127,7 +127,7 @@ class CFile_Folder extends w2p_Core_BaseObject
         $this->file_folder_id = (int) $this->file_folder_id;
 		$this->file_folder_parent = (int) $this->file_folder_parent;
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
 	/**

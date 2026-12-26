@@ -77,7 +77,7 @@ class CFile extends w2p_Core_BaseObject {
         $this->file_parent = (int) $this->file_parent;
         $this->file_owner = (int) $this->file_owner ? $this->file_owner : $this->_AppUI->user_id;
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /** {@inheritDoc} */
@@ -99,7 +99,7 @@ class CFile extends w2p_Core_BaseObject {
         }
 
         $this->file_datetime = $q->dbfnNowWithTZ();
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
     /**
@@ -117,7 +117,7 @@ class CFile extends w2p_Core_BaseObject {
             $this->file_id = 0;
             $this->file_owner = $this->_AppUI->user_id;
         }
-        parent::hook_preUpdate();
+        return parent::hook_preUpdate();
     }
 
     /**
@@ -421,7 +421,7 @@ class CFile extends w2p_Core_BaseObject {
     {
         $this->_file_id = $this->file_id;
 
-        parent::hook_preDelete();
+        return parent::hook_preDelete();
     }
 
     /** {@inheritDoc} */
@@ -430,7 +430,7 @@ class CFile extends w2p_Core_BaseObject {
         $indexer = new w2p_FileSystem_Indexer($this->_getQuery());
         $indexer->clear($this->_old_key);
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
     /**

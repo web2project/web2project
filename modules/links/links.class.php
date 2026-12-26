@@ -159,6 +159,8 @@ class CLink extends w2p_Core_BaseObject
         $stored = $this->storedValues(array('link_owner'));
         $this->link_owner = (is_null($stored) || !(int) $stored['link_owner'])
             ? (int) $this->_AppUI->user_id : (int) $stored['link_owner'];
+
+        return $this;
     }
 
     /**

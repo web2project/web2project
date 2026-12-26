@@ -109,6 +109,8 @@ class CEvent extends w2p_Core_BaseObject
         $q->setDelete('user_events');
         $q->addWhere('event_id = ' . (int) $this->event_id);
         $q->exec();
+
+        return $this;
     }
 
     /**
@@ -583,6 +585,8 @@ class CEvent extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $this->event_updated = $q->dbfnNowWithTZ();
+
+        return $this;
     }
 
     /** {@inheritDoc} */
@@ -592,6 +596,8 @@ class CEvent extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $this->event_created = $q->dbfnNowWithTZ();
+
+        return $this;
     }
 
     /** {@inheritDoc} */
@@ -607,7 +613,7 @@ class CEvent extends w2p_Core_BaseObject
             $this->notify($_POST['event_assigned'], ($this->_event=='Update' ? true : false));
         }
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
     /** {@inheritDoc} */
@@ -626,6 +632,8 @@ class CEvent extends w2p_Core_BaseObject
         $q->addUpdate('event_updated', "'" . $q->dbfnNowWithTZ() . "'", false, true);
         $q->addWhere('event_id = ' . (int) $this->event_id);
         $q->exec();
+
+        return $this;
     }
 
     /**

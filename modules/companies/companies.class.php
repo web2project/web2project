@@ -81,7 +81,7 @@ class CCompany extends w2p_Core_BaseObject {
             $this->company_primary_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->company_primary_url);
         }
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /**
