@@ -109,135 +109,98 @@ class w2p_Core_UpgradeManagerTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testGetActionRequired().
+     * With a web2project config.php in place, the installer upgrades
      */
     public function testGetActionRequired()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->assertSame('upgrade', $this->obj->getActionRequired());
+        $this->assertSame('upgrade', $this->obj->getActionRequired(), 'worked out once');
     }
 
     /**
-     * @todo Implement testGetConfigDir().
+     * The folders and files the installer uses, once it has looked at
+     *   the configuration
      */
     public function testGetConfigDir()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->assertSame('', $this->obj->getConfigDir(), 'unknown until getActionRequired()');
+
+        $this->obj->getActionRequired();
+        $this->assertSame(W2P_BASE_DIR . '/includes', $this->obj->getConfigDir());
+        $this->assertSame(W2P_BASE_DIR . '/includes/config.php', $this->obj->getConfigFile());
+        $this->assertSame(W2P_BASE_DIR . '/files', $this->obj->getUploadDir());
+        $this->assertSame(W2P_BASE_DIR . '/locales/en', $this->obj->getLanguageDir());
+        $this->assertSame(W2P_BASE_DIR . '/files/temp', $this->obj->getTempDir());
     }
 
     /**
-     * @todo Implement testGetConfigFile().
-     */
-    public function testGetConfigFile()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testGetUploadDir().
-     */
-    public function testGetUploadDir()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testGetLanguageDir().
-     */
-    public function testGetLanguageDir()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testGetTempDir().
-     */
-    public function testGetTempDir()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testGetConfigOptions().
+     * The database settings: config.php's for an upgrade, or the ones the
+     *   credentials were tested with
      */
     public function testGetConfigOptions()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        global $w2Pconfig;
+
+        $this->obj->getActionRequired();
+        $this->assertSame($w2Pconfig, $this->obj->getConfigOptions());
+
+        $other = array_merge($w2Pconfig, array('dbname' => 'another_db'));
+        $this->obj->testDatabaseCredentials($other);
+        $this->assertSame('another_db', $this->obj->getConfigOptions()['dbname']);
     }
 
     /**
-     * @todo Implement testUpgradeSystem().
+     * On an up-to-date database, upgradeSystem() applies nothing and
+     *   reports no errors
      */
     public function testUpgradeSystem()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->obj->getActionRequired();
+
+        $errors = $this->obj->upgradeSystem();
+
+        $this->assertSame(array(), $errors, $this->obj->getFailureReport());
+        $this->assertSame(array(), $this->obj->getUpdatesApplied());
+        $this->assertFalse($this->obj->upgradeRequired());
     }
 
     /**
-     * @todo Implement testGetUpdatesApplied().
+     * Nothing is applied before an upgrade runs
      */
     public function testGetUpdatesApplied()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->assertSame(array(), $this->obj->getUpdatesApplied());
     }
 
     /**
-     * @todo Implement testConvertDotProject().
+     * convertDotProject() needs a dotProject database
      */
     public function testConvertDotProject()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'Not a clue how to test this one...'
-        );
+        $this->markTestSkipped('convertDotProject() converts a dotProject database in place; the suite has none, and the RC test pass checks conversions.');
     }
 
     /**
-     * @todo Implement testTestDatabaseCredentials().
+     * The test database's settings connect; a wrong password doesn't
      */
     public function testTestDatabaseCredentials()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        global $w2Pconfig;
+
+        $this->assertTrue($this->obj->testDatabaseCredentials($w2Pconfig));
+
+        $wrong = array_merge($w2Pconfig, array('dbpass' => 'not-the-password-' . bin2hex(random_bytes(4))));
+        $this->assertFalse(@$this->obj->testDatabaseCredentials($wrong));
     }
 
     /**
-     * @todo Implement testUpgradeRequired().
+     * The test database has every migration
      */
     public function testUpgradeRequired()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->obj->getActionRequired();
+
+        $this->assertFalse($this->obj->upgradeRequired());
     }
 
     public function testGetExtensionChecks()
