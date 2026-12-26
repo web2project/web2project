@@ -19,7 +19,7 @@ class w2p_System_SessionTest extends CommonSetup
     protected function setUp(): void
     {
         parent::setUp();
-        $this->deleteRows();
+        $this->deleteTestSessions();
         $q = new w2p_Database_Query();
         $q->addTable('sessions');
         $q->addInsert('session_id', self::ID);
@@ -32,11 +32,11 @@ class w2p_System_SessionTest extends CommonSetup
 
     protected function tearDown(): void
     {
-        $this->deleteRows();
+        $this->deleteTestSessions();
         parent::tearDown();
     }
 
-    private function deleteRows(): void
+    private function deleteTestSessions(): void
     {
         $q = new w2p_Database_Query();
         $q->setDelete('sessions');

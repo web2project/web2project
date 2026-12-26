@@ -115,6 +115,29 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
         return $files;
     }
 
+    /**
+     * Inserts a row into the test database (for tests of code that reads
+     *   the database itself); remove it with deleteRows() in a finally.
+     *
+     * @param array<string, mixed> $row
+     */
+    protected function insertRow(string $table, array $row): void
+    {
+        $q = new w2p_Database_Query();
+        $this->assertNotFalse($q->insertArray($table, $row), 'insert into ' . $table);
+    }
+
+    /**
+     * Deletes the rows of $table that match $where.
+     */
+    protected function deleteRows(string $table, string $where): void
+    {
+        $q = new w2p_Database_Query();
+        $q->setDelete($table);
+        $q->addWhere($where);
+        $q->exec();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
