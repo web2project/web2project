@@ -13069,21 +13069,9 @@ parameters:
 			path: classes/w2p/Utilities/Date.class.php
 
 		-
-			message: '#^Undefined variable\: \$full_working_day$#'
-			identifier: variable.undefined
-			count: 1
-			path: classes/w2p/Utilities/Date.class.php
-
-		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 2
-			path: classes/w2p/Utilities/Date.class.php
-
-		-
-			message: '#^Variable \$full_working_days might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: classes/w2p/Utilities/Date.class.php
 
 		-
@@ -53936,6 +53924,12 @@ parameters:
 
 		-
 			message: '#^Method w2p_Utilities_DateTest\:\:testAddDurationPositiverDurationFullDayDurationAcrossMonth\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Utilities/DateTest.php
+
+		-
+			message: '#^Method w2p_Utilities_DateTest\:\:testAddDurationRaisesNoWarnings\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Utilities/DateTest.php

@@ -2277,6 +2277,35 @@ class w2p_Utilities_DateTest extends CommonSetup
         );
     }
 
+    /**
+     * #673: addDuration() read the misspelled $full_working_day, and with an
+     *   unknown duration type it read $full_working_days before setting it.
+     *   Neither may warn; the dates stay what they were (the day-end rule is
+     *   still undone by the final next_working_day()).
+     */
+    public function testAddDurationRaisesNoWarnings()
+    {
+        $this->useCalendar('standard');
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+
+            return true;
+        }, E_WARNING);
+        try {
+            $exactDays = new w2p_Utilities_Date('2026-02-02 09:00:00');
+            $exactDays->addDuration(40, 1);
+            $unknownType = new w2p_Utilities_Date('2026-02-02 09:00:00');
+            $unknownType->addDuration(3, 7);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+        $this->assertSame('2026-02-09 09:00:00', $exactDays->format(FMT_DATETIME_MYSQL));
+        $this->assertSame('2026-02-02 09:00:00', $unknownType->format(FMT_DATETIME_MYSQL));
+    }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('addDurationCases')]
     public function testCharacterizeAddDuration($calendar, $from, $duration, $durationType, $expected)
     {

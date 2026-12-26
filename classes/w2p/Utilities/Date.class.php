@@ -425,6 +425,9 @@ class w2p_Utilities_Date extends Date {
         // make duration positive
         $duration = abs($duration);
 
+        // only the days and hours branches set this; any other type adds nothing
+        $full_working_days = 0;
+
         switch ($durationType) {
             case '24':
                 $full_working_days = $duration;
@@ -478,7 +481,9 @@ class w2p_Utilities_Date extends Date {
                 // proceed the last day now
 
                 // we prefer wed 16:00 over thu 08:00 as end date :)
-                if ($hoursRemaining == 0 && $full_working_day > 0) {
+                // (the next_working_day() at the end still moves a day-end time
+                // to the next morning, so results don't change yet: #673, #674)
+                if ($hoursRemaining == 0 && $full_working_days > 0) {
                     $full_working_days--;
                     ($sgn > 0) ? $this->setHour($cal_day_start + $dwh) : $this->setHour($cal_day_end - $dwh);
                 } else {
