@@ -372,13 +372,19 @@ class CContactsTest extends CommonSetup
     }
 
     /**
-     * The display name of the user with a username
+     * getContactByUsername() is deprecated (removed in 6.0): it says so,
+     *   and as it always has, finds no one
      */
     public function testGetContactByUsername()
     {
-        $this->assertSame('User Not Found', CContact::getContactByUsername('w2p-no-such-user'));
-        $this->markTestIncomplete('getContactByUsername() reads loadResult() as an array, so it never finds a user.');
-        $this->assertSame('Admin Person', CContact::getContactByUsername('admin'));
+        $found = '';
+        $notices = $this->captureNotices(function () use (&$found) {
+            $found = CContact::getContactByUsername('admin');
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertStringContainsString('removed in v6.0', $notices[0]);
+        $this->assertSame('User Not Found', $found);
     }
 
     /**
@@ -391,16 +397,22 @@ class CContactsTest extends CommonSetup
     }
 
     /**
-     * The display name of the user with an e-mail address
+     * getContactByEmail() is deprecated (removed in 6.0): it says so, and
+     *   as it always has, finds no one
      */
     public function testGetContactByEmail()
     {
         $this->insertRow('contacts_methods', array('contact_id' => 1, 'method_name' => 'email_primary',
             'method_value' => 'w2p-unit-admin@example.com'));
         try {
-            $this->assertSame('User Not Found', CContact::getContactByEmail('w2p-no-such-address@example.com'));
-            $this->markTestIncomplete('getContactByEmail() reads loadResult() as an array, so it never finds a user.');
-            $this->assertSame('Admin Person', CContact::getContactByEmail('w2p-unit-admin@example.com'));
+            $found = '';
+            $notices = $this->captureNotices(function () use (&$found) {
+                $found = CContact::getContactByEmail('w2p-unit-admin@example.com');
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertStringContainsString('removed in v6.0', $notices[0]);
+            $this->assertSame('User Not Found', $found, 'as it always has');
         } finally {
             $this->deleteRows('contacts_methods', "method_value = 'w2p-unit-admin@example.com'");
         }

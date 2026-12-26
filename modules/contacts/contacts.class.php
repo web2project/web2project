@@ -550,9 +550,15 @@ class CContact extends w2p_Core_BaseObject
 
     /**
      * The display name of the user with this username.
+     *
+     * It has never found anyone: it reads loadResult()'s value as an array,
+     * so it always says "User Not Found".
+     *
+     * @deprecated 5.1 find the user with CUser, then use getContactByUserid(); removed in 6.0
      */
     public static function getContactByUsername($username)
     {
+        trigger_error("CContact::getContactByUsername() has been deprecated in v5.1 and will be removed in v6.0. Find the user with CUser and use CContact::getContactByUserid() instead.", E_USER_NOTICE);
 
         $q = new w2p_Database_Query();
         $q->addTable('users');
@@ -606,9 +612,15 @@ class CContact extends w2p_Core_BaseObject
 
     /**
      * The display name of the user with this e-mail address.
+     *
+     * It has never found anyone: it reads loadResult()'s value as an array,
+     * so it always says "User Not Found".
+     *
+     * @deprecated 5.1 no replacement in core; removed in 6.0
      */
     public static function getContactByEmail($email)
     {
+        trigger_error("CContact::getContactByEmail() has been deprecated in v5.1 and will be removed in v6.0. There is no replacement in core.", E_USER_NOTICE);
 
         $q = new w2p_Database_Query();
         $q->addTable('users');
