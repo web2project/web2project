@@ -14131,12 +14131,6 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Binary operation "\+\=" between mixed and \(float\|int\) results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 4
@@ -17391,7 +17385,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 8
+			count: 7
 			path: includes/cleanup_functions.php
 
 		-
@@ -23985,7 +23979,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: modules/files/files.class.php
 
 		-
@@ -24255,7 +24249,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 5
+			count: 3
 			path: modules/files/folders.class.php
 
 		-
@@ -27879,7 +27873,7 @@ parameters:
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 4
+			count: 3
 			path: modules/projects/projects.class.php
 
 		-
@@ -28100,12 +28094,6 @@ parameters:
 
 		-
 			message: '#^Method CProject\:\:getCriticalTasks\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: modules/projects/projects.class.php
-
-		-
-			message: '#^Method CProject\:\:getDeniedRecords\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: modules/projects/projects.class.php
@@ -28351,6 +28339,12 @@ parameters:
 			path: modules/projects/projects.class.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 2
+			path: modules/projects/projects.class.php
+
+		-
 			message: '#^Parameter \#1 \$from_project_id of method CProject\:\:canImportTasksFrom\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -28425,7 +28419,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: modules/projects/projects.class.php
 
 		-
@@ -38433,7 +38427,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 6
+			count: 5
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -48082,6 +48076,162 @@ parameters:
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Binary operation "\." between mixed and non\-falsy\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Cannot access offset ''activate_external_user_creation'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 8
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:adminUsername\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:adminUsername\(\) has parameter \$userId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:contactIdFor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:contactIdFor\(\) has parameter \$userId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:createLoginUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:createLoginUser\(\) has parameter \$prefix with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:createdUsername\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:removeCreatedUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testDisabledUserCannotLogIn\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testFileviewerUsesTheSameLoginPath\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testLdapFirstLoginCreatesALocalUserWhenSignUpIsOff\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testSqlAuthenticatorAcceptsAdminAndRejectsAWrongPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testSqlLoginFailsForAWrongPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testSqlLoginFailsForAnUnknownUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testSqlLoginStripsCharactersOutsideTheUsernameAllowList\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Method w2p_Core_LoginCharacterizationTest\:\:testSqlLoginSucceedsForAdmin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method CUser\:\:disable\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Parameter \#1 \$username of method w2p_Core_CAppUI\:\:login\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Property w2p_Core_LoginCharacterizationTest\:\:\$createdContactId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Property w2p_Core_LoginCharacterizationTest\:\:\$createdUserId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoginCharacterizationTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
 			path: unit_tests/classes/w2p/Core/UpgradeManagerTest.php
 
 		-
@@ -52015,6 +52165,84 @@ parameters:
 			path: unit_tests/classes/w2p/System/DispatcherTest.php
 
 		-
+			message: '#^Cannot access offset ''dbhost'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot access offset ''dbname'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot access offset ''dbpass'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot access offset ''dbuser'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot access offset ''v'' on array\<string, float\|int\|string\|null\>\|false\|null\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot access property \$num_rows on mysqli_result\|true\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Cannot call method fetch_assoc\(\) on mysqli_result\|true\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Method w2p_System_EmailTemplatesDroppedTest\:\:testMigration084DropsTheUnusedTable\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Method w2p_System_EmailTemplatesDroppedTest\:\:testTheTestDatabaseHasNoEmailTemplatesTable\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Parameter \#1 \$hostname of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Parameter \#2 \$username of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Parameter \#3 \$password of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
+			message: '#^Parameter \#4 \$database of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/EmailTemplatesDroppedTest.php
+
+		-
 			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -52817,6 +53045,90 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: unit_tests/classes/w2p/System/EventQueueTest.php
+
+		-
+			message: '#^Cannot access offset ''dbhost'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access offset ''dbname'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access offset ''dbpass'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access offset ''dbuser'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access offset ''n'' on array\<string, float\|int\|string\|null\>\|false\|null\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access offset ''v'' on array\<string, float\|int\|string\|null\>\|false\|null\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot access property \$num_rows on mysqli_result\|true\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Cannot call method fetch_assoc\(\) on mysqli_result\|true\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Method w2p_System_IdentityTablesTest\:\:testMigration085CreatesTheIdentityTables\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Method w2p_System_IdentityTablesTest\:\:testTheTestDatabaseHasTheEmptyIdentityTables\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Parameter \#1 \$hostname of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Parameter \#2 \$username of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Parameter \#3 \$password of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
+
+		-
+			message: '#^Parameter \#4 \$database of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/IdentityTablesTest.php
 
 		-
 			message: '#^Method w2p_System_ModuleInstallPropertiesTest\:\:testAddGroupItemWithUnknownGroupReturnsFalse\(\) has no return type specified\.$#'
@@ -56749,31 +57061,31 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has no return type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:checkModuleItem\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/contacts/CContactsTest.php
@@ -56845,15 +57157,9 @@ parameters:
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
-			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:542\:\:\$allowProjects has no type specified\.$#'
+			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/contacts/CContactsTest\.php\:554\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: unit_tests/modules/contacts/CContactsTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 2
 			path: unit_tests/modules/contacts/CContactsTest.php
 
 		-
@@ -59755,31 +60061,31 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has no return type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:checkModuleItem\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:checkModuleItem\(\) has parameter \$item with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:checkModuleItem\(\) has parameter \$module with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:checkModuleItem\(\) has parameter \$op with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
+			message: '#^Method w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:checkModuleItem\(\) has parameter \$userid with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: unit_tests/modules/projects/CProjectsTest.php
@@ -59793,7 +60099,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 2
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -59863,15 +60169,9 @@ parameters:
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
-			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1271\:\:\$allowProjects has no type specified\.$#'
+			message: '#^Property w2p_Mocks_Permissions@anonymous/unit_tests/modules/projects/CProjectsTest\.php\:1283\:\:\$allowProjects has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: unit_tests/modules/projects/CProjectsTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 2
 			path: unit_tests/modules/projects/CProjectsTest.php
 
 		-
@@ -62237,6 +62537,90 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: unit_tests/modules/users/UserAuthenticationStateTest.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 6
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Method UserDisableEnableTest\:\:authEpoch\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Method UserDisableEnableTest\:\:testDisableKeepsRolesAndBlocksLogin\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Method UserDisableEnableTest\:\:testEnableRestoresLoginAndKeepsRoles\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method CUser\:\:disable\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method CUser\:\:enable\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method CUser\:\:getStatus\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method CUser\:\:isLoginEnabled\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Property UserDisableEnableTest\:\:\$contactId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Property UserDisableEnableTest\:\:\$userId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
+
+		-
+			message: '#^Property UserDisableEnableTest\:\:\$username has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: unit_tests/modules/users/UserDisableEnableTest.php
 
 		-
 			message: '#^Binary operation "\." between ''The test database…'' and mixed results in an error\.$#'
