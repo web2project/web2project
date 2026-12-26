@@ -18,6 +18,25 @@ final class HelpTopicTest extends TestCase
     }
 
     /**
+     * The Help button links to the module's docs page, with the action as
+     *   the fragment, not to the local help page.
+     */
+    public function testDocsUrlIsTheModulePageWithTheActionAsFragment(): void
+    {
+        $this->assertSame('https://docs.web2project.net/modules/projects.html#view', HelpTopic::docsUrl('projects', 'view'));
+        $this->assertSame('https://docs.web2project.net/modules/events.html#month_view', HelpTopic::docsUrl('calendar', 'month_view'));
+        $this->assertSame('https://docs.web2project.net/modules/system-admin.html#addeditpref', HelpTopic::docsUrl('system', 'addeditpref'));
+        $this->assertSame('https://docs.web2project.net/modules/tasks.html', HelpTopic::docsUrl('tasks'));
+    }
+
+    public function testDocsUrlFallsBackToTheDocsFrontPage(): void
+    {
+        $this->assertSame('https://docs.web2project.net/', HelpTopic::docsUrl('nosuchmodule', 'view'));
+        $this->assertSame('https://docs.web2project.net/', HelpTopic::docsUrl(''));
+        $this->assertSame('https://docs.web2project.net/', HelpTopic::docsUrl('projects', 'a"b'));
+    }
+
+    /**
      * @return array<string, array{string, string, string, string}>
      */
     public static function knownPages(): array

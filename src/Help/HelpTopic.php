@@ -4,11 +4,12 @@ namespace Web2project\Help;
 /**
  * The documentation page for the screen the Help button was pressed on.
  *
- * The header's Help button opens ?m=help with hid set to the current module
- * and action ("projects.view"). fromHelpId() reads that and returns the
- * module's page on the documentation site, or null when the module has none
- * (or hid is missing or malformed); the help page then shows only its general
- * links.
+ * The header's Help button links straight to docsUrl() for the current module
+ * and action: the module's page on the documentation site, with the action as
+ * the fragment (https://docs.web2project.net/modules/projects.html#view), or
+ * the documentation's front page when the module has no page there.
+ * fromHelpId() does the same lookup for ?m=help&hid=module.action, which the
+ * help page still accepts.
  *
  * @package    web2project
  * @subpackage help
@@ -16,7 +17,8 @@ namespace Web2project\Help;
  */
 final class HelpTopic
 {
-    public const DOCS_URL = 'https://docs.web2project.net/modules/';
+    public const DOCS_HOME = 'https://docs.web2project.net/';
+    public const DOCS_URL = self::DOCS_HOME . 'modules/';
 
     /**
      * Module directory => [docs page, name shown]. The pages are the
@@ -67,7 +69,21 @@ final class HelpTopic
     }
 
     /**
-     * The help id the header sends for a module and action: "module.action",
+     * Where the Help button goes from this module and action: the module's
+     *   docs page with the action as the fragment, or the docs front page.
+     */
+    public static function docsUrl(string $module, string $action = ''): string
+    {
+        $topic = self::fromHelpId(self::helpId($module, $action));
+        if (null === $topic) {
+            return self::DOCS_HOME;
+        }
+
+        return ('' === $topic->action) ? $topic->url : $topic->url . '#' . $topic->action;
+    }
+
+    /**
+     * The help id for a module and action: "module.action",
      *   or just "module" when there is no action.
      */
     public static function helpId(string $module, string $action = ''): string

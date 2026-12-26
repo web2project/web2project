@@ -8,8 +8,9 @@ if (!defined('W2P_BASE_DIR')) {
 require W2P_BASE_DIR . '/includes/ajax_functions.php';
 
 $theme = $AppUI->getTheme();
-// The Help button opens the help page for the module and action shown (#614).
-$helpId = \Web2project\Help\HelpTopic::helpId(
+// The Help button opens the docs page for the module and action shown, in a
+// new tab (#614).
+$helpUrl = \Web2project\Help\HelpTopic::docsUrl(
     (isset($m) && is_string($m)) ? $m : '',
     (isset($a) && is_string($a)) ? $a : ''
 );
@@ -102,7 +103,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                             <i class="bi bi-check2-square" aria-hidden="true"></i>
                         </a>
                     <?php } ?>
-                    <a class="w2p-header-action" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=<?php echo urlencode($helpId); ?>', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')" aria-label="<?php echo $AppUI->_('Help') . ' ' . w2p_new_window_text(); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
+                    <a class="w2p-header-action" href="<?php echo htmlspecialchars($helpUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" aria-label="<?php echo $AppUI->_('Help') . ' ' . w2p_new_window_text(); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
                         <i class="bi bi-question-circle" aria-hidden="true"></i>
                     </a>
                     <?php
@@ -130,7 +131,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                             <?php if (canAccess('events')) { ?>
                                 <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today\'s Calendar'); ?></a></li>
                             <?php } ?>
-                            <li class="w2p-narrow-only"><a class="dropdown-item" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=<?php echo urlencode($helpId); ?>', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?><?php echo w2p_new_window_note(); ?></a></li>
+                            <li class="w2p-narrow-only"><a class="dropdown-item" href="<?php echo htmlspecialchars($helpUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?><?php echo w2p_new_window_note(); ?></a></li>
                             <li><hr class="dropdown-divider" /></li>
                             <li><form method="post" action="./index.php" class="m-0" accept-charset="utf-8"><button type="submit" name="logout" value="-1" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <?php echo $AppUI->_('Logout'); ?></button></form></li>
                         </ul>
