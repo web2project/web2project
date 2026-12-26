@@ -28,6 +28,8 @@ parameters:
       - lib
       # Each site's own settings (gitignored); CI writes one from config-dist.php.
       - includes/config.php
+      # Rector's config: Rector is installed only in its CI job (#635), not here.
+      - dev/rector/rename-classes.php
       # Deprecated since 3.0 and broken: still read for its class name, but not analysed.
       - classes/w2p/Authenticators/PostNuke.class.php
   # Set in base.php; turned on by hand when measuring performance.

@@ -157,3 +157,47 @@ jobs:
       # anything else fails the job, with an annotation on its line.
       - name: PHPStan
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=github
+
+  rector-class-map:
+    name: Rector class map dry run (#635)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, gd, intl, xml, sodium, ldap
+          coverage: none
+          tools: composer
+
+      - name: Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.3-
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # Rector isn't in composer.json until #635 uses it: this adds it to the
+      # job's checkout only. 2.0.5 is the newest release that accepts the
+      # PHPStan 2.1.0 in composer.lock.
+      - name: Rector 2.0.5
+        run: composer require --dev --no-interaction --no-progress rector/rector:2.0.5
+
+      - name: Class map matches classes/w2p
+        run: php dev/rector/build-class-map.php --check
+
+      # Shows what the #635 rewrite would change; nothing is written. Rector
+      # exits 2 when it would change files, so the check script decides:
+      # it fails on Rector errors, or if no file would change.
+      - name: Dry run
+        run: |
+          vendor/bin/rector process --dry-run --config dev/rector/rename-classes.php \
+            --no-progress-bar --output-format=json > rector.json || [ $? -eq 2 ]
+          php dev/rector/check-dry-run.php rector.json | tee -a "$GITHUB_STEP_SUMMARY"
