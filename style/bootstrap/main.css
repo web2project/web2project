@@ -23,12 +23,13 @@
     --w2p-background: #f5f7ff;
     --w2p-text: #2d3a4e;
     --w2p-heading: #012970;
-    --w2p-accent: #4154f1;
-    --w2p-accent-rgb: 65, 84, 241;
-    --w2p-accent-hover: #3445d6;
+    /* accent and text colours reach 7:1 (WCAG AAA 1.4.6, #610) */
+    --w2p-accent: #1128e9;
+    --w2p-accent-rgb: 17, 40, 233;
+    --w2p-accent-hover: #0d1fb8;
     --w2p-surface: #ffffff;
-    /* text colours: 4.5:1 or better on every background they are used on */
-    --w2p-muted: #5b6478;
+    /* text colours: 7:1 or better on every background they are used on */
+    --w2p-muted: #464d5c;
     /* decoration only (icons, separators); not dark enough for text */
     --w2p-light: #98a2b3;
     --w2p-border: #dbe3ff;
@@ -41,11 +42,11 @@
     --w2p-nonworking: #e9ebef;
     --w2p-table-hover: #e7eeff;
     --w2p-table-stripe: #f8faff;
-    --w2p-success: #177a4f;
+    --w2p-success: #115839;
     --w2p-success-light: #dcf8ea;
     --w2p-warning: #ec9f05;
     --w2p-warning-light: #fff3d8;
-    --w2p-danger: #c8243d;
+    --w2p-danger: #961b2e;
     --w2p-danger-light: #ffe3e8;
     --w2p-info: #1f66c9;
     --w2p-info-light: #e4efff;
@@ -79,31 +80,31 @@
     --bs-box-shadow-sm: var(--w2p-shadow-sm);
     --bs-box-shadow-lg: var(--w2p-shadow-lg);
     --bs-link-color: var(--w2p-accent);
-    --bs-link-color-rgb: 65, 84, 241;
+    --bs-link-color-rgb: 17, 40, 233;
     --bs-link-hover-color: var(--w2p-accent-hover);
-    --bs-link-hover-color-rgb: 52, 69, 214;
+    --bs-link-hover-color-rgb: 13, 31, 184;
     --bs-focus-ring-color: rgb(65 84 241 / .25);
 
     --bs-primary: var(--w2p-accent);
-    --bs-primary-rgb: 65, 84, 241;
-    --bs-primary-text-emphasis: #3747cd;
+    --bs-primary-rgb: 17, 40, 233;
+    --bs-primary-text-emphasis: #0d1fb8;
     --bs-primary-bg-subtle: #e8ebfe;
     --bs-primary-border-subtle: var(--w2p-accent);
     --bs-secondary: var(--w2p-muted);
-    --bs-secondary-rgb: 102, 112, 133;
+    --bs-secondary-rgb: 70, 77, 91;
     --bs-success: var(--w2p-success);
-    --bs-success-rgb: 23, 122, 79;
-    --bs-success-text-emphasis: #17744c;
+    --bs-success-rgb: 17, 88, 57;
+    --bs-success-text-emphasis: #115839;
     --bs-success-bg-subtle: var(--w2p-success-light);
     --bs-success-border-subtle: var(--w2p-success);
     --bs-warning: var(--w2p-warning);
     --bs-warning-rgb: 236, 159, 5;
-    --bs-warning-text-emphasis: #a56f03;
+    --bs-warning-text-emphasis: #6e4a02;
     --bs-warning-bg-subtle: var(--w2p-warning-light);
     --bs-warning-border-subtle: var(--w2p-warning);
     --bs-danger: var(--w2p-danger);
-    --bs-danger-rgb: 200, 36, 61;
-    --bs-danger-text-emphasis: #a23545;
+    --bs-danger-rgb: 150, 27, 46;
+    --bs-danger-text-emphasis: #872c3a;
     --bs-danger-bg-subtle: var(--w2p-danger-light);
     --bs-danger-border-subtle: var(--w2p-danger);
     --bs-info: var(--w2p-info);
@@ -595,7 +596,7 @@ input[type="radio"]:focus-visible,
     font-weight: 800;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: #64748b;
+    color: #434e5d;
     white-space: nowrap;
 }
 .w2p-sidebar-nav .nav-heading:first-child {
