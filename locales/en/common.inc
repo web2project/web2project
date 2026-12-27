@@ -23,6 +23,7 @@
 'Birthday',
 'Calendar',
 'cancel',
+'Cancel',
 'Change User Password',
 'Checkout Reason',
 'chgpwNoMatch'=>'The new password don\'t match',

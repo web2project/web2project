@@ -273,6 +273,7 @@
 'asc'=>'aufst.',
 'back'=>'zurück',
 'cancel'=>'verwerfen',
+'Cancel'=>'Abbrechen',
 'chgpwNoMatch'=>'Die eingegebenen Passwörter stimmen nicht überein',
 'chgpwUpdated'=>'Das Passwort wurde aktualisiert',
 'chgpwValidNew'=>'Bitte ein gültiges neues Passwort mind. folgender Länge eingeben: ',

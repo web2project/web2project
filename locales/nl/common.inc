@@ -193,6 +193,7 @@
 'added'=>'toegevoegd',
 'back'=>'terug',
 'cancel'=>'annuleer',
+'Cancel'=>'Annuleer',
 'chgpwNoMatch'=>'De nieuwe wachtworden komen niet overeen',
 'chgpwUpdated'=>'Je wachtwoord is geupdate',
 'chgpwValidNew'=>'Geef svp een geldig wachtwoord op met een minimale lengte van',

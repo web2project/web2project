@@ -254,13 +254,14 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
     }
 
     /**
-     * The form's "back" button.
+     * The form's Cancel button: it leaves the form without saving, back to
+     *   the page before. It is grey, not red, as red is for deleting.
      *
      * @return string
      */
     public function addCancelButton()
     {
-        $output = '<input type="button" value="' . $this->AppUI->_('back') . '" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />';
+        $output = '<input type="button" value="' . $this->AppUI->_('Cancel') . '" class="cancel button btn btn-outline-secondary" onclick="history.back();" />';
 
         return $output;
     }

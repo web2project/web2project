@@ -55351,6 +55351,42 @@ parameters:
 			path: unit_tests/includes/AutoloadTest.php
 
 		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
+			message: '#^Cannot access offset ''Cancel'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
+			message: '#^Method CancelTranslationTest\:\:testEveryLanguageHasCancel\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertContains\(\) expects iterable, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/CancelTranslationTest.php
+
+		-
 			message: '#^Cannot call method prepare\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1

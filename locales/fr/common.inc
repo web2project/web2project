@@ -197,6 +197,7 @@
 'added'=>'ajouté',
 'back'=>'Retour',
 'cancel'=>'Annuler',
+'Cancel'=>'Annuler',
 'chgpwNoMatch'=>'Le nouveau mot de passe ne correspond pas',
 'chgpwUpdated'=>'Votre mot de passe a été mis à jour',
 'chgpwValidNew'=>'Veuillez saisir un nouveau mot de passe',

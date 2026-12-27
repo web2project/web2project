@@ -191,6 +191,7 @@
 'added'=>'aggiunto',
 'back'=>'indietro',
 'cancel'=>'cancella',
+'Cancel'=>'Annulla',
 'chgpwNoMatch'=>'La nuova password non coincide',
 'chgpwUpdated'=>'La password è stata aggiornata',
 'chgpwValidNew'=>'Inserire una nuova password valida con lunghezza minima di',

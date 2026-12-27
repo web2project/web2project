@@ -309,6 +309,7 @@
 'asc'=>'rosnąco',
 'back'=>'wróć',
 'cancel'=>'anuluj',
+'Cancel'=>'Anuluj',
 'chgpwNoMatch'=>'Podane hasła nie pasuje',
 'chgpwUpdated'=>'Twoje hasło zostało zaktualizowane',
 'chgpwValidNew'=>'Wpisz poprawne hasło (min. 4 znaki)',

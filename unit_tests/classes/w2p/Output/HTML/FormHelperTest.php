@@ -157,7 +157,7 @@ class w2p_Output_HTML_FormHelperTest extends CommonSetup
 
     public function testAddCancelButton()
     {
-        $this->assertEquals('<input type="button" value="back" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />', $this->obj->addCancelButton());
+        $this->assertEquals('<input type="button" value="Cancel" class="cancel button btn btn-outline-secondary" onclick="history.back();" />', $this->obj->addCancelButton());
     }
 
     public function testAddSaveButton()

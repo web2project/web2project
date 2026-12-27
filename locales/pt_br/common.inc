@@ -23,6 +23,7 @@
 'Birthday'=>'Aniversário',
 'Calendar'=>'Calendário',
 'cancel'=>'cancelar',
+'Cancel'=>'Cancelar',
 'Change User Password'=>'Alterar Senha de Usuário',
 'Checkout Reason'=>'Motivo',
 'chgpwNoMatch'=>'Senha incorreta',

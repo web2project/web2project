@@ -191,6 +191,7 @@
 'added'=>'tillagt',
 'back'=>'tillbaka',
 'cancel'=>'ångra',
+'Cancel'=>'Avbryt',
 'chgpwNoMatch'=>'Lösenordsinmatningarna är inte lika',
 'chgpwUpdated'=>'Ditt lösenordet har uppdaterats',
 'chgpwValidNew'=>'Var god mata in ett nytt giltigt lösenord',
