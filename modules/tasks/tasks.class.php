@@ -2079,6 +2079,32 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * The users assigned to each of the tasks, task id => user id => true:
+     *   the same users as assignees() gives for each task, in one query.
+     *
+     * @param list<int> $taskIds
+     *
+     * @return array<int, array<int, true>>
+     */
+    public function assigneeIdsOf(array $taskIds): array
+    {
+        $assigned = array_fill_keys(array_map('intval', $taskIds), array());
+        if (array() === $assigned) {
+            return $assigned;
+        }
+        $q = $this->_getQuery();
+        $q->addTable('users', 'u');
+        $q->addQuery('ut.task_id, u.user_id');
+        $q->innerJoin('user_tasks', 'ut', 'ut.user_id = u.user_id');
+        $q->addWhereIn('ut.task_id', array_keys($assigned));
+        foreach ($q->loadList() as $row) {
+            $assigned[(int) $row['task_id']][(int) $row['user_id']] = true;
+        }
+
+        return $assigned;
+    }
+
+    /**
      * The task's assignees, with their share of it.
      */
     public function assignees($taskId)

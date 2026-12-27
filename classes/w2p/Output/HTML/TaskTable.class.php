@@ -13,6 +13,13 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
     /** @var string */
     protected $filter = 'all';
     protected $user_id = null;
+    /**
+     * The user ids assigned to each task of the rows being built, read once
+     *   for the list by buildRows() when the filter needs them.
+     *
+     * @var array<int, array<int, true>>|null
+     */
+    private ?array $assigneeIds = null;
 
     /**
      * A task list for a task (its subtasks) or for all tasks.
@@ -72,17 +79,55 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             case 'taskowned':
                 return ($rowData['task_owner'] == $this->user_id);
             case 'my':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (array_key_exists($this->user_id, $assignees));
             case 'myunfinished':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (array_key_exists($this->user_id, $assignees) && $rowData['task_percent_complete'] < 100);
             case 'unassigned':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (count($assignees)) ? false : true;
         }
 
         return false;
+    }
+
+    /**
+     * The rows, as ListTable builds them. For the filters that look at who a
+     *   task is assigned to, the assignees of all the rows' tasks are read in
+     *   one query first, not one for each row.
+     */
+    public function buildRows($allRows, $customLookups = array())
+    {
+        $this->assigneeIds = null;
+        if (in_array($this->filter, array('my', 'myunfinished', 'unassigned'), true)
+            && is_array($allRows) && count($allRows) > 0) {
+            $taskIds = array();
+            foreach ($allRows as $row) {
+                $taskIds[] = (int) $row['task_id'];
+            }
+            $this->assigneeIds = $this->task->assigneeIdsOf($taskIds);
+        }
+        try {
+            return parent::buildRows($allRows, $customLookups);
+        } finally {
+            $this->assigneeIds = null;
+        }
+    }
+
+    /**
+     * The users assigned to the task, as the keys of an array, as assignees()
+     *   gives them; from the list read by buildRows() when there is one.
+     *
+     * @return array<int|string, mixed>
+     */
+    protected function assigneeIdsOf($taskId): array
+    {
+        if (null !== $this->assigneeIds) {
+            return $this->assigneeIds[(int) $taskId] ?? array();
+        }
+
+        return $this->task->assignees($taskId);
     }
 
     /**

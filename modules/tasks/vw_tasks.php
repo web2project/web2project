@@ -133,15 +133,10 @@ if (!$project_id && !$task_id) {
 
 $tasks = $q->loadList();
 
-// POST PROCESSING TASKS
+// Each project's tasks, so the list below knows which projects have any (it
+// prints the rows from getTaskTree()).
 if (count($tasks) > 0) {
     foreach ($tasks as $row) {
-        //add information about assigned users into the page output
-        $assigned_users = __extract_from_tasks2($row);
-
-        $row['task_assigned_users'] = $assigned_users;
-
-        //pull the final task row into array
         $projects[$row['task_project']]['tasks'][] = $row;
     }
 }
