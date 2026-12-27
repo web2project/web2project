@@ -8971,15 +8971,9 @@ parameters:
 			path: classes/w2p/Output/HTMLHelper.class.php
 
 		-
-			message: '#^Parameter \#1 \$oid of method CTask\:\:load\(\) expects int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: classes/w2p/Output/HTMLHelper.class.php
-
-		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 1
 			path: classes/w2p/Output/HTMLHelper.class.php
 
 		-
@@ -51205,9 +51199,15 @@ parameters:
 			path: unit_tests/classes/w2p/Output/HTML/ViewHelperTest.php
 
 		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
+
+		-
 			message: '#^Cannot call method createCell\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 56
+			count: 60
 			path: unit_tests/classes/w2p/Output/HTMLHelperTest.php
 
 		-

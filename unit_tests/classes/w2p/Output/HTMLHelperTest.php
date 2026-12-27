@@ -279,6 +279,44 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
     }
 
     /**
+     * A list shows the same company and owner on many rows: the helper loads
+     *   each once, and every row shows the same cell as the first.
+     */
+    public function testCreateCell_loadsEachObjectOnce(): void
+    {
+        $this->insertRow('companies', array('company_id' => 99931, 'company_name' => 'Once Co'));
+
+        try {
+            $first = $this->obj->createCell('project_company', 99931);
+            $owner = $this->obj->createCell('project_owner', 1);
+            $before = $this->queriesSoFar();
+            for ($row = 0; $row < 5; $row++) {
+                $this->assertSame($first, $this->obj->createCell('project_company', 99931));
+                $this->assertSame($owner, $this->obj->createCell('project_owner', 1));
+            }
+            // The one statement between the two counts is the second count.
+            $this->assertSame(1, $this->queriesSoFar() - $before);
+
+            $fresh = new w2p_Output_HTMLHelper($this->_AppUI);
+            $this->assertSame($first, $fresh->createCell('project_company', 99931));
+            $this->assertSame($owner, $fresh->createCell('project_owner', 1));
+        } finally {
+            $this->deleteRows('companies', 'company_id = 99931');
+        }
+    }
+
+    /**
+     * The statements this connection has sent so far, this one included.
+     */
+    private function queriesSoFar(): int
+    {
+        global $db;
+        $row = $db->GetRow("SHOW SESSION STATUS LIKE 'Questions'");
+
+        return is_array($row) && isset($row['Value']) && is_numeric($row['Value']) ? (int) $row['Value'] : -1;
+    }
+
+    /**
      * The deprecated owner column still names the user, without an
      * undefined $s warning.
      */

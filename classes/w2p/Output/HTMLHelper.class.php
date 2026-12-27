@@ -11,6 +11,22 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     protected $tableRowData = array();
 
     /**
+     * The objects this helper has loaded for its cells, keyed by class and id:
+     *   each with whether load() accepted it. A list shows the same company,
+     *   task or owner on many rows, and they don't change while a page is
+     *   built, so each is loaded once.
+     *
+     * @var array<string, array{0: bool, 1: w2p_Core_BaseObject}>
+     */
+    private array $loaded = array();
+
+    /** @var array<int, CContact> each user's contact, by user id */
+    private array $contactsByUser = array();
+
+    /** @var array<mixed>|null the TaskDurationType list, read on first use */
+    private ?array $durationTypes = null;
+
+    /**
      * Does nothing any more.
      *
      * @deprecated
@@ -155,8 +171,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -168,8 +188,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -183,8 +207,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $suffix .= ' _name';
                 break;
             case '_folder':
-                $obj = new CFile_Folder();
-                $obj->load($value);
+                list(, $obj) = $this->loadOnce('CFile_Folder', $value);
                 $foldername = ($value) ? $obj->file_folder_name : 'Root';
                 $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" alt="" />';
                 $link = '?m=files&tab=4&folder=' . (int) $value;
@@ -193,8 +216,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 break;
             case '_user':
             case '_username':
-                $obj = new CContact();
-                $obj->findContactByUserid($this->tableRowData['user_id']);
+                $obj = $this->contactOfUser($this->tableRowData['user_id']);
                 $link = '?m=users&a=view&user_id='.$this->tableRowData['user_id'];
                 $cell = '<a href="'.$link.'">'.$this->escape($obj->user_username).'</a>';
                 break;
@@ -225,8 +247,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
             case '_owner':
             case '_updator':
                 if ((int) $value) {
-                    $obj = new CContact();
-                    $obj->findContactByUserid($value);
+                    $obj = $this->contactOfUser($value);
                     $suffix .= ' nowrap';
                     $link = '?m=users&a=view&user_id='.$value;
                     $cell = '<a href="'.$link.'">'.$this->escape($obj->contact_display_name).'</a>';
@@ -242,7 +263,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
             case '_duration':
                 // The unit comes from the row (a caller without row data
                 // passes it in the value).
-                $durnTypes = w2PgetSysVal('TaskDurationType');
+                if (null === $this->durationTypes) {
+                    $this->durationTypes = w2PgetSysVal('TaskDurationType');
+                }
+                $durnTypes = $this->durationTypes;
                 $type = $this->tableRowData['task_duration_type'] ?? null;
                 $cell = $value . ' ' . $this->AppUI->_((null !== $type && isset($durnTypes[$type])) ? $durnTypes[$type] : '');
                 break;
@@ -334,8 +358,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -364,6 +392,49 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
         }
 
         return array($cell, $suffix, $additional);
+    }
+
+    /**
+     * The object of $class with id $id, as a new object's load($id) leaves it,
+     *   and whether load() accepted it (it refuses a row that isn't there or
+     *   that the user may not see). Each class and id is loaded once.
+     *
+     * @template T of w2p_Core_BaseObject
+     * @param class-string<T> $class
+     * @param mixed $id
+     *
+     * @return array{0: bool, 1: T}
+     */
+    private function loadOnce(string $class, $id): array
+    {
+        $key = $class . ':' . (is_scalar($id) ? (string) $id : '');
+        if (!isset($this->loaded[$key])) {
+            $obj = new $class();
+            $found = (bool) $obj->load($id);
+            $this->loaded[$key] = array($found, $obj);
+        }
+        /** @var array{0: bool, 1: T} $loaded */
+        $loaded = $this->loaded[$key];
+
+        return $loaded;
+    }
+
+    /**
+     * The contact of a user, as findContactByUserid() leaves a new CContact;
+     *   each user is looked up once.
+     *
+     * @param mixed $userId
+     */
+    private function contactOfUser($userId): CContact
+    {
+        $key = is_scalar($userId) ? (int) $userId : 0;
+        if (!isset($this->contactsByUser[$key])) {
+            $contact = new CContact();
+            $contact->findContactByUserid($userId);
+            $this->contactsByUser[$key] = $contact;
+        }
+
+        return $this->contactsByUser[$key];
     }
 
     /**
