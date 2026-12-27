@@ -41,11 +41,11 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
             <?php if (!$object_id) { ?>
                 <p>
                     <?php $form->showLabel('Password', 'user_password'); ?>
-                    <input id="user_password" type="password" autocomplete="new-password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                    <input id="user_password" type="password" autocomplete="new-password" class="text" name="user_password" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
                 </p>
                 <p>
                     <?php $form->showLabel('Confirm Password', 'password_check'); ?>
-                    <input id="password_check" type="password" autocomplete="new-password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
+                    <input id="password_check" type="password" autocomplete="new-password" class="text" name="password_check" maxlength="32" size="32" />
                 </p>
             <?php } ?>
             <p>
