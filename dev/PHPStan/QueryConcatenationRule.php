@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Name;
@@ -40,8 +41,10 @@ use PHPStan\Type\UnionType;
  *   or null, or when it comes from quote(), quoteLike(), quote_db(),
  *   nameQuoted(), prepare() or a dbfn*() method; from w2PsafeIdentifier(),
  *   w2PsafeOrderBy(), w2PsqlDateTime(), intval(), date() or gmdate(); from a
- *   date object's format(); or from implode() of numbers. Anything else
- *   should go through addWhereEquals(), addWhereIn(), a cast or quote().
+ *   date object's format(); or from implode() of numbers. A variable is
+ *   accepted when, on every path to it, it was last set from one of those
+ *   calls (SafelyAssignedVariables marks them). Anything else should go
+ *   through addWhereEquals(), addWhereIn(), a cast or quote().
  *
  * The places that existed when the rule was added are in phpstan-baseline.neon.
  *
@@ -66,10 +69,10 @@ final class QueryConcatenationRule implements Rule
      * Query methods whose result is quoted, a checked name, or SQL that the
      *   query builds itself (a subquery from prepare(), the dbfn*() functions).
      */
-    private const QUOTING_METHODS = ['quote', 'quotelike', 'quote_db', 'namequoted', 'prepare'];
+    public const QUOTING_METHODS = ['quote', 'quotelike', 'quote_db', 'namequoted', 'prepare'];
 
     /** Functions whose result is quoted, a checked name, a number or a date. */
-    private const QUOTING_FUNCTIONS = ['w2psafeidentifier', 'w2psafeorderby', 'w2psqldatetime', 'intval', 'date', 'gmdate'];
+    public const QUOTING_FUNCTIONS = ['w2psafeidentifier', 'w2psafeorderby', 'w2psqldatetime', 'intval', 'date', 'gmdate'];
 
     /** Date classes whose format() gives a date, not a value from outside. */
     private const DATE_CLASSES = ['DateTimeInterface', 'Date', 'w2p_Utilities_Date'];
@@ -177,6 +180,9 @@ final class QueryConcatenationRule implements Rule
      */
     private function isSafe(Expr $expr, Scope $scope): bool
     {
+        if ($expr instanceof Variable && true === $expr->getAttribute(SafelyAssignedVariables::ATTRIBUTE)) {
+            return true;
+        }
         if ($this->isQuotingCall($expr, $scope)) {
             return true;
         }

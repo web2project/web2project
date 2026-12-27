@@ -18,6 +18,16 @@ final class QueryConcatenationRuleTest extends RuleTestCase
         return new QueryConcatenationRule();
     }
 
+    /**
+     * The visitor that marks the variables set from a quoting call.
+     *
+     * @return list<string>
+     */
+    public static function getAdditionalConfigFiles(): array
+    {
+        return [__DIR__ . '/../../../dev/PHPStan/rules.neon'];
+    }
+
     public function testReportsUnquotedValuesOnly(): void
     {
         $tip = 'Use addWhereEquals() or addWhereIn(), cast the value to int, or quote it with $q->quote().';
@@ -34,6 +44,14 @@ final class QueryConcatenationRuleTest extends RuleTestCase
             [$message('leftJoin'), 42, $tip],
             [$message('addWhere'), 44, $tip],
             [$message('addWhere'), 50, $tip],
+            [$message('addWhere'), 88, $tip],
+            [$message('addWhere'), 91, $tip],
+            [$message('addWhere'), 97, $tip],
+            [$message('addWhere'), 101, $tip],
+            [$message('addWhere'), 104, $tip],
+            [$message('addWhere'), 107, $tip],
+            [$message('addWhere'), 110, $tip],
+            [$message('addWhere'), 113, $tip],
         ]);
     }
 }

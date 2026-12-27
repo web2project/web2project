@@ -1,0 +1,16 @@
+# The project's own PHPStan rules (dev/PHPStan, autoloaded from composer.json's
+# autoload-dev). phpstan.neon.dist includes this file, and the rules' tests
+# load it too.
+#
+# QueryConcatenationRule: SQL passed to addWhere(), addJoin(), addOrder() and the
+# like, concatenated with a value that may not be quoted.
+# SafelyAssignedVariables marks the variables it may accept: those last set
+# from a quoting call on every path to where they are read.
+rules:
+  - Web2project\Dev\PHPStan\QueryConcatenationRule
+
+services:
+  -
+    class: Web2project\Dev\PHPStan\SafelyAssignedVariables
+    tags:
+      - phpstan.parser.richParserNodeVisitor

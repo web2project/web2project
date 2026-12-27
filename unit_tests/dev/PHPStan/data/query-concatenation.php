@@ -61,3 +61,54 @@ function query_concatenation_other_class(NotAQuery $other, string $name): void
 {
     $other->addWhere('contact_name = ' . $name);
 }
+
+/**
+ * Variables last set from a quoting call (SafelyAssignedVariables).
+ *
+ * @param string $name
+ * @param array<int, string> $rows
+ */
+function query_concatenation_variables(w2p_Database_Query $q, $name, array $rows, $untyped): void
+{
+    $quoted = $q->quote($name);
+    $q->addWhere('contact_name = ' . $quoted);
+    $like = $q->quote($name . '/%');
+    $q->addWhere("contact_path LIKE $like AND contact_id > 1");
+    $date = $name;
+    $date = w2PsqlDateTime($q, $date);
+    $q->addWhere('contact_updated > ' . $date);
+    $list = '(' . (int) $name . ', ' . $q->quote($name) . ')';
+    $list .= ' AND 1';
+    $q->addWhere('contact_id IN ' . $list);
+    foreach ($rows as $row) {
+        $each = $q->quote($row);
+        $q->addWhere('contact_name = ' . $each);
+    }
+
+    $q->addWhere('contact_name = ' . $name); // line 88: a parameter
+    $reset = $q->quote($name);
+    $reset = $untyped;
+    $q->addWhere('contact_name = ' . $reset); // line 91: set again
+    if ($untyped) {
+        $branch = $q->quote($name);
+    } else {
+        $branch = $name;
+    }
+    $q->addWhere('contact_name = ' . $branch); // line 97: one branch isn't quoted
+    if ($untyped) {
+        $onlyIf = $q->quote($name);
+    }
+    $q->addWhere('contact_name = ' . $onlyIf); // line 101: may not be set
+    $looped = $q->quote($name);
+    foreach ($rows as $row) {
+        $q->addWhere('contact_name = ' . $looped); // line 104: the loop sets it again
+        $looped = $row;
+    }
+    $q->addWhere('contact_name = ' . $looped); // line 107
+    $byRef = $q->quote($name);
+    preg_match('/x/', $name, $byRef);
+    $q->addWhere('contact_name = ' . $byRef); // line 110: passed to a call
+    $appended = $q->quote($name);
+    $appended .= $untyped;
+    $q->addWhere('contact_name = ' . $appended); // line 113
+}

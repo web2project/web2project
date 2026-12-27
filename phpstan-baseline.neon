@@ -559,12 +559,6 @@ parameters:
 			path: classes/w2p/Authenticators/PasswordReset.class.php
 
 		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 1
-			path: classes/w2p/Authenticators/PasswordReset.class.php
-
-		-
 			message: '#^Binary operation "\." between ''user_username \= '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -2893,12 +2887,6 @@ parameters:
 			path: classes/w2p/Core/CustomFields.class.php
 
 		-
-			message: '#^SQL passed to addJoin\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
-			count: 1
-			path: classes/w2p/Core/CustomFields.class.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -4881,7 +4869,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 6
+			count: 2
 			path: classes/w2p/Database/Query.class.php
 
 		-
@@ -17661,7 +17649,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 8
+			count: 5
 			path: includes/cleanup_functions.php
 
 		-
@@ -22593,7 +22581,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 3
+			count: 2
 			path: modules/events/events.class.php
 
 		-
@@ -25797,7 +25785,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 2
+			count: 1
 			path: modules/links/links.class.php
 
 		-
@@ -31959,12 +31947,6 @@ parameters:
 		-
 			message: '#^Parameter \#8 \$user_id of function displayTask_r expects int, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/reports/reports/tasksperuser.php
-
-		-
-			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
-			identifier: w2p.queryConcatenation
 			count: 1
 			path: modules/reports/reports/tasksperuser.php
 
@@ -38235,7 +38217,7 @@ parameters:
 		-
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
-			count: 12
+			count: 6
 			path: modules/tasks/tasks.class.php
 
 		-

@@ -7,6 +7,8 @@
 #   vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
 includes:
   - phpstan-baseline.neon
+  # The project's own rules (dev/PHPStan).
+  - dev/PHPStan/rules.neon
 
 # lib/ is third-party code: it is read for class/function symbols only, never analysed.
 # vendor/ is reached through Composer's autoloader and never analysed.
@@ -48,9 +50,3 @@ parameters:
     - LOCALE_DATE_FORMAT
   scanDirectories:
     - lib
-
-# The project's own rules (dev/PHPStan, autoloaded from composer.json's autoload-dev).
-# QueryConcatenationRule: SQL passed to addWhere(), addJoin(), addOrder() and the
-# like, concatenated with a value that may not be quoted.
-rules:
-  - Web2project\Dev\PHPStan\QueryConcatenationRule
