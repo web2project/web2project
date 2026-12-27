@@ -2437,9 +2437,10 @@ class CTask extends w2p_Core_BaseObject
      */
     public function getTaskTree($project_id, $task_id = 0, $task_status = 0)
     {
-        $taskTree = [];
-        $this->_depth++;
-
+        // One query for all of the project's tasks (with the status asked
+        // for), in the order each level is listed in; the tree is built from
+        // their parents below. Each task's row is the last one the joins give
+        // it, as loadHashList() keeps.
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('tasks.*, p.project_name, p.project_owner, p.project_company, task_pinned');
@@ -2451,18 +2452,44 @@ class CTask extends w2p_Core_BaseObject
         $q->addQuery('user_task_priority');
         $q->addJoin('user_tasks', 'ut', 'ut.task_id = tasks.task_id');
         $q->addJoin('user_task_pin', 'utp', 'tasks.task_id = utp.task_id');
-
-        if ($task_id) {
-            $q->addWhere('task_parent = ' . (int) $task_id);
-            $q->addWhere('tasks.task_id != ' . (int) $task_id);
-        } else {
-            $q->addWhere('(tasks.task_id = task_parent OR task_parent = 0)');
-        }
         $q->addOrder('task_start_date, task_end_date, task_name');
-
         $tasks = $q->loadHashList('task_id');
-        foreach ($tasks as $task) {
-            $children = $this->getTaskTree($project_id, $task['task_id'], $task_status);
+
+        // The top of the tree: the subtasks of $task_id, or the project's
+        // top-level tasks (their own parent, or none).
+        $top = array();
+        $childrenOf = array();
+        foreach ($tasks as $id => $task) {
+            $parent = (int) $task['task_parent'];
+            if ($parent !== (int) $id) {
+                $childrenOf[$parent][] = $id;
+            }
+            if ($task_id ? ($parent === (int) $task_id && (int) $id !== (int) $task_id)
+                : ((int) $id === $parent || 0 === $parent)) {
+                $top[] = $id;
+            }
+        }
+
+        return $this->taskSubtree($tasks, $childrenOf, $top);
+    }
+
+    /**
+     * The tasks $ids and, after each, its subtasks, in tree order: each task
+     *   with its depth and the number of tasks below it.
+     *
+     * @param array<int|string, array<string, mixed>> $tasks the tasks, by id
+     * @param array<int, list<int|string>> $childrenOf each task's subtasks
+     * @param list<int|string> $ids
+     *
+     * @return array<int|string, array<string, mixed>>
+     */
+    private function taskSubtree(array $tasks, array $childrenOf, array $ids): array
+    {
+        $taskTree = [];
+        $this->_depth++;
+        foreach ($ids as $id) {
+            $task = $tasks[$id];
+            $children = $this->taskSubtree($tasks, $childrenOf, $childrenOf[(int) $id] ?? array());
 
             $task['depth'] = $this->_depth;
             $task['children'] = count($children);

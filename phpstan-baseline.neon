@@ -36955,12 +36955,6 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
-			message: '#^Cannot access offset ''children'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
 			message: '#^Cannot access offset ''contact_email'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -36970,12 +36964,6 @@ parameters:
 			message: '#^Cannot access offset ''contact_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 4
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Cannot access offset ''depth'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37113,7 +37101,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''task_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
+			count: 2
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37124,6 +37112,12 @@ parameters:
 
 		-
 			message: '#^Cannot access offset ''task_owner'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: modules/tasks/tasks.class.php
+
+		-
+			message: '#^Cannot access offset ''task_parent'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: modules/tasks/tasks.class.php
@@ -37227,7 +37221,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 61
+			count: 62
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37711,6 +37705,12 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
+			message: '#^Method CTask\:\:taskSubtree\(\) should return array\<int\|string, array\<string, mixed\>\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: modules/tasks/tasks.class.php
+
+		-
 			message: '#^Method CTask\:\:unpinTask\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -37897,6 +37897,12 @@ parameters:
 			path: modules/tasks/tasks.class.php
 
 		-
+			message: '#^Parameter \#1 \$tasks of method CTask\:\:taskSubtree\(\) expects array\<int\|string, array\<string, mixed\>\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/tasks/tasks.class.php
+
+		-
 			message: '#^Parameter \#1 \$to of method w2p_Utilities_Mail\:\:To\(\) expects array\<string\>\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 3
@@ -37917,7 +37923,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 2
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37964,12 +37970,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$subject of function preg_split expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/tasks/tasks.class.php
-
-		-
-			message: '#^Parameter \#2 \$task_id of method CTask\:\:getTaskTree\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/tasks/tasks.class.php
@@ -60593,6 +60593,30 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/tasks/CTaskToStringTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: unit_tests/modules/tasks/CTaskTreeTest.php
+
+		-
+			message: '#^Cannot access offset mixed on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/modules/tasks/CTaskTreeTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: unit_tests/modules/tasks/CTaskTreeTest.php
+
+		-
+			message: '#^Method CTaskTreeTest\:\:oldTaskTree\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: unit_tests/modules/tasks/CTaskTreeTest.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
