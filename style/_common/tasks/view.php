@@ -242,7 +242,7 @@ $htmlHelper = new w2p_Output_HTMLHelper($AppUI);
         foreach ($depts as $dept_id => $dept_info) {
             echo '<div>' . htmlspecialchars((string) $dept_info['dept_name'], ENT_QUOTES, 'UTF-8');
             if ($dept_info['dept_phone'] != '') {
-                echo '( ' . htmlspecialchars((string) $dept_info['dept_phone'], ENT_QUOTES, 'UTF-8') . ' )';
+                echo ' (' . htmlspecialchars((string) $dept_info['dept_phone'], ENT_QUOTES, 'UTF-8') . ')';
             }
             echo '</div>';
         }
