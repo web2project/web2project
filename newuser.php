@@ -24,8 +24,8 @@ $uistyle = W2P_UISTYLE;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta http-equiv="Pragma" content="no-cache" />
         <title><?php echo $AppUI->_('New User Signup'); ?></title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/<?php echo $uistyle; ?>/main.css" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $uistyle . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $uistyle; ?>/favicon.ico" type="image/x-icon" />
     </head>
 

@@ -14,8 +14,8 @@ $theme = new style_bootstrap($AppUI);
         <meta http-equiv="Pragma" content="no-cache" />
         <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
         <title><?php echo $w2Pconfig['company_name']; ?> :: web2Project Choose a New Password</title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/<?php echo $theme; ?>/main.css" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $theme . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $theme; ?>/favicon.ico" type="image/x-icon" />
     </head>
 

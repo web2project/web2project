@@ -64,8 +64,8 @@ $extra = array(0 => '(none)', 1 => 'Milestone', 2 => 'Dynamic Task', 3 => 'Inact
         <meta name="Description" content="web2Project Default Style" />
         <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
         <title><?php echo htmlspecialchars($AppUI->_('Project Report', UI_OUTPUT_RAW) . ': ' . $project->project_name . ' - ' . w2PgetConfig('page_title'), ENT_QUOTES, 'UTF-8'); ?></title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/main.css" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/main.css'); ?>" media="all" />
     </head>
 <body class="p-3">
 <div class="prjprint">

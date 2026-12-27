@@ -45,8 +45,8 @@ if ($suppressHeaders) {
 <head>
 <meta charset="UTF-8" />
 <title><?php echo htmlspecialchars($AppUI->_('Project List', UI_OUTPUT_RAW) . ' - ' . w2PgetConfig('page_title'), ENT_QUOTES, 'UTF-8'); ?></title>
-<link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-<link rel="stylesheet" type="text/css" href="./style/bootstrap/main.css" media="all" />
+<link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+<link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/main.css'); ?>" media="all" />
 <?php } ?>
 <style type="text/css">
 /* Standard table 'spreadsheet' style */

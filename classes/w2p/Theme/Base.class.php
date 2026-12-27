@@ -166,10 +166,10 @@ abstract class w2p_Theme_Base
             $base .= '/';
         }
         // Load the basic javascript used by all modules.
-        echo '<script type="text/javascript" src="' . $base . 'js/base.js"></script>';
+        echo '<script type="text/javascript" src="' . w2PassetUrl($base . 'js/base.js') . '"></script>';
 
         // additionally load jquery
-        echo '<script type="text/javascript" src="' . $base . 'lib/jquery/jquery.js"></script>';
+        echo '<script type="text/javascript" src="' . w2PassetUrl($base . 'lib/jquery/jquery.js') . '"></script>';
 
         $this->getModuleJS($m, $a, true);
     }
@@ -194,11 +194,11 @@ abstract class w2p_Theme_Base
         }
         if ($load_all || !$file) {
             if (file_exists($root . 'modules/' . $module . '/' . $module . '.module.js')) {
-                echo '<script type="text/javascript" src="' . $base . 'modules/' . $module . '/' . $module . '.module.js"></script>';
+                echo '<script type="text/javascript" src="' . w2PassetUrl($base . 'modules/' . $module . '/' . $module . '.module.js') . '"></script>';
             }
         }
         if (isset($file) && file_exists($root . 'modules/' . $module . '/' . $file . '.js')) {
-            echo '<script type="text/javascript" src="' . $base . 'modules/' . $module . '/' . $file . '.js"></script>';
+            echo '<script type="text/javascript" src="' . w2PassetUrl($base . 'modules/' . $module . '/' . $file . '.js') . '"></script>';
         }
     }
 
@@ -255,7 +255,7 @@ abstract class w2p_Theme_Base
 
         if (!empty(static::$footerJavascriptFiles)) {
             while ($jsFile = array_shift(static::$footerJavascriptFiles)) {
-                $s .= "<script type='text/javascript' src='" . $jsFile . "'></script>";
+                $s .= "<script type='text/javascript' src='" . w2PassetUrl($jsFile) . "'></script>";
             }
         }
 
@@ -273,15 +273,15 @@ abstract class w2p_Theme_Base
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI;
 
-        $s = '<style type="text/css">@import url(' . W2P_BASE_URL . '/lib/jscalendar/skins/aqua/theme.css);</style>';
-        $s .= '<script type="text/javascript" src="' . W2P_BASE_URL . '/js/calendar.js"></script>';
-        $s .= '<script type="text/javascript" src="' . W2P_BASE_URL . '/lib/jscalendar/calendar.js"></script>';
+        $s = '<style type="text/css">@import url(' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/skins/aqua/theme.css') . ');</style>';
+        $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/js/calendar.js') . '"></script>';
+        $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/calendar.js') . '"></script>';
         if (file_exists(w2PgetConfig('root_dir') . '/lib/jscalendar/lang/calendar-' . $AppUI->user_locale . '.js')) {
-            $s .= '<script type="text/javascript" src="' . W2P_BASE_URL . '/lib/jscalendar/lang/calendar-' . $AppUI->user_locale . '.js"></script>';
+            $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/lang/calendar-' . $AppUI->user_locale . '.js') . '"></script>';
         } else {
-            $s .= '<script type="text/javascript" src="' . W2P_BASE_URL . '/lib/jscalendar/lang/calendar-en.js"></script>';
+            $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/lang/calendar-en.js') . '"></script>';
         }
-        $s .= '<script type="text/javascript" src="' . W2P_BASE_URL . '/lib/jscalendar/calendar-setup.js"></script>';
+        $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/calendar-setup.js') . '"></script>';
         echo $s;
         include w2PgetConfig('root_dir') . '/js/calendar.php';
     }

@@ -126,6 +126,34 @@ function arrayMerge($a1, $a2)
 }
 
 /**
+ * A URL of one of web2project's own scripts or style sheets, with the release
+ *   in its query string (?v=5.1.0-rc2), so that browsers can keep the file
+ *   and still fetch it again after an upgrade. A URL that already has a
+ *   query string is left alone.
+ */
+function w2PassetUrl(string $url): string
+{
+    static $version = null;
+
+    if (null === $version) {
+        include W2P_BASE_DIR . '/includes/version.php';
+        $version = $w2p_version_major . '.' . $w2p_version_minor;
+        if (isset($w2p_version_patch)) {
+            $version .= '.' . $w2p_version_patch;
+        }
+        if (isset($w2p_version_prepatch)) {
+            $version .= '-' . $w2p_version_prepatch;
+        }
+        $version = rawurlencode($version);
+    }
+    if (false !== strpos($url, '?')) {
+        return $url;
+    }
+
+    return $url . '?v=' . $version;
+}
+
+/**
  * Retrieves a configuration setting.
  *
  * @param string          $key The name of a configuration setting

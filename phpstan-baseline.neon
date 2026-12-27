@@ -17827,9 +17827,27 @@ parameters:
 			path: includes/main_functions.php
 
 		-
+			message: '#^Binary operation "\." between ''\-'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/main_functions.php
+
+		-
+			message: '#^Binary operation "\." between ''\.'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/main_functions.php
+
+		-
+			message: '#^Binary operation "\." between mixed and ''\.'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: includes/main_functions.php
+
+		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 4
 			path: includes/main_functions.php
 
 		-
@@ -18171,6 +18189,18 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, mixed given\.$#'
 			identifier: argument.type
+			count: 1
+			path: includes/main_functions.php
+
+		-
+			message: '#^Variable \$w2p_version_major might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: includes/main_functions.php
+
+		-
+			message: '#^Variable \$w2p_version_minor might not be defined\.$#'
+			identifier: variable.undefined
 			count: 1
 			path: includes/main_functions.php
 
@@ -55271,6 +55301,36 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Utilities/SignupCheckTest.php
+
+		-
+			message: '#^Cannot call method getVersion\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
+			message: '#^Method AssetUrlTest\:\:testAddsTheRelease\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
+			message: '#^Method AssetUrlTest\:\:testLeavesAQueryStringAlone\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
+			message: '#^Method AssetUrlTest\:\:testThemeScriptsCarryTheRelease\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rawurlencode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
 
 		-
 			message: '#^Method AutoloadTest\:\:testComposerLoaderComesFirst\(\) has no return type specified\.$#'

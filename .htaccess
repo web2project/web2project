@@ -34,3 +34,14 @@ Options +FollowSymLinks
 
 # Set the default handler.
 DirectoryIndex index.php
+
+# Let browsers keep web2project's scripts and style sheets for 30 days. The
+# pages ask for them with the release in the URL (?v=5.1.0), so an upgrade
+# gets the new files.
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/css "access plus 30 days"
+	ExpiresByType application/javascript "access plus 30 days"
+	ExpiresByType text/javascript "access plus 30 days"
+	ExpiresByType application/x-javascript "access plus 30 days"
+</IfModule>

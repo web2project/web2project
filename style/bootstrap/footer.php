@@ -18,5 +18,5 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                 </footer>
             <?php } ?>
         </main>
-        <script type="text/javascript" src="./style/bootstrap/js/bootstrap.bundle.min.js"></script>
-        <script type="text/javascript" src="./style/bootstrap/js/theme.js"></script>
+        <script type="text/javascript" src="<?php echo w2PassetUrl('./style/bootstrap/js/bootstrap.bundle.min.js'); ?>"></script>
+        <script type="text/javascript" src="<?php echo w2PassetUrl('./style/bootstrap/js/theme.js'); ?>"></script>
