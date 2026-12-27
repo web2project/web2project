@@ -153,9 +153,9 @@ $df = $AppUI->getPref('SHDATEFORMAT');
                 <?php
                 foreach ($depts as $dept_id => $dept_info) {
                     echo '<div>';
-                    echo '<a href="?m=departments&amp;a=view&amp;dept_id='.$dept_id.'">'.$dept_info['dept_name'].'</a>';
+                    echo '<a href="?m=departments&amp;a=view&amp;dept_id='.$dept_id.'">'.htmlspecialchars((string) $dept_info['dept_name'], ENT_QUOTES, 'UTF-8').'</a>';
                     if ($dept_info['dept_phone'] != '') {
-                        echo '( ' . $dept_info['dept_phone'] . ' )';
+                        echo '( ' . htmlspecialchars((string) $dept_info['dept_phone'], ENT_QUOTES, 'UTF-8') . ' )';
                     }
                     echo '</div>';
                 }

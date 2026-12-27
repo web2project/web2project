@@ -28597,12 +28597,6 @@ parameters:
 			path: modules/projects/vw_idx_projects.php
 
 		-
-			message: '#^Binary operation "\.\=" between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: modules/projects/vw_idx_projects.php
-
-		-
 			message: '#^Cannot access offset ''dept_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -28695,7 +28689,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 14
+			count: 15
 			path: modules/projects/vw_idx_projects.php
 
 		-
@@ -36633,13 +36627,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
+			count: 2
 			path: modules/tasks/listtasks.php
 
 		-
-			message: '#^Parameter \#1 \(mixed\) of echo cannot be converted to string\.$#'
-			identifier: echo.nonString
-			count: 2
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
 			path: modules/tasks/listtasks.php
 
 		-
@@ -41035,12 +41029,6 @@ parameters:
 			path: modules/users/vw_usr_roles.php
 
 		-
-			message: '#^Binary operation "\." between ''\<td\>'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: modules/users/vw_usr_roles.php
-
-		-
 			message: '#^Binary operation "\." between ''size\="1" class\=…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -41097,6 +41085,12 @@ parameters:
 		-
 			message: '#^Cannot call method getUserRoles\(\) on mixed\.$#'
 			identifier: method.nonObject
+			count: 1
+			path: modules/users/vw_usr_roles.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
 			path: modules/users/vw_usr_roles.php
 
@@ -43537,12 +43531,6 @@ parameters:
 			path: style/_common/projects/view.php
 
 		-
-			message: '#^Binary operation "\." between ''\( '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: style/_common/projects/view.php
-
-		-
 			message: '#^Binary operation "\." between ''\<a href\="\?m\=tasks…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -43569,7 +43557,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: style/_common/projects/view.php
 
 		-
@@ -43761,7 +43749,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 3
 			path: style/_common/projects/view.php
 
 		-
@@ -44593,18 +44581,6 @@ parameters:
 			path: style/_common/tasks/view.php
 
 		-
-			message: '#^Binary operation "\." between ''\( '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: style/_common/tasks/view.php
-
-		-
-			message: '#^Binary operation "\." between ''\<div\>'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: style/_common/tasks/view.php
-
-		-
 			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -44835,7 +44811,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 3
 			path: style/_common/tasks/view.php
 
 		-

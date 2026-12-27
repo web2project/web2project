@@ -190,7 +190,7 @@ $items = $paginator->getItemsOnPage($page);
                                 if (is_array($dept_array)) {
                                     foreach ($dept_array as $dept) {
                                         $s .= '<a href="?m=departments&a=view&dept_id='.$dept['dept_id'].'">';
-                                        $s .= $dept['dept_name'];
+                                        $s .= htmlspecialchars((string) $dept['dept_name'], ENT_QUOTES, 'UTF-8');
                                         $s .= '</a>';
                                         $s .= '<br />';
                                     }
