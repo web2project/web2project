@@ -9,20 +9,6 @@ global $AppUI, $w2Pconfig, $projects, $project_id;
 ?>
 
 <script language="javascript" type="text/javascript">
-function buildTaskName(id) {
-	var f = document.editFrm;
-	var taskNameObj = eval('f.add_task_name_'+id);
-	var taskName = eval('f.add_task_name_'+id+'.value');
-	var oldType = eval('oldType_'+id);
-	taskName = taskName.replace(oldProj, '');
-	taskName = taskName.replace(oldType, '');
-	var taskType = eval('f.add_task_type_'+id+'.options[f.add_task_type_'+id+'.selectedIndex].text');
-	var newTaskName = oldProj+taskName+'-'+taskType;
-	taskNameObj.value = newTaskName;
-	oldTaskName = newTaskName;
-	eval("oldType_"+id+" = '-'+'"+taskType+"'");
-}
-
 function addTasks() {
 	var f = document.editFrm;
 	var ok = true;

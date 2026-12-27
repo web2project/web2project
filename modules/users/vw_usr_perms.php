@@ -55,30 +55,6 @@ $perm_list = $perms->getPermissionList();
 // else users would be able to arbitrarily run 'bad' functions
 if ($canEdit) {
 ?>
-function editPerm( id, gon, it, vl, nm ) {
-/*
-	id = Permission_id
-	gon =permission_grant_on
-	it =permission_item
-	vl =permission_value
-	nm = text representation of permission_value
-*/
-	var f = document.frmPerms;
-
-	f.sqlaction2.value = "<?php echo $AppUI->_('edit'); ?>";
-	
-	f.permission_id.value = id;
-	f.permission_item.value = it;
-	f.permission_item_name.value = nm;
-	for(var i=0, n=f.permission_grant_on.options.length; i < n; i++) {
-		if (f.permission_module.options[i].value == gon) {
-			f.permission_module.selectedIndex = i;
-			break;
-		}
-	}
-	f.permission_value.selectedIndex = vl+1;
-	f.permission_item_name.value = nm;
-}
 
 function clearIt(){
 	var f = document.frmPerms;

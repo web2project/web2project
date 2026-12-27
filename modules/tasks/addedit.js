@@ -489,13 +489,6 @@ function calcDuration(f) {
 	}
 }
 
-function changeRecordType(value){
-	// if the record type is changed, then hide everything
-	hideAllRows();
-	// and how only those fields needed for the current type
-	eval('show'+task_types[value]+'();');
-}
-
 var subForm = new Array();
 
 function FormDefinition(id, form, check, save) {

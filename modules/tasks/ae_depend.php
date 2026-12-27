@@ -18,24 +18,6 @@ $taskDep = __extract_from_ae_depend2($object_id);
 $maskTask = new CTask();
 $taskDep = $maskTask->maskInaccessibleNames($taskDep, (int) $task_project);
 
-?>
-<script>
-    function toggleDependencies()
-    {
-        if(document.getElementById('task_dynamic').checked) {
-            document.getElementById('dep-row-1').style.display = "none";
-            document.getElementById('dep-row-2').style.display = "none";
-            document.getElementById('dep-row-3').style.display = "none";
-            //TODO: clear dependencies
-        } else {
-            document.getElementById('dep-row-1').style.display = "";
-            document.getElementById('dep-row-2').style.display = "";
-            document.getElementById('dep-row-3').style.display = "";
-            //TODO: reset dependencies?
-        }
-    }
-</script>
-<?php
 include $AppUI->getTheme()->resolveTemplate('tasks/addedit_depend');
 ?>
 <script language="javascript" type="text/javascript">

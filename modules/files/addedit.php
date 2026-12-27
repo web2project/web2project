@@ -99,11 +99,6 @@ function submitIt() {
 	var f = document.editFrm;
 	f.submit();
 }
-function cancelIt() {
-	var f = document.editFrm;
-	f.cancel.value='1';
-	f.submit();
-}
 function delIt() {
 	if (confirm( '<?php echo $AppUI->_('filesDelete', UI_OUTPUT_JS); ?>' )) {
 		var f = document.editFrm;
@@ -118,10 +113,6 @@ function popTask() {
 	} else {
 		window.open('./index.php?m=public&a=selector&dialog=1&callback=setTask&table=tasks&task_project=' + f.file_project.options[f.file_project.selectedIndex].value, 'task','left=50,top=50,height=250,width=400,resizable')
 	}
-}
-
-// @deprecated
-function finalCI() {
 }
 
 // Callback function for the generic selector
