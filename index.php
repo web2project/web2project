@@ -54,6 +54,8 @@ header('X-Frame-Options: SAMEORIGIN');
 header("Content-Security-Policy: frame-ancestors 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+// Don't tell every visitor which PHP version runs the site (expose_php).
+header_remove('X-Powered-By');
 
 // write the HTML headers
 if (!$suppressHeaders) {
