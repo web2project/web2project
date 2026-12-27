@@ -1087,6 +1087,28 @@ class w2p_Database_Query
     }
 
     /**
+     * After a change to the database: forget what is kept from reads of the
+     *   tables it changed, so the next read sees the change. w2PgetSysVal()
+     *   keeps the lookup lists (sysvals), and w2p_Extensions_Permissions the
+     *   answers from the permissions table.
+     */
+    protected function forgetCachedReads(): void
+    {
+        $tables = is_array($this->table_list) ? array_values($this->table_list) : array();
+        foreach ($tables as $table) {
+            if (!is_string($table)) {
+                continue;
+            }
+            if ('sysvals' === $table && function_exists('w2PclearSysValCache')) {
+                w2PclearSysValCache();
+            }
+            if (str_ends_with($table, 'permissions') && class_exists('w2p_Extensions_Permissions', false)) {
+                w2p_Extensions_Permissions::forgetAnswers();
+            }
+        }
+    }
+
+    /**
      * Runs the statement.
      *
      * @param int  $style the ADOdb fetch mode for the rows; the one in effect
@@ -1136,12 +1158,8 @@ class w2p_Database_Query
             return $this->_query_id;
         }
 
-        // w2PgetSysVal() keeps the lists it read; after a change to them, it
-        // reads them again.
-        if (in_array($this->type, array('insert', 'replace', 'update', 'delete'), true)
-            && is_array($this->table_list) && in_array('sysvals', $this->table_list, true)
-            && function_exists('w2PclearSysValCache')) {
-            w2PclearSysValCache();
+        if ('select' !== $this->type) {
+            $this->forgetCachedReads();
         }
 
         if (W2P_PERFORMANCE_DEBUG) {

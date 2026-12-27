@@ -28,6 +28,44 @@ class w2p_Extensions_Permissions extends gacl_api
     public $db;
 
     /**
+     * What this request has read from the permissions table, by question.
+     *   A page asks the same few questions many times over, and the table
+     *   only changes through w2p_Database_Query (recalcPermissions() and the
+     *   remove*Permissions() methods), which empties this whenever it writes
+     *   to it.
+     *
+     * @var array<string, mixed>
+     */
+    private static array $answers = array();
+
+    /**
+     * Forgets what has been read from the permissions table, so the next
+     *   check reads it again.
+     */
+    public static function forgetAnswers(): void
+    {
+        self::$answers = array();
+    }
+
+    /**
+     * The answer to a question about the permissions table, read with
+     *   $read the first time it is asked in this request.
+     *
+     * @param callable(): mixed $read
+     *
+     * @return mixed
+     */
+    private function answer(string $question, callable $read)
+    {
+        $question = $this->_db_acl_prefix . '|' . $question;
+        if (!array_key_exists($question, self::$answers)) {
+            self::$answers[$question] = $read();
+        }
+
+        return self::$answers[$question];
+    }
+
+    /**
      * The permission system (phpGACL), on web2project's database unless other
      * options are given.
      */
@@ -1658,6 +1696,25 @@ class w2p_Extensions_Permissions extends gacl_api
      */
     public function w2Pacl_check($notUsed, $op, $notUsed2, $userid, $notUsed3, $module)
     {
+        $question = 'module|' . (string) $module . '|' . (string) $op . '|' . (int) $userid;
+
+        return $this->answer($question, function () use ($op, $userid, $module) {
+            return $this->readModulePermission($op, $userid, $module);
+        });
+    }
+
+    /**
+     * The access the permissions table gives the user for $op on the module
+     *   (what w2Pacl_check() answers).
+     *
+     * @param mixed $op
+     * @param mixed $userid
+     * @param mixed $module
+     *
+     * @return mixed
+     */
+    private function readModulePermission($op, $userid, $module)
+    {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;
         $q->addTable($this->_db_acl_prefix . 'permissions');
@@ -1828,15 +1885,19 @@ class w2p_Extensions_Permissions extends gacl_api
                 }
                 return array();
             } else {
-                $q = new w2p_Database_Query;
-                $q->addTable($this->_db_acl_prefix . 'permissions');
-                $q->addQuery('access, acl_id');
-                $q->addWhere('module = ' . $q->quote((string) $module));
-                $q->addWhere('action = ' . $q->quote((string) $op));
-                $q->addWhere('user_id = ' . (int) $userid);
-                $q->addWhere('(item_id = ' . (int) $item . ' OR item_id = 0)');
-                $q->addOrder('item_id DESC, acl_id DESC');
-                $result = $q->loadList();
+                $question = 'item|' . (string) $module . '|' . (string) $op . '|' . (int) $userid . '|' . (int) $item;
+                $result = $this->answer($question, function () use ($module, $op, $userid, $item) {
+                    $q = new w2p_Database_Query;
+                    $q->addTable($this->_db_acl_prefix . 'permissions');
+                    $q->addQuery('access, acl_id');
+                    $q->addWhere('module = ' . $q->quote((string) $module));
+                    $q->addWhere('action = ' . $q->quote((string) $op));
+                    $q->addWhere('user_id = ' . (int) $userid);
+                    $q->addWhere('(item_id = ' . (int) $item . ' OR item_id = 0)');
+                    $q->addOrder('item_id DESC, acl_id DESC');
+
+                    return $q->loadList();
+                });
                 if (W2P_PERFORMANCE_DEBUG) {
                     ++$w2p_performance_aclchecks;
                     $w2p_performance_acltime += array_sum(explode(' ', microtime())) - $startTime;
@@ -1851,6 +1912,25 @@ class w2p_Extensions_Permissions extends gacl_api
      * records.
      */
     public function w2Psearch_acl($notUsed, $op, $notUsed2, $userid, $module)
+    {
+        $question = 'items|' . (string) $module . '|' . (string) $op . '|' . (int) $userid;
+
+        return $this->answer($question, function () use ($op, $userid, $module) {
+            return $this->readItemPermissions($op, $userid, $module);
+        });
+    }
+
+    /**
+     * The user's permissions for $op on the module's records, from the
+     *   permissions table (what w2Psearch_acl() answers).
+     *
+     * @param mixed $op
+     * @param mixed $userid
+     * @param mixed $module
+     *
+     * @return mixed
+     */
+    private function readItemPermissions($op, $userid, $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;

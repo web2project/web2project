@@ -617,10 +617,13 @@ class w2p_System_UpgradeManager {
             }
         }
         $statementCount = count($statements);
-        // A migration may change the system lookup values without
-        // w2p_Database_Query: w2PgetSysVal() reads them again afterwards.
+        // A migration may change the lookup values and the permissions
+        // without w2p_Database_Query: they are read again afterwards.
         if (function_exists('w2PclearSysValCache')) {
             w2PclearSysValCache();
+        }
+        if (class_exists('w2p_Extensions_Permissions', false)) {
+            w2p_Extensions_Permissions::forgetAnswers();
         }
 
         foreach ($statements as $index => $statement) {
