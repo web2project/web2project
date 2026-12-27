@@ -111,35 +111,16 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 </script>
 <?php
 if ('' !== $keyword1) {
-	if ('' !== $keyword1) {
-		$or_keywords = preg_split('/[\s,;]+/', $keyword1, -1, PREG_SPLIT_NO_EMPTY) ?: array();
-		foreach ($or_keywords as $or_keyword) {
-			$ssearch['keywords'][$or_keyword] = array($or_keyword);
-			$ssearch['keywords'][$or_keyword][1] = 0;
+	// Each word of the four keyword fields, with the number of the field it
+	// came from (0 to 3).
+	foreach (array($keyword1, $keyword2, $keyword3, $keyword4) as $field => $keywords) {
+		if ('' === $keywords) {
+			continue;
 		}
-	}
-
-	if ('' !== $keyword2) {
-		$or_keywords = preg_split('/[\s,;]+/', $keyword2, -1, PREG_SPLIT_NO_EMPTY) ?: array();
+		$or_keywords = preg_split('/[\s,;]+/', $keywords, -1, PREG_SPLIT_NO_EMPTY) ?: array();
 		foreach ($or_keywords as $or_keyword) {
 			$ssearch['keywords'][$or_keyword] = array($or_keyword);
-			$ssearch['keywords'][$or_keyword][1] = 1;
-		}
-	}
-
-	if ('' !== $keyword3) {
-		$or_keywords = preg_split('/[\s,;]+/', $keyword3, -1, PREG_SPLIT_NO_EMPTY) ?: array();
-		foreach ($or_keywords as $or_keyword) {
-			$ssearch['keywords'][$or_keyword] = array($or_keyword);
-			$ssearch['keywords'][$or_keyword][1] = 2;
-		}
-	}
-
-	if ('' !== $keyword4) {
-		$or_keywords = preg_split('/[\s,;]+/', $keyword4, -1, PREG_SPLIT_NO_EMPTY) ?: array();
-		foreach ($or_keywords as $or_keyword) {
-			$ssearch['keywords'][$or_keyword] = array($or_keyword);
-			$ssearch['keywords'][$or_keyword][1] = 3;
+			$ssearch['keywords'][$or_keyword][1] = $field;
 		}
 	}
 

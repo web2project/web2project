@@ -278,18 +278,14 @@ if (!$min_view) {
 
 <div class="d-flex flex-wrap align-items-center gap-3 border rounded p-2 my-2 small w2p-gantt-key">
 	<strong>Gantt chart key:</strong>
-	<?php if ($showMilestonesOnly != 1) { ?>
-		<span class="text-nowrap"><?php echo $AppUI->_('Dynamic Task')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_dynamic.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Task (planned)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_planned.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Task (in progress)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_in_progress.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Task (completed)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_completed.png" alt=""/></span>
-	<?php } ?>
-	<?php if ($showNoMilestones != 1) {	?>
-		<span class="text-nowrap"><?php echo $AppUI->_('Milestone (planned)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_planned.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Milestone (completed)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_completed.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Milestone (in progress)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_in_progress.png" alt=""/></span>
-		<span class="text-nowrap"><?php echo $AppUI->_('Milestone (overdue)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_overdue.png" alt=""/></span>
-	<?php } ?>
+	<span class="text-nowrap"><?php echo $AppUI->_('Dynamic Task')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_dynamic.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Task (planned)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_planned.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Task (in progress)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_in_progress.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Task (completed)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/task_completed.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Milestone (planned)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_planned.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Milestone (completed)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_completed.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Milestone (in progress)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_in_progress.png" alt=""/></span>
+	<span class="text-nowrap"><?php echo $AppUI->_('Milestone (overdue)')?> <img src="<?php echo W2P_BASE_URL;?>/modules/tasks/images/milestone_overdue.png" alt=""/></span>
 </div>
 
 <div class="std text-center">

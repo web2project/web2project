@@ -20,12 +20,6 @@ $titleBlock->addCrumb('?m=system', 'System Admin');
 $titleBlock->show();
 ?>
 <script language="javascript" type="text/javascript">
-<?php
-// security improvement:
-// some javascript functions may not appear on client side in case of user not having write permissions
-// else users would be able to arbitrarily run 'bad' functions
-if ($canEdit) {
-?>
 function delIt(id) {
 	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('System Lookup Key', UI_OUTPUT_JS) . '?'; ?>' )) {
 		f = document.sysKeyFrm;
@@ -34,7 +28,6 @@ function delIt(id) {
 		f.submit();
 	}
 }
-<?php } ?>
 </script>
 
 <table class="tbl list syskeys">

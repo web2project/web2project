@@ -21,7 +21,7 @@ $canChangeStatus = $canEdit && $user_id !== (int) $AppUI->user_id && null !== $u
 
 global $addPwT, $company_id, $dept_ids, $department, $min_view, $m, $a;
 
-if ($user_id != $AppUI->user_id && (!$perms->checkModuleItem('users', 'view', $user_id) || !$perms->checkModuleItem('users', 'view', $user_id))) {
+if ($user_id != $AppUI->user_id && !$perms->checkModuleItem('users', 'view', $user_id)) {
     $AppUI->redirect(ACCESS_DENIED);
 }
 

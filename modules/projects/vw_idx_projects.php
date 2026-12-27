@@ -98,7 +98,6 @@ $items = $paginator->getItemsOnPage($page);
         <tbody>
             <?php
             $none = true;
-            $projectArray = array();
 
             $project_types = w2PgetSysVal('ProjectType');
             $project_status = w2PgetSysVal('ProjectStatus');
@@ -199,10 +198,7 @@ $items = $paginator->getItemsOnPage($page);
                     }
                     $s .= '</tr>';
 
-                    if (($project_id > 0 && !isset($projectArray[$project_id]))
-                    || (!$project_id && !isset($projectArray[$row['project_id']]))) {
-                        echo $s;
-                    }
+                    echo $s;
                 }
             }
             $pstatus = w2PgetSysVal('ProjectStatus');

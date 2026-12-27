@@ -46,12 +46,6 @@ $titleBlock->addCrumb('?m=system', 'System Admin');
 $titleBlock->show();
 ?>
 <script language="javascript" type="text/javascript">
-<?php
-// security improvement:
-// some javascript functions may not appear on client side in case of user not having write permissions
-// else users would be able to arbitrarily run 'bad' functions
-if ($canEdit) {
-?>
 function delIt(id) {
 	if (confirm( '<?php echo $AppUI->_('doDelete', UI_OUTPUT_JS) . ' ' . $AppUI->_('System Lookup Value', UI_OUTPUT_JS) . '?'; ?>' )) {
 		f = document.sysValFrm;
@@ -60,7 +54,6 @@ function delIt(id) {
 		f.submit();
 	}
 }
-<?php } ?>
 </script>
 <form name="sysValFrm" method="post" action="?m=system&u=syskeys" accept-charset="utf-8">
     <input type="hidden" name="del" value="0" />

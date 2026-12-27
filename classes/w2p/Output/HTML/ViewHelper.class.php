@@ -58,7 +58,7 @@ class w2p_Output_HTML_ViewHelper extends w2p_Output_HTML_Base
                 $obj = new $class();
                 $obj->load($fieldValue);
                 $field = $suffix.'_name';
-                $name = ($fieldValue) ? $obj->$field : '-';
+                $name = $obj->$field;
                 $link = '?m='. w2p_pluralize($suffix) .'&a=view&'.$suffix.'_id='.$fieldValue;
                 $output = '<a href="'.$link.'">' . $this->escape($name) . '</a>';
                 break;

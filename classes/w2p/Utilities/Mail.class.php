@@ -95,7 +95,8 @@ class w2p_Utilities_Mail extends PHPMailer
         $this->Password = w2PgetConfig('mail_pass');
         $this->Timeout = w2PgetConfig('mail_timeout', 0);
         $this->charset = 'utf-8';
-        $this->Encoding = $this->charset != 'us-ascii' ? '8bit' : '7bit';
+        // UTF-8 text needs 8bit; 7bit is only for plain ASCII.
+        $this->Encoding = '8bit';
         //The from clause is fixed for all emails so that the users do not reply to one another
         $this->From(w2PgetConfig('admin_email', 'admin@web2project.net'), w2PgetConfig('company_name'));
     }
