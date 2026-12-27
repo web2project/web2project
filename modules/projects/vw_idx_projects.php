@@ -103,6 +103,16 @@ $items = $paginator->getItemsOnPage($page);
             $project_status = w2PgetSysVal('ProjectStatus');
             $customLookups = array('project_status' => $project_status, 'project_type' => $project_types);
 
+            // Each project's place in $items, so a project's row is found
+            // without searching the list (the first one wins, as
+            // getProjectIndex() did).
+            $itemKeys = array();
+            foreach ($items as $key => $item) {
+                if (!isset($itemKeys[$item['project_id']])) {
+                    $itemKeys[$item['project_id']] = $key;
+                }
+            }
+
             foreach ($items as $row) {
                 $tmpProject = new CProject();
                 $st_projects_arr = array();
@@ -130,7 +140,7 @@ $items = $paginator->getItemsOnPage($page);
                     $level = $st_project[1];
 
                     if ($project_id) {
-                        $row = $items[getProjectIndex($items, $project_id)];
+                        $row = $items[$itemKeys[$project_id] ?? false];
                     }
                     $none = false;
                     $end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
@@ -146,10 +156,11 @@ $items = $paginator->getItemsOnPage($page);
 
                     $htmlHelper->stageRowData($row);
                     foreach ($fieldList as $field) {
-                        $count_projects = $tmpProject->hasChildProjects($row['project_id']);
-
                         switch ($field) {
                             case 'project_name':
+                                // Only this column needs it: one query per
+                                // row instead of one per column.
+                                $count_projects = $tmpProject->hasChildProjects($row['project_id']);
                                 $s .= '<td width="40%" class="data _name">';
                                 if ($level) {
                                     $s .= str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', ($level - 1));
