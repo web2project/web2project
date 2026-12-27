@@ -59707,21 +59707,9 @@ parameters:
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
-			message: '#^Cannot access property \$budget_id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: unit_tests/modules/system/CSystem_BcodeTest.php
-
-		-
 			message: '#^Cannot call method bind\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 5
-			path: unit_tests/modules/system/CSystem_BcodeTest.php
-
-		-
-			message: '#^Cannot call method delete\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
+			count: 4
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
@@ -59733,7 +59721,7 @@ parameters:
 		-
 			message: '#^Cannot call method stageHash\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 1
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
@@ -59745,7 +59733,13 @@ parameters:
 		-
 			message: '#^Cannot call method store\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 6
+			count: 5
+			path: unit_tests/modules/system/CSystem_BcodeTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
@@ -59755,7 +59749,7 @@ parameters:
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
-			message: '#^Method CSystem_BcodeTest\:\:testDelete\(\) has no return type specified\.$#'
+			message: '#^Method CSystem_BcodeTest\:\:testDeleteMarksTheCodeDeleted\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
@@ -59787,13 +59781,19 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
 			message: '#^Parameter \#1 \$override of method w2p_Core_BaseObject\:\:overrideDatabase\(\) expects w2p_Database_Query\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 2
+			path: unit_tests/modules/system/CSystem_BcodeTest.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
 			path: unit_tests/modules/system/CSystem_BcodeTest.php
 
 		-
