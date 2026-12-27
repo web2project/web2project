@@ -25,8 +25,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 $tf = $AppUI->getPref('TIMEFORMAT');
 
 //Pull forum information
-$myForum->load($forum_id);
-if (!$myForum) {
+if (!$myForum->load($forum_id)) {
 	$AppUI->setMsg('Forum');
 	$AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
 	$AppUI->redirect('m=forums');

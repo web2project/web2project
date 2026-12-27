@@ -34,10 +34,9 @@ $priorities = w2Pgetsysval('TaskPriority');
 $types = w2Pgetsysval('TaskType');
 
 $project = new CProject();
-// load the record data
-$project->load($project_id);
 $obj = $project;
-if (!$project) {
+// load the record data
+if (!$project->load($project_id)) {
 	$AppUI->setMsg('Project');
 	$AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
     $AppUI->redirect('m=' . $m);

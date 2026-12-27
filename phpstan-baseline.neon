@@ -24913,12 +24913,6 @@ parameters:
 			path: modules/forums/post_message.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/forums/post_message.php
-
-		-
 			message: '#^Parameter \#1 \$string of function wordwrap expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -26329,12 +26323,6 @@ parameters:
 			path: modules/projectdesigner/index.php
 
 		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: modules/projectdesigner/index.php
-
-		-
 			message: '#^Parameter \#1 \$date of method Date\:\:setDate\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -26445,12 +26433,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: modules/projectdesigner/printproject.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: modules/projectdesigner/printproject.php
 
