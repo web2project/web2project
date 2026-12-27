@@ -142,11 +142,14 @@ class CSystem_Role extends w2p_Core_BaseObject {
 	 * @param int $copy_role_id of the Role we are copying permissions from
 	 * @param int $role_id of the Role we are copying permissions to
 	 *
-	 * @return bool True if successful
+	 * @return bool True if successful, false when either role doesn't exist
 	 */
 	public function copyPermissions($copy_role_id = null, $role_id = null)
     {
 		if (!$copy_role_id || !$role_id) {
+			return false;
+		}
+		if (!$this->_perms->getRole($copy_role_id) || !$this->_perms->getRole($role_id)) {
 			return false;
 		}
 		

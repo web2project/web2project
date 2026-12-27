@@ -458,11 +458,19 @@ class w2p_Extensions_Permissions extends gacl_api
     }
 
     /**
-     * The ids of the role's permissions.
+     * The ids of the role's permissions, or none when the role doesn't exist.
+     *
+     * Without a role name, phpGACL's search_acl() would look for the
+     * permissions that belong to no role: those set on single users.
+     *
+     * @return array
      */
     public function getRoleACLs($role_id)
     {
         $role = $this->getRole($role_id);
+        if (!$role) {
+            return array();
+        }
         return $this->search_acl('application', false, false, false, $role['name'], false, false, false, false);
     }
 

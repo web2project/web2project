@@ -132,10 +132,30 @@ class CSystem_RoleTest extends CommonSetup
         $this->assertSame(array('three' => 'third', 'two' => 'first'), $roles);
     }
 
-    public function testCopyPermissions()
+    public function testCopyPermissionsFromAnEmptyRole()
     {
-        // Remove the following lines when you implement this test.
-        $this->assertTrue($this->obj->copyPermissions(20, 21));
+        // 16 is the Empty Role and 14 the Project worker in the test data.
+        $this->assertTrue($this->obj->copyPermissions(16, 14));
+    }
+
+    /**
+     * A role that doesn't exist has no name, and phpGACL then searched for
+     *   the permissions in no role, so the users' own permissions were
+     *   copied to the new role.
+     */
+    public function testCopyPermissionsFromAMissingRoleCopiesNothing()
+    {
+        $acl_id = $this->maxId('gacl_acl', 'id') + 1;
+        $this->insertRow('gacl_acl', array('id' => $acl_id, 'section_value' => 'user', 'allow' => 1, 'enabled' => 1, 'updated_date' => 0));
+        $before = $this->maxId('gacl_acl', 'id');
+
+        try {
+            $this->assertFalse($this->obj->copyPermissions(999999, 16));
+            $this->assertFalse($this->obj->copyPermissions(16, 999999));
+            $this->assertSame($before, $this->maxId('gacl_acl', 'id'));
+        } finally {
+            $this->deleteRows('gacl_acl', 'id = ' . (int) $acl_id);
+        }
     }
 
     public function testCopyPermissionsFail()

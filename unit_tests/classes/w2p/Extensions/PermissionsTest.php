@@ -87,4 +87,22 @@ class w2p_Extensions_PermissionsTest extends CommonSetup
         $this->assertFalse($perms->deleteUserRole('', $user_id));
         $this->assertFalse($perms->deleteUserRole($perms->get_group_id('normal'), 0));
     }
+
+    /**
+     * A user's own permission belongs to no role, and a missing role's
+     *   search returned it.
+     */
+    public function testGetRoleACLsOfAMissingRoleIsEmpty()
+    {
+        $perms = new w2p_Extensions_Permissions();
+        $acl_id = $this->maxId('gacl_acl', 'id') + 1;
+        $this->insertRow('gacl_acl', array('id' => $acl_id, 'section_value' => 'user', 'allow' => 1, 'enabled' => 1, 'updated_date' => 0));
+
+        try {
+            $this->assertSame(array(), $perms->getRoleACLs(999999));
+            $this->assertNotContains((string) $acl_id, array_map('strval', $perms->getRoleACLs(14)));
+        } finally {
+            $this->deleteRows('gacl_acl', 'id = ' . (int) $acl_id);
+        }
+    }
 }
