@@ -314,32 +314,27 @@ class CEvent extends w2p_Core_BaseObject
 			// So, since the event is *recurring* x times, the loop condition should be j <= x, not j < x.
 			// This way the original and all recurrances are covered.
 			for ($j = 0, $j_cmp = intval($eventListRec[$i]['event_times_recuring']); $j <= $j_cmp; $j++) {
-				//Daily View
-				//show all
-				if ($periodLength <= 1) {
-					$recEventDate = self::getRecurrentEventforPeriod($start_date, $end_date, $eventListRec[$i]['event_start_datetime'], $eventListRec[$i]['event_end_datetime'], $eventListRec[$i]['event_recurs'], $eventListRec[$i]['event_times_recuring'], $j);
-				}
-				//Weekly or Monthly View and Hourly Recurrent Events
-				//only show hourly recurrent event one time and add string 'hourly'
-				elseif ($periodLength > 1 && $eventListRec[$i]['event_recurs'] == 1 && $j == 0) {
-					$recEventDate = self::getRecurrentEventforPeriod($start_date, $end_date, $eventListRec[$i]['event_start_datetime'], $eventListRec[$i]['event_end_datetime'], $eventListRec[$i]['event_recurs'], $eventListRec[$i]['event_times_recuring'], $j);
-					$eventListRec[$i]['event_name'] = $eventListRec[$i]['event_name'] . ' (' . $AppUI->_('Hourly') . ')';
-				}
-				//Weekly and Monthly View and higher recurrence mode
-				//show all events of recurrence > 1
-				elseif ($periodLength > 1 && $eventListRec[$i]['event_recurs'] > 1) {
-					$recEventDate = self::getRecurrentEventforPeriod($start_date, $end_date, $eventListRec[$i]['event_start_datetime'], $eventListRec[$i]['event_end_datetime'], $eventListRec[$i]['event_recurs'], $eventListRec[$i]['event_times_recuring'], $j);
+				// A day view shows every occurrence. A week or month view shows an
+				// hourly event once, marked "(Hourly)", and every occurrence of
+				// the others.
+				$showsHourlyOnce = $periodLength > 1 && 1 == $eventListRec[$i]['event_recurs'];
+				if ($showsHourlyOnce && $j > 0) {
+					break;
 				}
 
-				//add values to the eventsArray if check for recurrent event was positive
+				$recEventDate = self::getRecurrentEventforPeriod($start_date, $end_date, $eventListRec[$i]['event_start_datetime'], $eventListRec[$i]['event_end_datetime'], $eventListRec[$i]['event_recurs'], $eventListRec[$i]['event_times_recuring'], $j);
+				if ($showsHourlyOnce) {
+					$eventListRec[$i]['event_name'] = $eventListRec[$i]['event_name'] . ' (' . $AppUI->_('Hourly') . ')';
+				}
+
+				// getRecurrentEventforPeriod() returns nothing for an occurrence
+				// outside the period.
 				if (sizeof($recEventDate) > 0) {
 					$eList[0] = $eventListRec[$i];
 					$eList[0]['event_start_datetime'] = $recEventDate[0]->format(FMT_DATETIME_MYSQL);
 					$eList[0]['event_end_datetime'] = $recEventDate[1]->format(FMT_DATETIME_MYSQL);
 					$eventList = array_merge($eventList, $eList);
 				}
-				// clear array of positive recurrent events for the case that next loop recEventDate is empty in order to avoid double display
-				$recEventDate = array();
 			}
 
 		}

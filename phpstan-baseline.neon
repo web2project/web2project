@@ -22119,7 +22119,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_end_datetime'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 7
+			count: 5
 			path: modules/events/events.class.php
 
 		-
@@ -22137,7 +22137,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_recurs'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
+			count: 3
 			path: modules/events/events.class.php
 
 		-
@@ -22149,13 +22149,13 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_start_datetime'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 7
+			count: 5
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Cannot access offset ''event_times_recuring'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
+			count: 3
 			path: modules/events/events.class.php
 
 		-
@@ -22191,7 +22191,7 @@ parameters:
 		-
 			message: '#^Cannot access offset int\<0, max\> on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 20
+			count: 11
 			path: modules/events/events.class.php
 
 		-
@@ -22258,12 +22258,6 @@ parameters:
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 7
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Comparison operation "\>" between int\<2, max\> and 1 is always true\.$#'
-			identifier: greater.alwaysTrue
-			count: 2
 			path: modules/events/events.class.php
 
 		-
@@ -22455,25 +22449,25 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$event_start_datetime of static method CEvent\:\:getRecurrentEventforPeriod\(\) expects Date, mixed given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 2
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Parameter \#4 \$event_end_datetime of static method CEvent\:\:getRecurrentEventforPeriod\(\) expects Date, mixed given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 2
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Parameter \#5 \$event_recurs of static method CEvent\:\:getRecurrentEventforPeriod\(\) expects int, mixed given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 2
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Parameter \#6 \$event_times_recuring of static method CEvent\:\:getRecurrentEventforPeriod\(\) expects int, mixed given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 2
 			path: modules/events/events.class.php
 
 		-
@@ -22611,13 +22605,7 @@ parameters:
 		-
 			message: '#^Variable \$eventListRec might not be defined\.$#'
 			identifier: variable.undefined
-			count: 18
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Variable \$recEventDate might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
+			count: 9
 			path: modules/events/events.class.php
 
 		-
