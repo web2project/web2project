@@ -60751,6 +60751,12 @@ parameters:
 			path: unit_tests/modules/tasks/CTaskTreeTest.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/modules/tasks/CTaskTreeTest.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3

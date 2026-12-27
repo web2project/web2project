@@ -2464,9 +2464,10 @@ class CTask extends w2p_Core_BaseObject
     public function getTaskTree($project_id, $task_id = 0, $task_status = 0)
     {
         // One query for all of the project's tasks (with the status asked
-        // for), in the order each level is listed in; the tree is built from
-        // their parents below. Each task's row is the last one the joins give
-        // it, as loadHashList() keeps.
+        // for), in the order each level is listed in: start, end, name, and
+        // then id, so tasks that tie on the rest always come out the same
+        // way. The tree is built from their parents below. Each task's row is
+        // the last one the joins give it, as loadHashList() keeps.
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('tasks.*, p.project_name, p.project_owner, p.project_company, task_pinned');
@@ -2478,7 +2479,7 @@ class CTask extends w2p_Core_BaseObject
         $q->addQuery('user_task_priority');
         $q->addJoin('user_tasks', 'ut', 'ut.task_id = tasks.task_id');
         $q->addJoin('user_task_pin', 'utp', 'tasks.task_id = utp.task_id');
-        $q->addOrder('task_start_date, task_end_date, task_name');
+        $q->addOrder('task_start_date, task_end_date, task_name, tasks.task_id');
         $tasks = $q->loadHashList('task_id');
 
         // The top of the tree: the subtasks of $task_id, or the project's

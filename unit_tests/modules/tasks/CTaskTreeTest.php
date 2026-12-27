@@ -1,7 +1,8 @@
 <?php
 /**
  * getTaskTree() gives the same tree as the one-query-per-task version it
- *   replaced (oldTaskTree() below).
+ *   replaced (oldTaskTree() below), and lists tasks that tie on start, end
+ *   and name by id.
  *
  * LICENSE: This source file is subject to Clear BSD License. Please see the
  *   LICENSE file in root of site for further details
@@ -77,6 +78,22 @@ class CTaskTreeTest extends CommonSetup
         $this->assertSame($expected, $actual);
     }
 
+    public function testTiedTasksAreListedById(): void
+    {
+        // 99987 and 99988, both "Beta one" with the same dates, inserted with
+        // the higher id first.
+        $this->deleteRows('tasks', 'task_id IN (99987, 99988)');
+        foreach (array(99988, 99987) as $id) {
+            $this->insertRow('tasks', array('task_id' => $id, 'task_name' => 'Beta one', 'task_parent' => 99985,
+                'task_project' => self::PROJECT, 'task_owner' => 1, 'task_status' => 0,
+                'task_start_date' => '2031-01-02 08:00:00', 'task_end_date' => '2031-02-01 17:00:00',
+                'task_path_enumeration' => (string) $id));
+        }
+
+        $tree = (new CTask())->getTaskTree(self::PROJECT, 99985, 0);
+        $this->assertSame(array(99987, 99988), array_map('intval', array_keys($tree)));
+    }
+
     /**
      * The getTaskTree() of 6144928a5: a query for each level.
      *
@@ -102,7 +119,9 @@ class CTaskTreeTest extends CommonSetup
         } else {
             $q->addWhere('(tasks.task_id = task_parent OR task_parent = 0)');
         }
-        $q->addOrder('task_start_date, task_end_date, task_name');
+        // The task id was added to the order after 6144928a5, so that ties
+        // come out the same way every time; the rest is as it was.
+        $q->addOrder('task_start_date, task_end_date, task_name, tasks.task_id');
         $rows = $q->loadHashList('task_id');
         $this->assertIsArray($rows);
         foreach ($rows as $row) {
