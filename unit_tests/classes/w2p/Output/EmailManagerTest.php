@@ -140,9 +140,11 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $target_body .= "Finish Date:\t02/Feb/2011 06:45 am CST\n";
         $target_body .= "URL:\t\t" . W2P_BASE_URL . "/index.php?m=tasks&a=view&task_id=-1\n\n";
         $target_body .= "Description: \none two three\n\n";
-        $target_body .= "Owner:\n, ";
+        $target_body .= "Owner:\nAdmin Person, admin@example.com";
 
-        $actual_body  = $this->manager->getTaskNotify($task, array(), 'Project Name');
+        // CTask::notify() always selects these; no creator email leaves out the Creator lines.
+        $user = array('creator_name' => '', 'creator_email' => '', 'owner_name' => 'Admin Person', 'owner_email' => 'admin@example.com');
+        $actual_body  = $this->manager->getTaskNotify($task, $user, 'Project Name');
 
         $this->assertEquals($target_body, $actual_body);
     }
