@@ -617,6 +617,11 @@ class w2p_System_UpgradeManager {
             }
         }
         $statementCount = count($statements);
+        // A migration may change the system lookup values without
+        // w2p_Database_Query: w2PgetSysVal() reads them again afterwards.
+        if (function_exists('w2PclearSysValCache')) {
+            w2PclearSysValCache();
+        }
 
         foreach ($statements as $index => $statement) {
             /*
@@ -1020,6 +1025,12 @@ class w2p_System_UpgradeManager {
                 $res->MoveNext();
             }
         }
+        // The rows changed without w2p_Database_Query: w2PgetSysVal() reads
+        // them again.
+        if (function_exists('w2PclearSysValCache')) {
+            w2PclearSysValCache();
+        }
+
         return $recordsUpdated;
     }
 }

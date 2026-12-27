@@ -15363,7 +15363,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 55
+			count: 56
 			path: includes/cleanup_functions.php
 
 		-
@@ -55529,6 +55529,12 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/includes/MainFunctionsTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/includes/SysValCacheTest.php
 
 		-
 			message: '#^Cannot access offset ''company_id'' on mixed\.$#'

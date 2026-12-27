@@ -1136,6 +1136,14 @@ class w2p_Database_Query
             return $this->_query_id;
         }
 
+        // w2PgetSysVal() keeps the lists it read; after a change to them, it
+        // reads them again.
+        if (in_array($this->type, array('insert', 'replace', 'update', 'delete'), true)
+            && is_array($this->table_list) && in_array('sysvals', $this->table_list, true)
+            && function_exists('w2PclearSysValCache')) {
+            w2PclearSysValCache();
+        }
+
         if (W2P_PERFORMANCE_DEBUG) {
             ++$w2p_performance_dbqueries;
             $w2p_performance_dbtime += microtime(true) - $started;

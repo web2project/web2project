@@ -3103,9 +3103,54 @@ function w2PpriorityIcon($priority, $sysval = 'TaskPriority')
 /**
  * A system value list, id => value (lists of numbers sorted as numbers).
  *
+ * Each list is read from the database once per request: pages ask for the
+ *   same lists many times. Any change to the sysvals table through
+ *   w2p_Database_Query empties the cache (w2PclearSysValCache()).
+ *
  * @return array
  */
 function w2PgetSysVal($title)
+{
+    $cache = &w2PsysValCache();
+    $key = (string) $title;
+    if (!array_key_exists($key, $cache)) {
+        $cache[$key] = w2PreadSysVal($title);
+    }
+
+    return $cache[$key];
+}
+
+/**
+ * The lists w2PgetSysVal() has read in this request, by title.
+ *
+ * @return array<string, array<int|string, string>>
+ */
+function &w2PsysValCache(): array
+{
+    /** @var array<string, array<int|string, string>> $cache */
+    static $cache = array();
+
+    return $cache;
+}
+
+/**
+ * Forgets the lists w2PgetSysVal() has read, so the next call reads them
+ *   from the database again.
+ */
+function w2PclearSysValCache(): void
+{
+    $cache = &w2PsysValCache();
+    $cache = array();
+}
+
+/**
+ * A system value list as stored, read from the database.
+ *
+ * @param mixed $title
+ *
+ * @return array<int|string, string>
+ */
+function w2PreadSysVal($title)
 {
     $q = new w2p_Database_Query;
     $q->addTable('sysvals');
