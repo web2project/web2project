@@ -28,11 +28,12 @@ class w2p_Extensions_Permissions extends gacl_api
     public $db;
 
     /**
-     * What this request has read from the permissions table, by question.
-     *   A page asks the same few questions many times over, and the table
-     *   only changes through w2p_Database_Query (recalcPermissions() and the
-     *   remove*Permissions() methods), which empties this whenever it writes
-     *   to it.
+     * What this request has read from the permissions table, and the
+     *   modules' permission columns from the modules table, by question. A
+     *   page asks the same few questions many times over, and those tables
+     *   only change through w2p_Database_Query (recalcPermissions(), the
+     *   remove*Permissions() methods, module setup), which empties this
+     *   whenever it writes to them.
      *
      * @var array<string, mixed>
      */
@@ -1789,12 +1790,15 @@ class w2p_Extensions_Permissions extends gacl_api
             $mod_class = $this->itemModuleClass($module);
         }
         if (!count($mod_class)) {
-            $q = new w2p_Database_Query;
-            $q->addTable('modules');
-            $q->addQuery('mod_main_class, permissions_item_table, permissions_item_field, permissions_item_label, mod_directory');
-            $q->addWhere('mod_directory = ' . $q->quote((string) $module));
-            $q->addWhere('mod_active = 1');
-            $mod_class = $q->loadHash();
+            $mod_class = $this->answer('module|' . (string) $module, function () use ($module) {
+                $q = new w2p_Database_Query;
+                $q->addTable('modules');
+                $q->addQuery('mod_main_class, permissions_item_table, permissions_item_field, permissions_item_label, mod_directory');
+                $q->addWhere('mod_directory = ' . $q->quote((string) $module));
+                $q->addWhere('mod_active = 1');
+
+                return $q->loadHash();
+            });
         }
 
         //If we don't know what is the module we are dealing with lets deny

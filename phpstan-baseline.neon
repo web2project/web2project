@@ -997,6 +997,12 @@ parameters:
 			path: classes/w2p/Core/BaseObject.class.php
 
 		-
+			message: '#^Binary operation "\." between mixed and ''\.'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: classes/w2p/Core/BaseObject.class.php
+
+		-
 			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -45959,6 +45965,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: unit_tests/classes/w2p/Controllers/BaseTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/AllowedRecordsOnceTest.php
 
 		-
 			message: '#^Access to an undefined property w2p_Core_BaseObject\:\:\$company_id\.$#'

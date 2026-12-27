@@ -625,6 +625,9 @@ class w2p_System_UpgradeManager {
         if (class_exists('w2p_Extensions_Permissions', false)) {
             w2p_Extensions_Permissions::forgetAnswers();
         }
+        if (class_exists('w2p_Core_BaseObject', false)) {
+            w2p_Core_BaseObject::forgetAllowedRecords();
+        }
 
         foreach ($statements as $index => $statement) {
             /*
@@ -1032,6 +1035,9 @@ class w2p_System_UpgradeManager {
         // them again.
         if (function_exists('w2PclearSysValCache')) {
             w2PclearSysValCache();
+        }
+        if (class_exists('w2p_Core_BaseObject', false)) {
+            w2p_Core_BaseObject::forgetAllowedRecords();
         }
 
         return $recordsUpdated;

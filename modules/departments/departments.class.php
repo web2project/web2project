@@ -188,6 +188,26 @@ class CDepartment extends w2p_Core_BaseObject
         if (!$uid) {
             return array();
         }
+        $question = array($this->_tbl, $uid, $fields, $orderby, $index, $extra);
+
+        return $this->allowedRecordsOnce($question, function () use ($uid, $fields, $orderby, $index, $extra) {
+            return $this->readAllowedDepartments($uid, $fields, $orderby, $index, $extra);
+        });
+    }
+
+    /**
+     * The departments visible to the user, as getAllowedRecords() gives them,
+     *   read from the database.
+     *
+     * @param mixed $fields
+     * @param mixed $orderby
+     * @param mixed $index
+     * @param array<mixed>|null $extra
+     *
+     * @return array<mixed>
+     */
+    private function readAllowedDepartments(int $uid, $fields, $orderby, $index, $extra)
+    {
 		$deny = $this->_perms->getDeniedItems($this->_tbl, $uid);
 		$allow = $this->_perms->getAllowedItems($this->_tbl, $uid);
 

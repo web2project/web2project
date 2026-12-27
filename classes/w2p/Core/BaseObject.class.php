@@ -52,6 +52,17 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      * @var w2p_Database_Query Query Handler
      */
     protected $_query;
+
+    /**
+     * The records each getAllowedRecords() question has given in this
+     *   request. A page asks for the same allowed companies, departments,
+     *   projects and tasks many times (once for each permission check of a
+     *   project or task); any change to the database through
+     *   w2p_Database_Query empties this.
+     *
+     * @var array<string, mixed>
+     */
+    private static array $allowedRecords = array();
     // 'Create' or 'Update' during store(); subclasses read it (CEvent).
     protected $_event;
 
@@ -1113,6 +1124,63 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (!$uid) {
             return array();
         }
+        $question = array($this->_tbl, $uid, $fields, $orderby, $index, $extra, $table_alias);
+
+        return $this->allowedRecordsOnce($question, function () use ($uid, $fields, $orderby, $index, $extra, $table_alias) {
+            return $this->readAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias);
+        });
+    }
+
+    /**
+     * Forgets the records getAllowedRecords() has given, so the next call
+     *   reads them again.
+     */
+    public static function forgetAllowedRecords(): void
+    {
+        self::$allowedRecords = array();
+    }
+
+    /**
+     * The answer to a getAllowedRecords() question, read with $read the first
+     *   time it is asked in this request. With a stand-in query or
+     *   permissions object (a test's w2p_Mocks_Query or
+     *   w2p_Mocks_Permissions), it is read every time.
+     *
+     * @param array<mixed> $question the arguments, which decide the answer
+     * @param callable(): array<mixed> $read
+     *
+     * @return array<mixed>
+     */
+    protected function allowedRecordsOnce(array $question, callable $read): array
+    {
+        if (w2p_Database_Query::class !== get_class($this->_query)
+            || w2p_Extensions_Permissions::class !== get_class($this->_perms)) {
+            return $read();
+        }
+        $key = static::class . '|' . serialize($question);
+        if (!array_key_exists($key, self::$allowedRecords)) {
+            self::$allowedRecords[$key] = $read();
+        }
+        /** @var array<mixed> $records */
+        $records = self::$allowedRecords[$key];
+
+        return $records;
+    }
+
+    /**
+     * The records visible to the user, as getAllowedRecords() gives them,
+     *   read from the database.
+     *
+     * @param mixed $fields
+     * @param mixed $orderby
+     * @param mixed $index
+     * @param array<mixed>|null $extra
+     * @param mixed $table_alias
+     *
+     * @return array<mixed>
+     */
+    protected function readAllowedRecords(int $uid, $fields, $orderby, $index, $extra, $table_alias)
+    {
         $deny = $this->_perms->getDeniedItems($this->_tbl_module, $uid);
         $allow = $this->_perms->getAllowedItems($this->_tbl_module, $uid);
 

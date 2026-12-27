@@ -1089,8 +1089,9 @@ class w2p_Database_Query
     /**
      * After a change to the database: forget what is kept from reads of the
      *   tables it changed, so the next read sees the change. w2PgetSysVal()
-     *   keeps the lookup lists (sysvals), and w2p_Extensions_Permissions the
-     *   answers from the permissions table.
+     *   keeps the lookup lists (sysvals), w2p_Extensions_Permissions the
+     *   answers from the permissions and modules tables, and
+     *   w2p_Core_BaseObject the records each user may see.
      */
     protected function forgetCachedReads(): void
     {
@@ -1102,9 +1103,14 @@ class w2p_Database_Query
             if ('sysvals' === $table && function_exists('w2PclearSysValCache')) {
                 w2PclearSysValCache();
             }
-            if (str_ends_with($table, 'permissions') && class_exists('w2p_Extensions_Permissions', false)) {
+            if ((str_ends_with($table, 'permissions') || 'modules' === $table)
+                && class_exists('w2p_Extensions_Permissions', false)) {
                 w2p_Extensions_Permissions::forgetAnswers();
             }
+        }
+        // The records a user may see can change with any table.
+        if (class_exists('w2p_Core_BaseObject', false)) {
+            w2p_Core_BaseObject::forgetAllowedRecords();
         }
     }
 

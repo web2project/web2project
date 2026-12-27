@@ -180,11 +180,12 @@ class CommonSetup extends \PHPUnit\Framework\TestCase
     {
         parent::setUp();
 
-        // Each test starts as a new request does, without the lookup lists and
-        // permission answers an earlier test read (the database may have been
-        // put back since).
+        // Each test starts as a new request does, without the lookup lists,
+        // permission answers and allowed records an earlier test read (the
+        // database may have been put back since).
         w2PclearSysValCache();
         w2p_Extensions_Permissions::forgetAnswers();
+        w2p_Core_BaseObject::forgetAllowedRecords();
 
         // Several tests swap in the allow-all w2p_Mocks_Permissions; put the
         // real one back afterwards so the next test class doesn't inherit
