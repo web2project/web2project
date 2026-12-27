@@ -112,11 +112,11 @@ function submitIt(){
             </p>
             <p>
                 <label>* <?php echo $AppUI->_('Password'); ?>:</label>
-                <input type="password" class="text" name="user_password" value="" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                <input type="password" class="text" name="user_password" value="" size="32" onKeyUp="checkPassword(this.value);" />
             </p>
             <p>
                 <label>* <?php echo $AppUI->_('Confirm Password'); ?>:</label>
-                <input type="password" class="text" name="password_check" value="" maxlength="32" size="32" />
+                <input type="password" class="text" name="password_check" value="" size="32" />
             </p>
             <p>
                 <label><?php echo $AppUI->_('Password Strength'); ?></label>
