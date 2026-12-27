@@ -15403,12 +15403,6 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
 			message: '#^Function __extract_from_forums_view_messages\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

@@ -280,4 +280,34 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
             $this->assertSame($seconds, HM2seconds(seconds2HM($seconds)), seconds2HM($seconds));
         }
     }
+
+    /**
+     * A System Lookup Value whose key no longer exists shows an empty key
+     *   cell. "(string) $keys[$key] ?? ''" cast before the "??", so the
+     *   fallback never applied and the row raised "Undefined array key".
+     */
+    public function testShowRowWithAKeyThatIsGone(): void
+    {
+        global $canEdit, $sysval_id, $keys, $fixedSysVals;
+        $canEdit = true;
+        $sysval_id = '';
+        $keys = array(1 => 'SelectList');
+        $fixedSysVals = array();
+
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+        try {
+            $known = showRow('1', 1, 'ProjectStatus', '0|Not Defined');
+            $gone = showRow('2', 99, 'OldList', '0|None');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+        $this->assertStringContainsString('<td valign="top">SelectList</td>', $known);
+        $this->assertStringContainsString('<td valign="top"></td><td valign="top">OldList</td>', $gone);
+    }
 }

@@ -2451,7 +2451,7 @@ function showRow($id = '', $key = 0, $title = '', $value = '')
     if ($canEdit) {
       $s .= '<a href="?m=system&u=syskeys&sysval_id=' . $title . '#'.$title.'" title="' . $AppUI->_('edit') . '" aria-label="' . $AppUI->_('Edit') . ' ' . w2PformSafe($title) . '">' . w2PshowImage('icons/stock_edit-16.png', 16, 16, '') . '</a></td>';
     }
-    $s .= '<td valign="top">' . htmlspecialchars((string) $keys[$key] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
+    $s .= '<td valign="top">' . htmlspecialchars((string) ($keys[$key] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
     $s .= '<td valign="top">' . w2PformSafe($title) . '</td>';
     $s .= '<td valign="top" colspan="2">' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '</td>';
     $s .= '<td valign="top" width="16">';
