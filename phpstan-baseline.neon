@@ -13789,12 +13789,6 @@ parameters:
 			path: do_user_aed.php
 
 		-
-			message: '#^Binary operation "\." between ''Content\-disposition…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: fileviewer.php
-
-		-
 			message: '#^Binary operation "\." between ''Content\-length\: '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -13851,6 +13845,12 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
+			count: 1
+			path: fileviewer.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
 			path: fileviewer.php
 

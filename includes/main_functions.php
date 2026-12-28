@@ -143,6 +143,21 @@ function w2PsendSecurityHeaders(): void
 }
 
 /**
+ * A Content-Disposition value that downloads a file under its name: an
+ *   ASCII copy of the name in filename="..." (quotes, backslashes, control
+ *   and non-ASCII characters become _), for old clients, and the exact name
+ *   in filename*=UTF-8''..., which browsers prefer (RFC 6266).
+ */
+function w2PattachmentDisposition(string $name): string
+{
+    // One _ for each character; byte by byte if the name isn't UTF-8.
+    $ascii = preg_replace('/[^\x20-\x7E]|["\\\\]/u', '_', $name)
+        ?? preg_replace('/[^\x20-\x7E]|["\\\\]/', '_', $name);
+
+    return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name);
+}
+
+/**
  * A URL of one of web2project's own scripts or style sheets, with a tag for
  *   the release in its query string (?v=3f9c2a81d0), so that browsers can
  *   keep the file and still fetch it again after an upgrade. The tag is a
