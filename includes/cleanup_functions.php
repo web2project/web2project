@@ -459,10 +459,15 @@ function findchild_gantt(&$tarr, $parent, $level = 0)
 
 // from modules/tasks/tasks.class.php
 /**
- * Sorts an array of rows by columns: array_csort($rows, 'col', SORT_ASC, ...).
- * Tasks with no end date sort by their start plus duration.
+ * Sorts an array of rows by columns: array_csort($rows, 'col', 'col2', ...).
+ * Tasks with no end date sort by their start plus duration. Only the
+ * columns are passed on to array_multisort(): flags such as SORT_DESC are
+ * accepted but have never had an effect.
+ *
+ * @deprecated since v5.1, to be removed in v6.0: nothing calls it
  */
 function array_csort() { //coded by Ichier2003
+    trigger_error('array_csort() has been deprecated in v5.1 and will be removed in v6.0. Sort with array_multisort() or usort() instead.', E_USER_NOTICE);
 
     $args = func_get_args();
     $marray = array_shift($args);
@@ -472,8 +477,9 @@ function array_csort() { //coded by Ichier2003
     }
 
     $i = 0;
-    $msortline = 'return(array_multisort(';
     $sortarr = array();
+    // The columns to sort by, then the rows, all by reference.
+    $columns = array();
     foreach ($args as $arg) {
         $i++;
         if (is_string($arg)) {
@@ -503,14 +509,14 @@ function array_csort() { //coded by Ichier2003
         } else {
             $sortarr[$i] = $arg;
         }
-        if (!is_array($sortarr[$i])) {
+        if (!isset($sortarr[$i]) || !is_array($sortarr[$i])) {
             continue;
         }
-        $msortline .= '$sortarr[' . $i . '],';
+        $columns[] = &$sortarr[$i];
     }
-    $msortline .= '$marray));';
+    $columns[] = &$marray;
 
-    eval($msortline);
+    array_multisort(...$columns);
 
     return $marray;
 }

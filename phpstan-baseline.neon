@@ -17341,6 +17341,12 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_multisort expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/cleanup_functions.php
+
+		-
 			message: '#^Parameter \#1 \$array of function array_sum expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -55595,6 +55601,48 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: unit_tests/classes/w2p/Utilities/SignupCheckTest.php
+
+		-
+			message: '#^Cannot access an offset on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Cannot access offset int\<0, max\> on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Cannot access offset non\-empty\-string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Method ArrayCsortTest\:\:oldCsort\(\) has parameter \$args with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Method ArrayCsortTest\:\:oldCsort\(\) should return array\<int, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Method ArrayCsortTest\:\:testSortsAsBefore\(\) has parameter \$args with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/ArrayCsortTest.php
 
 		-
 			message: '#^Cannot call method getVersion\(\) on mixed\.$#'
