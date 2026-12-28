@@ -1034,6 +1034,9 @@ function displayWeeks_r($list, $task, $level, $fromPeriod, $toPeriod, $user_id =
     $etw = getEndWeek($et);
 
     $row = '';
+    // The task's assignees, read the first time a week of the task needs
+    // them (they don't change from week to week).
+    $users = null;
     for ($i = $sw; $i <= $ew; $i++) {
         $assignment = '';
 
@@ -1046,7 +1049,9 @@ function displayWeeks_r($list, $task, $level, $fromPeriod, $toPeriod, $user_id =
             }
 
             if ($user_id) {
-                $users = $task->getAssignedUsers($task->task_id);
+                if (null === $users) {
+                    $users = $task->assignees($task->task_id);
+                }
                 $assignment = ($users[$user_id]['perc_assignment']) ? $users[$user_id]['perc_assignment'].'%' : '';
             }
         } else {

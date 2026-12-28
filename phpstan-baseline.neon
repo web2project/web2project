@@ -15307,6 +15307,12 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
+			message: '#^Cannot call method assignees\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: includes/cleanup_functions.php
+
+		-
 			message: '#^Cannot call method before\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -15344,12 +15350,6 @@ parameters:
 
 		-
 			message: '#^Cannot call method getAllowedRecords\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: includes/cleanup_functions.php
-
-		-
-			message: '#^Cannot call method getAssignedUsers\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: includes/cleanup_functions.php
@@ -55943,6 +55943,24 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: unit_tests/includes/CleanupFunctionsTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/includes/DisplayWeeksTest.php
+
+		-
+			message: '#^Method DisplayWeeksTest\:\:testNoAssigneesQueryWithoutAUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/DisplayWeeksTest.php
+
+		-
+			message: '#^Method DisplayWeeksTest\:\:testOneQueryAndTheSameCells\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/DisplayWeeksTest.php
 
 		-
 			message: '#^Cannot access offset ''TIMEZONE'' on mixed\.$#'
