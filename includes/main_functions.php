@@ -143,10 +143,12 @@ function w2PsendSecurityHeaders(): void
 }
 
 /**
- * A URL of one of web2project's own scripts or style sheets, with the release
- *   in its query string (?v=5.1.0-rc2), so that browsers can keep the file
- *   and still fetch it again after an upgrade. A URL that already has a
- *   query string is left alone.
+ * A URL of one of web2project's own scripts or style sheets, with a tag for
+ *   the release in its query string (?v=3f9c2a81d0), so that browsers can
+ *   keep the file and still fetch it again after an upgrade. The tag is a
+ *   hash of the release and this install (its app key, folder and
+ *   database), so the signed-out pages don't tell visitors which release
+ *   runs here. A URL that already has a query string is left alone.
  */
 function w2PassetUrl(string $url): string
 {
@@ -154,14 +156,17 @@ function w2PassetUrl(string $url): string
 
     if (null === $version) {
         include W2P_BASE_DIR . '/includes/version.php';
-        $version = $w2p_version_major . '.' . $w2p_version_minor;
+        $release = $w2p_version_major . '.' . $w2p_version_minor;
         if (isset($w2p_version_patch)) {
-            $version .= '.' . $w2p_version_patch;
+            $release .= '.' . $w2p_version_patch;
         }
         if (isset($w2p_version_prepatch)) {
-            $version .= '-' . $w2p_version_prepatch;
+            $release .= '-' . $w2p_version_prepatch;
         }
-        $version = rawurlencode($version);
+        $appKey = getenv('W2P_APP_KEY');
+        $install = (false !== $appKey ? $appKey : (string) w2PgetConfig('W2P_APP_KEY', ''))
+            . '|' . W2P_BASE_DIR . '|' . (string) w2PgetConfig('dbname', '');
+        $version = substr(hash_hmac('sha256', $release, $install), 0, 10);
     }
     if (false !== strpos($url, '?')) {
         return $url;

@@ -1,7 +1,8 @@
 <?php
 /**
- * Scripts and style sheets carry the release in their URL, so browsers can
- *   keep them and still fetch them again after an upgrade.
+ * Scripts and style sheets carry a tag for the release in their URL, so
+ *   browsers can keep them and still fetch them again after an upgrade; the
+ *   tag doesn't name the release.
  *
  * LICENSE: This source file is subject to Clear BSD License. Please see the
  *   LICENSE file in root of site for further details
@@ -15,7 +16,16 @@ class AssetUrlTest extends CommonSetup
 {
     private function release(): string
     {
-        return rawurlencode($this->_AppUI->getVersion());
+        $url = w2PassetUrl('./x.css');
+        $this->assertMatchesRegularExpression('/^\.\/x\.css\?v=[0-9a-f]{10}$/', $url);
+
+        return substr($url, strlen('./x.css?v='));
+    }
+
+    public function testTheTagDoesNotNameTheRelease()
+    {
+        $this->assertStringNotContainsString($this->_AppUI->getVersion(), w2PassetUrl('./x.css'));
+        $this->assertStringNotContainsString(rawurlencode($this->_AppUI->getVersion()), w2PassetUrl('./x.css'));
     }
 
     public function testAddsTheRelease()

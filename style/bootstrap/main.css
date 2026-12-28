@@ -2266,11 +2266,6 @@ h4 {
     color: var(--w2p-muted);
     border-top: 1px solid var(--w2p-border-light);
 }
-.w2p-auth-version {
-    margin-top: 1rem;
-    font-size: .8125rem;
-    color: var(--w2p-muted);
-}
 .w2p-auth-messages {
     width: 100%;
     max-width: 26rem;

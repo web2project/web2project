@@ -34,11 +34,6 @@ $uistyle = W2P_UISTYLE;
         <main class="container py-5">
         <?php include 'createuser.php'; ?>
 
-        <?php if ($AppUI->getVersion()) { ?>
-            <div class="text-center small text-body-secondary">
-                Version <?php echo $AppUI->getVersion(); ?>
-            </div>
-        <?php } ?>
         <div class="mx-auto mt-2" style="max-width: 44rem;">
             <?php
                 echo $AppUI->getMsg();

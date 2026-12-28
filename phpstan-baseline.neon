@@ -17973,7 +17973,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 3
+			count: 5
 			path: includes/main_functions.php
 
 		-
@@ -55515,7 +55515,7 @@ parameters:
 		-
 			message: '#^Cannot call method getVersion\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: unit_tests/includes/AssetUrlTest.php
 
 		-
@@ -55531,8 +55531,20 @@ parameters:
 			path: unit_tests/includes/AssetUrlTest.php
 
 		-
+			message: '#^Method AssetUrlTest\:\:testTheTagDoesNotNameTheRelease\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
 			message: '#^Method AssetUrlTest\:\:testThemeScriptsCarryTheRelease\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/AssetUrlTest.php
+
+		-
+			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: unit_tests/includes/AssetUrlTest.php
 
