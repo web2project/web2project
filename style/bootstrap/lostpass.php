@@ -25,7 +25,7 @@ $theme = new style_bootstrap($AppUI);
                 <h1 class="w2p-auth-title"><?php echo $w2Pconfig['company_name']; ?></h1>
                 <form method="post" action="<?php echo $loginFromPage; ?>" name="lostpassform" accept-charset="utf-8">
                     <input type="hidden" name="lostpass" value="1" />
-                    <input type="hidden" name="redirect" value="<?php echo isset($redirect) ? $redirect : ''; ?>" />
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars((string) ($redirect ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
 
                     <div class="mb-3">
                         <label for="checkusername" class="form-label"><?php echo $AppUI->_('Username'); ?></label>

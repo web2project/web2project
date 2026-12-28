@@ -45481,9 +45481,15 @@ parameters:
 			path: style/bootstrap/login.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: style/bootstrap/login.php
+
+		-
 			message: '#^Parameter \#1 \(mixed\) of echo cannot be converted to string\.$#'
 			identifier: echo.nonString
-			count: 6
+			count: 5
 			path: style/bootstrap/login.php
 
 		-
@@ -45511,9 +45517,15 @@ parameters:
 			path: style/bootstrap/lostpass.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: style/bootstrap/lostpass.php
+
+		-
 			message: '#^Parameter \#1 \(mixed\) of echo cannot be converted to string\.$#'
 			identifier: echo.nonString
-			count: 6
+			count: 5
 			path: style/bootstrap/lostpass.php
 
 		-
