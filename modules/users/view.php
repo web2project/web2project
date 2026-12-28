@@ -56,7 +56,11 @@ $titleBlock = new w2p_Theme_TitleBlock('View User', 'icon.png', $m);
 $titleBlock->setObjectName((string) ($user->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 if ($canEdit || $user_id == $AppUI->user_id) {
-    $titleBlock->addCell('<div class="crumb"><ul><li><a href="javascript: void(0);" onclick="popChgPwd();return false"><span>' . $AppUI->_('change password') . '</span>' . w2p_new_window_note() . '</a></li></ul></div>');
+    // A button like the title block's others; it opens the change password
+    // window. The translations are lower case: capitalise the first letter.
+    $changePassword = $AppUI->_('change password');
+    $changePassword = mb_strtoupper(mb_substr($changePassword, 0, 1)) . mb_substr($changePassword, 1);
+    $titleBlock->addCell('<button type="button" class="button btn btn-primary btn-sm" onclick="popChgPwd();return false">' . $changePassword . w2p_new_window_note() . '</button>');
     $titleBlock->addCrumb('?m=users&a=addedit&user_id='.$user_id, 'edit this user');
     $titleBlock->addCrumb('?m=contacts&a=addedit&contact_id='.$user->contact_id, 'edit this contact');
     if (w2p_System_Preferences::canEditFor($user_id)) {
