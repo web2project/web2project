@@ -273,7 +273,9 @@ abstract class w2p_Theme_Base
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI;
 
-        $s = '<style type="text/css">@import url(' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/skins/aqua/theme.css') . ');</style>';
+        // A <link>, so the browser fetches the style sheet as soon as it
+        // reads the tag (an @import in a <style> waits for that block).
+        $s = '<link rel="stylesheet" type="text/css" href="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/skins/aqua/theme.css') . '" />';
         $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/js/calendar.js') . '"></script>';
         $s .= '<script type="text/javascript" src="' . w2PassetUrl(W2P_BASE_URL . '/lib/jscalendar/calendar.js') . '"></script>';
         if (file_exists(w2PgetConfig('root_dir') . '/lib/jscalendar/lang/calendar-' . $AppUI->user_locale . '.js')) {
