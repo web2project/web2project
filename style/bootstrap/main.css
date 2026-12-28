@@ -1890,6 +1890,13 @@ div.std > .main {
     border-radius: .25rem;
     box-shadow: var(--w2p-shadow-md);
 }
+/* two cards a row, and a card left alone on the last row keeps that width
+   instead of stretching across the page */
+@media (min-width: 768px) {
+    div.std > .main {
+        max-width: calc((100% - 1.25rem) / 2);
+    }
+}
 div.std > .main > .left {
     float: none;
 }
