@@ -107,4 +107,43 @@ class CEventRecurrenceTest extends CommonSetup
             $this->names('2031-03-03 00:00:00', '2031-03-09 23:59:59')
         );
     }
+
+    private function queriesSoFar(): int
+    {
+        global $db;
+        $row = $db->GetRow("SHOW SESSION STATUS LIKE 'Questions'");
+
+        return is_array($row) && isset($row['Value']) && is_numeric($row['Value']) ? (int) $row['Value'] : -1;
+    }
+
+    /**
+     * A page with several calendars reads the recurring events once, and
+     *   each calendar lists them as if it had read them itself (the week
+     *   view's "(Hourly)" doesn't reach the day view).
+     */
+    public function testTheRecurringEventsAreReadOncePerRequest(): void
+    {
+        $week = $this->names('2031-03-03 00:00:00', '2031-03-09 23:59:59');
+        $before = $this->queriesSoFar();
+        $day = $this->names('2031-03-04 00:00:00', '2031-03-04 23:59:59');
+        $asked = $this->queriesSoFar() - $before;
+
+        CEvent::forgetRecurringEvents();
+        $before = $this->queriesSoFar();
+        $this->assertSame($day, $this->names('2031-03-04 00:00:00', '2031-03-04 23:59:59'));
+        $this->assertSame($asked + 1, $this->queriesSoFar() - $before);
+        $this->assertSame($week, $this->names('2031-03-03 00:00:00', '2031-03-09 23:59:59'));
+        $this->assertContains('Hourly stand-up', $day);
+        $this->assertNotContains('Hourly stand-up (Hourly)', $day);
+    }
+
+    /**
+     * A new recurring event is listed by the next call.
+     */
+    public function testANewRecurringEventIsSeen(): void
+    {
+        $this->assertCount(5, $this->names('2031-03-04 00:00:00', '2031-03-04 23:59:59'));
+        $this->eventIds[] = $this->addEvent('Daily review', 2);
+        $this->assertCount(6, $this->names('2031-03-04 00:00:00', '2031-03-04 23:59:59'));
+    }
 }

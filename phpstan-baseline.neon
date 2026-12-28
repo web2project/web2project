@@ -22257,7 +22257,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_end_datetime'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
+			count: 3
 			path: modules/events/events.class.php
 
 		-
@@ -22269,13 +22269,13 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
+			count: 1
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Cannot access offset ''event_recurs'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
+			count: 1
 			path: modules/events/events.class.php
 
 		-
@@ -22287,13 +22287,13 @@ parameters:
 		-
 			message: '#^Cannot access offset ''event_start_datetime'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
+			count: 3
 			path: modules/events/events.class.php
 
 		-
 			message: '#^Cannot access offset ''event_times_recuring'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
+			count: 1
 			path: modules/events/events.class.php
 
 		-
@@ -22329,7 +22329,7 @@ parameters:
 		-
 			message: '#^Cannot access offset int\<0, max\> on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 11
+			count: 2
 			path: modules/events/events.class.php
 
 		-
@@ -22381,6 +22381,12 @@ parameters:
 			path: modules/events/events.class.php
 
 		-
+			message: '#^Cannot call method prepare\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: modules/events/events.class.php
+
+		-
 			message: '#^Cannot call method quote\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -22395,7 +22401,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 7
+			count: 8
 			path: modules/events/events.class.php
 
 		-
@@ -22556,12 +22562,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|int\|resource\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/events/events.class.php
-
-		-
-			message: '#^Parameter \#1 \$value of function sizeof expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/events/events.class.php
@@ -22732,6 +22732,12 @@ parameters:
 			message: '#^SQL passed to addWhere\(\) is concatenated with a value that may not be quoted\.$#'
 			identifier: w2p.queryConcatenation
 			count: 2
+			path: modules/events/events.class.php
+
+		-
+			message: '#^Static property CEvent\:\:\$recurringEvents \(array\<string, array\<int, array\<string, mixed\>\>\>\) does not accept array\<string, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
 			path: modules/events/events.class.php
 
 		-
@@ -57521,6 +57527,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: unit_tests/modules/events/CEventPeriodUserTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/events/CEventRecurrenceTest.php
 
 		-
 			message: '#^Cannot access property \$event_description on mixed\.$#'

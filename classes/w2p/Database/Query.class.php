@@ -1111,9 +1111,14 @@ class w2p_Database_Query
                 w2p_Core_CAppUI::clearActiveModules();
             }
         }
-        // The records a user may see can change with any table.
+        // The records a user may see can change with any table, and so can
+        // the recurring events (they are read with the projects and
+        // departments the user may see).
         if (class_exists('w2p_Core_BaseObject', false)) {
             w2p_Core_BaseObject::forgetAllowedRecords();
+        }
+        if (class_exists('CEvent', false)) {
+            CEvent::forgetRecurringEvents();
         }
     }
 

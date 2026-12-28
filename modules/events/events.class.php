@@ -210,6 +210,24 @@ class CEvent extends w2p_Core_BaseObject
     }
 
     /**
+     * The recurring events getEventsForPeriod() has read in this request, by
+     *   query. Any write through w2p_Database_Query forgets them
+     *   (forgetRecurringEvents()).
+     *
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    private static array $recurringEvents = array();
+
+    /**
+     * Forgets the recurring events read in this request, so the next
+     *   getEventsForPeriod() reads them again.
+     */
+    public static function forgetRecurringEvents(): void
+    {
+        self::$recurringEvents = array();
+    }
+
+    /**
      * Utility function to return an array of events with a period
      *
      * @param Date            $start_date Start date of the period
@@ -298,7 +316,13 @@ class CEvent extends w2p_Core_BaseObject
 				$eventList = $$query_set->loadList();
 			} elseif ($query_set == 'r') { // assemble query for recurring events
 				$$query_set->addWhere('(event_recurs > 0)');
-				$eventListRec = $$query_set->loadList();
+				// This query has no dates: a page with several calendars (the
+				// day view and its three small months) asks it once.
+				$recurringSql = (string) $$query_set->prepare();
+				if (!array_key_exists($recurringSql, self::$recurringEvents)) {
+					self::$recurringEvents[$recurringSql] = $$query_set->loadList();
+				}
+				$eventListRec = self::$recurringEvents[$recurringSql];
 			}
 		}
 
