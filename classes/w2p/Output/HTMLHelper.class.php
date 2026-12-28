@@ -395,9 +395,10 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
-     * The object of $class with id $id, as a new object's load($id) leaves it,
-     *   and whether load() accepted it (it refuses a row that isn't there or
-     *   that the user may not see). Each class and id is loaded once.
+     * The object of $class with id $id, as a new object's load($id) leaves it
+     *   (without the hooks: see loadWithoutHooks()), and whether it was
+     *   accepted (a row that isn't there or that the user may not see is
+     *   refused). Each class and id is loaded once.
      *
      * @template T of w2p_Core_BaseObject
      * @param class-string<T> $class
@@ -410,7 +411,9 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
         $key = $class . ':' . (is_scalar($id) ? (string) $id : '');
         if (!isset($this->loaded[$key])) {
             $obj = new $class();
-            $found = (bool) $obj->load($id);
+            // The cells show the row's own fields (a name, a colour), not
+            // what load()'s hooks add (a task's or project's budget).
+            $found = (bool) $obj->loadWithoutHooks($id);
             $this->loaded[$key] = array($found, $obj);
         }
         /** @var array{0: bool, 1: T} $loaded */

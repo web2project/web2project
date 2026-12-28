@@ -9055,7 +9055,7 @@ parameters:
 			path: classes/w2p/Output/HTMLHelper.class.php
 
 		-
-			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:load\(\) expects int\|string\|null, mixed given\.$#'
+			message: '#^Parameter \#1 \$oid of method w2p_Core_BaseObject\:\:loadWithoutHooks\(\) expects int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: classes/w2p/Output/HTMLHelper.class.php
@@ -47555,6 +47555,36 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: unit_tests/classes/w2p/Core/DerivedPropertiesTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getFailure\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: unit_tests/classes/w2p/Core/LoadWithoutHooksTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoadWithoutHooksTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:loadWithoutHooks\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoadWithoutHooksTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Core/LoadWithoutHooksTest.php
+
+		-
+			message: '#^Parameter \#1 \$obj of method LoadWithoutHooksTest\:\:fields\(\) expects w2p_Core_BaseObject, object given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/classes/w2p/Core/LoadWithoutHooksTest.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'

@@ -416,11 +416,42 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      */
     public function load($oid = null, $strip = true)
     {
+        return $this->loadStored($oid, $strip, true);
+    }
+
+    /**
+     * load() without its preLoad and postLoad hooks: the row, bound as
+     *   load() binds it, and the same canView() check, for code that only
+     *   reads the row's own fields (a list cell that shows a name). The
+     *   hooks of CTask and CProject read their budgets, which such code
+     *   doesn't use.
+     *
+     * @param int|string|null $oid as for load()
+     * @param bool $strip as for load(); a class whose load() has another
+     *                    default overrides this to keep it (CTask)
+     *
+     * @return bool as load() returns
+     */
+    public function loadWithoutHooks($oid = null, $strip = true)
+    {
+        return $this->loadStored($oid, $strip, false);
+    }
+
+    /**
+     * What load() does, with or without its preLoad and postLoad hooks.
+     *
+     * @param int|string|null $oid
+     * @param bool $strip
+     */
+    private function loadStored($oid, $strip, bool $hooks): bool
+    {
         // A failed load records not_found or forbidden (getFailure()) but no
         // message: pages treat both alike, so they don't reveal whether a
         // record they won't show exists.
         $this->_failure = null;
-        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
+        if ($hooks) {
+            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
+        }
 
         $k = $this->_tbl_key;
         // No id given: reload the object's own (CProject::company() and
@@ -464,7 +495,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->$k = $oid;
             return $this->fail(self::FAILURE_FORBIDDEN);
         }
-        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
+        if ($hooks) {
+            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
+        }
 
         return true;
     }

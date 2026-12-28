@@ -313,6 +313,14 @@ class CTask extends w2p_Core_BaseObject
         return parent::load($oid, $strip);
     }
 
+    /**
+     * loadWithoutHooks() with this class's load() default: not stripped.
+     */
+    public function loadWithoutHooks($oid = null, $strip = false)
+    {
+        return parent::loadWithoutHooks($oid, $strip);
+    }
+
     /** {@inheritDoc} */
     protected function hook_postLoad()
     {
