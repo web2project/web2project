@@ -334,10 +334,12 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $contents .= '</td>';
                     break;
                 case 'url':
+                    // The linked site opens without a handle on this tab
+                    // (no reverse tabnabbing), as the other new-window links do.
                     $contents  = '<td class="_'.$type.'">';
                     $url = w2p_safe_url($this->tableRowData[$value]);
                     if ('' != $url) {
-                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
+                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" rel="noopener" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
                             w2PshowImage('forward.png', '16', '16') . '</a>';
                     }
                     $contents .= '</td>';

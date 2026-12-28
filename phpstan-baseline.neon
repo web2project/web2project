@@ -51769,6 +51769,12 @@ parameters:
 			path: unit_tests/classes/w2p/Output/ListTableHeaderTest.php
 
 		-
+			message: '#^Method w2p_Output_ListTableHeaderTest\:\:testALinkColumnOpensWithoutAHandleOnThisTab\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Output/ListTableHeaderTest.php
+
+		-
 			message: '#^Method w2p_Output_ListTableHeaderTest\:\:testIconColumnsAreNamed\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

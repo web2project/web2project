@@ -28,4 +28,14 @@ class w2p_Output_ListTableHeaderTest extends CommonSetup
 
         $this->assertStringContainsString('<th><span class="visually-hidden">Percent Complete</span></th><th>Task Name</th>', $header);
     }
+
+    public function testALinkColumnOpensWithoutAHandleOnThisTab()
+    {
+        $table = new w2p_Output_ListTable($this->_AppUI);
+        $table->addAfter('url', 'link_url');
+        $table->buildHeader(array('link_name' => 'Name'));
+        $row = $table->buildRow(array('link_id' => 1, 'link_name' => 'Example', 'link_url' => 'https://example.com/a?b=1'));
+
+        $this->assertStringContainsString('<td class="_url"><a href="https://example.com/a?b=1" target="_blank" rel="noopener" aria-label=', $row);
+    }
 }
