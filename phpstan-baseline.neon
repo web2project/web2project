@@ -53011,6 +53011,138 @@ parameters:
 			path: unit_tests/classes/w2p/System/ModuleInstallPropertiesTest.php
 
 		-
+			message: '#^Cannot access offset ''dbhost'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot access offset ''dbname'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot access offset ''dbpass'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot access offset ''dbuser'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot access offset ''v'' on array\<string, float\|int\|string\|null\>\|false\|null\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot access property \$error on mysqli\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method close\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method fetch_all\(\) on mysqli_result\|true\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method fetch_assoc\(\) on bool\|mysqli_result\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method more_results\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method multi_query\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method next_result\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method query\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Cannot call method store_result\(\) on mysqli\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Method w2p_System_TaskDependenciesIndexTest\:\:indexesOnTheColumn\(\) should return list\<string\> but returns list\.$#'
+			identifier: return.type
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Method w2p_System_TaskDependenciesIndexTest\:\:testAnIndexUnderAnotherNameIsKept\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Method w2p_System_TaskDependenciesIndexTest\:\:testRunningItAgainChangesNothing\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Method w2p_System_TaskDependenciesIndexTest\:\:testTheTestDatabaseHasTheIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Parameter \#1 \$hostname of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Parameter \#2 \$username of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Parameter \#3 \$password of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
+			message: '#^Parameter \#4 \$database of class mysqli constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/System/TaskDependenciesIndexTest.php
+
+		-
 			message: '#^Method w2p_IniSizeUpgradeManager\:\:iniSize\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
