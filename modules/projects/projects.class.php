@@ -804,6 +804,47 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * getDepartmentList() for each of the projects, in one query: project id
+     *   => dept id => dept_id, dept_name and dept_phone, by department id.
+     *   null when getDepartmentList() would give nothing (Departments
+     *   inactive, or the user may not view it).
+     *
+     * @param list<int> $projectIds
+     *
+     * @return array<int, array<int|string, array<string, mixed>>>|null
+     */
+    public function departmentListsOf(array $projectIds): ?array
+    {
+        if (!($this->_AppUI->isActiveModule('departments') && canView('departments'))) {
+            return null;
+        }
+        $lists = array_fill_keys(array_map('intval', $projectIds), array());
+        if (array() === $lists) {
+            return $lists;
+        }
+        // getDepartmentList()'s query and permissions, for all the projects.
+        $q = $this->_getQuery();
+        $q->addTable('departments', 'a');
+        $q->addTable('project_departments', 'b');
+        $q->addQuery('b.project_id, a.dept_id, a.dept_name, a.dept_phone');
+        $q->addWhere('a.dept_id = b.department_id');
+        $q->addWhereIn('b.project_id', array_keys($lists));
+        $q->addOrder('b.project_id, a.dept_id');
+
+        $department = new CDepartment();
+        $department->overrideDatabase($this->_query);
+        $q = $department->setAllowedSQL($this->_AppUI->user_id, $q);
+
+        foreach ($q->loadList() as $row) {
+            $projectId = (int) $row['project_id'];
+            unset($row['project_id']);
+            $lists[$projectId][$row['dept_id']] = $row;
+        }
+
+        return $lists;
+    }
+
+    /**
      * The project's forums, when Forums is active and the user can view it.
      */
     public function getForumList()

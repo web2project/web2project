@@ -113,6 +113,11 @@ $items = $paginator->getItemsOnPage($page);
                 }
             }
 
+            // The Departments column: every listed project's departments in
+            // one query (getDepartmentList() for each, by department id).
+            $departmentLists = in_array('project_departments', $fieldList, true)
+                ? (new CProject())->departmentListsOf(array_map('intval', array_column($items, 'project_id'))) : null;
+
             foreach ($items as $row) {
                 $tmpProject = new CProject();
                 $st_projects_arr = array();
@@ -184,8 +189,12 @@ $items = $paginator->getItemsOnPage($page);
                                 $s .= '</td>';
                                 break;
                             case 'project_departments':
+                                // hasChildProjects() in a later Name column
+                                // reads this project_id (row 262), so it is
+                                // still set here.
                                 $tmpProject->project_id = $row['project_id'];
-                                $dept_array = $tmpProject->getDepartmentList();
+                                $dept_array = (null !== $departmentLists)
+                                    ? ($departmentLists[(int) $row['project_id']] ?? array()) : null;
                                 $s .= '<td class="data _list">';
                                 if (is_array($dept_array)) {
                                     foreach ($dept_array as $dept) {
