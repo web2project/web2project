@@ -387,17 +387,25 @@ class CProject extends w2p_Core_BaseObject
      */
     public function getDeniedRecords($uid)
     {
-        $denied = array_map('intval', parent::getDeniedRecords($uid));
+        // Read once per request for each user, as the allowed records are
+        // (and forgotten with them on any write): the calendar pages ask
+        // several times.
+        /** @var list<int> $denied */
+        $denied = $this->allowedRecordsOnce(array('denied projects', $uid), function () use ($uid) {
+            $denied = array_map('intval', parent::getDeniedRecords($uid));
 
-        $allowed = array_map('intval', array_keys($this->getAllowedRecords($uid, 'projects.project_id', '', 'project_id')));
+            $allowed = array_map('intval', array_keys($this->getAllowedRecords($uid, 'projects.project_id', '', 'project_id')));
 
-        $q = $this->_getQuery();
-        $q->addTable('projects');
-        $q->addQuery('project_id');
-        $all = array_map('intval', $q->loadColumn());
-        $q->clear();
+            $q = $this->_getQuery();
+            $q->addTable('projects');
+            $q->addQuery('project_id');
+            $all = array_map('intval', $q->loadColumn());
+            $q->clear();
 
-        return array_values(array_unique(array_merge($denied, array_diff($all, $allowed))));
+            return array_values(array_unique(array_merge($denied, array_diff($all, $allowed))));
+        });
+
+        return $denied;
     }
 
     /**

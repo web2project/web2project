@@ -59035,6 +59035,24 @@ parameters:
 			path: unit_tests/modules/links/CLinksTest.php
 
 		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/modules/projects/CProjectDeniedOnceTest.php
+
+		-
+			message: '#^Method CProjectDeniedOnceTest\:\:testAWriteIsSeen\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/projects/CProjectDeniedOnceTest.php
+
+		-
+			message: '#^Method CProjectDeniedOnceTest\:\:testReadOncePerRequest\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/projects/CProjectDeniedOnceTest.php
+
+		-
 			message: '#^Method CProjectTaskLogsFilterTest\:\:sqlFor\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
