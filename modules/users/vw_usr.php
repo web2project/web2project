@@ -43,6 +43,10 @@ $customLookups = array('user_type' => $types);
 
 $perms = &$AppUI->acl();
 
+// Every listed user's latest login, read once for the list.
+$lastLogins = (w2PgetParam($_REQUEST, 'tab', 0) == 0)
+    ? __extract_from_vw_usr_last_logins(array_map('intval', array_column($users, 'user_id'))) : array();
+
 foreach ($users as $row) {
 	if ($perms->isUserPermitted($row['user_id']) != $canLogin) {
 		continue;
@@ -57,7 +61,7 @@ foreach ($users as $row) {
 	<?php if (w2PgetParam($_REQUEST, 'tab', 0) == 0) { ?>
 	<td nowrap="nowrap">
 	       <?php
-           $user_logs = __extract_from_vw_usr($row);
+           $user_logs = $lastLogins[(int) $row['user_id']] ?? array();
 
 		if ($user_logs) {
 			foreach ($user_logs as $row_log) {
@@ -78,7 +82,9 @@ foreach ($users as $row) {
         <?php echo htmlspecialchars((string) $row['contact_display_name'], ENT_QUOTES, 'UTF-8'); ?>
 	</td>
     <?php
-        echo $listTable->createCell('user_user', $row['user_username']);
+        // The login name from the row, as the _user cell would load it.
+        echo ('' == $row['user_username']) ? '<td>-</td>'
+            : '<td class="_user"><a href="?m=users&a=view&user_id=' . $row['user_id'] . '">' . htmlspecialchars((string) $row['user_username'], ENT_QUOTES, 'UTF-8') . '</a></td>';
         echo $listTable->createCell('contact_company', $row['contact_company']);
         echo $listTable->createCell('dept_name', $row['dept_name']);
     ?>

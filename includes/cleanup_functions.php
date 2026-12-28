@@ -5287,6 +5287,48 @@ function __extract_from_vw_usr($row)
 }
 
 /**
+ * Users list: each user's latest login, as __extract_from_vw_usr() gives it
+ *   for one user (a list of none or one row), for all the users in two
+ *   queries: user id => list.
+ *
+ * @param list<int> $userIds
+ *
+ * @return array<int, list<array<string, mixed>>>
+ */
+function __extract_from_vw_usr_last_logins(array $userIds): array
+{
+    $logins = array_fill_keys(array_map('intval', $userIds), array());
+    if (array() === $logins) {
+        return $logins;
+    }
+    // Each user's newest row, as ORDER BY user_access_log_id DESC LIMIT 1.
+    $q = new w2p_Database_Query;
+    $q->addTable('user_access_log', 'ual');
+    $q->addQuery('MAX(user_access_log_id)');
+    $q->addWhereIn('user_id', array_keys($logins));
+    $q->addGroup('user_id');
+    $newest = array_map('intval', $q->loadColumn());
+    if (array() === $newest) {
+        return $logins;
+    }
+
+    $q = new w2p_Database_Query;
+    $q->addTable('user_access_log', 'ual');
+    $q->addQuery('ual.user_id, user_access_log_id, ( unix_timestamp( \'' . $q->dbfnNowWithTZ() . '\' ) - unix_timestamp( date_time_in ) ) / 3600 as 		hours');
+    $q->addQuery('( unix_timestamp( \'' . $q->dbfnNowWithTZ() . '\' ) - unix_timestamp( date_time_last_action ) ) / 3600 as idle');
+    // an open login has no date_time_out (see migration 067)
+    $q->addQuery('date_time_out IS NULL as online');
+    $q->addWhereIn('user_access_log_id', $newest);
+    foreach ($q->loadList() as $row) {
+        $userId = (int) $row['user_id'];
+        unset($row['user_id']);
+        $logins[$userId] = array($row);
+    }
+
+    return $logins;
+}
+
+/**
  * User permissions: the label of the record a permission is on.
  *
  * @param mixed $module
