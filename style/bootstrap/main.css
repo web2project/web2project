@@ -1575,6 +1575,13 @@ table.smartsearch td,
 table.smartsearch td {
     white-space: normal;
 }
+/* a description wraps, but keeps room for a few words a line, where the
+   other columns don't wrap (files list: "Issued residential building
+   permit." took four lines). Only in lists that scroll inside their card
+   (ListTable's), so a wider list doesn't push the page sideways. */
+.table-responsive > .list td._description {
+    min-width: 16rem;
+}
 /* the optional parts of the SmartSearch form follow their checkboxes */
 .smartsearch:has(#advancedsearch:not(:checked)) .smartsearch-number {
     visibility: hidden;
