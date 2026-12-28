@@ -25,9 +25,6 @@ $company = new CCompany();
 $companyList = $company->loadAll();
 
 foreach ($projectList as $pr) {
-    if ($pr['project_id'] == $project_id) {
-        $display_project_name = htmlspecialchars((string) ('(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name']), ENT_QUOTES, 'UTF-8');
-    }
     $project_list[$pr['project_id']] = '(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name'];
 }
 
@@ -56,12 +53,9 @@ if (!empty($report_type_var)) {
 	$report_type_var = '&amp;report_type=' . htmlspecialchars(rawurlencode($report_type), ENT_QUOTES, 'UTF-8');
 }
 if (!$suppressHeaders) {
-	if (!isset($display_project_name)) {
-		$display_project_name = $AppUI->_('All');
-	}
+	// The Projects list shows the selected project; no separate label.
 ?>
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3 w2p-report-project">
-	<span><?php echo $AppUI->_('Selected Project') . ': <b>' . $display_project_name . '</b>'; ?></span>
 	<form name="changeMe" action="./index.php?m=reports<?php echo $report_type_var; ?>" method="post" accept-charset="utf-8">
 	<label><?php echo $AppUI->_('Projects') . ': ' . arraySelect($project_list, 'project_id', 'size="1" class="text" data-w2p-autosubmit', $project_id, false); ?></label>
 	</form>

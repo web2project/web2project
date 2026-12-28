@@ -29931,37 +29931,37 @@ parameters:
 		-
 			message: '#^Binary operation "\." between ''\('' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: modules/reports/index.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 3
+			count: 1
 			path: modules/reports/index.php
 
 		-
 			message: '#^Cannot access offset ''company_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: modules/reports/index.php
 
 		-
 			message: '#^Cannot access offset ''project_company'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: modules/reports/index.php
 
 		-
 			message: '#^Cannot access offset ''project_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: modules/reports/index.php
 
 		-
 			message: '#^Cannot access offset ''project_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: modules/reports/index.php
 
 		-
