@@ -97,7 +97,10 @@ class w2p_Core_CustomFieldsParser {
         $previous_data = $q->loadResult();
 
         if ($previous_data != '') {
-            $previous_data = unserialize($previous_data);
+            // Custom field values and settings are arrays and strings: an
+            // object in them can only be an attack, so none is created here
+            // or below.
+            $previous_data = unserialize($previous_data, array('allowed_classes' => false));
             $previous_data = !is_array($previous_data) ? array() : $previous_data;
         } else {
             $previous_data = array();
@@ -124,7 +127,7 @@ class w2p_Core_CustomFieldsParser {
      * @return string
      */
     public function parseEditField($key) {
-        $field_config = unserialize($this->fields_array[$key]);
+        $field_config = unserialize($this->fields_array[$key], array('allowed_classes' => false));
         $parsed = '<p id="custom_tr_' . $key . '">';
 
         $parsed .= $this->_getLabelHTML($field_config);
@@ -162,7 +165,7 @@ class w2p_Core_CustomFieldsParser {
      * @return string
      */
     public function parseViewField($key) {
-        $field_config = unserialize($this->fields_array[$key]);
+        $field_config = unserialize($this->fields_array[$key], array('allowed_classes' => false));
         $parsed = '<p id="custom_tr_' . $key . '">';
         $parsed .= $this->_getLabelHTML($field_config);
         switch ($field_config['type']) {
@@ -243,7 +246,7 @@ class w2p_Core_CustomFieldsParser {
         }
 
         foreach ($this->fields_array as $key => $field) {
-            $field_config = unserialize($field);
+            $field_config = unserialize($field, array('allowed_classes' => false));
             if ($field_config['record_type'] == $record_type || $field_config['record_type'] == '') {
                 $this->visible_keys[$record_type][] = $key;
             }
@@ -293,7 +296,7 @@ class w2p_Core_CustomFieldsParser {
     public function showHideAllRowsFunction() {
         $parsed = "function hideAllRows(){\n";
         foreach ($this->fields_array as $key => $field_config) {
-            $field_config = unserialize($field_config);
+            $field_config = unserialize($field_config, array('allowed_classes' => false));
             if ($field_config['record_type'] != '') {
                 $parsed .= "document.getElementById('custom_tr_$key').style.display='none';\n";
             }

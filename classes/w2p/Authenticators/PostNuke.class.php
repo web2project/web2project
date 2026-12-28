@@ -52,7 +52,9 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         if (!$_REQUEST['check'] = $this->hashPassword($userdata)) {
             die($this->AppUI->_('The credentials supplied were issing or corrupted') . ' (3)');
         }
-        $user_data = unserialize($userdata);
+        // The user data is arrays and strings: an object in it can only be an
+        // attack, so none is created.
+        $user_data = unserialize($userdata, array('allowed_classes' => false));
 
         // Now we need to check if the user already exists, if so we just
         // update.  If not we need to create a new user and add a default

@@ -47521,6 +47521,24 @@ parameters:
 			path: unit_tests/classes/w2p/Core/CustomFieldOutputTest.php
 
 		-
+			message: '#^Method CustomFieldsParserUnserializeTest\:\:testAFieldConfigWithAnObjectGivesNoObject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/CustomFieldsParserUnserializeTest.php
+
+		-
+			message: '#^Method CustomFieldsParserUnserializeTest\:\:testAnObjectIsNotCreated\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/CustomFieldsParserUnserializeTest.php
+
+		-
+			message: '#^Method CustomFieldsParserUnserializeTest\:\:testArraysComeBackAsTheyWere\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Core/CustomFieldsParserUnserializeTest.php
+
+		-
 			message: '#^Method w2p_Core_CustomOptionListTest\:\:testItemAtIndexWithNoSuchOption\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
