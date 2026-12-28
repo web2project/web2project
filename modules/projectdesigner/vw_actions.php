@@ -39,8 +39,10 @@ $sother = [
 
 //Pull all users
 $users = $perms->getPermittedUsers();
-$sowners = array('' => '('.$AppUI->_('Task Owner').')') + $perms->getPermittedUsers('tasks');
-$sassign = array('' => '('.$AppUI->_('Assign User').')') + $perms->getPermittedUsers('tasks');
+// The users who may see tasks, for both the owner and the assignee lists.
+$taskUsers = $perms->getPermittedUsers('tasks');
+$sowners = array('' => '('.$AppUI->_('Task Owner').')') + $taskUsers;
+$sassign = array('' => '('.$AppUI->_('Assign User').')') + $taskUsers;
 $sunassign = array('' => '('.$AppUI->_('Unassign User').')') + $users;
 
 $obj = new CTask;
