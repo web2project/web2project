@@ -78,8 +78,9 @@ foreach ($users as $row) {
 			echo '<span class="w2p-text-muted">' . $AppUI->_('Never Visited');
 		}
 		echo '</span>';
-	} ?>
+		?>
 	</td>
+<?php } ?>
 	<td width="20%">
 		<a href="mailto:<?php echo htmlspecialchars((string) $row['contact_email'], ENT_QUOTES, 'UTF-8'); ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
         <?php echo htmlspecialchars((string) $row['contact_display_name'], ENT_QUOTES, 'UTF-8'); ?>
