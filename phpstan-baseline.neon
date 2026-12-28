@@ -61213,6 +61213,18 @@ parameters:
 			path: unit_tests/modules/system/CSystem_UpdateCheckTest.php
 
 		-
+			message: '#^Method CTaskAssigneesColumnsTest\:\:testTheSameRows\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/modules/tasks/CTaskAssigneesColumnsTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: unit_tests/modules/tasks/CTaskAssigneesColumnsTest.php
+
+		-
 			message: '#^Cannot access offset ''task_end_date'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1

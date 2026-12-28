@@ -2175,14 +2175,11 @@ class CTask extends w2p_Core_BaseObject
     {
         $q = $this->_getQuery();
         $q->addTable('users', 'u');
-        $q->addQuery('u.*, perc_assignment');
-
         $q->innerJoin('user_tasks', 'ut', 'ut.user_id = u.user_id');
         $q->leftJoin('contacts', 'co', ' co.contact_id = u.user_contact');
-        $q->addQuery('u.*, ut.perc_assignment, ut.user_task_priority, contact_display_name,
-            co.contact_last_name, co.contact_first_name, contact_display_name as contact_name,
-			co.contact_email as user_email');
-        $q->addQuery('co.contact_phone AS user_phone');
+        $q->addQuery('u.*, ut.perc_assignment, ut.user_task_priority, contact_display_name');
+        $q->addQuery('co.contact_last_name, co.contact_first_name, contact_display_name AS contact_name');
+        $q->addQuery('co.contact_email AS user_email, co.contact_phone AS user_phone');
 
         $q->addWhere('ut.task_id = ' . (int) $taskId);
 
