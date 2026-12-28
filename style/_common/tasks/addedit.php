@@ -33,7 +33,6 @@ $form->setRequired(array('task_name'));
                 <?php $form->showLabel('Priority', 'task_priority'); ?>
                 <?php $form->showField('task_priority', (int) $object->task_priority, array(), $priority); ?>
             </p>
-            <?php $form->showCancelButton(); ?>
         </div>
         <div class="column right">
             <p>
@@ -48,7 +47,6 @@ $form->setRequired(array('task_name'));
                 <?php $form->showLabel('Milestone', 'task_milestone'); ?>
                 <input type="checkbox" value="1" name="task_milestone" id="task_milestone" <?php if ($object->task_milestone) { ?>checked="checked"<?php } ?> onClick="toggleMilestone()" />
             </p>
-            <p><input class="button btn btn-primary save" type="button" name="btnFuseAction" value="<?php echo $AppUI->_('save'); ?>" onclick="submitIt(document.editFrm);" /></p>
         </div>
     </div>
     <div name="hiddenSubforms" id="hiddenSubforms" style="display: none;"></div>

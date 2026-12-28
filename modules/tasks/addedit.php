@@ -198,3 +198,12 @@ $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_dates', 'Dates');
 $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_depend', 'Dependencies');
 $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_resource', 'Human Resources');
 $tabBox->show('', true);
+
+// Save and Cancel go under the tabs, together, as on the other add/edit
+// forms: Save collects the tabs' fields into the form (submitIt()).
+$actions = new w2p_Output_HTML_FormHelper($AppUI);
+?>
+<div class="addedit tasks d-flex justify-content-between mt-3">
+    <?php $actions->showCancelButton(); ?>
+    <input class="button btn btn-primary save" type="button" name="btnFuseAction" value="<?php echo $AppUI->_('save'); ?>" onclick="submitIt(document.editFrm);" />
+</div>
