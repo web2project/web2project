@@ -62,7 +62,7 @@ $titleBlock->show();
 <script language="javascript" type="text/javascript">
 function submitFrm( frmName ) {
 
-	eval('document.'+frmName+'.submit();');
+	document.forms[frmName].submit();
 
 }
 </script>

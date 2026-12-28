@@ -4,9 +4,10 @@ function update_workspace(id) {
 	if (tr == null) {
 		return;
 	}
-	(tr.style.display == "none") ? eval('document.frmWorkspace.pd_option_view_'+id+'.value=0') : eval('document.frmWorkspace.pd_option_view_'+id+'.value=1');
-	(tr.style.display == "none") ? eval('document.editFrm.pd_option_view_'+id+'.value=0') : eval('document.editFrm.pd_option_view_'+id+'.value=1');
-	(tr.style.display == "none") ? eval('document.frm_bulk.pd_option_view_'+id+'.value=0') : eval('document.frm_bulk.pd_option_view_'+id+'.value=1');
+	var shown = (tr.style.display == "none") ? 0 : 1;
+	document.forms['frmWorkspace'].elements['pd_option_view_' + id].value = shown;
+	document.forms['editFrm'].elements['pd_option_view_' + id].value = shown;
+	document.forms['frm_bulk'].elements['pd_option_view_' + id].value = shown;
 }
 
 /**

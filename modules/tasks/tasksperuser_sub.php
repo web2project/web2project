@@ -66,7 +66,7 @@ $userAlloc = $tempoTask->getAllocation('user_id', null, true);
 if ($canEdit) {
 ?>
 function checkAll(user_id) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var cFlag = f.master.checked ? false : true;
 
         for (var i=0, i_cmp=f.elements.length; i<i_cmp;i++){
@@ -81,7 +81,7 @@ function checkAll(user_id) {
 
 
 function chAssignment(user_id, rmUser, del) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var fl = f.add_users.length-1;
         var c = 0;
         var a = 0;
@@ -139,7 +139,7 @@ function chAssignment(user_id, rmUser, del) {
 }
 
 function chPriority(user_id) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var c = 0;
 
         f.htasks.value = '';
