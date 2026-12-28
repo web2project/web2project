@@ -168,9 +168,11 @@ class CCompany extends w2p_Core_BaseObject {
      */
     public function projects(w2p_Core_CAppUI $AppUI, $companyId, $active = 1, $sort = 'project_name')
     {
+        // project_owner stays the owner's user id (the Owner column's _owner
+        // cell prints and links their name).
         $fields = 'DISTINCT pr.project_id, pr.*, contact_first_name, ' .
             'contact_last_name, contact_display_name as contact_name, ' .
-            'contact_display_name as project_owner, contact_display_name as user_username, user_id';
+            'contact_display_name as user_username, user_id';
 
         $q = $this->_getQuery();
         $q->addTable('projects', 'pr');
