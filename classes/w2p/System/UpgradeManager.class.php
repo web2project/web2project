@@ -502,7 +502,12 @@ class w2p_System_UpgradeManager {
      * @return bool
      */
     public function upgradeRequired() {
-        $dbConn = $this->_openDBConnection();
+        // System Admin asks on every visit: use the page's own connection
+        // (includes/db_adodb.php, to the same database) rather than opening
+        // a second one. Without one (the installer), open one as before.
+        global $db;
+        $dbConn = (is_object($db) && method_exists($db, 'IsConnected') && $db->IsConnected())
+            ? $db : $this->_openDBConnection();
         return (count($this->_getMigrations()) > $this->_getDatabaseVersion($dbConn));
     }
 
