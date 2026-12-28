@@ -3151,10 +3151,77 @@ function w2PclearSysValCache(): void
 {
     $cache = &w2PsysValCache();
     $cache = array();
+    $rows = &w2PsysValRows();
+    $rows = false;
 }
 
 /**
- * A system value list as stored, read from the database.
+ * Every system value row, by title (as the database compares titles), in
+ *   sysval_value_id order: read in one query the first time a list is
+ *   asked for, so a page that needs several lists reads the table once.
+ *   null when a title isn't a plain name (letters, digits, _ and -): the
+ *   database compares titles ignoring case, trailing spaces and accents,
+ *   which w2PsysValTitleKey() only matches for plain names. false until it
+ *   is read.
+ *
+ * @return array<string, list<array<string, mixed>>>|false|null
+ */
+function &w2PsysValRows()
+{
+    /** @var array<string, list<array<string, mixed>>>|false|null $rows */
+    static $rows = false;
+
+    return $rows;
+}
+
+/**
+ * A plain system value title as the database compares it; null for any
+ *   other title.
+ */
+function w2PsysValTitleKey(string $title): ?string
+{
+    return 1 === preg_match('/^[A-Za-z0-9_-]* *$/', $title) ? strtoupper(rtrim($title, ' ')) : null;
+}
+
+/**
+ * The rows of one system value list, as the query by title gives them,
+ *   from the rows read for the whole request; null when they can't be used
+ *   (see w2PsysValRows()).
+ *
+ * @return list<array<string, mixed>>|null
+ */
+function w2PsysValRowsOf(string $title): ?array
+{
+    $key = w2PsysValTitleKey($title);
+    if (null === $key) {
+        return null;
+    }
+    $all = &w2PsysValRows();
+    if (false === $all) {
+        $q = new w2p_Database_Query;
+        $q->addTable('sysvals');
+        $q->addQuery('sysval_title, sysval_value_id, sysval_value');
+        $q->addOrder('sysval_title, sysval_value_id ASC');
+        $all = array();
+        foreach ($q->loadList() as $row) {
+            $rowKey = w2PsysValTitleKey((string) $row['sysval_title']);
+            if (null === $rowKey) {
+                $all = null;
+                break;
+            }
+            $all[$rowKey][] = array('sysval_value_id' => $row['sysval_value_id'], 'sysval_value' => $row['sysval_value']);
+        }
+    }
+    if (null === $all) {
+        return null;
+    }
+
+    return $all[$key] ?? array();
+}
+
+/**
+ * A system value list as stored, from the rows read for the request (see
+ *   w2PsysValRowsOf()), or read from the database on its own.
  *
  * @param mixed $title
  *
@@ -3162,12 +3229,15 @@ function w2PclearSysValCache(): void
  */
 function w2PreadSysVal($title)
 {
-    $q = new w2p_Database_Query;
-    $q->addTable('sysvals');
-    $q->addQuery('sysval_value_id, sysval_value');
-    $q->addWhere('sysval_title = ' . $q->quote((string) $title));
-    $q->addOrder('sysval_value_id ASC');
-    $rows = $q->loadList();
+    $rows = w2PsysValRowsOf((string) $title);
+    if (null === $rows) {
+        $q = new w2p_Database_Query;
+        $q->addTable('sysvals');
+        $q->addQuery('sysval_value_id, sysval_value');
+        $q->addWhere('sysval_title = ' . $q->quote((string) $title));
+        $q->addOrder('sysval_value_id ASC');
+        $rows = $q->loadList();
+    }
 
     $arr = array();
     // We use trim() to make sure a numeric that has spaces

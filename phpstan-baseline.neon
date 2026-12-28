@@ -14923,15 +14923,21 @@ parameters:
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Cannot access offset ''sysval_value'' on mixed\.$#'
+			message: '#^Cannot access offset ''sysval_title'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: includes/cleanup_functions.php
 
 		-
-			message: '#^Cannot access offset ''sysval_value_id'' on mixed\.$#'
+			message: '#^Cannot access offset ''sysval_value'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
+			path: includes/cleanup_functions.php
+
+		-
+			message: '#^Cannot access offset ''sysval_value_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
 			path: includes/cleanup_functions.php
 
 		-
@@ -15447,7 +15453,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 56
+			count: 58
 			path: includes/cleanup_functions.php
 
 		-
@@ -55913,6 +55919,72 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: unit_tests/includes/SysValCacheTest.php
+
+		-
+			message: '#^Cannot access offset ''sysval_value'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Cannot access offset ''sysval_value_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Method SysValRowsTest\:\:testAChangeIsSeen\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Method SysValRowsTest\:\:testCaseTrailingSpacesAndOddIdsAsInTheDatabase\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Method SysValRowsTest\:\:testEveryListIsTheQueriedOne\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Method SysValRowsTest\:\:testOneQueryForSeveralLists\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Method SysValRowsTest\:\:testOtherTitlesAreAskedOfTheDatabase\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Parameter \#1 \$title of method SysValRowsTest\:\:queried\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
+
+		-
+			message: '#^Parameter \#3 \$message of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/includes/SysValRowsTest.php
 
 		-
 			message: '#^Cannot access offset ''company_id'' on mixed\.$#'
