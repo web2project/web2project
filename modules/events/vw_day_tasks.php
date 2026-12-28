@@ -4,12 +4,18 @@ if (!defined('W2P_BASE_DIR')) {
 }
 // @todo    convert to template
 
-global $this_day, $first_time, $last_time, $company_id, $m, $a;
+global $AppUI, $this_day, $first_time, $last_time, $company_id, $m, $a;
 
 $links = array();
 
 // assemble the links for the tasks
 $links = getTaskLinks($first_time, $last_time, $links, 100, $company_id);
+
+// and the modules' calendar items (hook_calendar_links), as on the month
+// and week views
+$hooks = new w2p_System_HookHandler($AppUI);
+$hooks->links = $links;
+$links = $hooks->calendar_links();
 
 $s = '';
 $dayStamp = $this_day->format(FMT_TIMESTAMP_DATE);
