@@ -40,12 +40,24 @@ class w2p_Extensions_Permissions extends gacl_api
     private static array $answers = array();
 
     /**
+     * Each user's module-level permissions (item_id 0), read in one query
+     *   the first time one of them is asked about: "module|action" => the
+     *   access of the newest row, as readModulePermission() answers. null
+     *   for a user whose rows can't be matched as the database would match
+     *   them (see modulePermissionsOf()).
+     *
+     * @var array<int, array<string, mixed>|null>
+     */
+    private static array $modulePermissions = array();
+
+    /**
      * Forgets what has been read from the permissions table, so the next
      *   check reads it again.
      */
     public static function forgetAnswers(): void
     {
         self::$answers = array();
+        self::$modulePermissions = array();
     }
 
     /**
@@ -1715,6 +1727,82 @@ class w2p_Extensions_Permissions extends gacl_api
      * @return mixed
      */
     private function readModulePermission($op, $userid, $module)
+    {
+        $module = (string) $module;
+        $op = (string) $op;
+        if (w2p_Extensions_Permissions::class === get_class($this)
+            && $this->isPlainName($module) && $this->isPlainName($op)) {
+            $permissions = $this->modulePermissionsOf((int) $userid);
+            if (null !== $permissions) {
+                return $permissions[$this->nameKey($module) . '|' . $this->nameKey($op)] ?? false;
+            }
+        }
+
+        return $this->queryModulePermission($op, $userid, $module);
+    }
+
+    /**
+     * The user's module-level permissions, "module|action" => access, from
+     *   one query: for each module and action the access of the row with
+     *   the highest acl_id, which is the row queryModulePermission() reads.
+     *   null when a row's module or action isn't a plain name: the database
+     *   compares them ignoring case, trailing spaces and accents, which
+     *   nameKey() only matches for plain names.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function modulePermissionsOf(int $userid): ?array
+    {
+        if (!array_key_exists($userid, self::$modulePermissions)) {
+            $q = new w2p_Database_Query;
+            $q->addTable($this->_db_acl_prefix . 'permissions');
+            $q->addQuery('module, action, access');
+            $q->addWhere('item_id = 0');
+            $q->addWhere('user_id = ' . $userid);
+            $q->addOrder('acl_id DESC');
+
+            $permissions = array();
+            foreach ($q->loadList() as $row) {
+                if (!$this->isPlainName((string) $row['module']) || !$this->isPlainName((string) $row['action'])) {
+                    $permissions = null;
+                    break;
+                }
+                $key = $this->nameKey((string) $row['module']) . '|' . $this->nameKey((string) $row['action']);
+                if (!array_key_exists($key, $permissions)) {
+                    $permissions[$key] = $row['access'];
+                }
+            }
+            self::$modulePermissions[$userid] = $permissions;
+        }
+
+        return self::$modulePermissions[$userid];
+    }
+
+    /**
+     * Whether the database's comparison of $name (case-insensitive, trailing
+     *   spaces ignored) is the same as comparing nameKey()s: ASCII letters,
+     *   digits, '_' and '-', with or without trailing spaces.
+     */
+    private function isPlainName(string $name): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9_-]* *$/', $name);
+    }
+
+    /**
+     * A plain name as the database compares it.
+     */
+    private function nameKey(string $name): string
+    {
+        return strtolower(rtrim($name, ' '));
+    }
+
+    /**
+     * The access the permissions table gives the user for $op on the module,
+     *   asked of the database on its own.
+     *
+     * @return mixed
+     */
+    private function queryModulePermission(string $op, $userid, string $module)
     {
         global $w2p_performance_acltime, $w2p_performance_aclchecks;
         $q = new w2p_Database_Query;

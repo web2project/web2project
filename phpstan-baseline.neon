@@ -5025,11 +5025,17 @@ parameters:
 		-
 			message: '#^Cannot access offset ''access'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
+			count: 5
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
 			message: '#^Cannot access offset ''acl_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: classes/w2p/Extensions/Permissions.class.php
+
+		-
+			message: '#^Cannot access offset ''action'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
 			path: classes/w2p/Extensions/Permissions.class.php
@@ -5084,6 +5090,12 @@ parameters:
 
 		-
 			message: '#^Cannot access offset ''item_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: classes/w2p/Extensions/Permissions.class.php
+
+		-
+			message: '#^Cannot access offset ''module'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
 			path: classes/w2p/Extensions/Permissions.class.php
@@ -5199,13 +5211,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 38
+			count: 39
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 20
+			count: 24
 			path: classes/w2p/Extensions/Permissions.class.php
 
 		-
@@ -5841,6 +5853,12 @@ parameters:
 		-
 			message: '#^Method w2p_Extensions_Permissions\:\:msg\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: classes/w2p/Extensions/Permissions.class.php
+
+		-
+			message: '#^Method w2p_Extensions_Permissions\:\:queryModulePermission\(\) has parameter \$userid with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: classes/w2p/Extensions/Permissions.class.php
 
@@ -50063,6 +50081,90 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: unit_tests/classes/w2p/Extensions/PermissionsAnswersTest.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Cannot access offset ''action'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Cannot access offset ''module'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Cannot access offset ''user_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Cannot call method GetRow\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Method PermissionsModuleRowsTest\:\:testCaseAndTrailingSpacesMatchAsInTheDatabase\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Method PermissionsModuleRowsTest\:\:testEveryQuestionGetsTheQueriedAnswer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Method PermissionsModuleRowsTest\:\:testOneQueryForTheUsersModuleQuestions\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Method PermissionsModuleRowsTest\:\:testOtherNamesAreAskedOfTheDatabase\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Method PermissionsModuleRowsTest\:\:testTheNewestRowWins\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Parameter \#2 \$op of method PermissionsModuleRowsTest\:\:queried\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
+
+		-
+			message: '#^Parameter \#4 \$module of method PermissionsModuleRowsTest\:\:queried\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Extensions/PermissionsModuleRowsTest.php
 
 		-
 			message: '#^Cannot access property \$user_id on mixed\.$#'
