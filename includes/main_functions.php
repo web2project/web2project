@@ -126,6 +126,23 @@ function arrayMerge($a1, $a2)
 }
 
 /**
+ * The security headers every web2project response carries: no other site
+ *   may frame these pages (clickjacking), the browser keeps to the
+ *   Content-Type sent, links to other sites get only this site's origin (not
+ *   the page's address and ids), and the PHP version isn't announced
+ *   (expose_php). Each entry point (index.php, fileviewer.php, newuser.php,
+ *   ...) sends them before any output.
+ */
+function w2PsendSecurityHeaders(): void
+{
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: frame-ancestors 'self'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header_remove('X-Powered-By');
+}
+
+/**
  * A URL of one of web2project's own scripts or style sheets, with the release
  *   in its query string (?v=5.1.0-rc2), so that browsers can keep the file
  *   and still fetch it again after an upgrade. A URL that already has a

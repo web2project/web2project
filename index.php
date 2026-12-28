@@ -47,15 +47,8 @@ $suppressHeaders = w2PgetParam($_GET, 'suppressHeaders', false);
 $session = new w2p_System_Session();
 $session->start();
 
-// Hardening for every response: no other site may frame these pages
-// (clickjacking), the browser keeps to the Content-Type sent, and links to
-// other sites get only this site's origin, not the page's address and ids.
-header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: frame-ancestors 'self'");
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: strict-origin-when-cross-origin');
-// Don't tell every visitor which PHP version runs the site (expose_php).
-header_remove('X-Powered-By');
+// The security headers every response carries (see the function).
+w2PsendSecurityHeaders();
 
 // write the HTML headers
 if (!$suppressHeaders) {
