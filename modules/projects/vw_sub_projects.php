@@ -80,7 +80,7 @@ if (is_array($st_projects_arr)) {
 }
 
 ?>
-</table>
+<?php echo $listTable->endTable(); ?>
 <div class="text-center p-1">
 <?php
 $ganttParams = array(

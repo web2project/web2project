@@ -331,7 +331,7 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
     {
         $result = $this->obj->renderContactTable('companies', array());
 
-        $this->assertEquals('<table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td colspan="4">No data available</td></tr></tbody></table>',     $result);
+        $this->assertEquals('<div class="table-responsive"><table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td colspan="4">No data available</td></tr></tbody></table></div>',     $result);
     }
 
     public function testRenderContactTable()
@@ -344,6 +344,6 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
                             'contact_phone' => '1212555IRON')
             ));
 
-        $this->assertEquals('<table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td class="_name"><a href="?m=contacts&a=view&contact_id=1">Tony Stark</a></td><td class="_email"><a href="mailto:iron.man@example.com">iron.man@example.com</a></td><td class="_phone">1212555IRON</td><td>-</td></tr></tbody></table>',     $result);
+        $this->assertEquals('<div class="table-responsive"><table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td class="_name"><a href="?m=contacts&a=view&contact_id=1">Tony Stark</a></td><td class="_email"><a href="mailto:iron.man@example.com">iron.man@example.com</a></td><td class="_phone">1212555IRON</td><td>-</td></tr></tbody></table></div>',     $result);
     }
 }

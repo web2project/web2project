@@ -77,7 +77,7 @@ $items = $paginator->getItemsOnPage($page);
 
 <form action="./index.php?m=projects" method="post" accept-charset="utf-8">
     <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'top'); ?>
-    <table id="tblProjects-list" class="tbl list">
+    <div class="table-responsive"><table id="tblProjects-list" class="tbl list">
         <thead>
             <tr>
                 <?php
@@ -227,7 +227,7 @@ $items = $paginator->getItemsOnPage($page);
             }
             ?>
         </tbody>
-	</table>
+	</table></div>
 	<?php if (!$none) { ?>
         <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
             <input type="submit" class="btn btn-primary btn-sm" value="<?php echo $AppUI->_('Update projects status'); ?>" />

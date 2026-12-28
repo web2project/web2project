@@ -39,7 +39,7 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
     }
 
     /**
-     * The table's opening tag.
+     * The table's opening tag, in a .table-responsive wrapper.
      *
      * @param string $id
      * @param string $classes
@@ -51,7 +51,9 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         $_id = ('' == $id) ? '' : 'id="' . $id . '"';
         $_classes = 'class="' . $classes . '"';
 
-        return "<table {$_id} {$_classes}>";
+        // A list wider than its card scrolls inside it (.table-responsive)
+        // instead of pushing the whole page sideways. endTable() closes it.
+        return "<div class=\"table-responsive\"><table {$_id} {$_classes}>";
     }
 
     /**
@@ -382,6 +384,6 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
      */
     public function endTable()
     {
-        return '</table>';
+        return '</table></div>';
     }
 }

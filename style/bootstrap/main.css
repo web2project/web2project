@@ -1553,7 +1553,11 @@ table.table {
 .w2p-tab-content > table.tbl,
 .w2p-tab-content > table.list,
 .w2p-tab-content > form > table.tbl,
-.w2p-tab-content > form > table.list {
+.w2p-tab-content > form > table.list,
+.w2p-tab-content > .table-responsive > table.tbl,
+.w2p-tab-content > .table-responsive > table.list,
+.w2p-tab-content > form > .table-responsive > table.tbl,
+.w2p-tab-content > form > .table-responsive > table.list {
     border: 0;
 }
 
