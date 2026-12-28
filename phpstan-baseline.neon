@@ -26899,8 +26899,8 @@ parameters:
 			path: modules/projectdesigner/vw_projecttask.php
 
 		-
-			message: '#^Parameter \#1 \$array of function extract expects array, mixed given\.$#'
-			identifier: argument.type
+			message: '#^Cannot use array destructuring on mixed\.$#'
+			identifier: offsetAccess.nonArray
 			count: 1
 			path: modules/projectdesigner/vw_projecttask.php
 
@@ -27079,13 +27079,13 @@ parameters:
 			path: modules/projects/addedit.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
-			identifier: argument.type
+			message: '#^Cannot use array destructuring on mixed\.$#'
+			identifier: offsetAccess.nonArray
 			count: 1
 			path: modules/projects/addedit.php
 
 		-
-			message: '#^Parameter \#1 \$array of function extract expects array, mixed given\.$#'
+			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/projects/addedit.php

@@ -410,7 +410,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     $project = $obj;
 
     // The critical task, the actual finish and its late style, for the template.
-    extract($project->getActualFinish());
+    ['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $project->getActualFinish();
     $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
 
     $projectPriority = w2PgetSysVal('ProjectPriority');

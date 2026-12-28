@@ -8,7 +8,7 @@ global $project_id;
 
 $project = $obj;
 // The critical task, the actual finish and its late style, for the template.
-extract($project->getActualFinish());
+['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $project->getActualFinish();
 include $AppUI->getTheme()->resolveTemplate('projects/view');
 
 $module = new w2p_System_Module();

@@ -76,7 +76,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 
 // the actual finish, worked out as the project view does: with no dated
 // tasks there is none, so the template shows '-'
-extract($object->getActualFinish());
+['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $object->getActualFinish();
 
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Project' : 'New Project';
