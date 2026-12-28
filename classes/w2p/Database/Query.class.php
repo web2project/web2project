@@ -1107,6 +1107,9 @@ class w2p_Database_Query
                 && class_exists('w2p_Extensions_Permissions', false)) {
                 w2p_Extensions_Permissions::forgetAnswers();
             }
+            if ('modules' === $table && class_exists('w2p_Core_CAppUI', false)) {
+                w2p_Core_CAppUI::clearActiveModules();
+            }
         }
         // The records a user may see can change with any table.
         if (class_exists('w2p_Core_BaseObject', false)) {

@@ -1301,6 +1301,16 @@ class w2p_Core_CAppUI
      */
     public function getInstalledModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $installed = array();
+            foreach (self::inDirectoryOrder($rows) as $row) {
+                $installed[$row['mod_directory']] = $row['mod_ui_name'];
+            }
+
+            return $installed;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name');
@@ -1315,6 +1325,18 @@ class w2p_Core_CAppUI
      */
     public function getActiveModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $active = array();
+            foreach (self::inDirectoryOrder($rows) as $row) {
+                if (1 === (int) $row['mod_active']) {
+                    $active[$row['mod_directory']] = $row['mod_ui_name'];
+                }
+            }
+
+            return $active;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name');
@@ -1331,6 +1353,21 @@ class w2p_Core_CAppUI
      */
     public function getMenuModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $menu = array();
+            foreach ($rows as $row) {
+                if ((int) $row['mod_active'] > 0 && (int) $row['mod_ui_active'] > 0
+                    && 'PUBLIC' !== self::moduleNameKey($row['mod_directory'])
+                    && 'UTILITY' !== self::moduleNameKey($row['mod_type'])) {
+                    $menu[] = array('mod_directory' => $row['mod_directory'],
+                        'mod_ui_name' => $row['mod_ui_name'], 'mod_ui_icon' => $row['mod_ui_icon']);
+                }
+            }
+
+            return $menu;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name, mod_ui_icon');
@@ -1390,6 +1427,12 @@ class w2p_Core_CAppUI
      */
     public function isActiveModule($module)
     {
+        if (null === self::$activeModules && null !== self::moduleRows()) {
+            self::$activeModules = array();
+            foreach (self::moduleRows() as $row) {
+                self::$activeModules[$row['mod_directory']] = $row['mod_active'];
+            }
+        }
         if (null === self::$activeModules) {
             $q = new w2p_Database_Query;
             $q->addTable('modules');
@@ -1414,6 +1457,80 @@ class w2p_Core_CAppUI
     public static function clearActiveModules()
     {
         self::$activeModules = null;
+        self::$moduleRows = null;
+    }
+
+    /**
+     * The modules table, read on the first module lookup of the request, in
+     *   menu order (mod_ui_order, then mod_directory).
+     *
+     * @var list<array<string, mixed>>|null
+     */
+    private static $moduleRows = null;
+
+    /**
+     * Every installed module's row, in menu order (mod_ui_order, then
+     *   mod_directory), from one query per request; the module
+     *   lists above are built from it. null when it
+     *   can't be read, or when a directory or type isn't a plain name: the
+     *   database compares those ignoring case, trailing spaces and accents,
+     *   which moduleNameKey() only matches for plain names. The lists then
+     *   ask the database as before.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function moduleRows(): ?array
+    {
+        if (null === self::$moduleRows) {
+            $q = new w2p_Database_Query;
+            $q->addTable('modules');
+            $q->addQuery('mod_directory, mod_ui_name, mod_ui_icon, mod_active, mod_ui_active, mod_type');
+            // Modules that share a menu position were in no set order; they
+            // are listed by directory now.
+            $q->addOrder('mod_ui_order, mod_directory');
+            $rows = $q->loadList();
+            if (!$rows) {
+                return null;
+            }
+            foreach ($rows as $row) {
+                foreach (array((string) $row['mod_directory'], (string) $row['mod_type']) as $name) {
+                    if (1 !== preg_match('/^[A-Za-z0-9_-]* *$/', $name)) {
+                        return null;
+                    }
+                }
+            }
+            self::$moduleRows = $rows;
+        }
+
+        return self::$moduleRows;
+    }
+
+    /**
+     * The module rows in mod_directory order, as the database sorts plain
+     *   names (by moduleNameKey()); rows with the same name stay in menu
+     *   order.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function inDirectoryOrder(array $rows): array
+    {
+        $position = array_flip(array_keys($rows));
+        uksort($rows, function ($a, $b) use ($rows, $position) {
+            return strcmp(self::moduleNameKey($rows[$a]['mod_directory']), self::moduleNameKey($rows[$b]['mod_directory']))
+                ?: ($position[$a] <=> $position[$b]);
+        });
+
+        return array_values($rows);
+    }
+
+    /**
+     * A plain module name as the database compares it.
+     */
+    private static function moduleNameKey($name): string
+    {
+        return strtoupper(rtrim((string) $name, ' '));
     }
 
     /**

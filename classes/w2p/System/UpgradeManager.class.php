@@ -617,8 +617,8 @@ class w2p_System_UpgradeManager {
             }
         }
         $statementCount = count($statements);
-        // A migration may change the lookup values and the permissions
-        // without w2p_Database_Query: they are read again afterwards.
+        // A migration may change the lookup values, the permissions and the
+        // modules without w2p_Database_Query: they are read again afterwards.
         if (function_exists('w2PclearSysValCache')) {
             w2PclearSysValCache();
         }
@@ -627,6 +627,9 @@ class w2p_System_UpgradeManager {
         }
         if (class_exists('w2p_Core_BaseObject', false)) {
             w2p_Core_BaseObject::forgetAllowedRecords();
+        }
+        if (class_exists('w2p_Core_CAppUI', false)) {
+            w2p_Core_CAppUI::clearActiveModules();
         }
 
         foreach ($statements as $index => $statement) {

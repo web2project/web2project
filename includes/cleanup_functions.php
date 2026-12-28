@@ -140,12 +140,22 @@ function temp_filterArrayForSelectTree($projectData)
  */
 function getReadableModule()
 {
-    $q = new w2p_Database_Query;
-    $q->addTable('modules');
-    $q->addQuery('mod_directory');
-    $q->addWhere('mod_active = 1');
-    $q->addOrder('mod_ui_order');
-    $modules = $q->loadColumn();
+    $rows = w2p_Core_CAppUI::moduleRows();
+    if (null !== $rows) {
+        $modules = array();
+        foreach ($rows as $row) {
+            if (1 === (int) $row['mod_active']) {
+                $modules[] = $row['mod_directory'];
+            }
+        }
+    } else {
+        $q = new w2p_Database_Query;
+        $q->addTable('modules');
+        $q->addQuery('mod_directory');
+        $q->addWhere('mod_active = 1');
+        $q->addOrder('mod_ui_order');
+        $modules = $q->loadColumn();
+    }
     foreach ($modules as $mod) {
         if (canAccess($mod)) {
             return $mod;
