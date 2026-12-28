@@ -54,7 +54,7 @@ foreach ($custom_fields as $f) {
 }
 $text .= sprintf("%s\r\n", "");
 
-$contactList = CContact::searchContacts();
+$contactList = (new CContact())->search('', 0);
 	
 foreach ($contactList as $contact) {
 	$myContact = new CContact();
