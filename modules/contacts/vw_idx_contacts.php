@@ -27,31 +27,13 @@ $countries = w2PgetSysVal('GlobalCountries');
 
 unset($carr);
 $carrWidth = 4;
-$carrHeight = 4;
 
+// The cards go into up to four columns of the same height (9 contacts
+// make three columns of 3, not 4, 4 and 1).
+$rows = is_array($rows) ? array_values($rows) : array();
 $rn = count($rows);
-$t = ceil($rn / $carrWidth);
-
-if ($rn < ($carrWidth * $carrHeight)) {
-	$i = 0;
-	for ($y = 0; $y < $carrWidth; $y++) {
-		$x = 0;
-		while (($x < $carrHeight) && isset($rows[$i]) && ($row = $rows[$i])) {
-			$carr[$y][] = $row;
-			$x++;
-			$i++;
-		}
-	}
-} else {
-	$i = 0;
-	for ($y = 0; $y <= $carrWidth; $y++) {
-		$x = 0;
-		while (($x < $t) && isset($rows[$i]) && ($row = $rows[$i])) {
-			$carr[$y][] = $row;
-			$x++;
-			$i++;
-		}
-	}
+if ($rn > 0) {
+    $carr = array_chunk($rows, (int) ceil($rn / $carrWidth));
 }
 
 $tdw = floor(100 / $carrWidth);
@@ -114,7 +96,27 @@ $withProjects = array_flip(CContact::withProjects(is_array($rows) ? array_column
                         <?php
                             reset($showfields);
                             $s = '';
+                            // City, state and ZIP share a line, as on the contact's page
+                            // ("Noblesville IN, 46060").
+                            $cityLine = trim((string) ($carr[$z][$x]['contact_city'] ?? ''));
+                            $state = trim((string) ($carr[$z][$x]['contact_state'] ?? ''));
+                            $zip = trim((string) ($carr[$z][$x]['contact_zip'] ?? ''));
+                            if ('' !== $state) {
+                                $cityLine .= ('' !== $cityLine ? ' ' : '') . $state;
+                            }
+                            if ('' !== $zip) {
+                                $cityLine .= ('' !== $cityLine ? ', ' : '') . $zip;
+                            }
                             foreach($showfields as $key => $val) {
+                                if ('contact_city' == $val) {
+                                    if ('' !== $cityLine) {
+                                        $s .= '<div class="hilite">' . htmlspecialchars($cityLine, ENT_QUOTES, 'UTF-8') . '</div>';
+                                    }
+                                    continue;
+                                }
+                                if ('contact_state' == $val || 'contact_zip' == $val) {
+                                    continue;
+                                }
                                 if (isset($carr[$z][$x][$key]) && mb_strlen($carr[$z][$x][$key]) > 0) {
                                     // Contact fields are stored as typed: escape them for the page.
                                     $text = htmlspecialchars((string) $carr[$z][$x][$key], ENT_QUOTES, 'UTF-8');
