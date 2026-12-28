@@ -24,7 +24,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
         <meta charset="<?php echo $charset; ?>" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
-        <title><?php echo @w2PgetConfig('page_title') . ' :: ' . $AppUI->_($m) . ' ' . $AppUI->_($a); ?></title>
+        <title><?php echo w2PgetConfig('page_title') . ' :: ' . $AppUI->_($m) . ' ' . $AppUI->_($a); ?></title>
         <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
         <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $theme . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $theme; ?>/favicon.ico" type="image/x-icon" />
