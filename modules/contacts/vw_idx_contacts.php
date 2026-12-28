@@ -69,6 +69,8 @@ $showfields = array('contact_address1' => 'contact_address1',
     'contact_job'=>'contact_job');
 $contactMethods = array('phone_alt', 'phone_mobile', 'phone_fax');
 $methodLabels = w2PgetSysVal('ContactMethods');
+// The contacts with projects get a projects icon: one query for all cards.
+$withProjects = array_flip(CContact::withProjects(is_array($rows) ? array_column($rows, 'contact_id') : array()));
 
 ?>
 <div class="row g-2 contacts">
@@ -89,9 +91,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                         <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo htmlspecialchars(($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name'], ENT_QUOTES, 'UTF-8'); ?></strong></a>
                         <span class="d-inline-flex gap-1 text-nowrap">
                             <?php
-                            $projectList = CContact::getProjects($contactid);
-
-                            if (count($projectList) > 0) {
+                            if (isset($withProjects[(int) $contactid])) {
                                 echo '<a href="" aria-label="' . $AppUI->_('Projects') . $contactName . ' ' . w2p_new_window_text() . '" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
                             }
                             ?>

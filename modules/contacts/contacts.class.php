@@ -653,6 +653,29 @@ class CContact extends w2p_Core_BaseObject
     }
 
     /**
+     * Which of the contacts getProjects() would give any projects for, in
+     *   one query: the ids of those contacts.
+     *
+     * @param list<int> $contactIds
+     *
+     * @return list<int>
+     */
+    public static function withProjects(array $contactIds): array
+    {
+        $contactIds = array_values(array_unique(array_map('intval', $contactIds)));
+        if (array() === $contactIds) {
+            return array();
+        }
+        $q = new w2p_Database_Query();
+        $q->addQuery('DISTINCT pc.contact_id');
+        $q->addTable('project_contacts', 'pc');
+        $q->addJoin('projects', 'p', 'p.project_id = pc.project_id', 'inner');
+        $q->addWhereIn('pc.contact_id', $contactIds);
+
+        return array_map('intval', $q->loadColumn());
+    }
+
+    /**
      * Fills in the display name of contacts that have none.
      *
      * @return void
