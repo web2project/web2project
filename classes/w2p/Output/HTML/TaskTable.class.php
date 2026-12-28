@@ -20,6 +20,13 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
      * @var array<int, array<int, true>>|null
      */
     private ?array $assigneeIds = null;
+    /**
+     * The assignees of each task of the rows being built, for the Assignees
+     *   column, read once for the list by buildRows().
+     *
+     * @var array<int, list<array{user_id: int, contact_name: mixed}>>|null
+     */
+    private ?array $assigneeNames = null;
 
     /**
      * A task list for a task (its subtasks) or for all tasks.
@@ -94,24 +101,31 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
 
     /**
      * The rows, as ListTable builds them. For the filters that look at who a
-     *   task is assigned to, the assignees of all the rows' tasks are read in
-     *   one query first, not one for each row.
+     *   task is assigned to, and for the Assignees column, the assignees of
+     *   all the rows' tasks are read in one query first, not one for each
+     *   row.
      */
     public function buildRows($allRows, $customLookups = array())
     {
         $this->assigneeIds = null;
-        if (in_array($this->filter, array('my', 'myunfinished', 'unassigned'), true)
-            && is_array($allRows) && count($allRows) > 0) {
+        $this->assigneeNames = null;
+        if (is_array($allRows) && count($allRows) > 0) {
             $taskIds = array();
             foreach ($allRows as $row) {
                 $taskIds[] = (int) $row['task_id'];
             }
-            $this->assigneeIds = $this->task->assigneeIdsOf($taskIds);
+            if (in_array($this->filter, array('my', 'myunfinished', 'unassigned'), true)) {
+                $this->assigneeIds = $this->task->assigneeIdsOf($taskIds);
+            }
+            if (in_array('task_assignees', $this->_fieldKeys, true)) {
+                $this->assigneeNames = $this->task->assigneeNamesOf($taskIds);
+            }
         }
         try {
             return parent::buildRows($allRows, $customLookups);
         } finally {
             $this->assigneeIds = null;
+            $this->assigneeNames = null;
         }
     }
 
@@ -214,7 +228,9 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             }
             if ('task_assignees' == $column) {
                 $parsed = array();
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = (null !== $this->assigneeNames)
+                    ? ($this->assigneeNames[(int) $rowData['task_id']] ?? array())
+                    : CTask::byAssigneeName($this->task->assignees($rowData['task_id']));
                 foreach ($assignees as $assignee) {
                     $parsed[] = '<a href="?m=users&a=view&user_id=' . (int) $assignee['user_id'] . '">' . $this->escape($assignee['contact_name']) . '</a>';
                 }

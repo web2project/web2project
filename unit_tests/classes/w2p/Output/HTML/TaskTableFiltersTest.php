@@ -77,4 +77,30 @@ class w2p_Output_HTML_TaskTableFiltersTest extends CommonSetup
             $this->assertSame(in_array($taskId, $shown, true), str_contains($list, 'Task ' . $taskId), $filter . ' ' . $taskId);
         }
     }
+
+    public function testTheAssigneesColumnIsTheSameForTheList(): void
+    {
+        $rows = (new CTask())->getTaskTree(self::PROJECT, 0, null);
+        $table = new w2p_Output_HTML_TaskTable($this->_AppUI);
+        $table->buildHeader(array('task_name' => 'Name', 'task_assignees' => 'Assignees'));
+        $byRow = '';
+        foreach ($rows as $row) {
+            $byRow .= $table->buildRow($row);
+        }
+
+        $this->assertStringContainsString('user_id=99996', $byRow);
+        $this->assertSame('<tbody>' . $byRow . '</tbody>', $table->buildRows($rows));
+    }
+
+    public function testAssigneeNamesAreThoseOfAssigneesByName(): void
+    {
+        $task = new CTask();
+        $names = $task->assigneeNamesOf(array(99992, 99993, 99994, 99995));
+        foreach ($names as $taskId => $assignees) {
+            $this->assertSame(CTask::byAssigneeName($task->assignees($taskId)), $assignees, (string) $taskId);
+        }
+        // 99996 has no contact, so no name: it comes before "Admin Person".
+        $this->assertSame(array(99996, 1), array_column($names[99993], 'user_id'));
+        $this->assertSame(array(), $task->assigneeNamesOf(array()));
+    }
 }

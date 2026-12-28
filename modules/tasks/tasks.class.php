@@ -2105,6 +2105,62 @@ class CTask extends w2p_Core_BaseObject
     }
 
     /**
+     * The users assigned to each of the tasks, for the task lists' Assignees
+     *   column: task id => list of user_id and contact_name, by name (then
+     *   user id), in one query for all the tasks. The users are those
+     *   assignees() gives.
+     *
+     * @param list<int> $taskIds
+     *
+     * @return array<int, list<array{user_id: int, contact_name: mixed}>>
+     */
+    public function assigneeNamesOf(array $taskIds): array
+    {
+        $assigned = array_fill_keys(array_map('intval', $taskIds), array());
+        if (array() === $assigned) {
+            return $assigned;
+        }
+        // The tables and joins of assignees(), for all the tasks.
+        $q = $this->_getQuery();
+        $q->addTable('users', 'u');
+        $q->addQuery('ut.task_id, u.user_id, contact_display_name AS contact_name');
+        $q->innerJoin('user_tasks', 'ut', 'ut.user_id = u.user_id');
+        $q->leftJoin('contacts', 'co', ' co.contact_id = u.user_contact');
+        $q->addWhereIn('ut.task_id', array_keys($assigned));
+        foreach ($q->loadList() as $row) {
+            $assigned[(int) $row['task_id']][] = array('user_id' => (int) $row['user_id'],
+                'contact_name' => $row['contact_name']);
+        }
+        foreach ($assigned as $taskId => $users) {
+            $assigned[$taskId] = self::byAssigneeName($users);
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * Assignees (rows with user_id and contact_name) by name, then user id:
+     *   the order of the task lists' Assignees column.
+     *
+     * @param array<array-key, array<string, mixed>> $users
+     *
+     * @return list<array{user_id: int, contact_name: mixed}>
+     */
+    public static function byAssigneeName(array $users): array
+    {
+        $sorted = array();
+        foreach ($users as $user) {
+            $sorted[] = array('user_id' => (int) $user['user_id'], 'contact_name' => $user['contact_name']);
+        }
+        usort($sorted, function ($a, $b) {
+            return strnatcasecmp((string) $a['contact_name'], (string) $b['contact_name'])
+                ?: ($a['user_id'] <=> $b['user_id']);
+        });
+
+        return $sorted;
+    }
+
+    /**
      * The task's assignees, with their share of it.
      */
     public function assignees($taskId)

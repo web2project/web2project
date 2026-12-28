@@ -8317,12 +8317,6 @@ parameters:
 			path: classes/w2p/Output/HTML/FormHelper.class.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: classes/w2p/Output/HTML/TaskTable.class.php
-
-		-
 			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -8360,12 +8354,6 @@ parameters:
 
 		-
 			message: '#^Cannot access offset ''children'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: classes/w2p/Output/HTML/TaskTable.class.php
-
-		-
-			message: '#^Cannot access offset ''contact_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: classes/w2p/Output/HTML/TaskTable.class.php
@@ -8415,7 +8403,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''task_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 8
+			count: 9
 			path: classes/w2p/Output/HTML/TaskTable.class.php
 
 		-
@@ -8455,12 +8443,6 @@ parameters:
 			path: classes/w2p/Output/HTML/TaskTable.class.php
 
 		-
-			message: '#^Cannot access offset ''user_id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: classes/w2p/Output/HTML/TaskTable.class.php
-
-		-
 			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
@@ -8480,6 +8462,12 @@ parameters:
 
 		-
 			message: '#^Cannot call method assigneeIdsOf\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: classes/w2p/Output/HTML/TaskTable.class.php
+
+		-
+			message: '#^Cannot call method assigneeNamesOf\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: classes/w2p/Output/HTML/TaskTable.class.php
@@ -8593,6 +8581,12 @@ parameters:
 			path: classes/w2p/Output/HTML/TaskTable.class.php
 
 		-
+			message: '#^Parameter \#1 \$users of static method CTask\:\:byAssigneeName\(\) expects array\<array\<string, mixed\>\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: classes/w2p/Output/HTML/TaskTable.class.php
+
+		-
 			message: '#^Parameter \#2 \$tip of function w2PtoolTip expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -8606,6 +8600,12 @@ parameters:
 
 		-
 			message: '#^Property w2p_Output_HTML_TaskTable\:\:\$assigneeIds \(array\<int, array\<int, true\>\>\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: classes/w2p/Output/HTML/TaskTable.class.php
+
+		-
+			message: '#^Property w2p_Output_HTML_TaskTable\:\:\$assigneeNames \(array\<int, list\<array\{user_id\: int, contact_name\: mixed\}\>\>\|null\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: classes/w2p/Output/HTML/TaskTable.class.php
@@ -37077,7 +37077,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''contact_name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
+			count: 5
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37215,7 +37215,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''task_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
+			count: 4
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37269,7 +37269,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''user_id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
+			count: 5
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -37335,13 +37335,13 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 64
+			count: 67
 			path: modules/tasks/tasks.class.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 4
+			count: 6
 			path: modules/tasks/tasks.class.php
 
 		-
@@ -51309,7 +51309,7 @@ parameters:
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 1
+			count: 2
 			path: unit_tests/classes/w2p/Output/HTML/TaskTableFiltersTest.php
 
 		-
@@ -51320,6 +51320,12 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: unit_tests/classes/w2p/Output/HTML/TaskTableFiltersTest.php
+
+		-
+			message: '#^Parameter \#1 \$users of static method CTask\:\:byAssigneeName\(\) expects array\<array\<string, mixed\>\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: unit_tests/classes/w2p/Output/HTML/TaskTableFiltersTest.php
