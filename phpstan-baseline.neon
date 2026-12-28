@@ -40767,7 +40767,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 7
+			count: 4
 			path: modules/users/vw_usr.php
 
 		-
@@ -40809,7 +40809,7 @@ parameters:
 		-
 			message: '#^Cannot call method _\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 8
+			count: 7
 			path: modules/users/vw_usr.php
 
 		-
@@ -40822,6 +40822,12 @@ parameters:
 			message: '#^Cannot call method isUserPermitted\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
+			path: modules/users/vw_usr.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 2
 			path: modules/users/vw_usr.php
 
 		-

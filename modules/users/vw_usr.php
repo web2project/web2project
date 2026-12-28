@@ -66,7 +66,10 @@ foreach ($users as $row) {
 		if ($user_logs) {
 			foreach ($user_logs as $row_log) {
 				if ($row_log['online'] == '1') {
-					echo '<span class="w2p-text-success">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
+					// "Online, 4.1 hrs. (4.1 idle)": signed in for, and idle for, in hours.
+					echo '<span class="w2p-text-success">' . $AppUI->_('Online') . ', '
+						. number_format((float) $row_log['hours'], 1, '.', '') . ' ' . $AppUI->_('hrs.')
+						. ' (' . number_format((float) $row_log['idle'], 1, '.', '') . ' ' . $AppUI->_('idle') . ')';
 				} else {
 					echo '<span class="w2p-text-danger">' . $AppUI->_('Offline');
 				}
