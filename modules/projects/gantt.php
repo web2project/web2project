@@ -162,6 +162,7 @@ if (!is_array($projects) || 0 == count($projects)) {
             $task = new CTask();
             $orderBy = ($sortTasksByName) ? 'task_name' : 'task_end_date ASC';
             $tasks = $task->getAllowedTaskList(null, $p['project_id'], $orderBy);
+            $assignees = $task->assigneesForTasks(array_column($tasks, 'task_id'));
             $bestColor = bestColor('#ffffff', '#' . $p['project_color_identifier'], '#000000');
 
 			foreach ($tasks as $t) {
@@ -182,8 +183,7 @@ if (!is_array($projects) || 0 == count($projects)) {
                     $gantt->addMilestone(array('-- ' . $name), $t['task_start_date'], '#CC0000', $t['task_id']);
                 }
 
-                $task->task_id = $t['task_id'];
-                $workers = $task->assignees($task->task_id);
+                $workers = $assignees[$t['task_id']] ?? array();
 
                 foreach ($workers as $w) {
                     $columnValues = array('user_name' => '    * '.$w['contact_display_name'],

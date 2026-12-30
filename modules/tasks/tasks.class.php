@@ -1935,6 +1935,32 @@ class CTask extends w2p_Core_BaseObject
 
         return $q->loadHashList('user_id');
     }
+    /**
+     * Load the Gantt chart assignee fields in one query, grouped by task and user.
+     * Callers must supply task IDs they are allowed to view.
+     */
+    public function assigneesForTasks(array $taskIds)
+    {
+        $taskIds = array_unique(array_map('intval', $taskIds));
+        if (!$taskIds) {
+            return array();
+        }
+
+        $q = $this->_getQuery();
+        $q->addTable('users', 'u');
+        $q->innerJoin('user_tasks', 'ut', 'ut.user_id = u.user_id');
+        $q->leftJoin('contacts', 'co', 'co.contact_id = u.user_contact');
+        $q->addQuery('ut.task_id, u.user_id, ut.perc_assignment, co.contact_display_name');
+        $q->addWhere('ut.task_id IN (' . implode(',', $taskIds) . ')');
+
+        $assignees = array();
+        foreach ($q->loadList() as $row) {
+            $assignees[$row['task_id']][$row['user_id']] = $row;
+        }
+
+        return $assignees;
+    }
+
     public function getAssignedUsers($taskId)
     {
         trigger_error("The CTask->getAssignedUsers method has been deprecated in v3.2 and will be removed in v5.0. Please use CTask->assignees instead.", E_USER_NOTICE );
