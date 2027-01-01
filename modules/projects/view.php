@@ -26,7 +26,7 @@ if (in_array($project_id, $denied)) {
 }
 
 // The critical task, the actual finish and its late style, for the template.
-extract($project->getActualFinish());
+['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $project->getActualFinish();
 $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
 
 // setup the title block
@@ -50,26 +50,6 @@ $titleBlock->show();
 
 $view = new w2p_Controllers_View($AppUI, $project, 'Project');
 echo $view->renderDelete();
-?>
-<script language="javascript" type="text/javascript">
-function expand_multiproject(id, table_name) {
-      var trs = document.getElementsByTagName('tr');
-
-      for (var i=0, i_cmp=trs.length;i < i_cmp;i++) {
-          var tr_name = trs.item(i).id;
-
-          if (tr_name.indexOf(id) >= 0) {
-                 var tr = document.getElementById(tr_name);
-                 tr.style.visibility = (tr.style.visibility == '' || tr.style.visibility == 'collapse') ? 'visible' : 'collapse';
-                 var img_expand = document.getElementById(id+'_expand');
-                 var img_collapse = document.getElementById(id+'_collapse');
-                 img_collapse.style.display = (tr.style.visibility == 'visible') ? 'inline' : 'none';
-                 img_expand.style.display = (tr.style.visibility == '' || tr.style.visibility == 'collapse') ? 'inline' : 'none';
-          }
-      }
-}
-</script>
-<?php
 
 $projectPriority = w2PgetSysVal('ProjectPriority');
 $projectPriorityColor = w2PgetSysVal('ProjectPriorityColor');

@@ -14,6 +14,14 @@ abstract class w2p_System_Setup {
     /** @var w2p_Database_Query */
     protected $_query;
 
+    /**
+     * A module's setup, for installing, upgrading, configuring and removing
+     * it.
+     *
+     * @param ?\w2p_Core_CAppUI    $AppUI
+     * @param ?array               $config
+     * @param ?\w2p_Database_Query $query
+     */
     public function __construct(?w2p_Core_CAppUI $AppUI = null,
             ?array $config = null, ?w2p_Database_Query $query = null)
     {
@@ -25,6 +33,8 @@ abstract class w2p_System_Setup {
     }
 
     /**
+     * Why the last install, upgrade or remove failed.
+     *
      *     @return string or array Returns the error message
      */
     public function getErrors()
@@ -32,38 +42,58 @@ abstract class w2p_System_Setup {
         return $this->_errors;
     }
 
-    /*
-    * By default, configure should always work because it doesn't do anything.
-    */
+    /**
+     * By default, configure should always work because it doesn't do anything.
+     *
+     * @return bool
+     */
     public function configure()
     {
         return true;
     }
 
-    /*
-    * By default, upgrade should always work because it doesn't do anything.
-    */
+    /**
+     * By default, upgrade should always work because it doesn't do anything.
+     */
     public function upgrade($old_version)
     {
         return true;
     }
 
+    /**
+     * Removes the module's list settings and its permissions entry.
+     */
     public function remove()
     {
         $name = strtolower($this->_config['mod_name']);
 
         $q = $this->_getQuery();
         $q->setDelete('module_config');
-        $q->addWhere("module_name = '$name'");
+        $q->addWhere('module_name = ' . $q->quote((string) $name));
         $q->exec();
 
         return $this->_perms->unregisterModule($name);
     }
 
+    /**
+     * Registers the module with the permission system.
+     */
     public function install()
     {
         $name = strtolower($this->_config['mod_name']);
         return $this->_perms->registerModule($this->_config['mod_name'], $name);
+    }
+
+    /**
+     * Whether this system meets $config['requirements']. The module pages
+     * check this before installing or upgrading a module; on failure,
+     * getErrors() says what is missing.
+     *
+     * @return bool
+     */
+    public function meetsRequirements()
+    {
+        return $this->_meetsRequirements();
     }
 
     /**
@@ -84,18 +114,6 @@ abstract class w2p_System_Setup {
      *
      * @return bool
      */
-    /**
-     * Whether this system meets $config['requirements']. The module pages
-     * check this before installing or upgrading a module; on failure,
-     * getErrors() says what is missing.
-     *
-     * @return bool
-     */
-    public function meetsRequirements()
-    {
-        return $this->_meetsRequirements();
-    }
-
     protected function _meetsRequirements()
     {
         $result = true;
@@ -134,7 +152,7 @@ abstract class w2p_System_Setup {
                         $q = $this->_getQuery();
                         $q->addTable('modules');
                         $q->addQuery('mod_version');
-                        $q->addWhere("mod_directory = '".$requirement['require']."'");
+                        $q->addWhere('mod_directory = ' . $q->quote((string) $requirement['require']));
                         $version = $q->loadResult();
                     } else {
                         // And if all else fails, we check php libraries
@@ -170,6 +188,9 @@ abstract class w2p_System_Setup {
         return $result;
     }
 
+    /**
+     * Deprecated: use meetsRequirements().
+     */
     protected function _checkRequirements()
     {
         trigger_error("The _checkRequirements method has been deprecated. Please use meetsRequirements instead.", E_USER_NOTICE );

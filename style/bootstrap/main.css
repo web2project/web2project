@@ -23,12 +23,13 @@
     --w2p-background: #f5f7ff;
     --w2p-text: #2d3a4e;
     --w2p-heading: #012970;
-    --w2p-accent: #4154f1;
-    --w2p-accent-rgb: 65, 84, 241;
-    --w2p-accent-hover: #3445d6;
+    /* accent and text colours reach 7:1 (WCAG AAA 1.4.6, #610) */
+    --w2p-accent: #1128e9;
+    --w2p-accent-rgb: 17, 40, 233;
+    --w2p-accent-hover: #0d1fb8;
     --w2p-surface: #ffffff;
-    /* text colours: 4.5:1 or better on every background they are used on */
-    --w2p-muted: #5b6478;
+    /* text colours: 7:1 or better on every background they are used on */
+    --w2p-muted: #464d5c;
     /* decoration only (icons, separators); not dark enough for text */
     --w2p-light: #98a2b3;
     --w2p-border: #dbe3ff;
@@ -41,11 +42,11 @@
     --w2p-nonworking: #e9ebef;
     --w2p-table-hover: #e7eeff;
     --w2p-table-stripe: #f8faff;
-    --w2p-success: #177a4f;
+    --w2p-success: #115839;
     --w2p-success-light: #dcf8ea;
     --w2p-warning: #ec9f05;
     --w2p-warning-light: #fff3d8;
-    --w2p-danger: #c8243d;
+    --w2p-danger: #961b2e;
     --w2p-danger-light: #ffe3e8;
     --w2p-info: #1f66c9;
     --w2p-info-light: #e4efff;
@@ -79,31 +80,31 @@
     --bs-box-shadow-sm: var(--w2p-shadow-sm);
     --bs-box-shadow-lg: var(--w2p-shadow-lg);
     --bs-link-color: var(--w2p-accent);
-    --bs-link-color-rgb: 65, 84, 241;
+    --bs-link-color-rgb: 17, 40, 233;
     --bs-link-hover-color: var(--w2p-accent-hover);
-    --bs-link-hover-color-rgb: 52, 69, 214;
+    --bs-link-hover-color-rgb: 13, 31, 184;
     --bs-focus-ring-color: rgb(65 84 241 / .25);
 
     --bs-primary: var(--w2p-accent);
-    --bs-primary-rgb: 65, 84, 241;
-    --bs-primary-text-emphasis: #3747cd;
+    --bs-primary-rgb: 17, 40, 233;
+    --bs-primary-text-emphasis: #0d1fb8;
     --bs-primary-bg-subtle: #e8ebfe;
     --bs-primary-border-subtle: var(--w2p-accent);
     --bs-secondary: var(--w2p-muted);
-    --bs-secondary-rgb: 102, 112, 133;
+    --bs-secondary-rgb: 70, 77, 91;
     --bs-success: var(--w2p-success);
-    --bs-success-rgb: 23, 122, 79;
-    --bs-success-text-emphasis: #17744c;
+    --bs-success-rgb: 17, 88, 57;
+    --bs-success-text-emphasis: #115839;
     --bs-success-bg-subtle: var(--w2p-success-light);
     --bs-success-border-subtle: var(--w2p-success);
     --bs-warning: var(--w2p-warning);
     --bs-warning-rgb: 236, 159, 5;
-    --bs-warning-text-emphasis: #a56f03;
+    --bs-warning-text-emphasis: #6e4a02;
     --bs-warning-bg-subtle: var(--w2p-warning-light);
     --bs-warning-border-subtle: var(--w2p-warning);
     --bs-danger: var(--w2p-danger);
-    --bs-danger-rgb: 200, 36, 61;
-    --bs-danger-text-emphasis: #a23545;
+    --bs-danger-rgb: 150, 27, 46;
+    --bs-danger-text-emphasis: #872c3a;
     --bs-danger-bg-subtle: var(--w2p-danger-light);
     --bs-danger-border-subtle: var(--w2p-danger);
     --bs-info: var(--w2p-info);
@@ -595,7 +596,7 @@ input[type="radio"]:focus-visible,
     font-weight: 800;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: #64748b;
+    color: #434e5d;
     white-space: nowrap;
 }
 .w2p-sidebar-nav .nav-heading:first-child {
@@ -1552,7 +1553,11 @@ table.table {
 .w2p-tab-content > table.tbl,
 .w2p-tab-content > table.list,
 .w2p-tab-content > form > table.tbl,
-.w2p-tab-content > form > table.list {
+.w2p-tab-content > form > table.list,
+.w2p-tab-content > .table-responsive > table.tbl,
+.w2p-tab-content > .table-responsive > table.list,
+.w2p-tab-content > form > .table-responsive > table.tbl,
+.w2p-tab-content > form > .table-responsive > table.list {
     border: 0;
 }
 
@@ -1569,6 +1574,13 @@ table.smartsearch td,
 ._description,
 table.smartsearch td {
     white-space: normal;
+}
+/* a description wraps, but keeps room for a few words a line, where the
+   other columns don't wrap (files list: "Issued residential building
+   permit." took four lines). Only in lists that scroll inside their card
+   (ListTable's), so a wider list doesn't push the page sideways. */
+.table-responsive > .list td._description {
+    min-width: 16rem;
 }
 /* the optional parts of the SmartSearch form follow their checkboxes */
 .smartsearch:has(#advancedsearch:not(:checked)) .smartsearch-number {
@@ -1697,9 +1709,11 @@ table.mocal td.empty {
 }
 table.mocal td.today {
     background-color: var(--bs-primary-bg-subtle);
+    box-shadow: inset 0 0 0 2px var(--w2p-accent);
 }
 table.mocal td.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .18) 0 2px, transparent 2px 6px);
 }
 table.mocal td.event,
 table.tbl td.event,
@@ -1708,6 +1722,10 @@ table.tbl td.event td {
 }
 table.mocal td a:first-child {
     font-weight: bold;
+}
+table.mocal td:has(a.event) > a:first-child {
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical {
     font-size: .75rem;
@@ -1728,10 +1746,12 @@ table.minical td.empty a {
     color: var(--w2p-muted);
 }
 table.minical td.today {
-    outline: 1px dotted var(--bs-danger);
+    outline: 2px solid var(--bs-danger);
+    outline-offset: -2px;
 }
 table.minical td.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .25) 0 2px, transparent 2px 5px);
 }
 table.mocal td.weekend > a:first-child,
 table.minical td.weekend a {
@@ -1740,14 +1760,20 @@ table.minical td.weekend a {
 table.minical td.event,
 table.minical td.eventtoday {
     background-color: var(--bs-warning-bg-subtle);
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical td.task,
 table.minical td.tasktoday {
     background-color: var(--bs-primary-bg-subtle);
+    font-weight: 700;
 }
 table.minical td.eventtask,
 table.minical td.eventtasktoday {
     background-color: var(--bs-danger-bg-subtle);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .15em;
 }
 table.minical td.eventtoday,
 table.minical td.tasktoday,
@@ -1783,18 +1809,24 @@ table.minical td.weekend.eventtasktoday {
 }
 .w2p-cal-key .w2p-swatch.event {
     background-color: var(--bs-warning-bg-subtle);
+    text-decoration: underline;
 }
 .w2p-cal-key .w2p-swatch.task {
     background-color: var(--bs-primary-bg-subtle);
+    font-weight: 700;
 }
 .w2p-cal-key .w2p-swatch.eventtask {
     background-color: var(--bs-danger-bg-subtle);
+    font-weight: 700;
+    text-decoration: underline;
 }
 .w2p-cal-key .w2p-swatch.weekend {
     background-color: var(--w2p-nonworking);
+    background-image: repeating-linear-gradient(45deg, rgba(128, 128, 128, .25) 0 2px, transparent 2px 5px);
 }
 .w2p-cal-key .w2p-swatch.today {
-    outline: 1px dotted var(--bs-danger);
+    outline: 2px solid var(--bs-danger);
+    outline-offset: -2px;
 }
 .view td.workingDay,
 .view td.otherDay {
@@ -1857,6 +1889,13 @@ div.std > .main {
     border: 1px solid var(--w2p-border);
     border-radius: .25rem;
     box-shadow: var(--w2p-shadow-md);
+}
+/* two cards a row, and a card left alone on the last row keeps that width
+   instead of stretching across the page */
+@media (min-width: 768px) {
+    div.std > .main {
+        max-width: calc((100% - 1.25rem) / 2);
+    }
 }
 div.std > .main > .left {
     float: none;
@@ -2245,11 +2284,6 @@ h4 {
     color: var(--w2p-muted);
     border-top: 1px solid var(--w2p-border-light);
 }
-.w2p-auth-version {
-    margin-top: 1rem;
-    font-size: .8125rem;
-    color: var(--w2p-muted);
-}
 .w2p-auth-messages {
     width: 100%;
     max-width: 26rem;
@@ -2342,5 +2376,75 @@ a.w2p-divider-link:hover {
     *::before,
     *::after {
         transition: none !important;
+    }
+}
+
+/* Forced colours (WCAG 1.4.8): keep the key swatches and the calendar
+ * markers, which otherwise lose the fills that carried their meaning. */
+@media (forced-colors: active) {
+    .w2p-swatch,
+    .w2p-task-status {
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+    }
+    .w2p-swatch.future,
+    .w2p-cal-key .w2p-swatch.day {
+        background-color: Canvas;
+    }
+    .w2p-swatch.active,
+    .w2p-cal-key .w2p-swatch.task {
+        background-color: Highlight;
+    }
+    .w2p-swatch.done {
+        background-color: #177a4f;
+    }
+    .w2p-swatch.late,
+    .w2p-cal-key .w2p-swatch.eventtask {
+        background-color: #c8243d;
+    }
+    .w2p-swatch.notstarted,
+    .w2p-cal-key .w2p-swatch.event {
+        background-color: #ec9f05;
+    }
+    .w2p-swatch.inactive {
+        background-color: GrayText;
+    }
+    .w2p-cal-key .w2p-swatch.weekend {
+        background-color: Canvas;
+        border: 2px dashed CanvasText !important;
+    }
+    .w2p-task-status {
+        background-color: Canvas;
+        color: CanvasText;
+    }
+    table.mocal td.today,
+    table.minical td.today,
+    table.minical td.eventtoday,
+    table.minical td.tasktoday,
+    table.minical td.eventtasktoday,
+    body div.calendar tbody td.today {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+        box-shadow: none;
+    }
+    table.minical td.event,
+    table.minical td.eventtoday,
+    table.minical td.eventtask,
+    table.minical td.eventtasktoday,
+    .w2p-cal-key .w2p-swatch.event,
+    .w2p-cal-key .w2p-swatch.eventtask {
+        text-decoration: underline;
+    }
+    table.minical td.task,
+    table.minical td.tasktoday,
+    table.minical td.eventtask,
+    table.minical td.eventtasktoday {
+        font-weight: 700;
+    }
+    /* Forced colours drop background images, so weekends keep a dashed edge. */
+    table.mocal td.weekend,
+    table.minical td.weekend {
+        outline: 1px dashed CanvasText;
+        outline-offset: -2px;
     }
 }

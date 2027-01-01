@@ -137,46 +137,42 @@ class CFile_FoldersTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testLoadFull().
+     * loadFull() loads the folder by id
      */
     public function testLoadFull()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->insertRow('file_folders', array('file_folder_id' => 99811, 'file_folder_parent' => 0,
+            'file_folder_name' => 'Unit test folder', 'file_folder_description' => 'For loadFull'));
+
+        try {
+            $folder = new CFile_Folder();
+            $folder->loadFull(null, 99811);
+
+            $this->assertSame(99811, (int) $folder->file_folder_id);
+            $this->assertSame('Unit test folder', $folder->file_folder_name);
+            $this->assertSame('For loadFull', $folder->file_folder_description);
+        } finally {
+            $this->deleteRows('file_folders', 'file_folder_id = 99811');
+        }
     }
 
     /**
-     * @todo Implement testGetProjectTaskLinksByCategory().
-     */
-    public function testGetProjectTaskLinksByCategory()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
-
-    /**
-     * @todo Implement testCheck().
+     * check() gives the validation errors: none for a named folder, the
+     *   name for one without, the parent for a folder under itself
      */
     public function testCheck()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
-    }
+        $this->obj->bind($this->post_data);
+        $this->assertSame(array(), $this->obj->check());
 
-    /**
-     * @todo Implement testHook_search().
-     */
-    public function testHook_search()
-    {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->obj->file_folder_name = '  ';
+        $this->assertArrayHasKey('file_folder_name', $this->obj->check());
+
+        $folder = new CFile_Folder();
+        $folder->overrideDatabase($this->mockDB);
+        $folder->bind($this->post_data);
+        $folder->file_folder_id = 4;
+        $folder->file_folder_parent = 4;
+        $this->assertArrayHasKey('file_folder_parent', $folder->check());
     }
 }

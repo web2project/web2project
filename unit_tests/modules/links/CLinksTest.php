@@ -161,11 +161,11 @@ class CLinksTest extends CommonSetup
 
         $this->obj->link_name = 'web2project Forums';
         $this->obj->link_url = 'http://support.web2project.net';
-        // The update reads the stored owner, then checks the stored link
-        // (GHSA-63pq-jm27-h4jf) and its project and task.
-        $this->mockDB->stageHash(array('link_owner' => 1));
+        // The update checks the stored link (GHSA-63pq-jm27-h4jf) and its
+        // project and task, then reads the stored owner.
         $this->mockDB->stageHash(array('link_id' => $original_id, 'link_project' => 0, 'link_task' => 0));
         $this->mockDB->stageHash(array('link_project' => 0, 'link_task' => 0));
+        $this->mockDB->stageHash(array('link_owner' => 1));
         $result = $this->obj->store();
         $this->assertTrue($result);
         $new_id = $this->obj->link_id;
@@ -198,36 +198,60 @@ class CLinksTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testLoadFull().
+     * loadFull() loads the link by id
      */
     public function testLoadFull()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withLinks(function () {
+            $link = new CLink();
+            $link->loadFull(null, 99872);
+
+            $this->assertSame('Project plan', $link->link_name);
+            $this->assertSame('https://example.com/plan', $link->link_url);
+        });
     }
 
     /**
-     * @todo Implement testGetProjectTaskLinksByCategory().
+     * The links of a project, a task and a category, and the search
      */
     public function testGetProjectTaskLinksByCategory()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withLinks(function () {
+            $ids = function (array $list): array {
+                $ids = array_map('intval', array_column($list, 'link_id'));
+                sort($ids);
+
+                return $ids;
+            };
+            $link = new CLink();
+
+            $this->assertSame(array(99872, 99873, 99874), $ids($link->getProjectTaskLinksByCategory(null, 99871, 0, -1)));
+            $this->assertSame(array(99873), $ids($link->getProjectTaskLinksByCategory(null, 99871, 99875, -1)));
+            $this->assertSame(array(99874), $ids($link->getProjectTaskLinksByCategory(null, 99871, 0, 2)));
+            $this->assertSame(array(99872), $ids($link->getProjectTaskLinksByCategory(null, 99871, 0, -1, 'plan')));
+            $this->assertSame(array(), $ids($link->getProjectTaskLinksByCategory(null, 99871, 0, -1, '%')), 'the search is literal');
+        });
     }
 
     /**
-     * @todo Implement testCheck().
+     * check() gives the validation errors
      */
     public function testCheck()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->obj->bind($this->post_data);
+        $this->assertSame(array(), $this->obj->check());
+
+        $this->obj->link_name = ' ';
+        $this->obj->link_url = 'http://';
+        $errors = $this->obj->check();
+        $this->assertArrayHasKey('link_name', $errors);
+        $this->assertArrayHasKey('link_url', $errors);
+
+        $link = new CLink();
+        $link->overrideDatabase($this->mockDB);
+        $link->bind($this->post_data);
+        $link->link_url = 'javascript:alert(1)';
+        $this->assertArrayHasKey('link_url', $link->check());
     }
 
     public function testHook_search() {
@@ -288,5 +312,31 @@ class CLinksTest extends CommonSetup
         $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
         $property->setAccessible(true);
         $property->setValue($object, $perms);
+    }
+
+    /**
+     * Runs $test with project 99871, its task 99875 and three links: a
+     *   project link (99872), a task link (99873) and a category 2 link
+     *   (99874).
+     */
+    private function withLinks(callable $test): void
+    {
+        $this->insertRow('projects', array('project_id' => 99871, 'project_company' => 1, 'project_owner' => 1,
+            'project_name' => 'Link test project', 'project_active' => 1, 'project_status' => 3));
+        $this->insertRow('tasks', array('task_id' => 99875, 'task_project' => 99871, 'task_parent' => 99875,
+            'task_name' => 'Link test task', 'task_path_enumeration' => '99875'));
+        foreach (array(99872 => array('Project plan', 0, 0), 99873 => array('Task notes', 99875, 0),
+            99874 => array('Category link', 0, 2)) as $id => $link) {
+            $this->insertRow('links', array('link_id' => $id, 'link_url' => 'https://example.com/' . ($id == 99872 ? 'plan' : $id),
+                'link_project' => 99871, 'link_task' => $link[1], 'link_name' => $link[0], 'link_category' => $link[2],
+                'link_owner' => 1));
+        }
+        try {
+            $test();
+        } finally {
+            $this->deleteRows('links', 'link_project = 99871');
+            $this->deleteRows('tasks', 'task_id = 99875');
+            $this->deleteRows('projects', 'project_id = 99871');
+        }
     }
 }

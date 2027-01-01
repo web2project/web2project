@@ -1,24 +1,22 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
 /*  Copyright (c) 2007 Pedro A. (web2Project Development Team Member)
-THIS MODULE WAS SPONSORED BY DUSTIN OF PURYEAR-IT.COM
+THIS MODULE WAS SPONSORED BY DUSTIN OF PURYEAR-IT.COM (see sponsor.txt)
 
 This file is part of the web2Project ProjectDesigner module.
 
 The ProjectDesigner module is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
-(at your option) any later version, as long as you keep this copyright notice as well as
-the sponsor.txt file which is also part of this module.
+it under the terms of the Clear BSD License as published by MetaCarta.
 
-The Project Designer module is distributed in the hope that it will be useful,
+Its author, Pedro A., relicensed it from the GNU General Public License
+(version 2 or later) to the Clear BSD License on 26 August 2010.
+
+The ProjectDesigner module is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+Clear BSD License for more details.
 
-You should have received a copy of the GNU General Public License
-along with web2Project; if not, write to the Free Software
-Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+The full text of the Clear BSD License is in the COPYING file.
 */
 if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly');
@@ -109,9 +107,7 @@ if (!$project_id) {
 
 	$canDeleteProject = $obj->canDelete($msg, $project_id);
 
-	$obj->load($project_id);
-
-	if (!$obj) {
+	if (!$obj->load($project_id)) {
 		$AppUI->setMsg('Project');
 		$AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
         $AppUI->redirect('m=' . $m);
@@ -230,7 +226,7 @@ function addComponent() {
 	durntype = sel_durntype.replace('durntype0', 'durntype_'+line_nr);
 	durntype = durntype.replace('durntype0', 'durntype_'+line_nr);
 	
-	eval('oldType_'+line_nr+'=""');
+	window['oldType_' + line_nr] = '';
 	
 	var trIdName = 'component'+li+'_';
 	var newtr = document.createElement('tr');
@@ -315,10 +311,10 @@ function addComponent() {
 	newtr.appendChild(oCell);
 	ni.appendChild(newtr);
 	form.nrcomponents.value = li;
-	end_date = eval( 'document.editFrm.add_task_end_date_'+line_nr );
-	start_date = eval( 'document.editFrm.add_task_start_date_'+line_nr );
-	duration_fld = eval( 'document.editFrm.add_task_duration_'+line_nr );
-	durntype_fld = eval( 'document.editFrm.add_task_durntype_'+line_nr );
+	end_date = document.forms['editFrm'].elements['add_task_end_date_' + line_nr];
+	start_date = document.forms['editFrm'].elements['add_task_start_date_' + line_nr];
+	duration_fld = document.forms['editFrm'].elements['add_task_duration_' + line_nr];
+	durntype_fld = document.forms['editFrm'].elements['add_task_durntype_' + line_nr];
 
 //activate new tooltips on the fly
     w2pTipTip("span[title]");
@@ -351,8 +347,8 @@ var task_start_msg = '<?php echo $AppUI->_('taskValidStartDate'); ?>';
 var task_end_msg = '<?php echo $AppUI->_('taskValidEndDate'); ?>';
 
 var workHours = <?php echo w2PgetConfig('daily_working_hours'); ?>;
-//working days array from config.php
-var working_days = new Array(<?php echo w2PgetConfig('cal_working_days'); ?>);
+// the working days of the week, 0 (Sunday) to 6 (Saturday)
+var working_days = <?php echo json_encode(w2p_Utilities_Date::workingDaysOfWeek()); ?>;
 var cal_day_start = <?php echo (int) w2PgetConfig('cal_day_start'); ?>;
 var cal_day_end = <?php echo (int) w2PgetConfig('cal_day_end'); ?>;
 var daily_working_hours = <?php echo (int) w2PgetConfig('daily_working_hours'); ?>;
@@ -360,8 +356,8 @@ var oldProj = '<?php echo htmlentities($obj->project_name, ENT_QUOTES) . ':'; ?>
 
 /* TODO: This needs to be refactored to use the core setDate_new function. */
 function setDate( frm_name, f_date ) {
-	fld_date = eval( 'document.' + frm_name + '.' + f_date );
-	fld_task_date = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date );
+	fld_date = document.forms[frm_name].elements[f_date];
+	fld_task_date = document.forms[frm_name].elements['add_task_' + f_date];
 	if (fld_date.value.length>0) {
 		if ((parseDate(fld_date.value))==null) {
 			alert('The Date/Time you typed does not match your prefered format, please retype.');
@@ -374,14 +370,14 @@ function setDate( frm_name, f_date ) {
 			if (frm_name.indexOf('editFrm')>-1) {
 				if (f_date.indexOf('start_date')>-1) {
 					start_date = fld_task_date;
-					end_date = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('start_date','end_date') );
-					duration_fld = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('start_date','duration') );
-					durntype_fld = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('start_date','durntype') );
+					end_date = document.forms[frm_name].elements['add_task_' + f_date.replace('start_date','end_date')];
+					duration_fld = document.forms[frm_name].elements['add_task_' + f_date.replace('start_date','duration')];
+					durntype_fld = document.forms[frm_name].elements['add_task_' + f_date.replace('start_date','durntype')];
 				} else {
 					end_date = fld_task_date;
-					start_date = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('end_date','start_date') );
-					duration_fld = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('end_date','duration') );
-					durntype_fld = eval( 'document.' + frm_name + '.' + 'add_task_' + f_date.replace('end_date','durntype') );
+					start_date = document.forms[frm_name].elements['add_task_' + f_date.replace('end_date','start_date')];
+					duration_fld = document.forms[frm_name].elements['add_task_' + f_date.replace('end_date','duration')];
+					durntype_fld = document.forms[frm_name].elements['add_task_' + f_date.replace('end_date','durntype')];
 				}
 			}
 		}
@@ -414,7 +410,7 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
     $project = $obj;
 
     // The critical task, the actual finish and its late style, for the template.
-    extract($project->getActualFinish());
+    ['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $project->getActualFinish();
     $end_date = intval($project->project_end_date) ? new w2p_Utilities_Date($project->project_end_date) : null;
 
     $projectPriority = w2PgetSysVal('ProjectPriority');
@@ -569,10 +565,5 @@ function calcDuration(f, start_date, end_date, duration_fld, durntype_fld) {
 ?>
     </div>
 </div>
-
-<script language="javascript" type="text/javascript">
-    // Clearing the inline background restores the row's stylesheet colour.
-    var original_bgc = '';
-</script>
 <?php
 }

@@ -10,8 +10,12 @@
 class w2p_Core_CustomFieldSelect extends w2p_Core_CustomField
 {
     public $options;
+    /** @var string */
     public $field_htmltype = 'select';
 
+    /**
+     * A drop-down custom field, with its options loaded.
+     */
     public function __construct($field_id, $field_name, $field_order, $field_description, $field_extratags, $field_published)
     {
         parent::__construct($field_id, $field_name, $field_order, $field_description, $field_extratags, $field_published);
@@ -20,6 +24,10 @@ class w2p_Core_CustomFieldSelect extends w2p_Core_CustomField
         $this->options->load();
     }
 
+    /**
+     * The field as a drop-down on the edit form, or the chosen option on the
+     * view page.
+     */
     public function getHTML($mode) {
         $html = $this->labelHTML($mode);
 
@@ -34,10 +42,16 @@ class w2p_Core_CustomFieldSelect extends w2p_Core_CustomField
         return $html;
     }
 
+    /**
+     * Sets the chosen option's id.
+     */
     public function setValue($v) {
         $this->value_intvalue = $v;
     }
 
+    /**
+     * The chosen option's id.
+     */
     public function value() {
         return $this->value_intvalue;
     }

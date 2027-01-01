@@ -21,6 +21,9 @@ abstract class w2p_Authenticators_Base
     protected $query = null;
     protected $user_id = null;
 
+    /**
+     * Reads the session, the configuration and a query for the authenticators.
+     */
     public function __construct() {
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI;
@@ -31,6 +34,11 @@ abstract class w2p_Authenticators_Base
         $this->query = new w2p_Database_Query;
     }
 
+    /**
+     * A bcrypt hash of the password ($salt is not used).
+     *
+     * @param string $salt
+     */
     public function hashPassword($password, $salt = '')
     {
         $hash = password_hash($password, PASSWORD_BCRYPT);

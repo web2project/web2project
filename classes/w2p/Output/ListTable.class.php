@@ -11,16 +11,26 @@
 class w2p_Output_ListTable extends w2p_Output_HTMLHelper
 {
     protected $_AppUI = null;
+    /** @var string */
     protected $module = '';
 
+    /** @var array */
     protected $_fieldKeys = array();
+    /** @var array */
     protected $_fieldNames = array();
 
+    /** @var int */
     public $cellCount = 0;
+    /** @var array */
     protected $_before = array();
+    /** @var array */
     protected $_after  = array();
+    /** @var string */
     protected $_divider = '';
 
+    /**
+     * A list table, built in pieces: header, rows, then end.
+     */
     public function __construct($AppUI)
     {
         $this->_AppUI = $AppUI;
@@ -28,14 +38,33 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         parent::__construct($AppUI);
     }
 
+    /**
+     * The table's opening tag, in a .table-responsive wrapper.
+     *
+     * @param string $id
+     * @param string $classes
+     *
+     * @return string
+     */
     public function startTable(string $id = '', string $classes = 'tbl list')
     {
         $_id = ('' == $id) ? '' : 'id="' . $id . '"';
         $_classes = 'class="' . $classes . '"';
 
-        return "<table {$_id} {$_classes}>";
+        // A list wider than its card scrolls inside it (.table-responsive)
+        // instead of pushing the whole page sideways. endTable() closes it.
+        return "<div class=\"table-responsive\"><table {$_id} {$_classes}>";
     }
 
+    /**
+     * The header row for the fields (column => heading), sortable if asked.
+     *
+     * @param array  $fields
+     * @param bool   $sortable
+     * @param string $m
+     *
+     * @return string
+     */
     public function buildHeader($fields = array(), $sortable = false, $m = '')
     {
         $this->_fieldKeys = array_keys($fields);
@@ -102,6 +131,14 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return $headers;
     }
 
+    /**
+     * The rows, with a heading row before each group when addDividers() is on;
+     * an empty-list row when there are none.
+     *
+     * @param array $customLookups
+     *
+     * @return string
+     */
     public function buildRows($allRows, $customLookups = array())
     {
         $body = '';
@@ -125,6 +162,13 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return '<tbody>' . $body . '</tbody>';
     }
 
+    /**
+     * One row: the before cells, a cell per field, then the after cells.
+     *
+     * @param array $customLookups
+     *
+     * @return string
+     */
     public function buildRow($rowData, $customLookups = array())
     {
         $this->stageRowData($rowData);
@@ -140,6 +184,13 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return $row;
     }
 
+    /**
+     * Groups the rows by this field, with a heading row before each group.
+     *
+     * @param string $key
+     *
+     * @return void
+     */
     public function addDividers($key = '')
     {
         $this->_divider = $key;
@@ -149,6 +200,8 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
      * Any key ending in _project (file_project, link_project, risk_project,
      * ...) groups by project: the heading is the project's name in its
      * colour, from the row's project_name and project_color_identifier.
+     *
+     * @return string
      */
     protected function _addDivider($row)
     {
@@ -175,11 +228,25 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return '<tr><td colspan="' . $this->cellCount . '" style="' . $style . '">' . $content . '</td></tr>';
     }
 
+    /**
+     * Adds a cell before each row's fields, such as "edit" or "select".
+     *
+     * @param string $value
+     *
+     * @return void
+     */
     public function addBefore($type, $value = '')
     {
         $this->_before[$type] = $value;
     }
 
+    /**
+     * Adds a cell after each row's fields, such as "edit" or "select".
+     *
+     * @param string $value
+     *
+     * @return void
+     */
     public function addAfter($type, $value = '')
     {
         $this->_after[$type] = $value;
@@ -217,6 +284,14 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
     }
 
+    /**
+     * The extra cells (edit link, checkbox, radio, URL and so on) for the
+     * current row.
+     *
+     * @param array $array
+     *
+     * @return string
+     */
     protected function _buildCells($array = array())
     {
         $cells = '';
@@ -261,10 +336,12 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
                     $contents .= '</td>';
                     break;
                 case 'url':
+                    // The linked site opens without a handle on this tab
+                    // (no reverse tabnabbing), as the other new-window links do.
                     $contents  = '<td class="_'.$type.'">';
                     $url = w2p_safe_url($this->tableRowData[$value]);
                     if ('' != $url) {
-                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
+                        $contents .= '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8', false) . '" target="_blank" rel="noopener" aria-label="' . $this->_AppUI->_('Open link in a new window') . '">' .
                             w2PshowImage('forward.png', '16', '16') . '</a>';
                     }
                     $contents .= '</td>';
@@ -287,6 +364,11 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return $cells;
     }
 
+    /**
+     * The row that says there is nothing to list.
+     *
+     * @return string
+     */
     public function buildEmptyRow()
     {
         $row = '<tr><td colspan="'.$this->cellCount.'">' .
@@ -295,8 +377,13 @@ class w2p_Output_ListTable extends w2p_Output_HTMLHelper
         return $row;
     }
 
+    /**
+     * The table's closing tag.
+     *
+     * @return string
+     */
     public function endTable()
     {
-        return '</table>';
+        return '</table></div>';
     }
 }

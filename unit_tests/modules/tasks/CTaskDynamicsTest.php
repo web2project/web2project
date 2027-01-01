@@ -9,7 +9,7 @@
 
 class CTaskDynamicsTest extends CommonSetup
 {
-    protected $projectId = 99901;
+    protected int $projectId = 99901;
 
     protected function setUp(): void
     {
@@ -51,7 +51,7 @@ class CTaskDynamicsTest extends CommonSetup
     {
         $q = new w2p_Database_Query();
         $q->setDelete('tasks');
-        $q->addWhere('task_project = ' . $this->projectId);
+        $q->addWhereEquals('task_project', $this->projectId);
         $q->exec();
     }
 

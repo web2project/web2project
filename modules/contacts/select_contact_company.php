@@ -9,6 +9,7 @@ $table_name = w2PgetParam($_GET, 'table_name', 'companies');
 $company_id = (int) w2PgetParam($_GET, 'company_id', 0);
 $dept_id = (int) w2PgetParam($_GET, 'dept_id', 0);
 $select_list = array();
+$id_field = '';
 
 switch ($table_name) {
 	case 'companies':
@@ -45,7 +46,7 @@ if ($myId) {
 	$q = new w2p_Database_Query;
 	$q->addTable($table_name);
 	$q->addQuery('*');
-	$q->addWhere($id_field . '=' . $myId);
+	$q->addWhereEquals($id_field, $myId);
 	$r_data = $q->loadHash();
 	$q->clear();
 	$data_update_script = '';

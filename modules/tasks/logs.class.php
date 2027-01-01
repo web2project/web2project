@@ -34,6 +34,12 @@ class CTask_Log extends w2p_Core_BaseObject
 	 */
 	public $task_log_project = null;
 
+    /**
+     * The task of a log being deleted: hook_preDelete() keeps it for
+     * hook_postDelete(), which updates that task's summary.
+     */
+    protected $_task_id = null;
+
 	/**
 	 * The name of the task log
 	 *
@@ -133,6 +139,7 @@ class CTask_Log extends w2p_Core_BaseObject
     // @todo this should be task_log_task_end_datetime to take advantage of our templating
     public $task_log_task_end_date;
 
+    /** {@inheritDoc} */
     public function __construct()
 	{
 		parent::__construct('task_log', 'task_log_id', 'tasks');
@@ -141,6 +148,7 @@ class CTask_Log extends w2p_Core_BaseObject
 		$this->task_log_problem = (int) $this->task_log_problem;
 	}
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
 		$q = $this->_getQuery();
@@ -165,6 +173,11 @@ class CTask_Log extends w2p_Core_BaseObject
 
         $this->task_log_creator = (int) $this->task_log_creator ? $this->task_log_creator : $this->currentUserId();
 
+        // The billing code is a billingcode_id, or empty or 0 for none: the
+        // form offers nothing else. Anything else posted is stored as 0.
+        $costcode = trim((string) $this->task_log_costcode);
+        $this->task_log_costcode = ('' === $costcode || ctype_digit($costcode)) ? $costcode : '0';
+
 		if ($this->task_log_date) {
 			$date = new w2p_Utilities_Date($this->task_log_date);
 			$this->task_log_date = $date->format(FMT_DATETIME_MYSQL);
@@ -187,23 +200,26 @@ class CTask_Log extends w2p_Core_BaseObject
 			}
 		}
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
+    /** {@inheritDoc} */
     protected function  hook_preCreate() {
         $q = $this->_getQuery();
         $this->task_log_created = $q->dbfnNowWithTZ();
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         $this->updateTaskSummary(null, $this->task_log_task);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -211,13 +227,16 @@ class CTask_Log extends w2p_Core_BaseObject
 
         $this->load($this->task_log_id);
         $this->_task_id = $this->task_log_task;
+
+        return $this;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $this->updateTaskSummary(null, $this->_task_id);
 
-        parent::hook_postStore();
+        return parent::hook_postDelete();
     }
 	/**
 	 * Updates the variable information on the task.
@@ -298,6 +317,7 @@ class CTask_Log extends w2p_Core_BaseObject
 		$this->task_log_description = $spacedDescription;
 	}
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if (0 == (int) $this->task_log_task) {
@@ -332,6 +352,7 @@ class CTask_Log extends w2p_Core_BaseObject
         return $this->canChangeStoredLog($stored);
 	}
 
+    /** {@inheritDoc} */
     public function canCreate() {
 //TODO: allow someone to add a log if they're assigned to the Task
         if (!$this->_perms->checkModuleItem($this->_tbl_module, 'view', $this->task_log_task)) {
@@ -409,6 +430,8 @@ class CTask_Log extends w2p_Core_BaseObject
      * @param array{task_log_creator: int, task_log_record_creator: int, task_log_task: int} $stored from getStoredLog()
      *
      * @return bool
+     *
+     * @param array $stored
      */
     protected function canChangeStoredLog(array $stored)
     {
@@ -420,6 +443,8 @@ class CTask_Log extends w2p_Core_BaseObject
     }
 
     /**
+     * The current user's id, 0 when there is none.
+     *
      * @return int
      */
     private function currentUserId()
@@ -457,6 +482,7 @@ class CTask_Log extends w2p_Core_BaseObject
         return is_numeric($count) && (int) $count > 0;
     }
 
+    /** {@inheritDoc} */
     public function canView()
     {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'view', $this->task_log_task);
@@ -469,6 +495,7 @@ class CTask_Log extends w2p_Core_BaseObject
 	 * @param string $orderby optional sort order for the query
 	 * @param string|null $index optional name of field to index the returned array
 	 * @param array<mixed>|null $extra optional array of additional sql parameters (from and where supported)
+	 * @param string $unused not used
 	 *
 	 * @return array
 	 */

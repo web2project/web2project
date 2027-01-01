@@ -7,14 +7,44 @@
 
 class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
 {
+    /** @var array */
     protected $tableRowData = array();
 
-    /** @deprecated */
+    /**
+     * The objects this helper has loaded for its cells, keyed by class and id:
+     *   each with whether load() accepted it. A list shows the same company,
+     *   task or owner on many rows, and they don't change while a page is
+     *   built, so each is loaded once.
+     *
+     * @var array<string, array{0: bool, 1: w2p_Core_BaseObject}>
+     */
+    private array $loaded = array();
+
+    /** @var array<int, CContact> each user's contact, by user id */
+    private array $contactsByUser = array();
+
+    /** @var array<mixed>|null the TaskDurationType list, read on first use */
+    private ?array $durationTypes = null;
+
+    /**
+     * Does nothing any more.
+     *
+     * @deprecated
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param array $contactList
+     * @return string
+     */
     public static function renderContactList(w2p_Core_CAppUI $AppUI, array $contactList)
     {
         return '';
     }
 
+    /**
+     * A module's table of contacts, with the columns its contacts view is set
+     * to show.
+     *
+     * @param array $contactList
+     */
     public function renderContactTable($moduleName, array $contactList)
     {
         $module = new w2p_System_Module();
@@ -38,6 +68,11 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
         return $output;
     }
 
+    /**
+     * Sets the row the next cells are built from.
+     *
+     * @return void
+     */
     public function stageRowData($myArray) {
         $this->tableRowData = $myArray;
     }
@@ -63,6 +98,9 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
      *   well. I think the more important part is that I've been able to
      *   encapsulate it all here instead of spreading it all over the modules
      *   and views.
+     *
+     * @param array $custom
+     * @return string
      */
     public function createCell($fieldName, $value, $custom = array()) {
         if ('' == $value) {
@@ -102,6 +140,8 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * A cell's content, chosen by the field name's suffix.
+     *
      * @param string $fieldName
      * @param mixed  $value
      * @param array  $custom
@@ -131,8 +171,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -144,8 +188,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -159,8 +207,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $suffix .= ' _name';
                 break;
             case '_folder':
-                $obj = new CFile_Folder();
-                $obj->load($value);
+                list(, $obj) = $this->loadOnce('CFile_Folder', $value);
                 $foldername = ($value) ? $obj->file_folder_name : 'Root';
                 $image = '<img src="'.w2PfindImage('folder5_small.png', 'files').'" alt="" />';
                 $link = '?m=files&tab=4&folder=' . (int) $value;
@@ -169,8 +216,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 break;
             case '_user':
             case '_username':
-                $obj = new CContact();
-                $obj->findContactByUserid($this->tableRowData['user_id']);
+                $obj = $this->contactOfUser($this->tableRowData['user_id']);
                 $link = '?m=users&a=view&user_id='.$this->tableRowData['user_id'];
                 $cell = '<a href="'.$link.'">'.$this->escape($obj->user_username).'</a>';
                 break;
@@ -201,8 +247,7 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
             case '_owner':
             case '_updator':
                 if ((int) $value) {
-                    $obj = new CContact();
-                    $obj->findContactByUserid($value);
+                    $obj = $this->contactOfUser($value);
                     $suffix .= ' nowrap';
                     $link = '?m=users&a=view&user_id='.$value;
                     $cell = '<a href="'.$link.'">'.$this->escape($obj->contact_display_name).'</a>';
@@ -216,8 +261,14 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $cell = $value;
                 break;
             case '_duration':
-                $durnTypes = w2PgetSysVal('TaskDurationType');
-                $cell = $value . ' ' . $this->AppUI->_($durnTypes[$this->tableRowData['task_duration_type']]);
+                // The unit comes from the row (a caller without row data
+                // passes it in the value).
+                if (null === $this->durationTypes) {
+                    $this->durationTypes = w2PgetSysVal('TaskDurationType');
+                }
+                $durnTypes = $this->durationTypes;
+                $type = $this->tableRowData['task_duration_type'] ?? null;
+                $cell = $value . ' ' . $this->AppUI->_((null !== $type && isset($durnTypes[$type])) ? $durnTypes[$type] : '');
                 break;
             case '_size':
                 $cell = file_size($value);
@@ -307,8 +358,12 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $module = substr($suffix, 1);
                 $class  = 'C'.ucfirst($module);
 
-                $obj = new $class();
-                if (!(int) $value || !$obj->load($value)) {
+                if (!(int) $value) {
+                    $cell = '-';
+                    break;
+                }
+                list($found, $obj) = $this->loadOnce($class, $value);
+                if (!$found) {
                     $cell = '-';
                     break;
                 }
@@ -330,7 +385,9 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 }
                 break;
             default:
-                $value = (isset($custom[$fieldName])) ? $custom[$fieldName][$value] : $value;
+                // A value that isn't in the field's list (old data, or a list that
+                // changed) shows empty, without a warning.
+                $value = (isset($custom[$fieldName])) ? ($custom[$fieldName][$value] ?? '') : $value;
                 $cell = htmlspecialchars((string) $value, ENT_QUOTES);
         }
 
@@ -338,29 +395,83 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * The object of $class with id $id, as a new object's load($id) leaves it
+     *   (without the hooks: see loadWithoutHooks()), and whether it was
+     *   accepted (a row that isn't there or that the user may not see is
+     *   refused). Each class and id is loaded once.
+     *
+     * @template T of w2p_Core_BaseObject
+     * @param class-string<T> $class
+     * @param mixed $id
+     *
+     * @return array{0: bool, 1: T}
+     */
+    private function loadOnce(string $class, $id): array
+    {
+        $key = $class . ':' . (is_scalar($id) ? (string) $id : '');
+        if (!isset($this->loaded[$key])) {
+            $obj = new $class();
+            // The cells show the row's own fields (a name, a colour), not
+            // what load()'s hooks add (a task's or project's budget).
+            $found = (bool) $obj->loadWithoutHooks($id);
+            $this->loaded[$key] = array($found, $obj);
+        }
+        /** @var array{0: bool, 1: T} $loaded */
+        $loaded = $this->loaded[$key];
+
+        return $loaded;
+    }
+
+    /**
+     * The contact of a user, as findContactByUserid() leaves a new CContact;
+     *   each user is looked up once.
+     *
+     * @param mixed $userId
+     */
+    private function contactOfUser($userId): CContact
+    {
+        $key = is_scalar($userId) ? (int) $userId : 0;
+        if (!isset($this->contactsByUser[$key])) {
+            $contact = new CContact();
+            $contact->findContactByUserid($userId);
+            $this->contactsByUser[$key] = $contact;
+        }
+
+        return $this->contactsByUser[$key];
+    }
+
+    /**
+     * Use createCell().
+     *
      * @deprecated
      */
     public function createColumn($fieldName, $value) {
-        trigger_error("The method createColumn has been deprecated in v3.0 and will be removed by v4.0. Please use createCell instead.", E_USER_NOTICE );
+        trigger_error("The method createColumn has been deprecated in v3.0 and will be removed in v6.0. Please use createCell instead.", E_USER_NOTICE );
 
         return $this->createCell($fieldName, $value[$fieldName]);
     }
 
     /**
+     * Formats a field of a row by its name's suffix.
+     *
      * @deprecated
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @return string
      */
     public static function renderColumn(w2p_Core_CAppUI $AppUI, $fieldName, $row)
     {
         global $w2Pconfig;
-        trigger_error("The static method renderColumn has been deprecated and will be removed by v4.0.", E_USER_NOTICE);
+        trigger_error("The static method renderColumn has been deprecated and will be removed in v6.0.", E_USER_NOTICE);
 
         $last_underscore = strrpos($fieldName, '_');
         $suffix = ($last_underscore !== false) ? substr($fieldName, $last_underscore) : $fieldName;
+        $s = '';
 
         switch ($suffix) {
             case '_creator':
             case '_owner':
-                $s .= CContact::getContactByUserid($row[$fieldName]);
+                $s = CContact::getContactByUserid($row[$fieldName]);
                 break;
             case '_budget':
                 $s = $w2Pconfig['currency_symbol'];
@@ -378,6 +489,6 @@ class w2p_Output_HTMLHelper extends w2p_Output_HTML_Base
                 $s = htmlspecialchars($row[$fieldName], ENT_QUOTES);
         }
 
-        return '<td nowrap="nowrap">' . $s . '</td>';
+        return '<td nowrap="nowrap">' . (string) $s . '</td>';
     }
 }

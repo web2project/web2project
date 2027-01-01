@@ -229,24 +229,109 @@ class w2p_Output_HTMLHelperTest extends CommonSetup
         $this->assertStringContainsString('class="w2p-on-time"', $this->obj->createCell('project_actual', 'x'));
     }
 
+    /**
+     * Columns that name a record link to it by name, escaped; an empty or
+     *   unknown id shows '-'
+     */
     public function testCreateCell_classes()
     {
-        //case '_company':
-        //case '_contact':
-        //case '_project':
-        //case '_task':
-        //case '_department':
-        //case '_folder':
-        //case '_user':
-        //case '_username':
-$this->markTestIncomplete('These tests have yet to be written because we need to think about dependency injection for our database mock..');
+        // Departments is inactive in the test database, so the real
+        // permissions refuse to load one; CommonSetup puts them back.
+        $GLOBALS['acl'] = new w2p_Mocks_Permissions();
+        $this->insertRow('companies', array('company_id' => 99921, 'company_name' => 'Cell <Company>'));
+        $this->insertRow('projects', array('project_id' => 99922, 'project_company' => 99921, 'project_owner' => 1,
+            'project_name' => 'Cell & project', 'project_active' => 1, 'project_status' => 3, 'project_color_identifier' => '336699'));
+        $this->insertRow('tasks', array('task_id' => 99923, 'task_project' => 99922, 'task_parent' => 99923,
+            'task_name' => 'Cell "task"', 'task_path_enumeration' => '99923'));
+        $this->insertRow('departments', array('dept_id' => 99924, 'dept_company' => 99921, 'dept_name' => 'Cell dept', 'dept_parent' => 0, 'dept_owner' => 1));
+        $this->insertRow('file_folders', array('file_folder_id' => 99925, 'file_folder_parent' => 0, 'file_folder_name' => 'Cell folder',
+            'file_folder_description' => ''));
+
+        try {
+            $this->assertStringContainsString('<a href="?m=companies&a=view&company_id=99921">Cell &lt;Company&gt;</a>',
+                $this->obj->createCell('project_company', 99921));
+            $this->assertStringContainsString('class="_company _name"', $this->obj->createCell('project_company', 99921));
+            $this->assertStringContainsString('<a href="?m=tasks&a=view&task_id=99923">Cell &quot;task&quot;</a>',
+                $this->obj->createCell('file_task', 99923));
+            $project = $this->obj->createCell('file_project', 99922);
+            $this->assertStringContainsString('background-color:#336699', $project);
+            $this->assertStringContainsString('>Cell &amp; project</a>', $project);
+            $this->assertStringContainsString('<a href="?m=departments&a=view&dept_id=99924">Cell dept</a>',
+                $this->obj->createCell('contact_department', 99924));
+            $this->assertStringContainsString('?m=files&tab=4&folder=99925', $this->obj->createCell('file_folder', 99925));
+            $this->assertStringContainsString('Cell folder</a>', $this->obj->createCell('file_folder', 99925));
+            $this->assertStringContainsString(' Root</a>', $this->obj->createCell('file_folder', 0));
+
+            $this->obj->stageRowData(array('user_id' => 1));
+            $this->assertStringContainsString('<a href="?m=users&a=view&user_id=1">admin</a>', $this->obj->createCell('log_user', 1));
+
+            foreach (array('project_company', 'file_task', 'file_project', 'contact_department') as $field) {
+                $this->assertStringContainsString('>-</td>', $this->obj->createCell($field, 0), $field);
+                $this->assertStringContainsString('>-</td>', $this->obj->createCell($field, 999999), $field);
+            }
+        } finally {
+            $this->deleteRows('file_folders', 'file_folder_id = 99925');
+            $this->deleteRows('departments', 'dept_id = 99924');
+            $this->deleteRows('tasks', 'task_id = 99923');
+            $this->deleteRows('projects', 'project_id = 99922');
+            $this->deleteRows('companies', 'company_id = 99921');
+        }
+    }
+
+    /**
+     * A list shows the same company and owner on many rows: the helper loads
+     *   each once, and every row shows the same cell as the first.
+     */
+    public function testCreateCell_loadsEachObjectOnce(): void
+    {
+        $this->insertRow('companies', array('company_id' => 99931, 'company_name' => 'Once Co'));
+
+        try {
+            $first = $this->obj->createCell('project_company', 99931);
+            $owner = $this->obj->createCell('project_owner', 1);
+            $before = $this->queriesSoFar();
+            for ($row = 0; $row < 5; $row++) {
+                $this->assertSame($first, $this->obj->createCell('project_company', 99931));
+                $this->assertSame($owner, $this->obj->createCell('project_owner', 1));
+            }
+            // The one statement between the two counts is the second count.
+            $this->assertSame(1, $this->queriesSoFar() - $before);
+
+            $fresh = new w2p_Output_HTMLHelper($this->_AppUI);
+            $this->assertSame($first, $fresh->createCell('project_company', 99931));
+            $this->assertSame($owner, $fresh->createCell('project_owner', 1));
+        } finally {
+            $this->deleteRows('companies', 'company_id = 99931');
+        }
+    }
+
+    /**
+     * The statements this connection has sent so far, this one included.
+     */
+    private function queriesSoFar(): int
+    {
+        global $db;
+        $row = $db->GetRow("SHOW SESSION STATUS LIKE 'Questions'");
+
+        return is_array($row) && isset($row['Value']) && is_numeric($row['Value']) ? (int) $row['Value'] : -1;
+    }
+
+    /**
+     * The deprecated owner column still names the user, without an
+     * undefined $s warning.
+     */
+    public function testRenderColumn_owner()
+    {
+        $result = w2p_Output_HTMLHelper::renderColumn($this->_AppUI, 'project_owner', array('project_owner' => 1));
+
+        $this->assertSame('<td nowrap="nowrap">Admin Person</td>', $result);
     }
 
     public function testRenderContactTableEmpty()
     {
         $result = $this->obj->renderContactTable('companies', array());
 
-        $this->assertEquals('<table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td colspan="4">No data available</td></tr></tbody></table>',     $result);
+        $this->assertEquals('<div class="table-responsive"><table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td colspan="4">No data available</td></tr></tbody></table></div>',     $result);
     }
 
     public function testRenderContactTable()
@@ -259,6 +344,6 @@ $this->markTestIncomplete('These tests have yet to be written because we need to
                             'contact_phone' => '1212555IRON')
             ));
 
-        $this->assertEquals('<table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td class="_name"><a href="?m=contacts&a=view&contact_id=1">Tony Stark</a></td><td class="_email"><a href="mailto:iron.man@example.com">iron.man@example.com</a></td><td class="_phone">1212555IRON</td><td>-</td></tr></tbody></table>',     $result);
+        $this->assertEquals('<div class="table-responsive"><table id="contacts-companies_view" class="tbl list"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th></tr></thead><tbody><tr><td class="_name"><a href="?m=contacts&a=view&contact_id=1">Tony Stark</a></td><td class="_email"><a href="mailto:iron.man@example.com">iron.man@example.com</a></td><td class="_phone">1212555IRON</td><td>-</td></tr></tbody></table></div>',     $result);
     }
 }

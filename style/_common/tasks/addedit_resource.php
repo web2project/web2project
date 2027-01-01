@@ -1,6 +1,11 @@
-<?php /** @var w2p_Core_CAppUI $AppUI */ ?>
+<?php
+/** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
+?>
 <form action="?m=tasks&a=addedit&task_project=<?php echo $task_project; ?>" method="post" name="resourceFrm" accept-charset="utf-8">
-    <input type="hidden" name="task_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="task_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="dosql" value="do_task_aed" />
     <input name="hperc_assign" type="hidden" value="<?php echo $initPercAsignment; ?>"/>
     <input type="hidden" name="hassign" />

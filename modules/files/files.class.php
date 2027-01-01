@@ -39,19 +39,30 @@ class CFile extends w2p_Core_BaseObject {
     public $_task = null;
     protected $_derivedProperties = array('_message', '_project', '_task');
 
+    /** @var bool */
     protected $indexer = false;
+    /** @var int */
     protected $_file_id = 0;
     protected $_file_system = null;
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('files', 'file_id');
     }
 
+    /**
+     * Sets where files are stored.
+     *
+     * @return void
+     */
     public function setFileSystem($filesystem)
     {
         $this->_file_system = $filesystem;
     }
 
+    /**
+     * Where files are stored: the local file system unless another was set.
+     */
     public function getFileSystem()
     {
         if (is_null($this->_file_system)) {
@@ -61,13 +72,15 @@ class CFile extends w2p_Core_BaseObject {
         return $this->_file_system;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore() {
         $this->file_parent = (int) $this->file_parent;
         $this->file_owner = (int) $this->file_owner ? $this->file_owner : $this->_AppUI->user_id;
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate() {
         $q = $this->_getQuery();
         $q->addTable('files');
@@ -86,15 +99,17 @@ class CFile extends w2p_Core_BaseObject {
         }
 
         $this->file_datetime = $q->dbfnNowWithTZ();
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
-    /*
+    /**
      * If while editing a file we attach a new file, then we go ahead and set
      *   file_id to 0 so a new file object is created. We also set its owner to
      *   the current user.
      * If not then we are just editing the file information alone. So we should
      *   leave the file_id as it is.
+     *
+     * {@inheritDoc}
      */
     protected function hook_preUpdate() {
         $this->file_parent = $this->file_id;
@@ -102,9 +117,14 @@ class CFile extends w2p_Core_BaseObject {
             $this->file_id = 0;
             $this->file_owner = $this->_AppUI->user_id;
         }
-        parent::hook_preUpdate();
+        return parent::hook_preUpdate();
     }
 
+    /**
+     * Indexes the words of up to five files that haven't been indexed yet.
+     *
+     * @return void
+     */
     public function hook_cron()
     {
         $this->indexer = true;
@@ -123,6 +143,11 @@ class CFile extends w2p_Core_BaseObject {
         $this->indexer = false;
     }
 
+    /**
+     * How Smart Search searches files.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'files';
@@ -141,6 +166,12 @@ class CFile extends w2p_Core_BaseObject {
         return $search;
     }
 
+    /**
+     * The files that match the filter (project, task, category, owner and so
+     * on).
+     *
+     * @param array $filter
+     */
     public function list($filter = [])
     {
         $q = new w2p_Database_Query();
@@ -154,13 +185,13 @@ class CFile extends w2p_Core_BaseObject {
         $project = new CProject();
         $deny1 = $project->getDeniedRecords($this->_AppUI->user_id);
         if (count($deny1) > 0) {
-            $q->addWhere('file_project NOT IN (' . implode(',', $deny1) . ')');
+            $q->addWhere('file_project NOT IN (' . implode(',', array_map('intval', $deny1)) . ')');
         }
         // Remove disallowed tasks
         $task = new CTask();
         $deny2 = $task->getDeniedRecords($this->_AppUI->user_id);
         if (count($deny2) > 0) {
-            $q->addWhere('file_task NOT IN (' . implode(',', $deny2) . ')');
+            $q->addWhere('file_task NOT IN (' . implode(',', array_map('intval', $deny2)) . ')');
         }
         // and the files of tasks hidden by their access setting
         $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
@@ -183,13 +214,18 @@ class CFile extends w2p_Core_BaseObject {
                 // todo: add a case for folders
                 default:
                     if ($value > 0) {
-                        $q->addWhere("file_$key = " . (int) $value);
+                        $q->addWhereEquals('file_' . $key, (int) $value);
                     }
             }
         }
         return $q->loadList();
     }
 
+    /**
+     * The files of a project, task, category or owner.
+     *
+     * @param int $notUsed
+     */
     public static function getFileList($AppUI = null, $notUsed = 0, $project_id = 0, $task_id = 0, $category_id = 0, $owner_id = 0) {
         $q = new w2p_Database_Query();
         $q->addQuery('f.*');
@@ -228,6 +264,11 @@ class CFile extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /**
+     * Does nothing any more.
+     *
+     * @return null
+     */
     public function addHelpDeskTaskLog()
     {
         trigger_error("The CFiles->addHelpDeskTaskLog method has been deprecated in 3.2 and will be removed in v5.0. There is no replacement in core.", E_USER_NOTICE );
@@ -279,6 +320,12 @@ class CFile extends w2p_Core_BaseObject {
         return true;
     }
 
+    /**
+     * Whether the current user owns the file's project (and so may manage its
+     * files).
+     *
+     * @return bool
+     */
     public function canAdmin() {
         if (!$this->file_project) {
             return false;
@@ -294,6 +341,7 @@ class CFile extends w2p_Core_BaseObject {
         return ($project->project_owner == $this->_AppUI->user_id);
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ($this->file_id == 0 && '' == $this->file_real_filename) {
@@ -319,14 +367,22 @@ class CFile extends w2p_Core_BaseObject {
     }
 
     /**
+     * Does nothing any more: returns true.
+     *
      * @deprecated
+     *
+     * @return bool
      */
     public function checkout($userId, $fileId, $coReason) {
         return true;
     }
 
     /**
+     * Does nothing any more: returns true.
+     *
      * @deprecated
+     *
+     * @return bool
      */
     public function cancelCheckout($fileId) {
         return true;
@@ -341,6 +397,7 @@ class CFile extends w2p_Core_BaseObject {
         return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $result = false;
@@ -359,35 +416,48 @@ class CFile extends w2p_Core_BaseObject {
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         $this->_file_id = $this->file_id;
 
-        parent::hook_preDelete();
+        return parent::hook_preDelete();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $indexer = new w2p_FileSystem_Indexer($this->_getQuery());
         $indexer->clear($this->_old_key);
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
     /**
+     * Does nothing any more: returns true.
+     *
      * @deprecated
+     *
+     * @return bool
      */
     public function notify($notify) {
         return true;
     }
 
     /**
+     * Does nothing any more: returns true.
+     *
      * @deprecated
+     *
+     * @return bool
      */
     public function notifyContacts($notifyContacts) {
         return true;
     }
 
+    /**
+     * Load a CContact instead.
+     */
     public function getOwner()
     {
         trigger_error("The CFile->getOwner method has been deprecated in v3.2 and will be removed in v5.0. Please use just load a CContact object instead", E_USER_NOTICE );
@@ -398,9 +468,13 @@ class CFile extends w2p_Core_BaseObject {
         return $contact->contact_display_name;
     }
 
-    /** @deprecated */
+    /**
+     * Load a CTask instead.
+     *
+     * @deprecated
+     */
     public function getTaskName() {
-        trigger_error("The CFile->getTaskName method has been deprecated in v3.0 and will be removed in v4.0. Please use just load a CTask object instead", E_USER_NOTICE );
+        trigger_error("The CFile->getTaskName method has been deprecated in v3.0 and will be removed in v6.0. Please use just load a CTask object instead", E_USER_NOTICE );
 
         $task = new CTask();
         $task->load((int)$this->file_task);
@@ -408,7 +482,12 @@ class CFile extends w2p_Core_BaseObject {
         return $task->task_name;
     }
 
-    /** @deprecated */
+    /**
+     * Use w2p_FileSystem_Indexer::index().
+     *
+     * @deprecated
+     * @return void
+     */
     public function indexStrings()
     {
         trigger_error("CFile->indexStrings() has been deprecated in v3.2 and will be removed by v5.0. Please use w2p_FileSystem_Indexer->index() instead.", E_USER_NOTICE);
@@ -417,13 +496,21 @@ class CFile extends w2p_Core_BaseObject {
         $indexer->index($this);
     }
 
-    /** @deprecated */
+    /**
+     * Whether files can be stored.
+     *
+     * @deprecated
+     */
     public function isWritable()
     {
         return $this->getFileSystem()->isWritable();
     }
 
-    /** @deprecated */
+    /**
+     * Deletes the stored file, as it was saved.
+     *
+     * @deprecated
+     */
     public function deleteFile()
     {
         // delete() checked canDelete() first, and the file system checks it
@@ -439,19 +526,31 @@ class CFile extends w2p_Core_BaseObject {
         return $this->getFileSystem()->delete($this);
     }
 
-    /** @deprecated */
+    /**
+     * Moves the file to its project's folder after its project changed.
+     *
+     * @deprecated
+     */
     public function moveFile($oldProj, $realname)
     {
         return $this->getFileSystem()->move($this, $oldProj, $realname);
     }
 
-    /** @deprecated */
+    /**
+     * Copies the stored file; returns the copy's name, or false.
+     *
+     * @deprecated
+     */
     public function duplicateFile($oldProj, $realname)
     {
         return $this->getFileSystem()->duplicate($oldProj, $realname, $this->_AppUI);
     }
 
-    /** @deprecated */
+    /**
+     * Stores an upload for the file.
+     *
+     * @deprecated
+     */
     public function moveTemp($upload)
     {
         return $this->getFileSystem()->moveTemp($this, $upload, $this->_AppUI);

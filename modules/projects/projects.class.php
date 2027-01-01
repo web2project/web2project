@@ -37,6 +37,7 @@ class CProject extends w2p_Core_BaseObject
     public $project_created = null;
     public $project_updated = null;
 
+    /** @var array */
     protected $st_projects_arr = array();
     /*
      * @deprecated fields, kept to make sure the bind() works properly
@@ -55,11 +56,28 @@ class CProject extends w2p_Core_BaseObject
     public $stored_contacts = array();
     protected $_derivedProperties = array('budget', 'stored_departments', 'stored_contacts');
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('projects', 'project_id');
     }
 
+    /**
+     * Public filter and sort names supported by listAllowed().
+     *
+     * @return array<string, string>
+     */
+    protected function getListAllowedFieldMap(): array
+    {
+        return array(
+            'name' => 'project_name',
+            'company' => 'project_company',
+            'active' => 'project_active',
+            'status' => 'project_status',
+        );
+    }
+
+    /** {@inheritDoc} */
     public function bind($hash, $prefix = null, $checkSlashes = true, $bindAll = false)
     {
         $result = parent::bind($hash, $prefix, $checkSlashes, $bindAll);
@@ -68,6 +86,7 @@ class CProject extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == $this->project_name) {
@@ -87,8 +106,11 @@ class CProject extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postLoad() {
         $this->budget = $this->getBudget();
+
+        return $this;
     }
 
     /**
@@ -122,12 +144,13 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList($this->_tbl_key);
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $q = $this->_getQuery();
         $q->addTable('tasks');
         $q->addQuery('task_id');
-        $q->addWhere('task_project = ' . $this->_old_key);
+        $q->addWhere('task_project = ' . (int) $this->_old_key);
         $tasks_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -141,7 +164,7 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         $q->addTable('files');
         $q->addQuery('file_id');
-        $q->addWhere('file_project = ' . $this->_old_key);
+        $q->addWhere('file_project = ' . (int) $this->_old_key);
         $files_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -154,7 +177,7 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         $q->addTable('events');
         $q->addQuery('event_id');
-        $q->addWhere('event_project = ' . $this->_old_key);
+        $q->addWhere('event_project = ' . (int) $this->_old_key);
         $events_to_delete = $q->loadColumn();
 
         $q->clear();
@@ -171,7 +194,7 @@ class CProject extends w2p_Core_BaseObject
             $q->clear();
             $q->addTable('links');
             $q->addQuery('link_id');
-            $q->addWhere('link_project = ' . $this->_old_key);
+            $q->addWhere('link_project = ' . (int) $this->_old_key);
             $links_to_delete = $q->loadColumn();
 
             $q->clear();
@@ -185,12 +208,12 @@ class CProject extends w2p_Core_BaseObject
         $q->clear();
         // remove the project-contacts and project-departments map
         $q->setDelete('project_contacts');
-        $q->addWhere('project_id =' . $this->_old_key);
+        $q->addWhere('project_id =' . (int) $this->_old_key);
         $q->exec();
 
         $q->clear();
         $q->setDelete('project_departments');
-        $q->addWhere('project_id =' . $this->_old_key);
+        $q->addWhere('project_id =' . (int) $this->_old_key);
         $q->exec();
 
         // Remove the task that stood for this project inside its parent
@@ -217,12 +240,9 @@ class CProject extends w2p_Core_BaseObject
 
         // hook_postDelete, not hook_preDelete: the base class removes the
         // project's custom field values and records the delete in history.
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
-    /**
-     * Import tasks from another project
-     * */
     /**
      * Whether the user may copy the tasks of that project: it must exist and
      * be visible to them. The form offers only template projects, but the
@@ -249,7 +269,13 @@ class CProject extends w2p_Core_BaseObject
             && $this->_perms->checkModuleItem('projects', 'view', $from_project_id);
     }
 
-    public function importTasks($from_project_id, CTask $newTask = null)
+    /**
+     * Copies another project's tasks into this one, moved to this project's
+     * start; returns the errors, if any.
+     *
+     * @param ?\CTask $newTask
+     */
+    public function importTasks($from_project_id, ?CTask $newTask = null)
     {
         if (!$this->canImportTasksFrom($from_project_id)) {
             return array('importTasks' => 'You may not import the tasks of that project');
@@ -305,9 +331,12 @@ class CProject extends w2p_Core_BaseObject
             // There are no allowed companies, so don't allow projects.
             $extra['where'] = '1 = 0';
         }
-        return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias);
+        // project_departments (joined above) has a project_id column too, so
+        // the allowed and denied project ids name the projects table.
+        return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias ?: 'projects');
     }
 
+    /** {@inheritDoc} */
     public function getAllowedSQL($uid, $index = null)
     {
         $oCpy = new CCompany();
@@ -316,12 +345,13 @@ class CProject extends w2p_Core_BaseObject
 
         $oDpt = new CDepartment();
         $oDpt->overrideDatabase($this->_query);
-        $where += $oDpt->getAllowedSQL($uid, 'dept_id');
+        $where = array_merge($where, $oDpt->getAllowedSQL($uid, 'dept_id'));
 
         $project_where = parent::getAllowedSQL($uid, $index);
         return array_merge($where, $project_where);
     }
 
+    /** {@inheritDoc} */
     public function setAllowedSQL($uid, $query, $index = null, $key = 'pr')
     {
         $oCpy = new CCompany;
@@ -343,60 +373,39 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
-     * 	Overload of the w2PObject::getDeniedRecords
-     * 	to ensure that the projects owned by denied companies are denied.
+     * The projects the user may not see: those the projects permissions deny
+     * and every other project getAllowedRecords() leaves out, so the two
+     * apply the same company and department rules.
      *
-     * 	@author handco <handco@sourceforge.net>
-     * 	@see    w2PObject::getAllowedRecords
+     * A project is allowed when its company is allowed and it has an allowed
+     * department or none; until 5.1 this denied a project only when its
+     * company and its department were both denied.
+     *
+     * @param int $uid
+     *
+     * @return list<int>
      */
     public function getDeniedRecords($uid)
     {
-        $aBuf1 = parent::getDeniedRecords($uid);
+        // Read once per request for each user, as the allowed records are
+        // (and forgotten with them on any write): the calendar pages ask
+        // several times.
+        /** @var list<int> $denied */
+        $denied = $this->allowedRecordsOnce(array('denied projects', $uid), function () use ($uid) {
+            $denied = array_map('intval', parent::getDeniedRecords($uid));
 
-        $oCpy = new CCompany();
-        $oCpy->overrideDatabase($this->_query);
-        // Retrieve which projects are allowed due to the company rules
-        $aCpiesAllowed = $oCpy->getAllowedRecords($uid, 'company_id,company_name');
+            $allowed = array_map('intval', array_keys($this->getAllowedRecords($uid, 'projects.project_id', '', 'project_id')));
 
-        //Department permissions
-        $oDpt = new CDepartment();
-        $oDpt->overrideDatabase($this->_query);
-        $aDptsAllowed = $oDpt->getAllowedRecords($uid, 'dept_id,dept_name');
+            $q = $this->_getQuery();
+            $q->addTable('projects');
+            $q->addQuery('project_id');
+            $all = array_map('intval', $q->loadColumn());
+            $q->clear();
 
-        $q = $this->_getQuery();
-        $q->addTable('projects');
-        $q->addQuery('projects.project_id');
-        $q->addJoin('project_departments', 'pd', 'pd.project_id = projects.project_id');
+            return array_values(array_unique(array_merge($denied, array_diff($all, $allowed))));
+        });
 
-        if (count($aCpiesAllowed)) {
-            if ((array_search('0', $aCpiesAllowed)) === false) {
-                //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (project_company IN (' . implode(',', array_keys($aCpiesAllowed)) . '))');
-            } else {
-                //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-            }
-        } else {
-            //if the user is not allowed any company then lets shut him off
-            $q->addWhere('0=1');
-        }
-
-        if (count($aDptsAllowed)) {
-            if ((array_search('0', $aDptsAllowed)) === false) {
-                //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere('NOT (department_id IN (' . implode(',', array_keys($aDptsAllowed)) . '))');
-            } else {
-                //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-                $q->addWhere('NOT (department_id IS NULL)');
-            }
-        } else {
-            //If 0 (All Items of a module) are permited then don't add a where clause so the user is permitted to see all
-            $q->addWhere('NOT (department_id IS NULL)');
-        }
-
-        $aBuf2 = $q->loadColumn();
-        $q->clear();
-
-        return array_merge($aBuf1, $aBuf2);
+        return $denied;
     }
 
     /**
@@ -441,6 +450,9 @@ class CProject extends w2p_Core_BaseObject
         return array('criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style);
     }
 
+    /**
+     * The project's budget, category => amount.
+     */
     public function getBudget()
     {
         $q = $this->_getQuery();
@@ -451,6 +463,13 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList('budget_category');
     }
 
+    /**
+     * Replaces the project's budget with category => amount.
+     *
+     * @param array $budgets
+     *
+     * @return bool
+     */
     public function storeBudget(array $budgets)
     {
         $q = $this->_getQuery();
@@ -500,13 +519,15 @@ class CProject extends w2p_Core_BaseObject
         return $budget;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate()
     {
         $q = $this->_getQuery();
         $this->project_created = $q->dbfnNowWithTZ();
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $q = $this->_getQuery();
@@ -567,7 +588,7 @@ class CProject extends w2p_Core_BaseObject
             $this->project_original_parent = $this->project_id;
         }
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
     /**
@@ -591,9 +612,10 @@ class CProject extends w2p_Core_BaseObject
             $q->clear();
         }
 
-        parent::hook_postCreate();
+        return parent::hook_postCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         $q = $this->_getQuery();
@@ -639,8 +661,13 @@ class CProject extends w2p_Core_BaseObject
 
         CTask::storeTokenTask($this->_AppUI, $this->project_id);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
+    /**
+     * E-mails the project's owner that it was submitted or updated.
+     *
+     * @return void
+     */
     public function notifyOwner($isNotNew)
     {
         $user = new CUser();
@@ -659,11 +686,17 @@ class CProject extends w2p_Core_BaseObject
         $mail->Send();
     }
 
+    /**
+     * E-mails the project's contacts that it was submitted or updated; returns
+     * an empty string.
+     *
+     * @return string
+     */
     public function notifyContacts($isNotNew)
     {
         $subject = (intval($isNotNew)) ? "Project Updated: $this->project_name " : "Project Submitted: $this->project_name ";
 
-        $users = CProject::getContacts($this->_AppUI, $this->project_id);
+        $users = (array) $this->getContactList();
         if (count($users)) {
             $emailManager = new w2p_Output_EmailManager($this->_AppUI);
             $body = $emailManager->getProjectNotify($this, $isNotNew);
@@ -679,6 +712,11 @@ class CProject extends w2p_Core_BaseObject
         return '';
     }
 
+    /**
+     * The projects the user may see (only active ones by default).
+     *
+     * @param bool $activeOnly
+     */
     public function getAllowedProjects($userId, $activeOnly = true)
     {
 
@@ -695,6 +733,10 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList('project_id');
     }
 
+    /**
+     * The project's contacts the user may see, by contact id; when Contacts is
+     * active.
+     */
     public function getContactList()
     {
         if ($this->_AppUI->isActiveModule('contacts') && canView('contacts')) {
@@ -711,7 +753,7 @@ class CProject extends w2p_Core_BaseObject
 
             $q->addWhere('
 				(contact_private=0
-					OR (contact_private=1 AND contact_owner=' . $this->_AppUI->user_id . ')
+					OR (contact_private=1 AND contact_owner=' . (int) $this->_AppUI->user_id . ')
 					OR contact_owner IS NULL OR contact_owner = 0
 				)');
 
@@ -725,11 +767,13 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getContactList().
+     *
      * @deprecated
      */
     public static function getContacts($notUsed, $projectId)
     {
-        trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getContacts has been deprecated in v3.0 and will be removed in v6.0. Please use CProject->getContactList() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         //TODO: We need to convert this from static to use ->overrideDatabase() for testing.
@@ -738,6 +782,10 @@ class CProject extends w2p_Core_BaseObject
         return $project->getContactList();
     }
 
+    /**
+     * The project's departments, when Departments is active and the user can
+     * view it.
+     */
     public function getDepartmentList()
     {
         if ($this->_AppUI->isActiveModule('departments') && canView('departments')) {
@@ -755,6 +803,50 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * getDepartmentList() for each of the projects, in one query: project id
+     *   => dept id => dept_id, dept_name and dept_phone, by department id.
+     *   null when getDepartmentList() would give nothing (Departments
+     *   inactive, or the user may not view it).
+     *
+     * @param list<int> $projectIds
+     *
+     * @return array<int, array<int|string, array<string, mixed>>>|null
+     */
+    public function departmentListsOf(array $projectIds): ?array
+    {
+        if (!($this->_AppUI->isActiveModule('departments') && canView('departments'))) {
+            return null;
+        }
+        $lists = array_fill_keys(array_map('intval', $projectIds), array());
+        if (array() === $lists) {
+            return $lists;
+        }
+        // getDepartmentList()'s query and permissions, for all the projects.
+        $q = $this->_getQuery();
+        $q->addTable('departments', 'a');
+        $q->addTable('project_departments', 'b');
+        $q->addQuery('b.project_id, a.dept_id, a.dept_name, a.dept_phone');
+        $q->addWhere('a.dept_id = b.department_id');
+        $q->addWhereIn('b.project_id', array_keys($lists));
+        $q->addOrder('b.project_id, a.dept_id');
+
+        $department = new CDepartment();
+        $department->overrideDatabase($this->_query);
+        $q = $department->setAllowedSQL($this->_AppUI->user_id, $q);
+
+        foreach ($q->loadList() as $row) {
+            $projectId = (int) $row['project_id'];
+            unset($row['project_id']);
+            $lists[$projectId][$row['dept_id']] = $row;
+        }
+
+        return $lists;
+    }
+
+    /**
+     * The project's forums, when Forums is active and the user can view it.
+     */
     public function getForumList()
     {
 		if ($this->_AppUI->isActiveModule('forums') && canView('forums')) {
@@ -773,11 +865,13 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use getForumList().
+     *
      * @deprecated
      */
     public static function getForums($notUsed, $projectId)
     {
-        trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed by v4.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getForums has been deprecated in v3.0 and will be removed in v6.0. Please use CProject->getForumList() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         //TODO: We need to convert this from static to use ->overrideDatabase() for testing.
@@ -786,6 +880,9 @@ class CProject extends w2p_Core_BaseObject
         return $project->getForumList();
     }
 
+    /**
+     * The project's company id.
+     */
     public function company()
     {
         $this->load();
@@ -793,11 +890,13 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use company().
+     *
      * @deprecated
      */
     public static function getCompany($projectId)
     {
-        trigger_error("CProject::getCompany has been deprecated in v3.1 and will be removed by v4.0. Please use CProject->company() instead.", E_USER_NOTICE);
+        trigger_error("CProject::getCompany has been deprecated in v3.1 and will be removed in v6.0. Please use CProject->company() instead.", E_USER_NOTICE);
 
         $project = new CProject();
         $project->project_id = $projectId;
@@ -805,22 +904,24 @@ class CProject extends w2p_Core_BaseObject
         return $project->company();
     }
 
-    public static function getBillingCodes($companyId, $all = false)
+    /**
+     * The billing codes of a company and those for all companies, id => name,
+     * active and deleted.
+     */
+    public static function getBillingCodes($companyId)
     {
         $q = new w2p_Database_Query();
         $q->addTable('billingcode');
         $q->addQuery('billingcode_id, billingcode_name');
         $q->addOrder('billingcode_name');
-        if ($all) {
-            $q->addWhere('billingcode_status = 1');
-        } else {
-            $q->addWhere('billingcode_status = 0');
-        }
         $q->addWhere('(billingcode_company = 0 OR billingcode_company = ' . (int) $companyId . ')');
 
         return $q->loadHashList();
     }
 
+    /**
+     * The users who own a project, user id => name.
+     */
     public static function getOwners()
     {
 
@@ -836,6 +937,11 @@ class CProject extends w2p_Core_BaseObject
         return $q->loadHashList();
     }
 
+    /**
+     * Stores the project's last task, actual end date and task count.
+     *
+     * @return void
+     */
     public static function updateTaskCache($project_id, $task_id, $project_actual_end_date, $project_task_count)
     {
         $project_id = (int) $project_id;
@@ -853,11 +959,15 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use updateTaskCache().
+     *
      * @deprecated
+     *
+     * @return void
      */
     public static function updateTaskCount($projectId, $taskCount)
     {
-        trigger_error("CProject::updateTaskCount has been deprecated in v2.3 and will be removed by v4.0. Please use CProject::updateTaskCache instead.", E_USER_NOTICE);
+        trigger_error("CProject::updateTaskCount has been deprecated in v2.3 and will be removed in v6.0. Please use CProject::updateTaskCache instead.", E_USER_NOTICE);
 
         if ((int) $projectId) {
             $project = new CProject();
@@ -891,17 +1001,24 @@ class CProject extends w2p_Core_BaseObject
     }
 
     /**
+     * Use CTask::getTaskCount().
+     *
      * @deprecated
      */
     public static function hasTasks($projectId, $override = null)
     {
-        trigger_error("CProject::hasTasks() has been deprecated in v3.0 and will be removed in v4.0. Please use CTask->getTaskCount() instead.", E_USER_NOTICE);
+        trigger_error("CProject::hasTasks() has been deprecated in v3.0 and will be removed in v6.0. Please use CTask->getTaskCount() instead.", E_USER_NOTICE);
 
         $task = new CTask();
         $task->overrideDatabase($override);
         return $task->getTaskCount($projectId);
     }
 
+    /**
+     * Stores the hours logged on the project's tasks.
+     *
+     * @return void
+     */
     public static function updateHoursWorked($project_id)
     {
         $project_id = (int) $project_id;
@@ -923,6 +1040,12 @@ class CProject extends w2p_Core_BaseObject
         self::updatePercentComplete($project_id);
     }
 
+    /**
+     * Stores the project's percent complete, from its top-level tasks weighted
+     * by duration.
+     *
+     * @return void
+     */
     public static function updatePercentComplete($project_id)
     {
         if (!$project_id) {
@@ -934,7 +1057,7 @@ class CProject extends w2p_Core_BaseObject
         $q->addTable('projects');
         $q->addQuery('SUM(t1.task_duration * t1.task_percent_complete * IF(t1.task_duration_type = 24, ' . $working_hours . ', t1.task_duration_type)) / SUM(t1.task_duration * IF(t1.task_duration_type = 24, ' . $working_hours . ', t1.task_duration_type)) AS project_percent_complete');
         $q->addJoin('tasks', 't1', 'projects.project_id = t1.task_project', 'inner');
-        $q->addWhere('project_id = ' . $project_id . ' AND t1.task_id = t1.task_parent');
+        $q->addWhere('project_id = ' . (int) $project_id . ' AND t1.task_id = t1.task_parent');
         $q->addWhere('task_status <> -1');
         $project_percent_complete = $q->loadResult();
         $q->clear();
@@ -945,7 +1068,7 @@ class CProject extends w2p_Core_BaseObject
         $q->addTable('projects');
         $q->addUpdate('project_percent_complete', $project_percent_complete);
         $q->addUpdate('project_scheduled_hours', $project_scheduled_hours);
-        $q->addWhere('project_id = ' . $project_id);
+        $q->addWhere('project_id = ' . (int) $project_id);
         $q->exec();
 
         /** @var w2p_Core_CAppUI $AppUI */
@@ -965,7 +1088,7 @@ class CProject extends w2p_Core_BaseObject
      */
     public function getTotalProjectHours()
     {
-        trigger_error("CProject->getTotalProjectHours() has been deprecated in v3.0 and will be removed in v4.0. Please use the project_scheduled_hours column instead.", E_USER_NOTICE);
+        trigger_error("CProject->getTotalProjectHours() has been deprecated in v3.0 and will be removed in v6.0. Please use the project_scheduled_hours column instead.", E_USER_NOTICE);
 
         if ('' == $this->project_name)
         {
@@ -976,6 +1099,14 @@ class CProject extends w2p_Core_BaseObject
     }
 
     //TODO: this method should be moved to CTaskLog
+    /**
+     * The project's task logs, with the filters chosen.
+     *
+     * @param int|string $user_id       only this user's logs; 0 for everyone's
+     * @param bool       $hide_inactive
+     * @param bool       $hide_complete
+     * @param int|string $cost_code     only this billing code's logs; 0 for all
+     */
     public function getTaskLogs($notUsed, $projectId, $user_id = 0, $hide_inactive = false, $hide_complete = false, $cost_code = 0)
     {
         $q = $this->_getQuery();
@@ -995,8 +1126,12 @@ class CProject extends w2p_Core_BaseObject
 		$q->addJoin('billingcode', 'b', 'task_log.task_log_costcode = billingcode_id');
 
 		$q->addWhere('task_project = ' . (int) $projectId);
+		// The user and billing code come from the Task Logs tab's filters
+		// (the request and the session): only their ids go into the SQL.
+		$user_id = (int) $user_id;
+		$cost_code = (int) $cost_code;
 		if ($user_id > 0) {
-			$q->addWhere('task_log_creator=' . $user_id);
+			$q->addWhere('task_log_creator = ' . $user_id);
 		}
 		if ($hide_inactive) {
 			$q->addWhere('task_status>=0');
@@ -1005,7 +1140,7 @@ class CProject extends w2p_Core_BaseObject
 			$q->addWhere('task_percent_complete < 100');
 		}
 		if ($cost_code > 0) {
-			$q->addWhere("billingcode_id = $cost_code");
+			$q->addWhere('billingcode_id = ' . $cost_code);
 		}
 		$q->addOrder('task_log_date');
 		$q->addOrder('task_log_created');
@@ -1014,6 +1149,11 @@ class CProject extends w2p_Core_BaseObject
 		return $q->loadList();
 	}
 
+    /**
+     * How Smart Search searches projects.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'projects';
         $search['table_alias'] = 'p';
@@ -1039,8 +1179,10 @@ class CProject extends w2p_Core_BaseObject
         return $search;
     }
 
-    /*
+    /**
      * TODO: Everything below this is UGLY and needs cleanup.
+     *
+     * @param bool $active_only
      */
     public function getStructuredProjects($active_only = false)
     {
@@ -1085,6 +1227,13 @@ class CProject extends w2p_Core_BaseObject
         return $this->st_projects_arr;
     }
 
+    /**
+     * Adds a project's subprojects to the list, all the way down.
+     *
+     * @param int $level
+     *
+     * @return void
+     */
     public function find_proj_child(&$tarr, $parent, $level = 0) {
         $level++;
         $n = count($tarr);
@@ -1096,10 +1245,20 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * Adds a project to the list, at its level.
+     *
+     * @param int $level
+     *
+     * @return void
+     */
     protected function show_st_project(&$a, $level = 0) {
         $this->st_projects_arr[] = array($a, $level);
     }
 
+    /**
+     * Every project, by id, with its parent left empty when it is its own.
+     */
     public function getProjects()
     {
         $st_projects = array(0 => '');
@@ -1114,6 +1273,11 @@ class CProject extends w2p_Core_BaseObject
         return $st_projects;
     }
 
+    /**
+     * Empties the parent of each project that is its own parent.
+     *
+     * @return void
+     */
     protected function reset_project_parents(&$projects)
     {
         foreach ($projects as $key => $project) {
@@ -1122,6 +1286,9 @@ class CProject extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The number of projects in each status (of a company, or all).
+     */
     public function getProjectsByStatus($company_id = 0)
     {
         $q = $this->_getQuery();

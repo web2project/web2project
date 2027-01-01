@@ -22,6 +22,8 @@ class w2p_Authenticators_PasswordReset
     protected $query;
 
     /**
+     * Issues and checks lost-password links.
+     *
      * @param w2p_Database_Query|null $query
      */
     public function __construct($query = null)
@@ -86,7 +88,8 @@ class w2p_Authenticators_PasswordReset
     {
         $perms = new w2p_Extensions_Permissions();
 
-        return (bool) $perms->isUserPermitted((int) $userId);
+        return (new CUser())->isLocalLoginAllowed((int) $userId)
+            && (bool) $perms->isUserPermitted((int) $userId);
     }
 
     /**
@@ -111,7 +114,7 @@ class w2p_Authenticators_PasswordReset
         $q->clear();
         $q->addTable('password_resets');
         $q->addQuery('COUNT(*)');
-        $q->addWhere('reset_user = ' . $userId);
+        $q->addWhere('reset_user = ' . (int) $userId);
         $q->addWhere('reset_created > ' . $q->quote(gmdate('Y-m-d H:i:s', $now - self::THROTTLE)));
         $recent = (int) $q->loadResult();
         $q->clear();
@@ -192,6 +195,9 @@ class w2p_Authenticators_PasswordReset
         $q->clear();
         $q->addTable('users');
         $q->addUpdate('user_password', $auth->hashPassword($password));
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+        }
         $q->addWhere('user_id = ' . (int) $userId);
         $ok = $q->exec();
         $q->clear();
@@ -222,6 +228,8 @@ class w2p_Authenticators_PasswordReset
      * Removes every token of a user.
      *
      * @param int $userId
+     *
+     * @return void
      */
     public function removeTokens($userId)
     {

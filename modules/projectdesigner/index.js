@@ -4,9 +4,10 @@ function update_workspace(id) {
 	if (tr == null) {
 		return;
 	}
-	(tr.style.display == "none") ? eval('document.frmWorkspace.pd_option_view_'+id+'.value=0') : eval('document.frmWorkspace.pd_option_view_'+id+'.value=1');
-	(tr.style.display == "none") ? eval('document.editFrm.pd_option_view_'+id+'.value=0') : eval('document.editFrm.pd_option_view_'+id+'.value=1');
-	(tr.style.display == "none") ? eval('document.frm_bulk.pd_option_view_'+id+'.value=0') : eval('document.frm_bulk.pd_option_view_'+id+'.value=1');
+	var shown = (tr.style.display == "none") ? 0 : 1;
+	document.forms['frmWorkspace'].elements['pd_option_view_' + id].value = shown;
+	document.forms['editFrm'].elements['pd_option_view_' + id].value = shown;
+	document.forms['frm_bulk'].elements['pd_option_view_' + id].value = shown;
 }
 
 /**
@@ -89,26 +90,11 @@ function next_working_day( dateObj ) {
 }
 	
 function addBulkComponent(li) {
-//IE
-  if (document.all || navigator.appName == "Microsoft Internet Explorer") {
-	var form = document.frm_bulk;
-      var ni = document.getElementById('tbl_bulk');
-      var newitem = document.createElement('input');
-      var htmltxt = "";
-      newitem.id = 'bulk_selected_task['+li+']';
-      newitem.name = 'bulk_selected_task['+li+']';
-      newitem.type = 'hidden';
-      ni.appendChild(newitem);
-  } else {
-//Non IE
-	var form = document.frm_bulk;
-      var ni = document.getElementById('tbl_bulk');
-      var newitem = document.createElement('input');
-      newitem.setAttribute("id",'bulk_selected_task['+li+']');
-      newitem.setAttribute("name",'bulk_selected_task['+li+']');
-      newitem.setAttribute("type",'hidden');
-      ni.appendChild(newitem);
-  }
+	var newitem = document.createElement('input');
+	newitem.type = 'hidden';
+	newitem.id = 'bulk_selected_task[' + li + ']';
+	newitem.name = 'bulk_selected_task[' + li + ']';
+	document.getElementById('tbl_bulk').appendChild(newitem);
 }
 
 function removeBulkComponent(li) {
@@ -119,20 +105,6 @@ function removeBulkComponent(li) {
     }
 }
 
-
-function getStyle(nodeName, sStyle, iStyle) {
-    var element = document.getElementById(nodeName);
-    if (!element) {
-        return '';
-    }
-    if (window.getComputedStyle) {
-        var style=document.defaultView.getComputedStyle(element,null);
-        var value = style.getPropertyValue(sStyle);
-    } else {
-        var value = eval("element.currentStyle." + iStyle);
-    }
-    return value;
-}
 
 function select_all_rows(cmbObj, elements_name) {
     var checked = cmbObj.checked;
@@ -145,124 +117,6 @@ function select_all_rows(cmbObj, elements_name) {
 
         result = (checked) ? addBulkComponent(id) : removeBulkComponent(id);
     }
-}
-
-function mult_sel(cmbObj, box_name, form_name) {
-	var f = eval('document.'+form_name);
-	var check = cmbObj.checked;
-
-      for (var i=0, i_cmp=f.length;i < i_cmp;i++) {
-	      fldObj = f.elements[i];
-	      var field_name = fldObj.id;
-	      if (fldObj.type == 'checkbox' && field_name.indexOf(box_name) >= 0) {
-	            id = field_name.replace('selected_task_','');
-	            //lets find the right row before continuing
-      			var trs = document.getElementsByTagName('tr');
-      			for (var ri=0, ri_cmp=trs.length;ri<ri_cmp;ri++) {
-			        rowObj = trs[ri];
-			        var row_id = rowObj.id;
-	      			if (row_id.indexOf('task_'+id+'_') >= 0) {
-	            		row = document.getElementById(row_id);
-	            	}
-	            }
-		        var oldcheck = fldObj.checked;
-	            fldObj.checked = (check) ? true : false;
-	            if (check) {
-	                  highlight_tds(row, 2, id);
-	                  //Only add the component if it didn't exist or else we get JS trouble
-	                  if (!oldcheck) {
-	                        addBulkComponent(id);
-	                  }
-	            } else {
-	                  highlight_tds(row, 0, id);
-	                  //Only remove the component if it exists or else we get JS trouble
-	                  if (oldcheck) {
-	                        removeBulkComponent(id);
-	                  }
-	            }
-	      }
-      }
-}
-
-/*
- *  This has been deprecated in favor of css-based highlighting using :hover
- *    instead of Javascript.
- *
- *  @deprecated
- */
-function highlight_tds(row, high, id) {
-//high = 0 or false => remove highlight
-//high = 1 or true => highlight
-//high = 2 => select
-//high = 3 => deselect
-      if (document.getElementsByTagName) {
-            if (row) {
-				var tcs = row.getElementsByTagName('td');
-				var cell_name = '';
-				if (!id) {
-					  check = false;
-				} else {
-					  var f = eval('document.frm_tasks');
-					  if (eval('f.selected_task_'+id)) {
-						var check = eval('f.selected_task_'+id+'.checked');
-					  }
-				}
-				for (var j = 0, j_cmp=tcs.length; j < j_cmp; j+=1) {
-					  cell_name = eval('tcs['+j+'].id');
-					  if(!(cell_name.indexOf('ignore_td_') >= 0)) {
-							if (high == 3) {
-								  tcs[j].style.background = '#FFFFCC';
-							} else if (high == 2 || check) {
-								  tcs[j].style.background = '#FFCCCC';
-							} else if (high == 1) {
-								  tcs[j].style.background = '#FFFFCC';
-							} else {
-								  tcs[j].style.background = original_bgc;
-							}
-					  }
-				}
-			}
-      }
-}
-
-var is_check;
-function select_row(box, id, form_name){
-	var f = eval('document.'+form_name);
-	if (eval('f.selected_task_'+id)) {
-		var check = eval('f.'+box+'_'+id+'.checked');
-		boxObj = eval('f.elements["'+box+'_'+id+'"]');
-		if ((is_check && boxObj.checked && !boxObj.disabled) || (!is_check && !boxObj.checked && !boxObj.disabled)) {
-			boxObj.checked = true;
-			addBulkComponent(id);
-		} else if ((is_check && !boxObj.checked && !boxObj.disabled) || (!is_check && boxObj.checked && !boxObj.disabled)) {
-			boxObj.checked = false;
-			removeBulkComponent(id);
-		}
-	}
-}
-
-function select_box(box, id, row_id, form_name){
-    var f = eval('document.'+form_name);
-	if (eval('f.selected_task_'+id)) {
-        var prop = eval('f.elements["'+box+'_'+id+'"]');
-		boxObj = (prop) ? prop : eval('f.selected_task_'+id);
-		if ((is_check && boxObj.checked && !boxObj.disabled) || (!is_check && !boxObj.checked && !boxObj.disabled)) {
-			row = document.getElementById(row_id);
-			boxObj.checked = true;
-			highlight_tds(row, 2, id);
-			addBulkComponent(id);
-		} else if ((is_check && !boxObj.checked && !boxObj.disabled) || (!is_check && boxObj.checked && !boxObj.disabled)) {
-			row = document.getElementById(row_id);
-			highlight_tds(row, 3, id);
-			boxObj.checked = false;
-			removeBulkComponent(id);
-		}
-	}
-}
-
-function toggle_users(id){
-  var element = document.getElementById(id);
-  element.style.display = (element.style.display == '' || element.style.display == "none") ? "inline" : "none";
 }
 
 function addUser(form) {
@@ -316,30 +170,4 @@ function removeUser(form) {
 			}
 		}
 	}
-}
-
-function expand_selector(id, table_name) {
-      var trs = document.getElementsByTagName('tr');
-
-      for (var i=0, i_cmp=trs.length;i < i_cmp;i++) {
-	      	var tr_name = trs.item(i).id;
-	
-	        if (tr_name.indexOf(id) >= 0) {
-                    var tr = document.getElementById(tr_name);
-                    if (navigator.family == "gecko" || navigator.family == "opera"){            
-                          tr.style.visibility = (tr.style.visibility == '' || tr.style.visibility == "collapse") ? "visible" : "collapse";
-                          tr.style.display = (tr.style.display == "none") ? "" : "none";
-                          var img_expand = document.getElementById(id+'_expand');
-                          var img_collapse = document.getElementById(id+'_collapse');
-                          img_collapse.style.display = (tr.style.visibility == 'visible') ? "inline" : "none";
-                          img_expand.style.display = (tr.style.visibility == '' || tr.style.visibility == "collapse") ? "inline" : "none";
-                    } else {
-                          tr.style.display = (tr.style.display == "none") ? "" : "none";
-                          var img_expand = document.getElementById(id+'_expand');
-                          var img_collapse = document.getElementById(id+'_collapse');
-                          img_collapse.style.display = (tr.style.display == '') ? "inline" : "none";
-                          img_expand.style.display = (tr.style.display == 'none') ? "inline" : "none";
-                    }
-	        }
-      }
 }

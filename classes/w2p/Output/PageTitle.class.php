@@ -13,12 +13,19 @@
  */
 class w2p_Output_PageTitle
 {
+    /** @var string */
     protected static $heading = '';
+    /** @var string */
     protected static $objectName = '';
+    /** @var string */
     protected static $tab = '';
 
     /**
+     * Sets the page's heading, unless one is set already.
+     *
      * @param string $heading plain text, already translated
+     *
+     * @return void
      */
     public static function setHeading($heading)
     {
@@ -28,7 +35,11 @@ class w2p_Output_PageTitle
     }
 
     /**
+     * Sets the name of the record the page shows, unless one is set already.
+     *
      * @param string $name plain text: the record's own name
+     *
+     * @return void
      */
     public static function setObjectName($name)
     {
@@ -38,7 +49,11 @@ class w2p_Output_PageTitle
     }
 
     /**
+     * Sets the page's tab name, unless one is set already.
+     *
      * @param string $tab plain text, already translated
+     *
+     * @return void
      */
     public static function setTab($tab)
     {
@@ -47,6 +62,11 @@ class w2p_Output_PageTitle
         }
     }
 
+    /**
+     * Clears the heading, record name and tab.
+     *
+     * @return void
+     */
     public static function reset()
     {
         self::$heading = self::$objectName = self::$tab = '';

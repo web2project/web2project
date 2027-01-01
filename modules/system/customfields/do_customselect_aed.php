@@ -16,7 +16,12 @@ $option_list = new w2p_Core_CustomOptionList($field_id);
 $option_list->options = array($list_value);
 $option_list->list_option_id = $list_option_id;
 
-//TODO: we should do soething with this result
 $result = ($delete) ? $option_list->delete() : $option_list->store();
 
+// The page adds or removes the option only when this says it worked.
+if (!$result) {
+    http_response_code(400);
+}
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode(array('ok' => $result, 'id' => $result ? (int) $option_list->list_option_id : 0));
 die();

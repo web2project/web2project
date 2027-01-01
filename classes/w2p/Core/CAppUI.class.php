@@ -62,6 +62,25 @@ class w2p_Core_CAppUI
     public $user_type = null;
 
     /**
+     * The authentication state copied into this user's session at login.
+     *
+     * @var string|null
+     */
+    public $user_status = null;
+
+    /**
+     * @var int|null
+     */
+    public $user_auth_epoch = null;
+
+    /**
+     * Whether the database has the authentication-state migration.
+     *
+     * @var bool
+     */
+    public $user_auth_state_available = false;
+
+    /**
      * @var array
      */
     public $user_prefs = null;
@@ -239,12 +258,22 @@ class w2p_Core_CAppUI
         return $this->version_string;
     }
 
-    /** @deprecated */
+    /**
+     * The current time in the user's time zone (see formatTZAwareTime()).
+     *
+     * @deprecated
+     */
     public function getTZAwareTime()
     {
         return $this->formatTZAwareTime();
     }
 
+    /**
+     * Converts a date and time in the user's time zone to UTC, the time zone
+     * the database stores.
+     *
+     * @param string $format
+     */
     public function convertToSystemTZ($datetime = '', $format = 'Y-m-d H:i:s')
     {
         $userTZ = $this->getPref('TIMEZONE');
@@ -265,6 +294,8 @@ class w2p_Core_CAppUI
     /**
      * This converts the date from the GMT/UTC value stored in the database to the
      *   user-specific timezone specified by the user.
+     *
+     * @param string $format
      */
     public function formatTZAwareTime($datetime = '', $format = '')
     {
@@ -285,6 +316,11 @@ class w2p_Core_CAppUI
         return $ts->format($df);
     }
 
+    /**
+     * Sets the user's theme preference to the installed theme (W2P_UISTYLE).
+     *
+     * @return void
+     */
     public function setStyle()
     {
         // the interface style is no longer selectable
@@ -310,24 +346,35 @@ class w2p_Core_CAppUI
      * Checks that the current user preferred style is valid/exists.
      *
      * @deprecated
+     *
+     * @return void
      */
     public function checkStyle()
     {
-        trigger_error("AppUI->checkStyle() has been deprecated in v3.0 and will be removed by v4.0. Please use AppUI->setStyle() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->checkStyle() has been deprecated in v3.0 and will be removed in v6.0. Please use AppUI->setStyle() instead.", E_USER_NOTICE);
 
         $this->setStyle();
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::readDirs().
+     *
+     * @deprecated
+     */
     public function readDirs($path)
     {
-        trigger_error("AppUI->readDirs() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->readDirs() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->readDirs() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->readDirs() instead.", E_USER_NOTICE);
 
         $loader = new w2p_FileSystem_Loader();
         return $loader->readDirs($path);
     }
 
-    /** @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::readFiles() */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::readFiles().
+     *
+     * @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::readFiles()
+     * @param string $filter
+     */
     public function readFiles($path, $filter = '.')
     {
         trigger_error("CAppUI->readFiles() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->readFiles() instead.", E_USER_NOTICE);
@@ -336,7 +383,11 @@ class w2p_Core_CAppUI
         return $loader->readFiles($path, $filter);
     }
 
-    /** @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::checkFileName() */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::checkFileName().
+     *
+     * @deprecated v3.0, removed in v6.0: use w2p_FileSystem_Loader::checkFileName()
+     */
     public function checkFileName($file)
     {
         trigger_error("CAppUI->checkFileName() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->checkFileName() instead.", E_USER_NOTICE);
@@ -345,10 +396,14 @@ class w2p_Core_CAppUI
         return $loader->checkFileName($file);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use w2p_FileSystem_Loader::makeFileNameSafe().
+     *
+     * @deprecated
+     */
     public function makeFileNameSafe($file)
     {
-        trigger_error("AppUI->makeFileNameSafe() has been deprecated in v3.0 and will be removed by v4.0. Please use w2p_FileSystem_Loader->makeFileNameSafe() instead.", E_USER_NOTICE);
+        trigger_error("AppUI->makeFileNameSafe() has been deprecated in v3.0 and will be removed in v6.0. Please use w2p_FileSystem_Loader->makeFileNameSafe() instead.", E_USER_NOTICE);
 
         $loader = new w2p_FileSystem_Loader();
         return $loader->makeFileNameSafe($file);
@@ -360,6 +415,11 @@ class w2p_Core_CAppUI
      * Looks in the user preferences first.  If this value has not been set by the user it uses the system default set in config.php.
      *
      * @param string $loc Locale abbreviation corresponding to the sub-directory name in the locales directory (usually the abbreviated language code).
+     * @param bool   $set Whether to apply it to the session; when false the
+     *   locale is only worked out and returned
+     *
+     * @return array<int, mixed> the locale details: locale and character
+     *   set, language, locale, base locale
      */
     public function setUserLocale($loc = '', $set = true)
     {
@@ -394,9 +454,9 @@ class w2p_Core_CAppUI
             $this->user_locale = $base_locale;
             $this->user_lang = $user_lang;
             $locale_char_set = $lcs;
-        } else {
-            return $user_lang;
         }
+
+        return $user_lang;
     }
 
     /**
@@ -406,6 +466,8 @@ class w2p_Core_CAppUI
      * Falls back to English when the language isn't installed, so a
      * preference naming a removed language can't break the calendars.
      * Call setUserLocale() first.
+     *
+     * @return void
      */
     public function loadLocale()
     {
@@ -426,6 +488,14 @@ class w2p_Core_CAppUI
         include W2P_BASE_DIR . '/locales/core.php';
     }
 
+    /**
+     * The installed locale code for a language and, optionally, a country
+     * (such as "en_US"); the language's first locale when the country has
+     * none.
+     *
+     * @param string       $language
+     * @param string|false $country
+     */
     public function findLanguage($language, $country = false)
     {
         $LANGUAGES = $this->loadLanguages();
@@ -456,9 +526,6 @@ class w2p_Core_CAppUI
         return $first_entry;
     }
 
-    /**
-     * Load the known language codes for loaded locales
-     */
     /**
      * The installed languages, from each locales/<dir>/lang.php.
      *
@@ -517,6 +584,12 @@ class w2p_Core_CAppUI
         }
     }
 
+    /**
+     * Translates $str, changing its case as $flags asks (UI_CASE_*); the work
+     * behind _().
+     *
+     * @param int $flags
+     */
     public function __($str, $flags = 0)
     {
         $str = trim((string) $str);
@@ -590,6 +663,8 @@ class w2p_Core_CAppUI
 
     /**
      * Resets the internal variable
+     *
+     * @return void
      */
     public function resetPlace()
     {
@@ -607,14 +682,6 @@ class w2p_Core_CAppUI
     }
 
     /**
-     * Provides a way to temporary store an object from call to call.
-     *
-     * Primarily useful for holding an object after a failed validation check
-     * without it actually being saved.
-     *
-     * @param object $obj The item to be temporarily stored
-     */
-    /**
      * The token every form that changes data must post as __nonce. It is
      *   random, made once per session (a new CAppUI is made at login and
      *   logout), and checked for every dosql request in index.php.
@@ -631,6 +698,9 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Whether $token is this session's form token (compared in constant
+     * time).
+     *
      * @param mixed $token the posted __nonce
      *
      * @return bool
@@ -641,6 +711,17 @@ class w2p_Core_CAppUI
             && hash_equals($this->__nonce, $token);
     }
 
+    /**
+     * Provides a way to temporary store an object from call to call.
+     *
+     * Primarily useful for holding an object after a failed validation check
+     * without it actually being saved. The next page restores it with
+     * restoreObject().
+     *
+     * @param object $obj The item to be temporarily stored
+     *
+     * @return void
+     */
     public function holdObject($obj)
     {
         $this->objStore = $obj;
@@ -717,6 +798,8 @@ class w2p_Core_CAppUI
      * @param int $msgNo The type of message
      * @param bool $append If true, $msg is appended to the current string otherwise
      * the existing message is overwritten with $msg.
+     *
+     * @return void
      */
     public function setMsg($msg, $msgNo = 0, $append = false)
     {
@@ -782,6 +865,8 @@ class w2p_Core_CAppUI
      *
      * @param string $label The label or key of the state variable
      * @param mixed $value Value to assign to the label/key
+     *
+     * @return void
      */
     public function setState($label, $value = null)
     {
@@ -810,6 +895,12 @@ class w2p_Core_CAppUI
         }
     }
 
+    /**
+     * Stores an integer page state, from $valueArray[$name] when it is set,
+     * else keeps the stored one or $default_value, and returns it.
+     *
+     * @param string $name
+     */
     public function processIntState($label, $valueArray = array(), $name = '', $default_value = 0)
     {
         if (isset($valueArray)) {
@@ -826,6 +917,10 @@ class w2p_Core_CAppUI
         return $this->getState($label);
     }
 
+    /**
+     * A page state from $value when given, else the stored state, the user's
+     * $prefname preference or $default_value (stored for next time).
+     */
     public function checkPrefState($label, $value, $prefname, $default_value = null)
     {
         // Check if we currently have it set
@@ -850,20 +945,124 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Builds a user context without authenticating or changing session state.
+     *
+     * The caller is responsible for authenticating the user and installing this
+     * context as the request's AppUI before constructing model objects.
+     *
+     * @param int         $userId
+     * @param string|null $timezone
+     *
+     * @return self
+     */
+    public static function forUser(int $userId, ?string $timezone = null): self
+    {
+        if ($userId < 1) {
+            throw new \Web2project\Exceptions\NotFound('The requested user was not found.');
+        }
+        if (null !== $timezone) {
+            new \DateTimeZone($timezone);
+        }
+
+        $hadLocaleCharset = array_key_exists('locale_char_set', $GLOBALS);
+        $localeCharset = $GLOBALS['locale_char_set'] ?? null;
+        try {
+            $context = new self();
+            if (!$context->loadUserFields($userId)) {
+                throw new \Web2project\Exceptions\NotFound('The requested user was not found.');
+            }
+
+            $context->loadUserPreferences();
+            if (null !== $timezone) {
+                $context->setPref('TIMEZONE', $timezone);
+            }
+
+            return $context;
+        } finally {
+            if ($hadLocaleCharset) {
+                $GLOBALS['locale_char_set'] = $localeCharset;
+            } else {
+                unset($GLOBALS['locale_char_set']);
+            }
+        }
+    }
+
+    /**
+     * Loads the profile fields shared by password login and stateless contexts.
+     *
+     * @param int         $userId
+     * @param string|null $username
+     *
+     * @return bool
+     */
+    private function loadUserFields(int $userId, ?string $username = null): bool
+    {
+        $q = new w2p_Database_Query;
+        $q->addTable('users');
+        $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
+            'contact_last_name as user_last_name, ' .
+            'contact_company as user_company, contact_department as user_department, user_type');
+        $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');
+
+        /* Begin Hack */
+        /*
+         * This is a particularly annoying hack but I don't know of a better
+         *   way to resolve #457. In v2.0, there was a refactoring to allow for
+         *   muliple contact methods which resulted in the contact_email being
+         *   removed from the contacts table. If the user is upgrading from
+         *   v1.x and they try to log in before applying the database, crash.
+         *   Info: http://bugs.web2project.net/view.php?id=457
+         * This hack was deprecated in dbVersion 26 for v2.2 in December 2010.
+         */
+
+        $qTest = new w2p_Database_Query();
+        $qTest->addTable('w2pversion');
+        $qTest->addQuery('max(db_version)');
+        $dbVersion = $qTest->loadResult();
+        if (false === $dbVersion) {
+            throw new \RuntimeException('The database version could not be read.');
+        }
+
+        $this->user_status = 'active';
+        $this->user_auth_epoch = 0;
+        $this->user_auth_state_available = $dbVersion >= 81;
+        if ($this->user_auth_state_available) {
+            $q->addQuery('user_status, user_auth_epoch');
+        }
+        if ($dbVersion >= 21 && $dbVersion < 26) {
+            $q->leftJoin('contacts_methods', 'cm', 'cm.contact_id = con.contact_id');
+            $q->addWhere("cm.method_name = 'email_primary'");
+            $q->addQuery('cm.method_value AS user_email');
+        }
+        if ($dbVersion < 29) {
+            $q->addQuery("CONCAT(contact_first_name, ' ', contact_last_name) as user_display_name");
+        } else {
+            $q->addQuery('contact_display_name as user_display_name');
+        }
+
+        /* End Hack */
+
+        $where = 'user_id = ' . $userId;
+        if (null !== $username) {
+            $where .= ' AND user_username = ' . $q->quote($username);
+        }
+        $q->addWhere($where);
+
+        return $q->loadObject($this) && 'active' === $this->user_status;
+    }
+
+    /**
+     * Loads the preferences and presentation settings for the current user.
+     */
+    private function loadUserPreferences(): void
+    {
+        $this->loadPrefs((int) $this->user_id);
+        $this->setUserLocale();
+        $this->setStyle();
+    }
+
+    /**
      * Login function
-     *
-     * A number of things are done in this method to prevent illegal entry:
-     * <ul>
-     * <li>The username and password are trimmed and escaped to prevent malicious
-     *     SQL being executed
-     * </ul>
-     * The schema previously used the MySQL PASSWORD function for encryption.  This
-     * Method has been deprecated in favour of PHP's MD5() function for database independance.
-     * The check_legacy_password option is no longer valid
-     *
-     * Upon a successful username and password match, several fields from the user
-     * table are loaded in this object for convenient reference.  The style, locales
-     * and preferences are also loaded at this time.
      *
      * @param string $username The user login name
      * @param string $password The user password
@@ -898,45 +1097,7 @@ class w2p_Core_CAppUI
             return false;
         }
 
-        $q = new w2p_Database_Query;
-        $q->addTable('users');
-        $q->addQuery('user_id, user_contact, contact_first_name as user_first_name, ' .
-            'contact_last_name as user_last_name, ' . 
-            'contact_company as user_company, contact_department as user_department, user_type');
-        $q->addJoin('contacts', 'con', 'con.contact_id = user_contact', 'inner');
-
-        /* Begin Hack */
-        /*
-         * This is a particularly annoying hack but I don't know of a better
-         *   way to resolve #457. In v2.0, there was a refactoring to allow for
-         *   muliple contact methods which resulted in the contact_email being
-         *   removed from the contacts table. If the user is upgrading from
-         *   v1.x and they try to log in before applying the database, crash.
-         *   Info: http://bugs.web2project.net/view.php?id=457
-         * This hack was deprecated in dbVersion 26 for v2.2 in December 2010.
-         */
-
-        $qTest = new w2p_Database_Query();
-        $qTest->addTable('w2pversion');
-        $qTest->addQuery('max(db_version)');
-        $dbVersion = $qTest->loadResult();
-        if ($dbVersion >= 21 && $dbVersion < 26) {
-            $q->leftJoin('contacts_methods', 'cm', 'cm.contact_id = con.contact_id');
-            $q->addWhere("cm.method_name = 'email_primary'");
-            $q->addQuery('cm.method_value AS user_email');
-        }
-        if ($dbVersion < 29) {
-            $q->addQuery("CONCAT(contact_first_name, ' ', contact_last_name) as user_display_name");
-        } else {
-            $q->addQuery('contact_display_name as user_display_name');
-        }
-
-        /* End Hack */
-
-        $q->addWhere('user_id = ' . (int) $user_id . ' AND user_username = ' . $q->quote((string) $username));
-        $q->loadObject($this);
-
-        if (!$this) {
+        if (!$this->loadUserFields((int) $user_id, (string) $username)) {
             dprint(__file__, __line__, 1, 'Failed to load user information');
             return false;
         }
@@ -947,10 +1108,7 @@ class w2p_Core_CAppUI
             session_regenerate_id(true);
         }
 
-        // load the user preferences
-        $this->loadPrefs($this->user_id);
-        $this->setUserLocale();
-        $this->setStyle();
+        $this->loadUserPreferences();
 
         return true;
     }
@@ -960,6 +1118,11 @@ class w2p_Core_CAppUI
      * @Function for regiser log in dotprojet table "user_access_log"
      */
 
+    /**
+     * Records the user's sign-in in user_access_log.
+     *
+     * @return void
+     */
     public function registerLogin()
     {
         $userId = ($this->user_id > 0) ? $this->user_id : 1;
@@ -969,14 +1132,45 @@ class w2p_Core_CAppUI
         $q->addInsert('user_id', '' . $userId);
         $q->addInsert('date_time_in', "'" . $q->dbfnNowWithTZ() . "'", false, true);
         $q->addInsert('user_ip', $_SERVER['REMOTE_ADDR']);
-        $q->exec();
+        if (!$q->exec()) {
+            $q->clear();
+            if ($this->user_auth_state_available) {
+                throw new RuntimeException('The user login could not be recorded.');
+            }
+            // Before the upgrade (db_version < 81) a failed record doesn't
+            // stop the login, or the admin couldn't reach Apply System
+            // Updates. 3.x's migration 056 dropped this table's
+            // AUTO_INCREMENT, and 4.0's 058 puts it back.
+            error_log('web2project: the login could not be recorded in user_access_log; run Apply System Updates.');
+            $this->last_insert_id = 0;
+            return;
+        }
         // The session and "last action" tracking use this id (it was lost
         // when db_insert_id() was removed).
         $this->last_insert_id = (int) $q->_db->insert_id();
+
+        $q->clear();
+        if (!$this->user_auth_state_available) {
+            return;
+        }
+
+        $q->addTable('users');
+        $q->addUpdate('user_last_login', "'" . $q->dbfnNowWithTZ() . "'", false, true);
+        $q->addWhere('user_id = ' . (int) $userId);
+        if (!$q->exec()) {
+            $q->clear();
+            throw new RuntimeException('The user last-login time could not be updated.');
+        }
+        $q->clear();
     }
 
     /**
+     * Records the user's sign-out in user_access_log: the given entry, or
+     * every open one of that user.
+     *
      * @Function for register log out in web2project table "user_acces_log"
+     *
+     * @return void
      */
     public function registerLogout($user_id, $access_log_id = 0)
     {
@@ -994,7 +1188,12 @@ class w2p_Core_CAppUI
     }
 
     /**
+     * Records the time of the user's last request on their user_access_log
+     * entry.
+     *
      * @Function for update table user_acces_log in field date_time_lost_action
+     *
+     * @return void
      */
     public function updateLastAction($last_insert_id)
     {
@@ -1002,17 +1201,21 @@ class w2p_Core_CAppUI
             $q = new w2p_Database_Query;
             $q->addTable('user_access_log');
             $q->addUpdate('date_time_last_action', "'" . $q->dbfnNowWithTZ() . "'", false, true);
-            $q->addWhere('user_access_log_id = ' . $last_insert_id);
+            $q->addWhere('user_access_log_id = ' . (int) $last_insert_id);
             $q->exec();
         }
     }
 
     /**
+     * Deprecated since 2.0; does nothing.
+     *
      * @deprecated
+     *
+     * @return void
      */
     public function logout()
     {
-        trigger_error("The AppUI->logout() method has been deprecated in 2.0 and will be removed in v4.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
+        trigger_error("The AppUI->logout() method has been deprecated in 2.0 and will be removed in v6.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
     }
 
     /**
@@ -1043,6 +1246,8 @@ class w2p_Core_CAppUI
      *
      * @param string $name Name of the preference
      * @param mixed $val The value of the preference
+     *
+     * @return void
      */
     public function setPref($name, $val)
     {
@@ -1096,6 +1301,16 @@ class w2p_Core_CAppUI
      */
     public function getInstalledModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $installed = array();
+            foreach (self::inDirectoryOrder($rows) as $row) {
+                $installed[$row['mod_directory']] = $row['mod_ui_name'];
+            }
+
+            return $installed;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name');
@@ -1110,6 +1325,18 @@ class w2p_Core_CAppUI
      */
     public function getActiveModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $active = array();
+            foreach (self::inDirectoryOrder($rows) as $row) {
+                if (1 === (int) $row['mod_active']) {
+                    $active[$row['mod_directory']] = $row['mod_ui_name'];
+                }
+            }
+
+            return $active;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name');
@@ -1126,6 +1353,21 @@ class w2p_Core_CAppUI
      */
     public function getMenuModules()
     {
+        $rows = self::moduleRows();
+        if (null !== $rows) {
+            $menu = array();
+            foreach ($rows as $row) {
+                if ((int) $row['mod_active'] > 0 && (int) $row['mod_ui_active'] > 0
+                    && 'PUBLIC' !== self::moduleNameKey($row['mod_directory'])
+                    && 'UTILITY' !== self::moduleNameKey($row['mod_type'])) {
+                    $menu[] = array('mod_directory' => $row['mod_directory'],
+                        'mod_ui_name' => $row['mod_ui_name'], 'mod_ui_icon' => $row['mod_ui_icon']);
+                }
+            }
+
+            return $menu;
+        }
+
         $q = new w2p_Database_Query;
         $q->addTable('modules');
         $q->addQuery('mod_directory, mod_ui_name, mod_ui_icon');
@@ -1151,6 +1393,10 @@ class w2p_Core_CAppUI
         return $q->loadList();
     }
 
+    /**
+     * The modules that have item-level permissions, keyed by module name, with
+     * their item table, field and label.
+     */
     public function getPermissionableModuleList()
     {
         $q = new w2p_Database_Query;
@@ -1181,6 +1427,12 @@ class w2p_Core_CAppUI
      */
     public function isActiveModule($module)
     {
+        if (null === self::$activeModules && null !== self::moduleRows()) {
+            self::$activeModules = array();
+            foreach (self::moduleRows() as $row) {
+                self::$activeModules[$row['mod_directory']] = $row['mod_active'];
+            }
+        }
         if (null === self::$activeModules) {
             $q = new w2p_Database_Query;
             $q->addTable('modules');
@@ -1199,16 +1451,92 @@ class w2p_Core_CAppUI
     /**
      * Forgets the cached module list, for code that installs, removes or
      * (de)activates a module.
+     *
+     * @return void
      */
     public static function clearActiveModules()
     {
         self::$activeModules = null;
+        self::$moduleRows = null;
+    }
+
+    /**
+     * The modules table, read on the first module lookup of the request, in
+     *   menu order (mod_ui_order, then mod_directory).
+     *
+     * @var list<array<string, mixed>>|null
+     */
+    private static $moduleRows = null;
+
+    /**
+     * Every installed module's row, in menu order (mod_ui_order, then
+     *   mod_directory), from one query per request; the module
+     *   lists above are built from it. null when it
+     *   can't be read, or when a directory or type isn't a plain name: the
+     *   database compares those ignoring case, trailing spaces and accents,
+     *   which moduleNameKey() only matches for plain names. The lists then
+     *   ask the database as before.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function moduleRows(): ?array
+    {
+        if (null === self::$moduleRows) {
+            $q = new w2p_Database_Query;
+            $q->addTable('modules');
+            $q->addQuery('mod_directory, mod_ui_name, mod_ui_icon, mod_active, mod_ui_active, mod_type');
+            // Modules that share a menu position were in no set order; they
+            // are listed by directory now.
+            $q->addOrder('mod_ui_order, mod_directory');
+            $rows = $q->loadList();
+            if (!$rows) {
+                return null;
+            }
+            foreach ($rows as $row) {
+                foreach (array((string) $row['mod_directory'], (string) $row['mod_type']) as $name) {
+                    if (1 !== preg_match('/^[A-Za-z0-9_-]* *$/', $name)) {
+                        return null;
+                    }
+                }
+            }
+            self::$moduleRows = $rows;
+        }
+
+        return self::$moduleRows;
+    }
+
+    /**
+     * The module rows in mod_directory order, as the database sorts plain
+     *   names (by moduleNameKey()); rows with the same name stay in menu
+     *   order.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function inDirectoryOrder(array $rows): array
+    {
+        $position = array_flip(array_keys($rows));
+        uksort($rows, function ($a, $b) use ($rows, $position) {
+            return strcmp(self::moduleNameKey($rows[$a]['mod_directory']), self::moduleNameKey($rows[$b]['mod_directory']))
+                ?: ($position[$a] <=> $position[$b]);
+        });
+
+        return array_values($rows);
+    }
+
+    /**
+     * A plain module name as the database compares it.
+     */
+    private static function moduleNameKey($name): string
+    {
+        return strtoupper(rtrim((string) $name, ' '));
     }
 
     /**
      * Returns the global dpACL class or creates it as neccessary.
      *
-     * @return object w2p_Extensions_Permissions
+     * @return w2p_Extensions_Permissions
      */
     public function &acl()
     {
@@ -1218,7 +1546,12 @@ class w2p_Core_CAppUI
         return $GLOBALS['acl'];
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's loadHeaderJS().
+     *
+     * @deprecated
+     * @return void
+     */
     public function loadHeaderJS()
     {
         trigger_error("CAppUI->loadHeaderJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1226,7 +1559,13 @@ class w2p_Core_CAppUI
         $this->getTheme()->loadHeaderJS();
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's getModuleJS().
+     *
+     * @deprecated
+     * @param bool $load_all
+     * @return void
+     */
     public function getModuleJS($module, $file = null, $load_all = false)
     {
         trigger_error("CAppUI->getModuleJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1234,7 +1573,12 @@ class w2p_Core_CAppUI
         $this->getTheme()->getModuleJS($module, $file, $load_all);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's addFooterJavascriptFile().
+     *
+     * @deprecated
+     * @return void
+     */
     public function addFooterJavascriptFile($pathTo)
     {
         trigger_error("CAppUI->addFooterJavascriptFile() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1242,7 +1586,11 @@ class w2p_Core_CAppUI
         $this->getTheme()->addFooterJavascriptFile($pathTo);
     }
 
-    /** @deprecated */
+    /**
+     * Deprecated: use the theme's loadFooterJS().
+     *
+     * @deprecated
+     */
     public function loadFooterJS()
     {
         trigger_error("CAppUI->loadFooterJS() has been deprecated in v3.2 and will be removed in v5.0", E_USER_NOTICE);
@@ -1250,7 +1598,12 @@ class w2p_Core_CAppUI
         return $this->getTheme()->loadFooterJS();
     }
 
-    /** @deprecated v3.2, removed in v6.0: use $AppUI->getTheme()->loadCalendarJS() */
+    /**
+     * Deprecated: use the theme's loadCalendarJS().
+     *
+     * @deprecated v3.2, removed in v6.0: use $AppUI->getTheme()->loadCalendarJS()
+     * @return void
+     */
     public function loadCalendarJS()
     {
         trigger_error('CAppUI->loadCalendarJS() has been deprecated in v3.2 and will be removed in v6.0. Please use $AppUI->getTheme()->loadCalendarJS() instead.', E_USER_NOTICE);

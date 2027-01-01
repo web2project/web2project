@@ -5,6 +5,14 @@
  * @package web2project\authenticators
  */
 
+use Web2project\Security\SecretScope;
+use Web2project\Security\SecretStore;
+
+/**
+ * Signs users in against an LDAP directory (System Configuration's LDAP
+ * settings). A directory user's first sign-in creates the web2project user
+ * and contact, with the "Role for New LDAP Users" when one is set.
+ */
 class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
 {
     public $ldap_host;
@@ -15,11 +23,14 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
     public $ldap_search_pass;
     public $filter;
     public $fallback;
-    public $ldap_complete_string;
 
     public $user_id;
     public $username;
 
+    /**
+     * Reads the LDAP settings, and whether to fall back to the database when
+     * LDAP fails.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -32,12 +43,108 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $this->ldap_version = $this->w2Pconfig['ldap_version'];
         $this->base_dn = $this->w2Pconfig['ldap_base_dn'];
         $this->ldap_search_user = $this->w2Pconfig['ldap_search_user'];
-        $this->ldap_search_pass = $this->w2Pconfig['ldap_search_pass'];
+        $this->ldap_search_pass = '';
         $this->filter = $this->w2Pconfig['ldap_user_filter'];
-
-        $this->ldap_complete_string = $this->w2Pconfig['ldap_complete_string'];
     }
 
+    /**
+     * The LDAP search password, from the secret store; a plain one still in
+     * the configuration is moved there.
+     */
+    protected function loadLdapSearchPassword()
+    {
+        $store = new SecretStore();
+        $scope = SecretScope::application();
+        $name = 'auth.ldap.search_password';
+        $configured = (string) ($this->w2Pconfig['ldap_search_pass'] ?? '');
+
+        if (0 === strpos($configured, 'secret:')) {
+            $secret = $store->get($scope, substr($configured, strlen('secret:')));
+            if (null === $secret) {
+                throw new RuntimeException('The configured LDAP secret reference does not exist.');
+            }
+
+            return $secret;
+        }
+
+        if (0 === strpos($configured, 'env:')) {
+            return $store->resolve($configured);
+        }
+
+        if ('' === $configured) {
+            return '';
+        }
+
+        if (!(new CUser())->isAuthenticationStateSchemaAvailable()) {
+            return $configured;
+        }
+
+        $secret = $store->get($scope, $name);
+        if (null === $secret) {
+            $secret = $configured;
+            $store->put($scope, $name, $secret, 'ldap_bind');
+        }
+
+        $this->replaceLegacyLdapPassword();
+
+        return $secret;
+    }
+
+    /**
+     * Replaces the plain LDAP search password in the configuration with a
+     * reference to the secret store.
+     *
+     * @return void
+     */
+    private function replaceLegacyLdapPassword()
+    {
+        $query = new w2p_Database_Query();
+        $query->addTable('config');
+        $query->addUpdate('config_value', 'secret:auth.ldap.search_password');
+        $query->addWhere("config_name = 'ldap_search_pass'");
+        if (!$query->exec()) {
+            $query->clear();
+            throw new RuntimeException('The legacy LDAP password setting could not be migrated.');
+        }
+        $query->clear();
+
+        $this->w2Pconfig['ldap_search_pass'] = 'secret:auth.ldap.search_password';
+        $GLOBALS['w2Pconfig']['ldap_search_pass'] = 'secret:auth.ldap.search_password';
+    }
+
+    /**
+     * The LDAP URI for ldap_connect(), which since PHP 8.3 takes the server
+     * as one URI instead of a host and a port. LDAP Host may already be a
+     * URI (ldap://, ldaps://, ldapi://) or a list of them, which is used as
+     * given; otherwise each host it names (separated by spaces) gets
+     * ldap:// and the LDAP Port.
+     *
+     * @return string
+     */
+    protected function connectionUri()
+    {
+        $hosts = preg_split('/\s+/', trim((string) $this->ldap_host), -1, PREG_SPLIT_NO_EMPTY);
+        $port = (int) $this->ldap_port;
+        $uris = array();
+        foreach ($hosts as $host) {
+            if (preg_match('#^ldap[si]?://#i', $host)) {
+                $uris[] = $host;
+                continue;
+            }
+            // A bare IPv6 address needs brackets in a URI.
+            if (false !== strpos($host, ':') && '[' !== $host[0]) {
+                $host = '[' . $host . ']';
+            }
+            $uris[] = 'ldap://' . $host . ($port > 0 ? ':' . $port : '');
+        }
+
+        return implode(' ', $uris);
+    }
+
+    /**
+     * Whether the user signs in with these credentials: against LDAP, or the
+     * database when falling back. A new LDAP user gets a web2project account.
+     */
     public function authenticate($username, $password)
     {
         $this->username = $username;
@@ -48,7 +155,8 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
             return false;
         }
 
-        $rs = ldap_connect($this->ldap_host, $this->ldap_port);
+        $this->ldap_search_pass = $this->loadLdapSearchPassword();
+        $rs = ldap_connect($this->connectionUri());
         if ($rs) {
             ldap_set_option($rs, LDAP_OPT_PROTOCOL_VERSION, $this->ldap_version);
             ldap_set_option($rs, LDAP_OPT_REFERRALS, 0);
@@ -98,12 +206,16 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return false;
     }
 
+    /**
+     * Whether there is a web2project user with this name.
+     */
     public function userExists($username)
     {
         $user = new CUser();
         return $user->user_exists($username);
     }
 
+    /** {@inheritDoc} */
     public function userId($username = null)
     {
         $q = $this->query;
@@ -115,6 +227,9 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         return $row['user_id'];
     }
 
+    /**
+     * The contact id of the user's own contact.
+     */
     public function contactId($user_id)
     {
         $q = $this->query;
@@ -135,6 +250,8 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
      *
      * @param string $username
      * @param string $password
+     *
+     * @return void
      */
     protected function updateSqlPassword($username, $password)
     {
@@ -144,10 +261,14 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         $q->addWhere('user_username = ' . $q->quote($username));
         $hash = (string) $q->loadResult();
 
-        if (!password_verify($password, $hash)) {
+        $matchesLegacyHash = 32 === strlen($hash) && hash_equals($hash, md5($password));
+        if (!$matchesLegacyHash && !password_verify($password, $hash)) {
             $q->clear();
             $q->addTable('users');
             $q->addUpdate('user_password', $this->hashPassword($password));
+            if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+                $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+            }
             $q->addWhere('user_username = ' . $q->quote($username));
             $q->exec();
         }
@@ -248,8 +369,51 @@ class w2p_Authenticators_LDAP extends w2p_Authenticators_Base
         }
 
         $this->user_id = $u->user_id;
+        if ((new CUser())->isAuthenticationStateSchemaAvailable()) {
+            $query = new w2p_Database_Query();
+            $query->addTable('users');
+            $query->addUpdate('user_source', 'ldap');
+            $query->addUpdate('user_allow_local_login', 0);
+            $query->addWhere('user_id = ' . (int) $this->user_id);
+            if (!$query->exec()) {
+                $query->clear();
+                throw new RuntimeException('The directory account settings could not be saved.');
+            }
+            $query->clear();
+        }
 
-        // No role, so user will be created as 'Inactive'
+        // Without a role the user can't sign in until an administrator adds
+        // one, unless System Configuration names a role for directory users.
+        $this->addDefaultRole((int) $this->user_id);
+
         return true;
+    }
+
+    /**
+     * Gives a user that LDAP sign-in has just created the role set in System
+     * Configuration (ldap_default_role, a role's id name). Nothing happens
+     * when it is empty, isn't a role, or is the Administrator role. It is a
+     * setting the administrator chose, so it isn't checked against the
+     * rights of the (not yet signed in) user.
+     *
+     * @param int $user_id
+     *
+     * @return bool whether a role was added
+     */
+    protected function addDefaultRole($user_id)
+    {
+        $value = trim((string) ($this->w2Pconfig['ldap_default_role'] ?? ''));
+        if ('' === $value || 'admin' === $value || $user_id < 1) {
+            return false;
+        }
+
+        $acl = new w2p_Extensions_Permissions();
+        $role_id = (int) $acl->get_group_id($value);
+        $role = $role_id ? $acl->getRole($role_id) : false;
+        if (!$role || (int) $role['parent_id'] !== (int) $acl->get_group_id('role')) {
+            return false;
+        }
+
+        return (bool) $acl->insertUserRole($role_id, $user_id);
     }
 }

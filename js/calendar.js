@@ -362,17 +362,6 @@ function getRemainingMinutes(intSeconds) {
     return (intTotalMinutes%minutesPerHour);
 }
 
-function HM2Seconds(HM) { // h:m
-    var A = HM.split(/\D+/);
-    var H = A[0]; 
-    var M = A[1]; 
-
-    if (parseInt(H, 10) > 23 && parseInt(H, 10) < 0) H = 0;
-    if (parseInt(M, 10) > 59 && parseInt(M, 10) < 0) M = 0;
-
-    return (H*60 + M)*60;
-}
-
 function seconds2HM(intSecondsToConvert) {
     var hours = convertHours(intSecondsToConvert);
     if (parseInt(hours,10) < 10) hours = '0' + hours;    

@@ -56,6 +56,7 @@ class w2p_Utilities_Mail extends PHPMailer
      *    @var bool
      */
     public $receipt = false;
+    /** @var bool */
     public $useRawAddress = true;
     public $defer;
     /** @var bool Whether headers can be quoted-printable encoded with imap_8bit() */
@@ -94,18 +95,26 @@ class w2p_Utilities_Mail extends PHPMailer
         $this->Password = w2PgetConfig('mail_pass');
         $this->Timeout = w2PgetConfig('mail_timeout', 0);
         $this->charset = 'utf-8';
-        $this->Encoding = $this->charset != 'us-ascii' ? '8bit' : '7bit';
+        // UTF-8 text needs 8bit; 7bit is only for plain ASCII.
+        $this->Encoding = '8bit';
         //The from clause is fixed for all emails so that the users do not reply to one another
         $this->From(w2PgetConfig('admin_email', 'admin@web2project.net'), w2PgetConfig('company_name'));
     }
 
-    /** @deprecated since 3.2*/
+    /**
+     * Does nothing.
+     *
+     * @deprecated since 3.2
+     * @return bool
+     */
     public function autoCheck() {   return true;    }
 
     /**
      *    Define the subject line of the email
      *
      *    @param string $subject any monoline string
+     *
+     * @return bool
      */
     public function Subject($subject)
     {
@@ -116,7 +125,10 @@ class w2p_Utilities_Mail extends PHPMailer
     /**
      *    Set the sender of the mail
      *
-     *    @param string $from should be an email address
+     *    @param string $from     should be an email address
+     *    @param string $fromname the sender's name
+     *
+     *    @return bool false when $from isn't a string
      */
     public function From($from, $fromname = '')
     {
@@ -135,6 +147,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *    Set the Reply-to header
      *
      *    @param string $address should be an email address
+     *
+     * @return bool
      */
     public function ReplyTo($address)
     {
@@ -153,6 +167,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *    when the receiver opens the message.
      *
      *    @warning this functionality is *not* a standard, thus only some mail clients are compliants.
+     *
+     * @return bool
      */
     public function Receipt()
     {
@@ -168,6 +184,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *
      *    @param string|array<string> $to email address, accept both a single address or an array of addresses
      *    @param bool $reset resets the current array
+     *
+     * @return bool
      */
     public function To($to, $reset = false)
     {
@@ -204,6 +222,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *    Cc()
      *    set the CC headers ( carbon copy )
      *    $cc : email address(es), accept both array and string
+     *
+     * @return bool
      */
     public function Cc($cc)
     {
@@ -228,6 +248,8 @@ class w2p_Utilities_Mail extends PHPMailer
     /**
      *    Set the Bcc headers ( blank carbon copy ).
      *    $bcc : email address(es), accept both array and string
+     *
+     * @return bool
      */
     public function Bcc($bcc)
     {
@@ -254,6 +276,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *        define the charset if the message contains extended characters (accents)
      *        default to us-ascii
      *        $mail->Body( "m?l en fran?ais avec des accents", "iso-8859-1" );
+     *
+     * @return void
      */
     public function Body($body, $charset = '')
     {
@@ -269,6 +293,8 @@ class w2p_Utilities_Mail extends PHPMailer
 
     /**
      *  Set the Organization header
+     *
+     * @return void
      */
     public function Organization($org)
     {
@@ -282,6 +308,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *        Set the mail priority
      *        $priority : integer taken between 1 (highest) and 5 ( lowest )
      *        ex: $mail->Priority(1) ; => Highest
+     *
+     * @return bool
      */
     public function Priority($priority = 5)
     {
@@ -294,17 +322,21 @@ class w2p_Utilities_Mail extends PHPMailer
 
     /**
      *    Overload the Send method from PHPMailer to provide deferred mails
+     *
+     * @return bool
      */
-    public function Send()
+    public function Send(): bool
     {
         try {
             if ($this->defer) {
-                return $this->QueueMail();
+                return (bool) $this->QueueMail();
             } else {
-                return PHPMailer::Send();
+                return (bool) PHPMailer::Send();
             }
         } catch (Exception $exc) {
             error_log($exc->getMessage());
+
+            return false;
         }
     }
 
@@ -318,6 +350,8 @@ class w2p_Utilities_Mail extends PHPMailer
      *    The SendSeparatelyTo method sends one email per recipient, and only one recipient shows in the To field.
      *
      *    @param array $to with email addresses
+     *
+     * @return bool
      */
     public function SendSeparatelyTo($to = array())
     {
@@ -345,6 +379,9 @@ class w2p_Utilities_Mail extends PHPMailer
         return true;
     }
 
+    /**
+     * The server's host name, or its address in brackets.
+     */
     public function getHostName()
     {
         // Grab the server address, return a hostname for it.
@@ -362,62 +399,79 @@ class w2p_Utilities_Mail extends PHPMailer
     private function QueueMail()
     {
         $ec = new w2p_System_EventQueue();
-        $vars = get_object_vars($this);
+        // The queue stores plain data only; objects (such as an open SMTP
+        // connection) aren't restored when the mail is sent.
+        $vars = array_filter(get_object_vars($this), function ($value) {
+            return !is_object($value);
+        });
         return $ec->add(array('w2p_Utilities_Mail', 'SendQueuedMail'), $vars, 'w2p_Utilities_Mail', true);
     }
 
+    /** {@inheritDoc} */
     public function AddAddress($address, $name = '')
     {
         return $this->rememberRecipient('to', parent::AddAddress($address, $name), $address, $name);
     }
 
+    /** {@inheritDoc} */
     public function AddCC($address, $name = '')
     {
         return $this->rememberRecipient('cc', parent::AddCC($address, $name), $address, $name);
     }
 
+    /** {@inheritDoc} */
     public function AddBCC($address, $name = '')
     {
         return $this->rememberRecipient('bcc', parent::AddBCC($address, $name), $address, $name);
     }
 
+    /** {@inheritDoc} */
     public function AddReplyTo($address, $name = '')
     {
         return $this->rememberRecipient('ReplyTo', parent::AddReplyTo($address, $name), $address, $name);
     }
 
-    public function ClearAddresses()
+    /** {@inheritDoc} */
+    public function ClearAddresses(): void
     {
         $this->queuedRecipients['to'] = array();
-        return parent::ClearAddresses();
+        parent::ClearAddresses();
     }
 
-    public function ClearCCs()
+    /** {@inheritDoc} */
+    public function ClearCCs(): void
     {
         $this->queuedRecipients['cc'] = array();
-        return parent::ClearCCs();
+        parent::ClearCCs();
     }
 
-    public function ClearBCCs()
+    /** {@inheritDoc} */
+    public function ClearBCCs(): void
     {
         $this->queuedRecipients['bcc'] = array();
-        return parent::ClearBCCs();
+        parent::ClearBCCs();
     }
 
-    public function ClearReplyTos()
+    /** {@inheritDoc} */
+    public function ClearReplyTos(): void
     {
         $this->queuedRecipients['ReplyTo'] = array();
-        return parent::ClearReplyTos();
+        parent::ClearReplyTos();
     }
 
-    public function ClearAllRecipients()
+    /** {@inheritDoc} */
+    public function ClearAllRecipients(): void
     {
         $this->queuedRecipients['to'] = array();
         $this->queuedRecipients['cc'] = array();
         $this->queuedRecipients['bcc'] = array();
-        return parent::ClearAllRecipients();
+        parent::ClearAllRecipients();
     }
 
+    /**
+     * Keeps an address that was added, by kind (to, cc, bcc, ReplyTo); returns
+     * $added.
+     */
     private function rememberRecipient($kind, $added, $address, $name)
     {
         if ($added) {
@@ -433,7 +487,9 @@ class w2p_Utilities_Mail extends PHPMailer
     {
 
         foreach ($args as $key => $value) {
-            if ('queuedRecipients' != $key) {
+            // Entries queued before 5.1 can hold objects, which come back as
+            // __PHP_Incomplete_Class; keep this mailer's own instead.
+            if ('queuedRecipients' != $key && !is_object($value)) {
                 $this->$key = $value;
             }
         }
@@ -472,13 +528,6 @@ class w2p_Utilities_Mail extends PHPMailer
         return $mail;
     }
 
-    /**
-     *    Check an email address validity
-     *
-     *    @param string $address : email address to check
-     *
-     *    @return bool True if the email address is ok
-     */
     /**
      * Q-encodes a header value (RFC 2047), as PHPMailer::EncodeQ() does.
      *
@@ -523,8 +572,15 @@ class w2p_Utilities_Mail extends PHPMailer
         return str_replace(' ', '_', $encoded);
     }
 
+    /**
+     * Whether the address (or "Name <address>") is a valid e-mail address.
+     *
+     * @return bool
+     */
     public function ValidEmail($address)
     {
+        // A missing address (a contact or setting without one) isn't valid.
+        $address = (string) $address;
         if (preg_match('/^(.*)\<(.+)\>$/D', $address, $regs)) {
             $address = $regs[2];
         }
@@ -532,11 +588,13 @@ class w2p_Utilities_Mail extends PHPMailer
     }
 
     /**
+     * Use CheckAddresses().
+     *
      *    @deprecated
      */
     public function CheckAdresses($aad)
     {
-        trigger_error("CheckAdresses() has been deprecated in v3.0 and will be removed by v4.0. Please use CheckAddresses() instead.", E_USER_NOTICE);
+        trigger_error("CheckAdresses() has been deprecated in v3.0 and will be removed in v6.0. Please use CheckAddresses() instead.", E_USER_NOTICE);
         return $this->CheckAddresses($aad);
     }
 

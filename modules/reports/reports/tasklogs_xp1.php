@@ -93,7 +93,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
                         if ($log_userfilter == $row['user_id']) {
                             $selected = ' selected="selected"';
                         }
-                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . $row['contact_first_name'] . ' ' . $row['contact_last_name'];
+                        echo '<option value="' . $row['user_id'] . '"' . $selected . '>' . htmlspecialchars((string) ($row['contact_first_name'] . ' ' . $row['contact_last_name']), ENT_QUOTES, 'UTF-8');
                     }
                 }
             ?>
@@ -198,15 +198,15 @@ if ($do_report) {
 		$tamount += $log['amount'];
 		?>
 	<tr>
-		<td><?php echo $log['creator']; ?></td>
-		<td><?php echo $log['company_name']; ?></td>
-		<td><?php echo $log['project_name']; ?></td>
-		<td><a href="?m=tasks&amp;a=view&amp;task_id=<?php echo $log['task_log_task']; ?>"><?php echo $log['task_name']; ?></a></td>
+		<td><?php echo htmlspecialchars((string) $log['creator'], ENT_QUOTES, 'UTF-8'); ?></td>
+		<td><?php echo htmlspecialchars((string) $log['company_name'], ENT_QUOTES, 'UTF-8'); ?></td>
+		<td><?php echo htmlspecialchars((string) $log['project_name'], ENT_QUOTES, 'UTF-8'); ?></td>
+		<td><a href="?m=tasks&amp;a=view&amp;task_id=<?php echo $log['task_log_task']; ?>"><?php echo htmlspecialchars((string) $log['task_name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
 		<td><?php echo $date->format($df); ?></td>
 		<td><?php
 		// dylan_cuthbert: auto-transation system in-progress, leave these lines for time-being
 		$transbrk = "\n[translation]\n";
-		$descrip = mb_str_replace("\n", '<br />', $log['task_log_description']);
+		$descrip = mb_str_replace("\n", '<br />', htmlspecialchars((string) $log['task_log_description'], ENT_QUOTES, 'UTF-8'));
 		$tranpos = mb_strpos($descrip, mb_str_replace("\n", '<br />', $transbrk));
 		if ($tranpos === false) {
 			echo '<a href="?m=tasks&amp;a=view&amp;task_id=' . $log['task_log_task'] . '&amp;tab=1&amp;task_log_id=' . $log['task_log_id'] . '#log">' . $descrip . '</a>';
@@ -214,12 +214,12 @@ if ($do_report) {
 			$descrip = mb_substr($descrip, 0, $tranpos);
 			$tranpos = mb_strpos($log['task_log_description'], $transbrk);
 			$transla = mb_substr($log['task_log_description'], $tranpos + mb_strlen($transbrk));
-			$transla = mb_trim(mb_str_replace("'", '"', $transla));
+			$transla = htmlspecialchars((string) mb_trim($transla), ENT_QUOTES, 'UTF-8');
 			echo '<a href="?m=tasks&amp;a=view&amp;task_id=' . $log['task_log_task'] . '&amp;tab=1&amp;task_log_id=' . $log['task_log_id'] . '#log">' . $descrip . '</a><div style="font-weight: bold; text-align: right"><a title="' . $transla . '" class="hilite">[' . $AppUI->_('translation') . ']</a></div>';
 		}
 		// dylan_cuthbert; auto-translation end
 ?></td>
-		<td><?php echo $log['billingcode_name']; ?></td>
+		<td><?php echo htmlspecialchars((string) $log['billingcode_name'], ENT_QUOTES, 'UTF-8'); ?></td>
 		<td align="right"><?php printf('%.2f', $log['task_log_hours']); ?></td>
 		<td align="right"><?php printf('%.2f', $log['billingcode_value']); ?></td>
 		<td align="right"><?php printf('%.2f', $log['amount']); ?></td>

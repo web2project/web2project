@@ -11,6 +11,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 	public $sysval_value_id = null;
 	public $sysval_value = null;
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ($this->sysval_key_id == 0) {
@@ -23,6 +24,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+	/** {@inheritDoc} */
 	public function __construct($key = null, $title = null, $value = null)
     {
         parent::__construct('sysvals', 'sysval_id', 'system');
@@ -48,6 +50,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 		}
 	}
 
+	/** {@inheritDoc} */
 	public function store($unused = null)
     {
         $this->clearErrors();
@@ -79,6 +82,7 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 		return true;
 	}
 
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $result = false;
@@ -89,8 +93,8 @@ class CSystem_SysVal extends w2p_Core_BaseObject
 			$q->addWhere('sysval_title = ' . $q->quote((string) $this->sysval_title));
 
             $result = $q->exec();
-            if(!$result) {
-                $this->_errors[] = (new w2p_Database_Connection($GLOBALS['db']))->failureDescription('sysvals');
+            if (!$result) {
+                return $this->failDatabase('delete');
             }
 		}
 		return $result;

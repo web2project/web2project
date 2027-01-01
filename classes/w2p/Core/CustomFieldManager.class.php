@@ -17,8 +17,10 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
     public $field_description = '';
     public $field_published = 1;
 
+    /** @var array<string, string> HTML type => label */
     protected $html_types = array();
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('custom_fields_struct', 'field_id', 'system');
 
@@ -27,14 +29,23 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
                     'separator' => 'Separator', 'href' => 'Weblink', 'email' => 'Email');
     }
 
+    /**
+     * The label of an HTML type, such as "Text Input" for "textinput".
+     */
     public function getType($name) {
         return $this->html_types[$name];
     }
 
+    /**
+     * Every HTML type a custom field can have, with its label.
+     */
     public function getTypes() {
         return $this->html_types;
     }
 
+    /**
+     * The modules custom fields can be added to.
+     */
     public function getModuleList() {
         $q = $this->_getQuery();
         $q->addTable('modules');
@@ -45,10 +56,13 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /**
+     * The custom field definitions of one module, in form order.
+     */
     public function getStructure($moduleName) {
         $q = $this->_getQuery();
         $q->addTable('custom_fields_struct');
-        $q->addWhere("field_module = '$moduleName'");
+        $q->addWhere('field_module = ' . $q->quote((string) $moduleName));
         $q->addOrder('field_order ASC');
 
         return $q->loadList();
@@ -62,15 +76,15 @@ class w2p_Core_CustomFieldManager extends w2p_Core_BaseObject {
         if ($field_id) {
             $q = $this->_getQuery();
             $q->setDelete('custom_fields_values');
-            $q->addWhere('value_field_id = ' . $field_id);
+            $q->addWhere('value_field_id = ' . (int) $field_id);
             $q->exec();
             $q->clear();
 
             $q->setDelete('custom_fields_lists');
-            $q->addWhere('field_id = ' . $field_id);
+            $q->addWhere('field_id = ' . (int) $field_id);
             $q->exec();
         }
 
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 }

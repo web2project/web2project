@@ -57,7 +57,7 @@ function clearIt(){
                 </tr>
                 <?php
                 foreach ($user_roles as $row) {
-                    $buf = "<td>" . $row['name'] . "</td>";
+                    $buf = '<td>' . htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8') . '</td>';
                     $buf .= '<td nowrap>';
                     if ($canEdit && isset($roles_arr[$row['id']])) {
                         $buf .= "<a href=\"javascript:delRole({$row['id']});\" title=\"" . $AppUI->_('delete') . "\" aria-label=\"" . $AppUI->_('Delete') . ' ' . w2PformSafe($row['name']) . "\">" . w2PshowImage('icons/stock_delete-16.png', 16, 16, '') . '</a>';

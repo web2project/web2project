@@ -1,4 +1,9 @@
-<?php /** @var w2p_Core_CAppUI $AppUI */ ?>
+<?php
+/** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
+?>
 <div class="info w2p-welcome" style="max-width: 60rem;">
     <section class="card mb-3">
         <h2 class="card-header h6"><span><?php echo sprintf($AppUI->_('Welcome to %s'), 'web2Project'); ?></span></h2>

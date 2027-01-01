@@ -38,19 +38,28 @@ if (W2P_PERFORMANCE_DEBUG) {
 
 $baseDir = dirname(__file__);
 
-/*
- * only rely on env variables if not using a apache handler
+/**
+ * A server variable; outside an Apache handler, the environment variable
+ * instead. Empty when neither is set.
  */
 function safe_get_env($name)
 {
     if (isset($_SERVER[$name])) {
         return $_SERVER[$name];
     } elseif (strpos(php_sapi_name(), 'apache') === false) {
-        getenv($name);
+        return (string) getenv($name);
     } else {
         return '';
     }
 }
+
+// Behind a reverse proxy or load balancer that ends TLS, take the scheme,
+// host, port and client address from its X-Forwarded-* headers, but only
+// when the request comes from an address listed in the W2P_TRUSTED_PROXIES
+// environment variable (IP addresses and CIDR ranges, comma-separated). It
+// is read from the environment because config.php isn't loaded yet.
+require_once $baseDir . '/src/Http/TrustedProxies.php';
+$_SERVER = \Web2project\Http\TrustedProxies::fromEnvironment($_SERVER)->apply($_SERVER);
 
 // automatically define the base url
 $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') ? 'https://' :
@@ -93,17 +102,17 @@ define('FMT_TIMESTAMP', '%Y%m%d%H%M%S');
 define('FMT_TIMESTAMP_DATE', '%Y%m%d');
 define('FMT_TIMESTAMP_TIME', '%H%M%S');
 define('FMT_UNIX', '3');
-define('WDAY_SUNDAY', 0);               // deprecated in v3.2, remove in v4.0
-define('WDAY_MONDAY', 1);               // deprecated in v3.2, remove in v4.0
-define('WDAY_TUESDAY', 2);              // deprecated in v3.2, remove in v4.0
-define('WDAY_WEDNESDAY', 3);            // deprecated in v3.2, remove in v4.0
-define('WDAY_THURSDAY', 4);             // deprecated in v3.2, remove in v4.0
-define('WDAY_FRIDAY', 5);               // deprecated in v3.2, remove in v4.0
-define('WDAY_SATURDAY', 6);             // deprecated in v3.2, remove in v4.0
-define('SEC_MINUTE', 60);               // deprecated in v3.2, remove in v4.0
-define('SEC_HOUR', 3600);               // deprecated in v3.2, remove in v4.0
-define('SEC_DAY', 86400);               // deprecated in v3.2, remove in v4.0
-define('SECONDS_PER_DAY', 86400);       // deprecated in v3.2, remove in v4.0
+define('WDAY_SUNDAY', 0);               // deprecated in v3.2, remove in v6.0
+define('WDAY_MONDAY', 1);               // deprecated in v3.2, remove in v6.0
+define('WDAY_TUESDAY', 2);              // deprecated in v3.2, remove in v6.0
+define('WDAY_WEDNESDAY', 3);            // deprecated in v3.2, remove in v6.0
+define('WDAY_THURSDAY', 4);             // deprecated in v3.2, remove in v6.0
+define('WDAY_FRIDAY', 5);               // deprecated in v3.2, remove in v6.0
+define('WDAY_SATURDAY', 6);             // deprecated in v3.2, remove in v6.0
+define('SEC_MINUTE', 60);               // deprecated in v3.2, remove in v6.0
+define('SEC_HOUR', 3600);               // deprecated in v3.2, remove in v6.0
+define('SEC_DAY', 86400);               // deprecated in v3.2, remove in v6.0
+define('SECONDS_PER_DAY', 86400);       // deprecated in v3.2, remove in v6.0
 
 define('UI_MSG_OK', 1);
 define('UI_MSG_ALERT', 2);

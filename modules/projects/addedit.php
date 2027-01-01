@@ -23,11 +23,12 @@ if (!$canAddEdit) {
 $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
-    $object_id = $object->getId();
+    $object_id = (int) $object->getId();
+    $loaded = true;
 } else {
-    $object->loadFull(null, $object_id);
+    $loaded = $object->load($object_id);
 }
-if (!$object && $object_id > 0) {
+if (!$loaded && $object_id > 0) {
 	$AppUI->setMsg('Project');
 	$AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
     $AppUI->redirect('m=' . $m);
@@ -75,7 +76,7 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 
 // the actual finish, worked out as the project view does: with no dated
 // tasks there is none, so the template shows '-'
-extract($object->getActualFinish());
+['criticalTasks' => $criticalTasks, 'actual_end_date' => $actual_end_date, 'style' => $style] = $object->getActualFinish();
 
 // setup the title block
 $ttl = $object_id > 0 ? 'Edit Project' : 'New Project';

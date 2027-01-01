@@ -66,7 +66,7 @@ $userAlloc = $tempoTask->getAllocation('user_id', null, true);
 if ($canEdit) {
 ?>
 function checkAll(user_id) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var cFlag = f.master.checked ? false : true;
 
         for (var i=0, i_cmp=f.elements.length; i<i_cmp;i++){
@@ -81,7 +81,7 @@ function checkAll(user_id) {
 
 
 function chAssignment(user_id, rmUser, del) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var fl = f.add_users.length-1;
         var c = 0;
         var a = 0;
@@ -139,7 +139,7 @@ function chAssignment(user_id, rmUser, del) {
 }
 
 function chPriority(user_id) {
-        var f = eval( 'document.assFrm' + user_id );
+        var f = document.forms['assFrm' + user_id];
         var c = 0;
 
         f.htasks.value = '';
@@ -229,7 +229,7 @@ function chPriority(user_id) {
 			</span>
 			<label class="text-nowrap">
 				<?php echo $AppUI->_('Levels to display'); ?>
-				<input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo $max_levels; ?>" />
+				<input type="text" name="max_levels" size="10" maxlength="3" value="<?php echo htmlspecialchars((string) $max_levels, ENT_QUOTES, 'UTF-8'); ?>" />
 			</label>
 		<div class="w-100"></div>
 			<span class="text-nowrap"><?php echo $AppUI->_('UP') . "&nbsp;=&nbsp;" . $AppUI->_('User specific Task Priority'); ?></span>
@@ -367,7 +367,7 @@ if ($do_report) {
               <tr>
               <td align="center" bgcolor="#D0D0D0"><input onclick="javascript:checkAll(' . $user_id . ');" type="checkbox" name="master" value="true"/></td>
               <td colspan="2" align="left" nowrap="nowrap" bgcolor="#D0D0D0">
-              <b><a href="index.php?m=events&a=day_view&user_id=' . $user_id . '&tab=1">' . $userAlloc[$user_id]['userFC'] . '</a></b></td>';
+              <b><a href="index.php?m=events&a=day_view&user_id=' . $user_id . '&tab=1">' . htmlspecialchars((string) $userAlloc[$user_id]['userFC'], ENT_QUOTES, 'UTF-8') . '</a></b></td>';
                 $weekcells_count = weekCells($display_week_hours, $sss, $sse);
                 for ($w = 0; $w <= (4 + $weekcells_count); $w++) {
                     $tmpuser .= '<td bgcolor="#D0D0D0"></td>';

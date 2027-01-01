@@ -392,6 +392,35 @@ class w2p_Utilities_DateTest extends CommonSetup
     }
 
     /**
+     * compare(..., true) converts both dates to UTC, even when the system
+     * time zone is not UTC. PEAR's Date_TimeZone constructor does not run
+     * on PHP 8, so passing that object used to convert to the system zone.
+     */
+    public function testCompareConvertTzUsesUtc()
+    {
+        global $w2Pconfig;
+
+        $oldTz = $w2Pconfig['system_timezone'];
+        $oldDefault = date_default_timezone_get();
+        $w2Pconfig['system_timezone'] = 'America/Chicago';
+        date_default_timezone_set('America/Chicago');
+
+        try {
+            $date1 = new w2p_Utilities_Date('2010-08-07 00:00:00', 'America/Halifax');
+            $date2 = new w2p_Utilities_Date('2010-08-06 22:00:00', 'America/Chicago');
+
+            $this->assertEquals(0, $date1->compare($date1, $date2, true));
+            $this->assertSame('UTC', $date1->tz['id']);
+            $this->assertSame('UTC', $date2->tz['id']);
+            $this->assertSame('2010-08-07 03:00:00', $date1->format('%Y-%m-%d %H:%M:%S'));
+            $this->assertSame('2010-08-07 03:00:00', $date2->format('%Y-%m-%d %H:%M:%S'));
+        } finally {
+            $w2Pconfig['system_timezone'] = $oldTz;
+            date_default_timezone_set($oldDefault);
+        }
+    }
+
+    /**
      * Tests addDays function with a full positive day
      */
     public function testAddDaysPositiveFullDay()
@@ -1991,5 +2020,583 @@ class w2p_Utilities_DateTest extends CommonSetup
         foreach ($expected as $format => $output) {
             $this->assertSame($output, $date->format($format), $format);
         }
+    }
+
+    /*
+     * Characterization tests (#647). They pin what the scheduling date math
+     * returns today, quirks included, so the working-calendar refactor can't
+     * change a date by accident. Each expected value is today's output; the
+     * first row of each provider was also worked out by hand.
+     *
+     * Each case names one of these calendars, set explicitly before it runs:
+     *   standard: Monday to Friday, 9:00 to 17:00, 8 working hours a day
+     *   sunThu:   Sunday to Thursday, 8:00 to 18:00, 7 working hours a day
+     *   empty:    cal_working_days empty (read as Monday to Friday), 9 to 17, 8 h
+     */
+
+    public static function characterizationCalendars(): array
+    {
+        return array(
+            'standard' => array('1,2,3,4,5', 9, 17, 8),
+            'sunThu'   => array('0,1,2,3,4', 8, 18, 7),
+            'empty'    => array('', 9, 17, 8),
+        );
+    }
+
+    private function useCalendar($name)
+    {
+        global $w2Pconfig;
+
+        list($days, $start, $end, $hours) = self::characterizationCalendars()[$name];
+        $w2Pconfig['cal_working_days']    = $days;
+        $w2Pconfig['cal_day_start']       = $start;
+        $w2Pconfig['cal_day_end']         = $end;
+        $w2Pconfig['daily_working_hours'] = $hours;
+        $w2Pconfig['cal_day_increment']   = 15;
+    }
+
+    /** Hand-checked: in the standard calendar Sunday 4 January 2026 is not a working day. */
+    public static function isWorkingDayCases(): array
+    {
+        return array(
+            array('standard', '2026-01-04', false),
+            array('standard', '2026-01-05', true),
+            array('standard', '2026-01-06', true),
+            array('standard', '2026-01-07', true),
+            array('standard', '2026-01-08', true),
+            array('standard', '2026-01-09', true),
+            array('standard', '2026-01-10', false),
+            array('sunThu', '2026-01-04', true),
+            array('sunThu', '2026-01-05', true),
+            array('sunThu', '2026-01-06', true),
+            array('sunThu', '2026-01-07', true),
+            array('sunThu', '2026-01-08', true),
+            array('sunThu', '2026-01-09', false),
+            array('sunThu', '2026-01-10', false),
+            array('empty', '2026-01-04', false),
+            array('empty', '2026-01-05', true),
+            array('empty', '2026-01-06', true),
+            array('empty', '2026-01-07', true),
+            array('empty', '2026-01-08', true),
+            array('empty', '2026-01-09', true),
+            array('empty', '2026-01-10', false),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('isWorkingDayCases')]
+    public function testCharacterizeIsWorkingDay($calendar, $day, $expected)
+    {
+        $this->useCalendar($calendar);
+        $date = new w2p_Utilities_Date($day . ' 12:00:00');
+        $this->assertSame($expected, $date->isWorkingDay());
+    }
+
+    /** Hand-checked: Friday 30 January 2026 at 16:30 is inside the working day, so it stays. */
+    public static function nextWorkingDayCases(): array
+    {
+        return array(
+            array('standard', '2026-01-30 16:30:00', false, '2026-01-30 16:30:00'),
+            array('standard', '2026-01-30 16:30:00', true, '2026-01-30 16:00:00'),
+            array('standard', '2026-01-30 17:00:00', false, '2026-02-02 09:00:00'),
+            array('standard', '2026-01-30 17:00:00', true, '2026-01-30 17:00:00'),
+            array('standard', '2026-01-30 17:30:00', false, '2026-01-30 17:30:00'),
+            array('standard', '2026-01-30 17:30:00', true, '2026-01-30 17:00:00'),
+            array('standard', '2026-01-31 10:00:00', false, '2026-02-02 09:00:00'),
+            array('standard', '2026-01-31 10:00:00', true, '2026-02-02 10:00:00'),
+            array('standard', '2026-12-31 18:00:00', false, '2027-01-01 09:00:00'),
+            array('standard', '2026-12-31 18:00:00', true, '2027-01-01 18:00:00'),
+            array('standard', '2025-12-31 17:00:00', false, '2026-01-01 09:00:00'),
+            array('standard', '2025-12-31 17:00:00', true, '2025-12-31 17:00:00'),
+            array('standard', '2026-02-02 08:00:00', false, '2026-02-02 08:00:00'),
+            array('standard', '2026-02-02 08:00:00', true, '2026-02-02 08:00:00'),
+            array('standard', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('standard', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('standard', '2026-01-29 18:00:00', false, '2026-01-30 09:00:00'),
+            array('standard', '2026-01-29 18:00:00', true, '2026-01-30 18:00:00'),
+            array('sunThu', '2026-01-30 16:30:00', false, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-01-30 16:30:00', true, '2026-02-01 16:00:00'),
+            array('sunThu', '2026-01-30 17:00:00', false, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-01-30 17:00:00', true, '2026-02-01 17:00:00'),
+            array('sunThu', '2026-01-30 17:30:00', false, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-01-30 17:30:00', true, '2026-02-01 17:00:00'),
+            array('sunThu', '2026-01-31 10:00:00', false, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-01-31 10:00:00', true, '2026-02-01 10:00:00'),
+            array('sunThu', '2026-12-31 18:00:00', false, '2027-01-03 08:00:00'),
+            array('sunThu', '2026-12-31 18:00:00', true, '2026-12-31 18:00:00'),
+            array('sunThu', '2025-12-31 17:00:00', false, '2025-12-31 17:00:00'),
+            array('sunThu', '2025-12-31 17:00:00', true, '2025-12-31 17:00:00'),
+            array('sunThu', '2026-02-02 08:00:00', false, '2026-02-02 08:00:00'),
+            array('sunThu', '2026-02-02 08:00:00', true, '2026-02-02 08:00:00'),
+            array('sunThu', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('sunThu', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('sunThu', '2026-01-29 18:00:00', false, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-01-29 18:00:00', true, '2026-01-29 18:00:00'),
+            array('empty', '2026-01-30 16:30:00', false, '2026-01-30 16:30:00'),
+            array('empty', '2026-01-30 16:30:00', true, '2026-01-30 16:00:00'),
+            array('empty', '2026-01-30 17:00:00', false, '2026-02-02 09:00:00'),
+            array('empty', '2026-01-30 17:00:00', true, '2026-01-30 17:00:00'),
+            array('empty', '2026-01-30 17:30:00', false, '2026-01-30 17:30:00'),
+            array('empty', '2026-01-30 17:30:00', true, '2026-01-30 17:00:00'),
+            array('empty', '2026-01-31 10:00:00', false, '2026-02-02 09:00:00'),
+            array('empty', '2026-01-31 10:00:00', true, '2026-02-02 10:00:00'),
+            array('empty', '2026-12-31 18:00:00', false, '2027-01-01 09:00:00'),
+            array('empty', '2026-12-31 18:00:00', true, '2027-01-01 18:00:00'),
+            array('empty', '2025-12-31 17:00:00', false, '2026-01-01 09:00:00'),
+            array('empty', '2025-12-31 17:00:00', true, '2025-12-31 17:00:00'),
+            array('empty', '2026-02-02 08:00:00', false, '2026-02-02 08:00:00'),
+            array('empty', '2026-02-02 08:00:00', true, '2026-02-02 08:00:00'),
+            array('empty', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('empty', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('empty', '2026-01-29 18:00:00', false, '2026-01-30 09:00:00'),
+            array('empty', '2026-01-29 18:00:00', true, '2026-01-30 18:00:00'),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('nextWorkingDayCases')]
+    public function testCharacterizeNextWorkingDay($calendar, $from, $preserveHours, $expected)
+    {
+        $this->useCalendar($calendar);
+        $date = new w2p_Utilities_Date($from);
+        $this->assertSame($date, $date->next_working_day($preserveHours), 'it changes and returns the same object');
+        $this->assertSame($expected, $date->format(FMT_DATETIME_MYSQL));
+    }
+
+    /** Hand-checked: Monday 2 February 2026 at 9:00 is the start of the day, so it goes back to Friday 17:00. */
+    public static function prevWorkingDayCases(): array
+    {
+        return array(
+            array('standard', '2026-02-02 09:00:00', false, '2026-01-30 17:00:00'),
+            array('standard', '2026-02-02 09:00:00', true, '2026-01-30 09:00:00'),
+            array('standard', '2026-02-02 09:30:00', false, '2026-02-02 09:30:00'),
+            array('standard', '2026-02-02 09:30:00', true, '2026-02-02 09:00:00'),
+            array('standard', '2026-02-02 08:00:00', false, '2026-01-30 17:00:00'),
+            array('standard', '2026-02-02 08:00:00', true, '2026-01-30 08:00:00'),
+            array('standard', '2026-02-01 12:00:00', false, '2026-01-30 17:00:00'),
+            array('standard', '2026-02-01 12:00:00', true, '2026-01-30 12:00:00'),
+            array('standard', '2027-01-01 08:30:00', false, '2026-12-31 17:00:00'),
+            array('standard', '2027-01-01 08:30:00', true, '2026-12-31 08:00:00'),
+            array('standard', '2026-01-01 09:00:00', false, '2025-12-31 17:00:00'),
+            array('standard', '2026-01-01 09:00:00', true, '2025-12-31 09:00:00'),
+            array('standard', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('standard', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('standard', '2026-02-01 07:00:00', false, '2026-01-30 17:00:00'),
+            array('standard', '2026-02-01 07:00:00', true, '2026-01-30 07:00:00'),
+            array('sunThu', '2026-02-02 09:00:00', false, '2026-02-02 09:00:00'),
+            array('sunThu', '2026-02-02 09:00:00', true, '2026-02-02 09:00:00'),
+            array('sunThu', '2026-02-02 09:30:00', false, '2026-02-02 09:30:00'),
+            array('sunThu', '2026-02-02 09:30:00', true, '2026-02-02 09:00:00'),
+            array('sunThu', '2026-02-02 08:00:00', false, '2026-02-01 18:00:00'),
+            array('sunThu', '2026-02-02 08:00:00', true, '2026-02-01 08:00:00'),
+            array('sunThu', '2026-02-01 12:00:00', false, '2026-02-01 12:00:00'),
+            array('sunThu', '2026-02-01 12:00:00', true, '2026-02-01 12:00:00'),
+            array('sunThu', '2027-01-01 08:30:00', false, '2026-12-31 18:00:00'),
+            array('sunThu', '2027-01-01 08:30:00', true, '2026-12-31 08:00:00'),
+            array('sunThu', '2026-01-01 09:00:00', false, '2026-01-01 09:00:00'),
+            array('sunThu', '2026-01-01 09:00:00', true, '2026-01-01 09:00:00'),
+            array('sunThu', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('sunThu', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('sunThu', '2026-02-01 07:00:00', false, '2026-01-29 18:00:00'),
+            array('sunThu', '2026-02-01 07:00:00', true, '2026-01-29 07:00:00'),
+            array('empty', '2026-02-02 09:00:00', false, '2026-01-30 17:00:00'),
+            array('empty', '2026-02-02 09:00:00', true, '2026-01-30 09:00:00'),
+            array('empty', '2026-02-02 09:30:00', false, '2026-02-02 09:30:00'),
+            array('empty', '2026-02-02 09:30:00', true, '2026-02-02 09:00:00'),
+            array('empty', '2026-02-02 08:00:00', false, '2026-01-30 17:00:00'),
+            array('empty', '2026-02-02 08:00:00', true, '2026-01-30 08:00:00'),
+            array('empty', '2026-02-01 12:00:00', false, '2026-01-30 17:00:00'),
+            array('empty', '2026-02-01 12:00:00', true, '2026-01-30 12:00:00'),
+            array('empty', '2027-01-01 08:30:00', false, '2026-12-31 17:00:00'),
+            array('empty', '2027-01-01 08:30:00', true, '2026-12-31 08:00:00'),
+            array('empty', '2026-01-01 09:00:00', false, '2025-12-31 17:00:00'),
+            array('empty', '2026-01-01 09:00:00', true, '2025-12-31 09:00:00'),
+            array('empty', '2026-02-03 12:15:00', false, '2026-02-03 12:15:00'),
+            array('empty', '2026-02-03 12:15:00', true, '2026-02-03 12:00:00'),
+            array('empty', '2026-02-01 07:00:00', false, '2026-01-30 17:00:00'),
+            array('empty', '2026-02-01 07:00:00', true, '2026-01-30 07:00:00'),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('prevWorkingDayCases')]
+    public function testCharacterizePrevWorkingDay($calendar, $from, $preserveHours, $expected)
+    {
+        $this->useCalendar($calendar);
+        $date = new w2p_Utilities_Date($from);
+        $this->assertSame($date, $date->prev_working_day($preserveHours), 'it changes and returns the same object');
+        $this->assertSame($expected, $date->format(FMT_DATETIME_MYSQL));
+    }
+
+    /** Hand-checked: Friday 15:00 plus 2 hours is Friday 17:00, the end of the day. */
+    public static function addDurationCases(): array
+    {
+        return array(
+            array('standard', '2026-01-30 15:00:00', 2, 1, '2026-01-30 17:00:00'),
+            array('standard', '2026-01-30 15:00:00', 4, 1, '2026-02-02 11:00:00'),
+            array('standard', '2026-01-30 15:00:00', 8, 1, '2026-02-02 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 12, 1, '2026-02-03 11:00:00'),
+            array('standard', '2026-01-30 15:00:00', 16, 1, '2026-02-03 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', -3, 1, '2026-01-30 12:00:00'),
+            array('standard', '2026-01-30 15:00:00', -10, 1, '2026-01-29 13:00:00'),
+            array('standard', '2026-01-30 15:00:00', 1, 24, '2026-02-02 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 3, 24, '2026-02-04 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', -2, 24, '2026-01-28 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 0, 1, '2026-01-30 15:00:00'),
+            array('standard', '2026-12-30 10:00:00', 20, 1, '2027-01-01 14:00:00'),
+            array('standard', '2026-12-30 10:00:00', 5, 24, '2027-01-06 10:00:00'),
+            array('standard', '2026-01-31 10:00:00', 3, 1, '2026-02-02 12:00:00'),
+            array('standard', '2026-02-02 09:00:00', 40, 1, '2026-02-09 09:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 2, 1, '2026-02-01 10:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 4, 1, '2026-02-01 12:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 8, 1, '2026-02-02 09:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 12, 1, '2026-02-02 13:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 16, 1, '2026-02-03 10:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', -3, 1, '2026-01-29 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', -10, 1, '2026-01-28 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 1, 24, '2026-02-01 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 3, 24, '2026-02-03 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', -2, 24, '2026-01-28 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 0, 1, '2026-01-29 18:00:00'),
+            array('sunThu', '2026-12-30 10:00:00', 20, 1, '2027-01-03 14:00:00'),
+            array('sunThu', '2026-12-30 10:00:00', 5, 24, '2027-01-06 10:00:00'),
+            array('sunThu', '2026-01-31 10:00:00', 3, 1, '2026-02-01 11:00:00'),
+            array('sunThu', '2026-02-02 09:00:00', 40, 1, '2026-02-09 13:00:00'),
+            array('empty', '2026-01-30 15:00:00', 2, 1, '2026-01-30 17:00:00'),
+            array('empty', '2026-01-30 15:00:00', 4, 1, '2026-02-02 11:00:00'),
+            array('empty', '2026-01-30 15:00:00', 8, 1, '2026-02-02 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 12, 1, '2026-02-03 11:00:00'),
+            array('empty', '2026-01-30 15:00:00', 16, 1, '2026-02-03 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', -3, 1, '2026-01-30 12:00:00'),
+            array('empty', '2026-01-30 15:00:00', -10, 1, '2026-01-29 13:00:00'),
+            array('empty', '2026-01-30 15:00:00', 1, 24, '2026-02-02 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 3, 24, '2026-02-04 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', -2, 24, '2026-01-28 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 0, 1, '2026-01-30 15:00:00'),
+            array('empty', '2026-12-30 10:00:00', 20, 1, '2027-01-01 14:00:00'),
+            array('empty', '2026-12-30 10:00:00', 5, 24, '2027-01-06 10:00:00'),
+            array('empty', '2026-01-31 10:00:00', 3, 1, '2026-02-02 12:00:00'),
+            array('empty', '2026-02-02 09:00:00', 40, 1, '2026-02-09 09:00:00'),
+        );
+    }
+
+    /**
+     * #673: addDuration() read the misspelled $full_working_day, and with an
+     *   unknown duration type it read $full_working_days before setting it.
+     *   Neither may warn; the dates stay what they were (the day-end rule is
+     *   still undone by the final next_working_day()).
+     */
+    public function testAddDurationRaisesNoWarnings()
+    {
+        $this->useCalendar('standard');
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+
+            return true;
+        }, E_WARNING);
+        try {
+            $exactDays = new w2p_Utilities_Date('2026-02-02 09:00:00');
+            $exactDays->addDuration(40, 1);
+            $unknownType = new w2p_Utilities_Date('2026-02-02 09:00:00');
+            $unknownType->addDuration(3, 7);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+        $this->assertSame('2026-02-09 09:00:00', $exactDays->format(FMT_DATETIME_MYSQL));
+        $this->assertSame('2026-02-02 09:00:00', $unknownType->format(FMT_DATETIME_MYSQL));
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('addDurationCases')]
+    public function testCharacterizeAddDuration($calendar, $from, $duration, $durationType, $expected)
+    {
+        $this->useCalendar($calendar);
+        $date = new w2p_Utilities_Date($from);
+        $date->addDuration($duration, $durationType);
+        $this->assertSame($expected, $date->format(FMT_DATETIME_MYSQL));
+    }
+
+    /**
+     * Hand-checked: Friday 15:00 plus 2 hours is Friday 17:00. The last
+     *   value is the start date, which calcFinish() leaves alone.
+     */
+    public static function calcFinishCases(): array
+    {
+        return array(
+            array('standard', '2026-01-30 15:00:00', 2, 1, '2026-01-30 17:00:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 4, 1, '2026-02-02 11:00:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 1.5, 1, '2026-01-30 16:30:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-01-30 15:10:00', 2.25, 1, '2026-02-02 09:25:00', '2026-01-30 15:10:00'),
+            array('standard', '2026-01-30 15:00:00', 1, 24, '2026-02-02 15:00:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 3, 24, '2026-02-04 15:00:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-01-30 15:00:00', 0.5, 24, '2026-02-02 11:00:00', '2026-01-30 15:00:00'),
+            array('standard', '2026-12-30 10:00:00', 20, 1, '2027-01-01 14:00:00', '2026-12-30 10:00:00'),
+            array('standard', '2026-12-30 10:00:00', 5, 24, '2027-01-06 10:00:00', '2026-12-30 10:00:00'),
+            array('standard', '2026-01-31 10:00:00', 3, 1, '2026-02-02 13:00:00', '2026-01-31 10:00:00'),
+            array('standard', '2026-02-02 09:00:00', 40, 1, '2026-02-06 17:00:00', '2026-02-02 09:00:00'),
+            array('standard', '2026-02-02 09:00:00', 8, 1, '2026-02-02 17:00:00', '2026-02-02 09:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 2, 1, '2026-02-01 17:00:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 4, 1, '2026-02-02 09:00:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 1.5, 1, '2026-02-01 16:30:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-01-30 15:10:00', 2.25, 1, '2026-02-01 17:30:00', '2026-01-30 15:10:00'),
+            array('sunThu', '2026-01-30 15:00:00', 1, 24, '2026-02-02 12:00:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 3, 24, '2026-02-04 12:00:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-01-30 15:00:00', 0.5, 24, '2026-02-02 08:30:00', '2026-01-30 15:00:00'),
+            array('sunThu', '2026-12-30 10:00:00', 20, 1, '2027-01-03 14:00:00', '2026-12-30 10:00:00'),
+            array('sunThu', '2026-12-30 10:00:00', 5, 24, '2027-01-05 15:00:00', '2026-12-30 10:00:00'),
+            array('sunThu', '2026-01-31 10:00:00', 3, 1, '2026-02-01 13:00:00', '2026-01-31 10:00:00'),
+            array('sunThu', '2026-02-02 09:00:00', 40, 1, '2026-02-09 13:00:00', '2026-02-02 09:00:00'),
+            array('sunThu', '2026-02-02 09:00:00', 8, 1, '2026-02-03 09:00:00', '2026-02-02 09:00:00'),
+            array('empty', '2026-01-30 15:00:00', 2, 1, '2026-01-30 17:00:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 4, 1, '2026-02-02 11:00:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 1.5, 1, '2026-01-30 16:30:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-01-30 15:10:00', 2.25, 1, '2026-02-02 09:25:00', '2026-01-30 15:10:00'),
+            array('empty', '2026-01-30 15:00:00', 1, 24, '2026-02-02 15:00:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 3, 24, '2026-02-04 15:00:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-01-30 15:00:00', 0.5, 24, '2026-02-02 11:00:00', '2026-01-30 15:00:00'),
+            array('empty', '2026-12-30 10:00:00', 20, 1, '2027-01-01 14:00:00', '2026-12-30 10:00:00'),
+            array('empty', '2026-12-30 10:00:00', 5, 24, '2027-01-06 10:00:00', '2026-12-30 10:00:00'),
+            array('empty', '2026-01-31 10:00:00', 3, 1, '2026-02-02 13:00:00', '2026-01-31 10:00:00'),
+            array('empty', '2026-02-02 09:00:00', 40, 1, '2026-02-06 17:00:00', '2026-02-02 09:00:00'),
+            array('empty', '2026-02-02 09:00:00', 8, 1, '2026-02-02 17:00:00', '2026-02-02 09:00:00'),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('calcFinishCases')]
+    public function testCharacterizeCalcFinish($calendar, $from, $duration, $durationType, $expected, $startAfter)
+    {
+        $this->useCalendar($calendar);
+        $date = new w2p_Utilities_Date($from);
+        $finish = $date->calcFinish($duration, $durationType);
+        $this->assertSame($expected, $finish->format(FMT_DATETIME_MYSQL));
+        $this->assertSame($startAfter, $date->format(FMT_DATETIME_MYSQL));
+    }
+
+    /** Hand-checked: Friday 15:00 to Monday 11:00 is 2 hours on Friday and 2 on Monday. */
+    public static function calcDurationCases(): array
+    {
+        return array(
+            array('standard', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 4),
+            array('standard', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 8),
+            array('standard', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 40),
+            array('standard', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 3),
+            array('standard', '2026-02-02 11:00:00', '2026-01-30 15:00:00', -4),
+            array('standard', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 24.5),
+            array('standard', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 2.5),
+            array('standard', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 0),
+            array('sunThu', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 10),
+            array('sunThu', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 7),
+            array('sunThu', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 28),
+            array('sunThu', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 11),
+            array('sunThu', '2026-02-02 11:00:00', '2026-01-30 15:00:00', -10),
+            array('sunThu', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 23.5),
+            array('sunThu', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 2.5),
+            array('sunThu', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 5),
+            array('empty', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 4),
+            array('empty', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 8),
+            array('empty', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 40),
+            array('empty', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 3),
+            array('empty', '2026-02-02 11:00:00', '2026-01-30 15:00:00', -4),
+            array('empty', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 24.5),
+            array('empty', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 2.5),
+            array('empty', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 0),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('calcDurationCases')]
+    public function testCharacterizeCalcDuration($calendar, $from, $to, $expected)
+    {
+        $this->useCalendar($calendar);
+        $start = new w2p_Utilities_Date($from);
+        $this->assertEqualsWithDelta($expected, $start->calcDuration(new w2p_Utilities_Date($to)), 0.0001);
+        $this->assertSame($from, $start->format(FMT_DATETIME_MYSQL), 'the start date is left alone');
+    }
+
+    /** Hand-checked: Friday to Monday counts Friday and Monday, 2 working days. */
+    public static function workingDaysInSpanCases(): array
+    {
+        return array(
+            array('standard', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 2),
+            array('standard', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 1),
+            array('standard', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 5),
+            array('standard', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 1),
+            array('standard', '2026-02-02 11:00:00', '2026-01-30 15:00:00', 2),
+            array('standard', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 4),
+            array('standard', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 1),
+            array('standard', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 0),
+            array('sunThu', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 2),
+            array('sunThu', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 1),
+            array('sunThu', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 4),
+            array('sunThu', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 2),
+            array('sunThu', '2026-02-02 11:00:00', '2026-01-30 15:00:00', 2),
+            array('sunThu', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 4),
+            array('sunThu', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 1),
+            array('sunThu', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 1),
+            array('empty', '2026-01-30 15:00:00', '2026-02-02 11:00:00', 2),
+            array('empty', '2026-02-02 09:00:00', '2026-02-02 17:00:00', 1),
+            array('empty', '2026-02-02 09:00:00', '2026-02-06 17:00:00', 5),
+            array('empty', '2026-01-31 10:00:00', '2026-02-02 12:00:00', 1),
+            array('empty', '2026-02-02 11:00:00', '2026-01-30 15:00:00', 2),
+            array('empty', '2026-12-30 10:00:00', '2027-01-04 10:30:00', 4),
+            array('empty', '2026-02-02 10:15:00', '2026-02-02 12:45:00', 1),
+            array('empty', '2026-02-01 10:00:00', '2026-02-01 15:00:00', 0),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('workingDaysInSpanCases')]
+    public function testCharacterizeWorkingDaysInSpan($calendar, $from, $to, $expected)
+    {
+        $this->useCalendar($calendar);
+        $start = new w2p_Utilities_Date($from);
+        $this->assertSame($expected, $start->workingDaysInSpan(new w2p_Utilities_Date($to)));
+    }
+
+    /*
+     * cal_working_days is read through one helper, and the searches for a
+     * working day stop after a year instead of running until PHP's time
+     * limit (#648).
+     */
+
+    public static function workingDaysSettings(): array
+    {
+        return array(
+            'Monday to Friday'  => array('1,2,3,4,5', array(1, 2, 3, 4, 5)),
+            'empty'             => array('', array(1, 2, 3, 4, 5)),
+            'spaces only'       => array('  ', array(1, 2, 3, 4, 5)),
+            'no day 0-6 (7)'    => array('7', array(1, 2, 3, 4, 5)),
+            'not a number'      => array('x', array(1, 2, 3, 4, 5)),
+            'one good, one bad' => array('0,8', array(0)),
+            'one day'           => array('6', array(6)),
+            'spaces, unsorted'  => array(' 5, 6 ,0', array(0, 5, 6)),
+            'repeats'           => array('1,1,2', array(1, 2)),
+            'two digits'        => array('12', array(1, 2, 3, 4, 5)),
+        );
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('workingDaysSettings')]
+    public function testWorkingDaysOfWeek($setting, $expected)
+    {
+        global $w2Pconfig;
+
+        $w2Pconfig['cal_working_days'] = $setting;
+        $this->assertSame($expected, w2p_Utilities_Date::workingDaysOfWeek());
+    }
+
+    public function testParseWorkingDaysSaysWhenNoDayIsNamed()
+    {
+        $this->assertNull(w2p_Utilities_Date::parseWorkingDays('7'));
+        $this->assertNull(w2p_Utilities_Date::parseWorkingDays(''));
+        $this->assertSame(array(1, 3), w2p_Utilities_Date::parseWorkingDays('3,1,9'));
+    }
+
+    /** With no usable weekday, Monday to Friday are working days, so nothing hangs. */
+    public function testUnusableWorkingDaysMeanMondayToFriday()
+    {
+        global $w2Pconfig;
+
+        $w2Pconfig['cal_working_days'] = '7';
+        $monday = new w2p_Utilities_Date('2026-02-02 12:00:00');
+        $sunday = new w2p_Utilities_Date('2026-02-01 12:00:00');
+        $this->assertTrue($monday->isWorkingDay());
+        $this->assertFalse($sunday->isWorkingDay());
+
+        $sunday->next_working_day();
+        $this->assertSame('2026-02-02 09:00:00', $sunday->format(FMT_DATETIME_MYSQL));
+    }
+
+    /**
+     * Runs $callback with PHP's error log sent to a temporary file, and
+     *   returns what it logged.
+     */
+    private function captureErrorLog(callable $callback)
+    {
+        $file = tempnam(sys_get_temp_dir(), 'w2plog');
+        $previous = ini_set('error_log', $file);
+        try {
+            $callback();
+        } finally {
+            ini_set('error_log', (string) $previous);
+        }
+        $logged = (string) file_get_contents($file);
+        unlink($file);
+
+        return $logged;
+    }
+
+    public static function searchesForAWorkingDay(): array
+    {
+        return array(
+            'next_working_day' => array('next_working_day'),
+            'prev_working_day' => array('prev_working_day'),
+            'calcFinish'       => array('calcFinish'),
+            'calcDuration'     => array('calcDuration'),
+            'addDuration'      => array('addDuration'),
+        );
+    }
+
+    /**
+     * When no day is ever a working day (here a date that says so for every
+     *   day, as the Holiday module could), each search stops after
+     *   WORKING_DAY_SEARCH_LIMIT days, logs which method gave up, and leaves
+     *   the date where it started.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('searchesForAWorkingDay')]
+    public function testSearchForAWorkingDayGivesUpAfterAYear($method)
+    {
+        $date = new w2p_TestNeverWorkingDate('2026-02-02 10:00:00');
+        $result = null;
+        $logged = $this->captureErrorLog(function () use ($date, $method, &$result) {
+            switch ($method) {
+                case 'next_working_day':
+                case 'prev_working_day':
+                    $result = $date->$method();
+                    break;
+                case 'calcFinish':
+                    $result = $date->calcFinish(4, 1);
+                    break;
+                case 'calcDuration':
+                    $result = $date->calcDuration(new w2p_Utilities_Date('2026-02-10 10:00:00'));
+                    break;
+                case 'addDuration':
+                    $result = $date->addDuration(2, 24);
+                    break;
+            }
+        });
+
+        $this->assertStringContainsString('w2p_Utilities_Date::' . $method . '() found no working day within 366 days', $logged);
+        if ('calcDuration' === $method) {
+            $this->assertSame(0.0, $result);
+        } elseif ('addDuration' !== $method) {
+            $this->assertSame('2026-02-02 10:00:00', $result->format(FMT_DATETIME_MYSQL));
+        }
+        if (in_array($method, array('calcFinish', 'calcDuration'), true)) {
+            $this->assertSame('2026-02-02 10:00:00', $date->format(FMT_DATETIME_MYSQL), 'the start date is left alone');
+        }
+        $this->assertSame(366, w2p_Utilities_Date::WORKING_DAY_SEARCH_LIMIT);
+    }
+
+    /** A gap of non-working days shorter than the limit is still crossed. */
+    public function testALongGapIsStillCrossed()
+    {
+        $date = new w2p_TestWorkingFromDate('2026-01-01 10:00:00');
+        $date->next_working_day();
+        $this->assertSame('2026-12-01 09:00:00', $date->format(FMT_DATETIME_MYSQL));
+    }
+}
+
+/** A date for which no day is a working day. */
+class w2p_TestNeverWorkingDate extends w2p_Utilities_Date
+{
+    public function isWorkingDay()
+    {
+        return false;
+    }
+}
+
+/** A date for which only days from 1 December 2026 on are working days. */
+class w2p_TestWorkingFromDate extends w2p_Utilities_Date
+{
+    public function isWorkingDay()
+    {
+        return $this->format('%Y-%m-%d') >= '2026-12-01';
     }
 }

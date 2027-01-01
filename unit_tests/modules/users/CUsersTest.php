@@ -160,11 +160,20 @@ class CUsersTest extends CommonSetup
         $q->exec();
     }
 
+    /**
+     * exists() is deprecated: it says so and checks the username
+     */
     public function testCreateUserExists()
     {
-        $this->markTestIncomplete("Unfortunately, we can't test this one because
-            the CUser::exists() method is static and we don't have a way
-            to override its database call.");
+        $found = $missing = null;
+        $notices = $this->captureNotices(function () use (&$found, &$missing) {
+            $found = CUser::exists('admin');
+            $missing = CUser::exists("w2p-no-such-user' OR '1'='1");
+        });
+
+        $this->assertTrue($found);
+        $this->assertFalse($missing);
+        $this->assertCount(2, $notices);
     }
 
     /**
@@ -230,6 +239,10 @@ class CUsersTest extends CommonSetup
         $this->assertNotEquals(0,                   $contact->contact_id);
 
         $this->obj->user_contact = $contact->contact_id;
+        $this->mockDB->stageHash(array(
+            'user_id' => $this->obj->user_id,
+            'user_password' => $this->obj->user_password,
+        ));
         $result = $this->obj->store();
 
         $this->assertTrue($result);
@@ -285,24 +298,278 @@ class CUsersTest extends CommonSetup
         $this->assertFalse($result);
     }
 
-    /*
-     * These tests are all marked as Skipped because we don't have a way of
-     *   testing the static methods without hitting the database.
+    /**
+     * generateUserToken() is deprecated: it says so and makes a feed token
+     *   that leads back to the user
      */
-    public function testGenerateUserToken() {       $this->markTestSkipped(); }
-    public function testGetFirstLetters() {         $this->markTestSkipped(); }
-    public function testGetLogs() {                 $this->markTestSkipped(); }
-    public function testGetUserDeptId() {           $this->markTestSkipped(); }
-    public function testGetUserIdByToken() {        $this->markTestSkipped(); }
-    public function testGetUserList() {             $this->markTestSkipped(); }
-    public function testIsUserActive() {            $this->markTestSkipped(); }
+    public function testGenerateUserToken()
+    {
+        $before = $this->feedTokens(1);
+        $result = null;
+        $notices = $this->captureNotices(function () use (&$result) {
+            $result = CUser::generateUserToken(1);
+        });
+
+        $new = array_values(array_diff($this->feedTokens(1), $before));
+        try {
+            $this->assertCount(1, $notices);
+            $this->assertTrue($result);
+            $this->assertCount(1, $new);
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', $new[0]);
+            $user = new CUser();
+            $this->assertSame(1, $user->getIdByToken($new[0]));
+            $this->assertFalse($user->generateToken(0));
+        } finally {
+            foreach ($new as $token) {
+                $this->deleteRows('user_feeds', "feed_token = '" . $token . "'");
+            }
+        }
+    }
 
     /**
-     * These tests are incomplete.
+     * getFirstLetters() is deprecated: it says so and gives the usernames'
+     *   first letters
      */
-    public function testCanDelete() {               $this->markTestIncomplete(); }
-    public function testDelete() {                  $this->markTestIncomplete(); }
-    public function testGetAllowedRecords() {       $this->markTestIncomplete(); }
-    public function testGetFullUserName() {         $this->markTestIncomplete(); }
-    public function testLoadFull() {                $this->markTestIncomplete(); }
+    public function testGetFirstLetters()
+    {
+        $letters = '';
+        $notices = $this->captureNotices(function () use (&$letters) {
+            $letters = CUser::getFirstLetters();
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertStringContainsString('A', $letters);
+        $this->assertSame(strtoupper($letters), $letters);
+    }
+
+    /**
+     * getLogs() is deprecated: it says so and gives the user's sign-ins in
+     *   the period, open ones included
+     */
+    public function testGetLogs()
+    {
+        $this->insertRow('user_access_log', array('user_id' => 1, 'user_ip' => '192.0.2.71',
+            'date_time_in' => '2031-02-03 09:00:00', 'date_time_out' => null, 'date_time_last_action' => '2031-02-03 09:30:00'));
+        try {
+            $logs = $outside = array();
+            $notices = $this->captureNotices(function () use (&$logs, &$outside) {
+                $logs = CUser::getLogs(1, '2031-02-01 00:00:00', '2031-02-28 23:59:59');
+                $outside = CUser::getLogs(1, '2031-03-01 00:00:00', '2031-03-31 23:59:59');
+            });
+
+            $this->assertCount(2, $notices);
+            $this->assertSame(array('192.0.2.71'), array_column($logs, 'user_ip'));
+            $this->assertSame('Admin', $logs[0]['contact_first_name']);
+            $this->assertSame(array(), $outside);
+        } finally {
+            $this->deleteRows('user_access_log', "user_ip = '192.0.2.71'");
+        }
+    }
+
+    /**
+     * getUserDeptId() is deprecated: it says so and gives the department of
+     *   the user's contact
+     */
+    public function testGetUserDeptId()
+    {
+        $this->insertUser(99891, 99892, 7);
+        try {
+            $dept = null;
+            $notices = $this->captureNotices(function () use (&$dept) {
+                $dept = CUser::getUserDeptId(99891);
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertSame(7, (int) $dept);
+        } finally {
+            $this->deleteUser(99891, 99892);
+        }
+    }
+
+    /**
+     * getUserIdByToken() is deprecated: it says so and finds the user by
+     *   feed token; an unknown token finds no one
+     */
+    public function testGetUserIdByToken()
+    {
+        $before = $this->feedTokens(1);
+        $user = new CUser();
+        $user->generateToken(1);
+        $new = array_values(array_diff($this->feedTokens(1), $before));
+        try {
+            $found = $unknown = null;
+            $notices = $this->captureNotices(function () use ($new, &$found, &$unknown) {
+                $found = CUser::getUserIdByToken($new[0]);
+                $unknown = CUser::getUserIdByToken('not-a-token');
+            });
+
+            $this->assertCount(2, $notices);
+            $this->assertSame(1, $found);
+            $this->assertSame(0, $unknown);
+        } finally {
+            foreach ($new as $token) {
+                $this->deleteRows('user_feeds', "feed_token = '" . $token . "'");
+            }
+        }
+    }
+
+    /**
+     * getUserList() and getList() are deprecated (removed in 6.0): they say
+     *   so and give getList()'s users
+     */
+    public function testGetUserList()
+    {
+        $list = array();
+        $notices = $this->captureNotices(function () use (&$list) {
+            $list = CUser::getUserList();
+        });
+
+        $this->assertCount(2, $notices, 'getUserList() and the getList() it calls');
+        $this->assertStringContainsString('removed in v6.0', $notices[0]);
+        $this->assertStringContainsString('removed in v6.0', $notices[1]);
+        // getList() matches users.user_contact to the signed-in user's id;
+        // the admin's user and contact ids are both 1.
+        $this->assertSame(array(1), array_map('intval', array_column($list, 'user_id')));
+    }
+
+    /**
+     * isUserActive() is deprecated: it says so and asks the permissions
+     */
+    public function testIsUserActive()
+    {
+        $active = null;
+        $notices = $this->captureNotices(function () use (&$active) {
+            $active = CUser::isUserActive(1);
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertTrue((bool) $active);
+    }
+
+
+    /**
+     * A user who owns a project can't be deleted; one with nothing can
+     */
+    public function testCanDelete()
+    {
+        $this->insertUser(99893, 99894);
+        try {
+            $user = new CUser();
+            $user->load(99893);
+            $this->assertTrue($user->canDelete());
+
+            $this->insertRow('projects', array('project_id' => 99895, 'project_company' => 1, 'project_owner' => 99893,
+                'project_name' => 'User test project', 'project_active' => 1, 'project_status' => 3));
+            try {
+                $user = new CUser();
+                $user->load(99893);
+                $this->assertFalse($user->canDelete());
+                $this->assertArrayHasKey('noDeleteRecord-Project Owner', $user->getError());
+            } finally {
+                $this->deleteRows('projects', 'project_id = 99895');
+            }
+        } finally {
+            $this->deleteUser(99893, 99894);
+        }
+    }
+
+    /**
+     * Deleting a user removes their preferences too
+     */
+    public function testDelete()
+    {
+        $this->insertUser(99896, 99897);
+        $this->insertRow('user_preferences', array('pref_user' => 99896, 'pref_name' => 'LOCALE', 'pref_value' => 'fr_FR'));
+        try {
+            $user = new CUser();
+            $user->load(99896);
+            $this->assertNotFalse($user->delete(), implode(', ', $user->getError()));
+
+            $q = new w2p_Database_Query();
+            $q->addTable('users');
+            $q->addQuery('COUNT(*)');
+            $q->addWhere('user_id = 99896');
+            $this->assertSame(0, (int) $q->loadResult());
+
+            $q = new w2p_Database_Query();
+            $q->addTable('user_preferences');
+            $q->addQuery('COUNT(*)');
+            $q->addWhere('pref_user = 99896');
+            $this->assertSame(0, (int) $q->loadResult());
+        } finally {
+            $this->deleteRows('user_preferences', 'pref_user = 99896');
+            $this->deleteUser(99896, 99897);
+        }
+    }
+
+    /**
+     * Every user, as w2PgetUsers() lists them
+     */
+    public function testGetAllowedRecords()
+    {
+        $user = new CUser();
+
+        $this->assertSame(w2PgetUsers(), $user->getAllowedRecords(1));
+        $this->assertArrayHasKey(1, $user->getAllowedRecords(1));
+    }
+
+    /**
+     * The contact's display name, or the username without a contact
+     */
+    public function testGetFullUserName()
+    {
+        $user = new CUser();
+        $user->user_contact = 1;
+        $user->user_username = 'admin';
+        $this->assertSame('Admin Person', $user->getFullUserName());
+
+        $user->user_contact = 999999;
+        $this->assertSame('admin', $user->getFullUserName());
+    }
+
+    /**
+     * loadFull() loads the user with their contact's fields
+     */
+    public function testLoadFull()
+    {
+        $user = new CUser();
+        $user->loadFull(1);
+
+        $this->assertSame('admin', $user->user_username);
+        $this->assertSame('Admin Person', $user->contact_display_name);
+        $this->assertSame('Admin', $user->contact_first_name);
+    }
+
+    /**
+     * A user and their contact, in department $dept.
+     */
+    private function insertUser(int $userId, int $contactId, int $dept = 0): void
+    {
+        $this->insertRow('contacts', array('contact_id' => $contactId, 'contact_first_name' => 'Unit',
+            'contact_last_name' => 'User ' . $userId, 'contact_display_name' => 'Unit User ' . $userId,
+            'contact_owner' => 1, 'contact_private' => 0, 'contact_company' => 0, 'contact_department' => $dept));
+        $this->insertRow('users', array('user_id' => $userId, 'user_contact' => $contactId,
+            'user_username' => 'w2p_unit_' . $userId, 'user_password' => '', 'user_type' => 0, 'user_signature' => ''));
+    }
+
+    private function deleteUser(int $userId, int $contactId): void
+    {
+        $this->deleteRows('users', 'user_id = ' . $userId);
+        $this->deleteRows('contacts', 'contact_id = ' . $contactId);
+    }
+
+    /**
+     * The user's feed tokens.
+     *
+     * @return list<string>
+     */
+    private function feedTokens(int $userId): array
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('user_feeds');
+        $q->addQuery('feed_token');
+        $q->addWhere('feed_user = ' . $userId);
+
+        return array_map('strval', $q->loadColumn());
+    }
 }

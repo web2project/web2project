@@ -23,9 +23,9 @@ $f2 = ($AppUI->getState('CompanyIdxFilter')) ? $AppUI->getState('CompanyIdxFilte
         ((w2PgetConfig('company_filter_default', 'user') == 'user') ? $AppUI->user_company : 'allcompanies');
 
 if (isset($_GET['project_id'])) {
-	$AppUI->setState('TaskIdxProject', w2PgetParam($_GET, 'project_id', null));
+	$AppUI->setState('TaskIdxProject', (int) w2PgetParam($_GET, 'project_id', 0));
 }
-$project_id = $AppUI->getState('TaskIdxProject') ? $AppUI->getState('TaskIdxProject') : 0;
+$project_id = (int) $AppUI->getState('TaskIdxProject');
 
 // get CCompany() to filter tasks by company
 $obj = new CCompany();

@@ -1,21 +1,34 @@
 <?php
 
+/**
+ * A task without CTask's after-save and after-delete steps, for copying a
+ * project's tasks in bulk (importTasks()): the copies are fixed up together
+ * at the end instead of one by one.
+ */
 class w2p_Actions_BulkTasks extends CTask
 {
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         // do nothing on purpose
+
+        return $this;
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         // do nothing on purpose
+
+        return $this;
     }
 
     /**
      * Import tasks from another project
      *
      * 	@param int $from_project_id Project ID of the tasks come from.
+     * 	@param int $to_project_id Project ID the copies go into.
+     * 	@param string $project_start_date The target project's start date: the tasks move so the first starts then.
      *
      * 	@return array<mixed> Errors raised while importing; empty on success
      *
@@ -90,7 +103,16 @@ class w2p_Actions_BulkTasks extends CTask
 
             $_newTask = new w2p_Actions_BulkTasks();
             $_newTask->bind($orig_task);
-            $_newTask->store();
+            if (!$_newTask->store()) {
+                // Stop at the first task that can't be saved; the copies
+                // made so far are removed below.
+                $messages = array_filter((array) $_newTask->getError());
+                $prefix = $this->_AppUI->_('Task') . ' ' . $orig_task['task_name'] . ': ';
+                foreach ($messages ?: array($this->_AppUI->_('saveFailed')) as $message) {
+                    $errors[] = $prefix . $message;
+                }
+                break;
+            }
 
             $task_map[$orig_id] = $_newTask->task_id;
 
@@ -104,6 +126,8 @@ class w2p_Actions_BulkTasks extends CTask
                 $newTask->task_id = $new_id;
                 $newTask->delete();
             }
+
+            return $errors;
         } else {
             $q = $this->_getQuery();
 
@@ -132,7 +156,7 @@ class w2p_Actions_BulkTasks extends CTask
                 }
                 $q->addTable('tasks');
                 $q->addUpdate('task_parent', $old_new_task_mapping[$old_parent]);
-                $q->addWhere('task_id   = ' . $old_new_task_mapping[$old_child]);
+                $q->addWhere('task_id   = ' . (int) $old_new_task_mapping[$old_child]);
                 $q->exec();
                 $q->clear();
             }

@@ -43,6 +43,10 @@ $customLookups = array('user_type' => $types);
 
 $perms = &$AppUI->acl();
 
+// Every listed user's latest login, read once for the list.
+$lastLogins = (w2PgetParam($_REQUEST, 'tab', 0) == 0)
+    ? __extract_from_vw_usr_last_logins(array_map('intval', array_column($users, 'user_id'))) : array();
+
 foreach ($users as $row) {
 	if ($perms->isUserPermitted($row['user_id']) != $canLogin) {
 		continue;
@@ -57,12 +61,15 @@ foreach ($users as $row) {
 	<?php if (w2PgetParam($_REQUEST, 'tab', 0) == 0) { ?>
 	<td nowrap="nowrap">
 	       <?php
-           $user_logs = __extract_from_vw_usr($row);
+           $user_logs = $lastLogins[(int) $row['user_id']] ?? array();
 
 		if ($user_logs) {
 			foreach ($user_logs as $row_log) {
 				if ($row_log['online'] == '1') {
-					echo '<span class="w2p-text-success">' . $row_log['hours'] . ' ' . $AppUI->_('hrs.') . '( ' . $row_log['idle'] . ' ' . $AppUI->_('hrs.') . ' ' . $AppUI->_('idle') . ') - ' . $AppUI->_('Online');
+					// "Online, 4.1 hrs. (4.1 idle)": signed in for, and idle for, in hours.
+					echo '<span class="w2p-text-success">' . $AppUI->_('Online') . ', '
+						. number_format((float) $row_log['hours'], 1, '.', '') . ' ' . $AppUI->_('hrs.')
+						. ' (' . number_format((float) $row_log['idle'], 1, '.', '') . ' ' . $AppUI->_('idle') . ')';
 				} else {
 					echo '<span class="w2p-text-danger">' . $AppUI->_('Offline');
 				}
@@ -71,14 +78,17 @@ foreach ($users as $row) {
 			echo '<span class="w2p-text-muted">' . $AppUI->_('Never Visited');
 		}
 		echo '</span>';
-	} ?>
+		?>
 	</td>
+<?php } ?>
 	<td width="20%">
 		<a href="mailto:<?php echo htmlspecialchars((string) $row['contact_email'], ENT_QUOTES, 'UTF-8'); ?>"><img src="<?php echo w2PfindImage('obj/email.gif'); ?>" alt="email" /></a>
         <?php echo htmlspecialchars((string) $row['contact_display_name'], ENT_QUOTES, 'UTF-8'); ?>
 	</td>
     <?php
-        echo $listTable->createCell('user_user', $row['user_username']);
+        // The login name from the row, as the _user cell would load it.
+        echo ('' == $row['user_username']) ? '<td>-</td>'
+            : '<td class="_user"><a href="?m=users&a=view&user_id=' . $row['user_id'] . '">' . htmlspecialchars((string) $row['user_username'], ENT_QUOTES, 'UTF-8') . '</a></td>';
         echo $listTable->createCell('contact_company', $row['contact_company']);
         echo $listTable->createCell('dept_name', $row['dept_name']);
     ?>

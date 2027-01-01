@@ -5,6 +5,7 @@ web2project install, entirely through the web UI (see w2p_client.py).
 Usage:  python3 seed.py --install     # run the web installer first
         python3 seed.py               # data only (install already done)
 """
+import html
 import os
 import re
 import sys
@@ -228,6 +229,23 @@ FORUM_TOPICS = [
 ]
 
 
+
+def toggle_module(admin, mod_id):
+    """Switches a module on or off through its Status button on the Modules page.
+
+    The buttons are forms that post cmd=toggle and mod_id (with the form token)
+    to domodsql; they replaced the old links in 5.1 (#677).
+    """
+    page = admin.get('m=system&u=modules').text
+    for form in re.finditer(r'<form([^>]*)>(.*?)</form>', page, re.S):
+        body = form.group(2)
+        if 'name="cmd" value="toggle"' not in body or 'name="mod_id" value="%s"' % mod_id not in body:
+            continue
+        data = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)"', body))
+        action = html.unescape(re.search(r'action="([^"]*)"', form.group(1)).group(1))
+        return admin.s.post(INDEX + action.replace('./index.php', '').replace('index.php', ''), data=data)
+    raise RuntimeError('no Status button for module %s on the Modules page' % mod_id)
+
 def main():
     if '--install' in sys.argv:
         install()
@@ -251,10 +269,9 @@ def main():
     for mod in ('forums', 'departments', 'resources'):
         mid = sql_id("select mod_id from modules where mod_directory='%s' and mod_active=0" % mod)
         if mid:
-            # use the page's own link: it carries the session's form token (CSRF)
-            link = re.search(r'href="\?(m=system&u=modules&a=domodsql&__nonce=[0-9a-f]+&mod_id=%s&cmd=toggle&?)"' % mid,
-                             admin.get('m=system&u=modules').text).group(1)
-            admin.get(link)
+            # Post the page's own Status button: a small form with cmd, mod_id
+            # and the session's form token (__nonce), like a browser click.
+            toggle_module(admin, mid)
 
     # A fresh install gives the 'Project worker' role only the login permission,
     # so grant it access/add/edit/view (not delete) on the non-admin modules.

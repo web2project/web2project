@@ -47,11 +47,14 @@ $suppressHeaders = w2PgetParam($_GET, 'suppressHeaders', false);
 $session = new w2p_System_Session();
 $session->start();
 
+// The security headers every response carries (see the function).
+w2PsendSecurityHeaders();
+
 // write the HTML headers
 if (!$suppressHeaders) {
     header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
     header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
-    header('Cache-Control: no-cache, must-revalidate, no-store, post-check=0, pre-check=0'); // HTTP/1.1
+    header('Cache-Control: no-cache, must-revalidate, no-store'); // HTTP/1.1
     header('Pragma: no-cache'); // HTTP/1.0
     header("Content-type: text/html; charset=UTF-8");
 }
@@ -72,6 +75,29 @@ if (!isset($_SESSION['AppUI']) || $logout) {
 	$_SESSION['AppUI'] = new w2p_Core_CAppUI();
 }
 $AppUI = &$_SESSION['AppUI'];
+if (!$logout && (int) $AppUI->user_id > 0) {
+    $userId = (int) $AppUI->user_id;
+    $user = new CUser();
+    if (!$user->isSessionCurrent(
+        $userId,
+        (string) $AppUI->user_status,
+        (int) $AppUI->user_auth_epoch,
+        (bool) $AppUI->user_auth_state_available
+    )) {
+        $loginLogId = (int) $AppUI->last_insert_id;
+        if ($loginLogId > 0) {
+            $AppUI->registerLogout($userId, $loginLogId);
+        }
+        session_unset();
+        session_regenerate_id(true);
+        $_SESSION['AppUI'] = new w2p_Core_CAppUI();
+        $AppUI = &$_SESSION['AppUI'];
+    } elseif (!$AppUI->user_auth_state_available && $user->isAuthenticationStateSchemaAvailable()) {
+        $AppUI->user_status = 'active';
+        $AppUI->user_auth_epoch = 0;
+        $AppUI->user_auth_state_available = true;
+    }
+}
 $last_insert_id = $AppUI->last_insert_id;
 
 //Function for update lost action in user_access_log
@@ -315,8 +341,9 @@ if (W2P_PERFORMANCE_DEBUG) {
 
 
 $pageHandler = new w2p_Output_PageHandler();
-$all_tabs   = $pageHandler->loadExtras($_SESSION, $AppUI, $m, 'tabs');
-$all_crumbs = $pageHandler->loadExtras($_SESSION, $AppUI, $m, 'crumbs');
+// Other modules' tabs and crumbs for this module, kept in the session
+$pageHandler->loadExtras($_SESSION, $AppUI, $m, 'tabs');
+$pageHandler->loadExtras($_SESSION, $AppUI, $m, 'crumbs');
 
 $module_file = W2P_BASE_DIR . '/modules/' . $m . '/' . ($u ? ($u . '/') : '') . $a . '.php';
 if (file_exists($module_file)) {

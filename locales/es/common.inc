@@ -187,6 +187,7 @@
 'added'=>'agregado',
 'back'=>'atrás',
 'cancel'=>'cancelar',
+'Cancel'=>'Cancelar',
 'chgpwNoMatch'=>'La nueva contraseña no coincide',
 'chgpwUpdated'=>'Su contraseña ha sido modificada',
 'chgpwValidNew'=>'Por favor introduzca una nueva contraseña',

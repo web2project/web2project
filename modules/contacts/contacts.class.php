@@ -55,6 +55,7 @@ class CContact extends w2p_Core_BaseObject
     public $user_username = null;
     protected $_derivedProperties = array('user_username');
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('contacts', 'contact_id');
@@ -73,6 +74,7 @@ class CContact extends w2p_Core_BaseObject
         return ('contact_name' == $name) ? $this->contact_display_name : '';
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->contact_company = (int) $this->contact_company;
@@ -101,9 +103,10 @@ class CContact extends w2p_Core_BaseObject
         $q = $this->_getQuery();
         $this->contact_lastupdate = $q->dbfnNowWithTZ();
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postStore()
     {
         $methods = array();
@@ -122,9 +125,10 @@ class CContact extends w2p_Core_BaseObject
         $methods['values'] = $values;
         $this->setContactMethods($methods);
 
-        parent::hook_postStore();
+        return parent::hook_postStore();
     }
 
+    /** {@inheritDoc} */
     protected function hook_postDelete()
     {
         $q = $this->_getQuery();
@@ -132,12 +136,9 @@ class CContact extends w2p_Core_BaseObject
         $q->addWhere('contact_id=' . (int) $this->_old_key);
         $q->exec();
         
-        parent::hook_postDelete();
+        return parent::hook_postDelete();
     }
 
-    /**
-     * This is an ugly bit of code that should handle *both* data structures..
-     */
     /**
      * What filter_var($value, FILTER_SANITIZE_STRING) did, without the filter
      * PHP 8.1 deprecates, so stored methods look the same as before: quotes
@@ -157,6 +158,16 @@ class CContact extends w2p_Core_BaseObject
         return strip_tags($value);
     }
 
+    /**
+     * Replaces the contact's methods (phone, e-mail and so on) with field =>
+     * value.
+     *
+     * This is an ugly bit of code that should handle *both* data structures..
+     *
+     * @param array $methods
+     *
+     * @return void
+     */
     public function setContactMethods(array $methods)
     {
         $q = $this->_getQuery();
@@ -196,6 +207,11 @@ class CContact extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The contact's methods, field => value (only the fields given, if any).
+     *
+     * @return array
+     */
     public function getContactMethods($methodsArray = null)
     {
         $results = array();
@@ -207,7 +223,7 @@ class CContact extends w2p_Core_BaseObject
         $q->addQuery('method_name, method_value');
         $q->addWhere('contact_id = ' . (int) $this->contact_id);
         if (is_array($methodsArray)) {
-            $q->addWhere("method_name IN ('" . implode("','", $methodsArray) . "')");
+            $q->addWhere('method_name IN (' . implode(',', array_map(array($q, 'quote'), array_map('strval', $methodsArray))) . ')');
         }
         $q->addOrder('method_name');
         $contacts = $q->loadList();
@@ -222,6 +238,7 @@ class CContact extends w2p_Core_BaseObject
         return $results;
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if(mb_strlen((string) $this->contact_first_name) <= 1) {
@@ -255,6 +272,7 @@ class CContact extends w2p_Core_BaseObject
         }
     }
 
+    /** {@inheritDoc} */
     public function canCreate()
     {
         $recordCount = $this->loadAll(null, 'contact_email = ' . $this->_query->quote((string) $this->contact_email));
@@ -303,6 +321,7 @@ class CContact extends w2p_Core_BaseObject
         return (int) $q->loadResult();
     }
 
+    /** {@inheritDoc} */
     public function canEdit()
     {
         /* A user can *always* edit themselves. */
@@ -316,6 +335,7 @@ class CContact extends w2p_Core_BaseObject
         return parent::canEdit() && $this->canViewStored();
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         $tables[] = array('label' => 'Users', 'name' => 'users', 'idfield' => 'user_id', 'joinfield' => 'user_contact');
@@ -324,6 +344,9 @@ class CContact extends w2p_Core_BaseObject
         return parent::canDelete('', null, $tables) && $this->canViewStored();
     }
 
+    /**
+     * Whether the contact belongs to a user.
+     */
     public function isUser($oid = null)
     {
         if (!$oid) {
@@ -344,6 +367,11 @@ class CContact extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * The id and name of the contact's company.
+     *
+     * @return array
+     */
     public function getCompanyDetails()
     {
         $company = new CCompany();
@@ -353,6 +381,11 @@ class CContact extends w2p_Core_BaseObject
         return array('company_id' => $company->company_id, 'company_name' => $company->company_name);
     }
 
+    /**
+     * The id and name of the contact's department.
+     *
+     * @return array
+     */
     public function getDepartmentDetails()
     {
         $dept = new CDepartment();
@@ -410,6 +443,12 @@ class CContact extends w2p_Core_BaseObject
         return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra);
     }
 
+    /**
+     * The contacts the user may see whose fields match the search, optionally
+     * changed in the last $days days.
+     *
+     * @param int $days
+     */
     public function search($search, $days = 0)
     {
         $hook = $this->hook_search();
@@ -435,11 +474,11 @@ class CContact extends w2p_Core_BaseObject
         $q->leftJoin('contacts_methods', 'cm', 'c.contact_id = cm.contact_id');
         $q->addWhere('(' . $where . ')');
         if ($days) {
-            $q->addWhere('contact_lastupdate >= ' . $q->dbfnDateAdd($q->dbfnNow(), -$days, 'DAY'));
+            $q->addWhere('contact_lastupdate >= ' . $q->dbfnDateAdd($q->dbfnNow(), -(int) $days, 'DAY'));
         }
         $q->addWhere('
 			(contact_private=0
-				OR (contact_private=1 AND contact_owner=' . $this->_AppUI->user_id . ')
+				OR (contact_private=1 AND contact_owner=' . (int) $this->_AppUI->user_id . ')
 				OR contact_owner IS NULL OR contact_owner = 0
 			)');
 
@@ -460,16 +499,31 @@ class CContact extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
-    /** @deprecated */
+    /**
+     * Use search().
+     *
+     * @deprecated
+     * @param string $where
+     * @param string $unUsed2
+     * @param int $days
+     */
     public static function searchContacts($unUsed = null, $where = '', $unUsed2 = '', $days = 0)
     {
-        trigger_error("The CContact::searchContacts() method has been deprecated and will be removed in v4.0. Use CContact->search() instead.", E_USER_NOTICE );
+        trigger_error("The CContact::searchContacts() method has been deprecated and will be removed in v6.0. Use CContact->search() instead.", E_USER_NOTICE );
 
         $contact = new CContact();
 
         return $contact->search($where, $days);
     }
 
+    /**
+     * The first letters of the contacts' names the user may see (only users'
+     * contacts, if asked), in capitals.
+     *
+     * @param bool $onlyUsers
+     *
+     * @return string
+     */
     public static function getFirstLetters($userId, $onlyUsers = false)
     {
         $letters = '';
@@ -494,8 +548,17 @@ class CContact extends w2p_Core_BaseObject
         return strtoupper($letters);
     }
 
+    /**
+     * The display name of the user with this username.
+     *
+     * It has never found anyone: it reads loadResult()'s value as an array,
+     * so it always says "User Not Found".
+     *
+     * @deprecated 5.1 find the user with CUser, then use getContactByUserid(); removed in 6.0
+     */
     public static function getContactByUsername($username)
     {
+        trigger_error("CContact::getContactByUsername() has been deprecated in v5.1 and will be removed in v6.0. Find the user with CUser and use CContact::getContactByUserid() instead.", E_USER_NOTICE);
 
         $q = new w2p_Database_Query();
         $q->addTable('users');
@@ -509,6 +572,11 @@ class CContact extends w2p_Core_BaseObject
         return $result;
     }
 
+    /**
+     * Loads the contact of a user, with the user's fields.
+     *
+     * @return $this
+     */
     public function findContactByUserid($userId)
     {
         $q = $this->_query;
@@ -524,6 +592,9 @@ class CContact extends w2p_Core_BaseObject
         return $this;
     }
 
+    /**
+     * The display name of a user's contact.
+     */
     public static function getContactByUserid($userId)
     {
 
@@ -539,8 +610,17 @@ class CContact extends w2p_Core_BaseObject
         return $result;
     }
 
+    /**
+     * The display name of the user with this e-mail address.
+     *
+     * It has never found anyone: it reads loadResult()'s value as an array,
+     * so it always says "User Not Found".
+     *
+     * @deprecated 5.1 no replacement in core; removed in 6.0
+     */
     public static function getContactByEmail($email)
     {
+        trigger_error("CContact::getContactByEmail() has been deprecated in v5.1 and will be removed in v6.0. There is no replacement in core.", E_USER_NOTICE);
 
         $q = new w2p_Database_Query();
         $q->addTable('users');
@@ -557,6 +637,9 @@ class CContact extends w2p_Core_BaseObject
         return $result;
     }
 
+    /**
+     * The projects the contact is on, id and name.
+     */
     public static function getProjects($contactId)
     {
 
@@ -564,11 +647,39 @@ class CContact extends w2p_Core_BaseObject
         $q->addQuery('p.project_id, p.project_name');
         $q->addTable('project_contacts', 'pc');
         $q->addJoin('projects', 'p', 'p.project_id = pc.project_id', 'inner');
-        $q->addWhere("contact_id =  $contactId");
+        $q->addWhere('contact_id = ' . (int) $contactId);
 
         return $q->loadList();
     }
 
+    /**
+     * Which of the contacts getProjects() would give any projects for, in
+     *   one query: the ids of those contacts.
+     *
+     * @param list<int> $contactIds
+     *
+     * @return list<int>
+     */
+    public static function withProjects(array $contactIds): array
+    {
+        $contactIds = array_values(array_unique(array_map('intval', $contactIds)));
+        if (array() === $contactIds) {
+            return array();
+        }
+        $q = new w2p_Database_Query();
+        $q->addQuery('DISTINCT pc.contact_id');
+        $q->addTable('project_contacts', 'pc');
+        $q->addJoin('projects', 'p', 'p.project_id = pc.project_id', 'inner');
+        $q->addWhereIn('pc.contact_id', $contactIds);
+
+        return array_map('intval', $q->loadColumn());
+    }
+
+    /**
+     * Fills in the display name of contacts that have none.
+     *
+     * @return void
+     */
     public function hook_cron()
     {
         /*
@@ -599,6 +710,11 @@ class CContact extends w2p_Core_BaseObject
         }
     }
 
+    /**
+     * How Smart Search searches contacts.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'contacts';
@@ -621,11 +737,15 @@ class CContact extends w2p_Core_BaseObject
     }
 
     /**
+     * Use the contact_company property.
+     *
      * @deprecated
+     *
+     * @return int
      */
     public function getCompanyID()
     {
-        trigger_error("getCompanyID() has been deprecated in v3.0 and will be removed by v4.0. Please just use the object property itself.", E_USER_NOTICE);
+        trigger_error("getCompanyID() has been deprecated in v3.0 and will be removed in v6.0. Please just use the object property itself.", E_USER_NOTICE);
         return (int) $this->contact_company;
     }
 

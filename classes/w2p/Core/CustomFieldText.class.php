@@ -8,8 +8,12 @@
 
 class w2p_Core_CustomFieldText extends w2p_Core_CustomField
 {
+    /** @var string */
     public $field_htmltype = 'textinput';
 
+    /**
+     * The field as a text box on the edit form, or its text on the view page.
+     */
     public function getHTML($mode)
     {
         $html = $this->labelHTML($mode);

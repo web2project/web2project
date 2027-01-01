@@ -22,6 +22,7 @@ $config['mod_config'] = true;
  */
 class CSetupProjectDesigner extends w2p_System_Setup
 {
+	/** {@inheritDoc} */
 	public function install() {
 		$result = $this->_meetsRequirements();
 
@@ -48,6 +49,7 @@ class CSetupProjectDesigner extends w2p_System_Setup
         return parent::install();
 	}
 
+	/** {@inheritDoc} */
 	public function remove() {
 		$q = $this->_getQuery();
 		$q->dropTable('project_designer_options');
@@ -56,6 +58,7 @@ class CSetupProjectDesigner extends w2p_System_Setup
         return parent::remove();
 	}
 
+	/** {@inheritDoc} */
 	public function configure() {
 		$this->_AppUI->redirect('m=projectdesigner&a=configure');
 

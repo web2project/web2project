@@ -28,6 +28,8 @@ $ctoday = new w2p_Utilities_Date();
 $ctoday->convertTZ($AppUI->getPref('TIMEZONE'));
 $today = $ctoday->format(FMT_TIMESTAMP_DATE);
 $date = w2PgetParam($_GET, 'date', $today);
+// A YYYYMMDD date; it is also written into the view links.
+$date = (is_string($date) && preg_match('/^\d{8}$/', $date)) ? $date : $today;
 
 // get the list of visible companies
 $company = new CCompany();

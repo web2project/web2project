@@ -16,14 +16,23 @@
 class w2p_Output_EmailManager
 {
 
+    /** @var string */
     public $from = '';
+    /** @var string */
     public $subject = '';
+    /** @var string */
     public $body = '';
 
     protected $_AppUI = null;
     protected $templater = null;
 
-    public function __construct(w2p_Core_CAppUI $AppUI = null)
+    /**
+     * Builds the bodies of web2project's notification e-mails, translated for
+     * the user given.
+     *
+     * @param ?\w2p_Core_CAppUI $AppUI
+     */
+    public function __construct(?w2p_Core_CAppUI $AppUI = null)
     {
         if (is_null($AppUI)) {
             trigger_error('The w2p_Output_EmailManager constructor should receive $AppUI (an w2p_Core_CAppUI object) for proper usage.', E_USER_NOTICE);
@@ -34,6 +43,14 @@ class w2p_Output_EmailManager
         $this->_AppUI = $AppUI;
     }
 
+    /**
+     * The body of an event invitation: the event's details, plus any clashes
+     * with the invitees' other events.
+     *
+     * @param \CEvent $event
+     *
+     * @return string
+     */
     public function getEventNotify(CEvent $event, $clash, $users)
     {
         $body = $this->_AppUI->_('Event') . ":\t" . $event->event_name . "\n";
@@ -71,7 +88,13 @@ class w2p_Output_EmailManager
         return $body;
     }
 
-    public function getFileUpdateNotify(w2p_Core_CAppUI $AppUI = null, CFile $file)
+    /**
+     * The body of the notice that a file was added or updated, and by whom.
+     *
+     * @param ?\w2p_Core_CAppUI $AppUI
+     * @param \CFile            $file
+     */
+    public function getFileUpdateNotify(?w2p_Core_CAppUI $AppUI, CFile $file)
     {
         $this->_AppUI = (!is_null($AppUI)) ? $AppUI : $this->_AppUI;
 
@@ -82,6 +105,12 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $fields);
     }
 
+    /**
+     * The body of a forum watch notice: the forum, subject, author, a link and
+     * the message.
+     *
+     * @param \CForum_Message $message
+     */
     public function getForumWatchEmail(CForum_Message $message, $forum_name, $message_from)
     {
         $fields = get_object_vars($message);
@@ -98,6 +127,14 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $fields);
     }
 
+    /**
+     * The body of a file notice: the project, a link, the file's details and
+     * its task.
+     *
+     * @param \CFile $file
+     *
+     * @return string
+     */
     public function getFileNotify(CFile $file)
     {
         $body = $this->_AppUI->_('Project') . ': ' . $file->_project->project_name;
@@ -117,12 +154,26 @@ class w2p_Output_EmailManager
         return $body;
     }
 
+    /**
+     * The body of a file notice for the project's contacts: the same as
+     * getFileNotify().
+     *
+     * @param \CFile $file
+     */
     public function getFileNotifyContacts(CFile $file)
     {
         return $this->getFileNotify($file);
     }
 
-    public function getTaskNotify(CTask $task, $user, $projname)
+    /**
+     * The body of a task notice: the project, the task's details, a link and
+     * the comment, if any.
+     *
+     * @param \CTask $task
+     *
+     * @return string
+     */
+    public function getTaskNotify(CTask $task, $user, $projname, $comment = '')
     {
         $body = $this->_AppUI->_('Project', UI_OUTPUT_RAW) . ":\t" . $projname . "\n";
         $body .= $this->_AppUI->_('Task', UI_OUTPUT_RAW) . ":\t\t" . $task->task_name . "\n";
@@ -160,13 +211,21 @@ class w2p_Output_EmailManager
             $body .= ("\n\n" . $this->_AppUI->_('Creator', UI_OUTPUT_RAW) . ':' . "\n" . $user['creator_name'] . ', ' . $user['creator_email']);
         }
         $body .= ("\n\n" . $this->_AppUI->_('Owner', UI_OUTPUT_RAW) . ':' . "\n" . $user['owner_name'] . ', ' . $user['owner_email']);
-        if (isset($comment) && $comment != '') {
+        if ('' !== (string) $comment) {
             $body .= "\n\n" . $comment;
         }
 
         return $body;
     }
 
+    /**
+     * The body of the notice to a task's owner: the task, a link, its
+     * description, who changed it, its progress and the summary.
+     *
+     * @param \CTask $task
+     *
+     * @return string
+     */
     public function getTaskNotifyOwner(CTask $task)
     {
         $project = new CProject();
@@ -186,6 +245,14 @@ class w2p_Output_EmailManager
         return $body;
     }
 
+    /**
+     * The body of a task reminder: when it is due, the task, its dates, a
+     * link, its assignees and its description.
+     *
+     * @param \CTask $task
+     *
+     * @return string
+     */
     public function getTaskRemind(CTask $task, $msg, $project_name, $contacts)
     {
         if(is_null($project_name) || $project_name=="")
@@ -211,6 +278,15 @@ class w2p_Output_EmailManager
         return $body;
     }
 
+    /**
+     * The body of a task log e-mail: the project, the task, a link, who logged
+     * it, the hours and the log.
+     *
+     * @param \CTask     $task
+     * @param \CTask_Log $log
+     *
+     * @return string
+     */
     public function getTaskEmailLog(CTask $task, CTask_Log $log)
     {
         $project = new CProject();
@@ -241,6 +317,14 @@ class w2p_Output_EmailManager
         return $body;
     }
 
+    /**
+     * The body of a project notice: whether it was created or updated, and its
+     * details.
+     *
+     * @param \CProject $project
+     *
+     * @return string
+     */
     public function getProjectNotify(CProject $project, $isNotNew)
     {
         $status = (intval($isNotNew)) ? 'Updated' : 'Created';
@@ -254,14 +338,12 @@ class w2p_Output_EmailManager
         $body .= (intval($isNotNew)) ? $this->_AppUI->_('Updater') : $this->_AppUI->_('Creator');
         $body .= ': ' . $this->_AppUI->user_display_name;
 
-        if ($project->_message == 'deleted') {
-            $body .= "\n\n" . $this->_AppUI->_('Project') . $project->project_name . $this->_AppUI->_('was deleted') . '.';
-            $body .= "\n" . $this->_AppUI->_('deleted by') . ': ' . $this->_AppUI->user_display_name;
-        }
-
         return $body;
     }
 
+    /**
+     * The body of the e-mail telling a user their account is now active.
+     */
     public function getNotifyNewUser($username)
     {
         $object = new stdClass();
@@ -280,6 +362,10 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $object);
     }
 
+    /**
+     * The body of the e-mail telling the administrator someone signed up, with
+     * a link to the account.
+     */
     public function notifyHR($username, $logname, $address, $userid)
     {
         $object = new stdClass();
@@ -302,6 +388,9 @@ class w2p_Output_EmailManager
     }
 
     /**
+     * The body of the e-mail telling someone who signed up that their account
+     * awaits approval.
+     *
      * @param string $logname
      * @param string $logpwd  not used any more: the password is not e-mailed
      */
@@ -323,6 +412,9 @@ class w2p_Output_EmailManager
         return $this->templater->render($body, $object);
     }
 
+    /**
+     * The body of the e-mail giving a new user their login details.
+     */
     public function notifyNewUserCredentials($username, $logname, $logpwd)
     {
         $object = new stdClass();
@@ -362,6 +454,8 @@ class w2p_Output_EmailManager
     }
 
     /**
+     * The body of the old lost-password e-mail, which held a new password.
+     *
      * @deprecated since 5.1: lost password e-mails a link instead (notifyPasswordResetLink()).
      */
     public function notifyPasswordReset($username, $password)

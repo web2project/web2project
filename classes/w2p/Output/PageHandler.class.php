@@ -7,6 +7,16 @@
 
 class w2p_Output_PageHandler {
 
+    /**
+     * Finds the other modules' extra tabs (or crumbs) for module $m, once per
+     * request, keeping only modules the user can access.
+     *
+     * @param array            $storage
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param string           $type
+     *
+     * @return void
+     */
     public function loadExtras(array &$storage, w2p_Core_CAppUI $AppUI, $m, $type = 'tabs') {
         //Set up extra $type
         if (!isset($storage['all_'.$type][$m])) {

@@ -25,6 +25,7 @@ $config['permissions_item_label'] = 'link_name';
  */
 class CSetupLinks extends w2p_System_Setup
 {
+	/** {@inheritDoc} */
 	public function remove()
     {
 		$q = $this->_getQuery();
@@ -39,6 +40,7 @@ class CSetupLinks extends w2p_System_Setup
         return parent::remove();
 	}
 
+	/** {@inheritDoc} */
 	public function install()
     {
         $result = $this->_meetsRequirements();

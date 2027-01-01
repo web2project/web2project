@@ -1,5 +1,7 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+use Web2project\Security\SecretStore;
+
 if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly.');
 }
@@ -23,6 +25,12 @@ $titleBlock->show();
             <a href="?m=system&a=systemconfig"><?php echo $AppUI->_('System Configuration'); ?></a>
             <?php
             $system = new CSystem();
+            if (!SecretStore::hasValidKey()) {
+                ?>
+                <br />
+                <span class="error"><?php echo $AppUI->_('W2P_APP_KEY is missing or invalid. Configure a base64-encoded 32-byte key in the process environment or includes/config.php before using stored secrets.'); ?></span>
+                <?php
+            }
             if ('admin@web2project.net' == w2PgetConfig('admin_email', 'admin@web2project.net')) {
                 ?><br />
                 <a href="?m=system&a=systemconfig#admin_email" class="text-decoration-underline"><?php echo $AppUI->_('Set the Admin Email Address'); ?></a> -
@@ -37,6 +45,14 @@ $titleBlock->show();
                 <?php
             } else {
                 echo $AppUI->_('All installed update scripts have been executed.');
+            }
+            // Entries the event queue gave up on (#645).
+            $deadEntries = (new w2p_System_EventQueue())->countDead();
+            if ($deadEntries) {
+                ?><br />
+                <a href="?m=system&a=event_queue" class="text-decoration-underline"><?php echo $AppUI->_('Event Queue'); ?></a> -
+                <span class="error"><?php echo $AppUI->_('Dead event queue entries:') . ' ' . $deadEntries . '. ' . $AppUI->_('They no longer run; retry or delete them.'); ?></span>
+                <?php
             }
             echo '<br />';
             $tzName = w2PgetConfig('system_timezone');
@@ -152,7 +168,8 @@ $titleBlock->show();
             <span class="subtitle"><?php echo $AppUI->_('Administration'); ?></span><br />
             <a href="?m=system&u=roles"><?php echo $AppUI->_('User Roles'); ?></a><br />
             <a href="?m=system&a=acls_view"><?php echo $AppUI->_('Users Permissions Information'); ?></a><br />
-            <a href="?m=system&a=phpinfo"><?php echo $AppUI->_('PHP Info'); ?></a>
+            <a href="?m=system&a=phpinfo"><?php echo $AppUI->_('PHP Info'); ?></a><br />
+            <a href="?m=system&a=event_queue"><?php echo $AppUI->_('Event Queue'); ?></a>
         </div>
     </div>
     <?php if (w2PgetConfig('budget_info_display', false)) { ?>

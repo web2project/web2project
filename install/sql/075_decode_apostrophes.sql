@@ -46,7 +46,11 @@ UPDATE `departments` SET `dept_state` = REPLACE(`dept_state`, '&#039;', CHAR(39)
 UPDATE `events` SET `event_name` = REPLACE(`event_name`, '&#039;', CHAR(39)) WHERE `event_name` LIKE '%&#039;%';
 UPDATE `events` SET `event_title` = REPLACE(`event_title`, '&#039;', CHAR(39)) WHERE `event_title` LIKE '%&#039;%';
 UPDATE `events` SET `event_description` = REPLACE(`event_description`, '&#039;', CHAR(39)) WHERE `event_description` LIKE '%&#039;%';
-UPDATE `events` SET `event_location` = REPLACE(`event_location`, '&#039;', CHAR(39)) WHERE `event_location` LIKE '%&#039;%';
+SET @w2p_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'events' AND column_name = 'event_location') > 0,
+    'UPDATE `events` SET `event_location` = REPLACE(`event_location`, ''&#039;'', CHAR(39)) WHERE `event_location` LIKE ''%&#039;%''', 'DO 0');
+PREPARE w2p_stmt FROM @w2p_sql;
+EXECUTE w2p_stmt;
+DEALLOCATE PREPARE w2p_stmt;
 
 UPDATE `files` SET `file_name` = REPLACE(`file_name`, '&#039;', CHAR(39)) WHERE `file_name` LIKE '%&#039;%';
 UPDATE `files` SET `file_description` = REPLACE(`file_description`, '&#039;', CHAR(39)) WHERE `file_description` LIKE '%&#039;%';

@@ -32,6 +32,8 @@ class w2p_System_Event {
     protected $data;
  
     /**
+     * An event about a resource (usually a class name), with optional data.
+     *
      * @param string $resourceName    name of the publisher
      * @param string $eventName        name of the event
      * @param mixed $data            [OPTIONAL] Additional event data
@@ -43,10 +45,16 @@ class w2p_System_Event {
         $this->data = $data;
     }
 
+    /**
+     * The resource the event is about (usually a class name).
+     */
     public function getResourceName() {
         return $this->resourceName;
     }
 
+    /**
+     * The event's name, such as "postStoreEvent".
+     */
     public function getEventName() {
         return $this->eventName;
     }

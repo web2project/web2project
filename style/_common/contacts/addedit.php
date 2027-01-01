@@ -1,5 +1,8 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 // The user's own contact record: let the browser fill it in (WCAG 1.3.5)
@@ -20,7 +23,7 @@ $form->setRequired(array('contact_first_name', 'contact_last_name'));
     <input type="hidden" name="dosql" value="do_contact_aed" />
     <input type="hidden" name="contact_project" value="0" />
     <input type="hidden" name="contact_unique_update" value="<?php echo uniqid(''); ?>" />
-    <input type="hidden" name="contact_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="contact_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="contact_owner" value="<?php echo $object->contact_owner ? $object->contact_owner : $AppUI->user_id; ?>" />
     <?php echo $form->addNonce(); ?>
 

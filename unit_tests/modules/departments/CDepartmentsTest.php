@@ -177,25 +177,30 @@ class CDepartmentsTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testLoadFull().
+     * loadFull() loads the department by id
      */
     public function testLoadFull()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $department = new CDepartment();
+            $department->loadFull(null, 99852);
+
+            $this->assertSame('Alpha', $department->dept_name);
+            $this->assertSame(99851, (int) $department->dept_company);
+        });
     }
 
     /**
-     * @todo Implement testLoadOtherDepts().
+     * The company's other departments, by name
      */
     public function testLoadOtherDepts()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $department = new CDepartment();
+
+            $this->assertSame(array(99853 => 'Beta', 99854 => 'Gamma'), $department->loadOtherDepts(null, 99851, 99852));
+            $this->assertSame(array(99852 => 'Alpha', 99853 => 'Beta', 99854 => 'Gamma'), $department->loadOtherDepts(null, 99851));
+        });
     }
 
     /**
@@ -235,69 +240,126 @@ class CDepartmentsTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testCheck().
+     * check() gives the validation errors
      */
     public function testCheck()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->obj->bind($this->post_data);
+        $this->assertSame(array(), $this->obj->check());
+
+        $this->obj->dept_name = '';
+        $this->obj->dept_company = 0;
+        $errors = $this->obj->check();
+        $this->assertArrayHasKey('dept_name', $errors);
+        $this->assertArrayHasKey('dept_company', $errors);
+
+        $department = new CDepartment();
+        $department->overrideDatabase($this->mockDB);
+        $department->bind($this->post_data);
+        $department->dept_id = 7;
+        $department->dept_parent = 7;
+        $this->assertArrayHasKey('dept_parent', $department->check());
     }
 
     /**
-     * @todo Implement testGetAllowedRecords().
+     * Only allowed departments that aren't denied
      */
     public function testGetAllowedRecords()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $extra = array('from' => '', 'join' => '', 'on' => '', 'where' => 'dept_company = 99851');
+
+            $department = $this->departmentWith(array(99852, 99853), array(99853));
+            $this->assertSame(array(99852), array_map('intval', array_keys($department->getAllowedRecords(1, 'dept_id, dept_name', 'dept_name', 'dept_id', $extra))));
+
+            $department = $this->departmentWith(array('0'), array(99854));
+            $this->assertSame(array(99852, 99853), array_map('intval', array_keys($department->getAllowedRecords(1, 'dept_id, dept_name', 'dept_name', 'dept_id', $extra))));
+
+            $this->assertSame(array(), $department->getAllowedRecords(0));
+
+            // where alone, without from, join and on
+            $records = $department->getAllowedRecords(1, 'dept_id', 'dept_id', 'dept_id', array('where' => 'dept_company = 99851'));
+            $this->assertSame(array(99852, 99853), array_map('intval', array_keys($records)));
+        });
     }
 
     /**
-     * @todo Implement testGetAllowedSQL().
+     * The WHERE conditions for allowed and denied departments
      */
     public function testGetAllowedSQL()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->assertSame(array('(dept_id IS NULL)'), $this->departmentWith(array(), array())->getAllowedSQL(1));
+        $this->assertSame(array(), $this->departmentWith(array('0'), array())->getAllowedSQL(1));
+        $this->assertSame(array('(d.dept_id IN (5,6) OR d.dept_id IS NULL)', '(d.dept_id NOT IN (6) OR d.dept_id IS NULL)'),
+            $this->departmentWith(array(5, 6), array(6))->getAllowedSQL(1, 'd.dept_id'));
+        $this->assertSame(array('(dept_id IS NULL)'), $this->departmentWith(array('0'), array('0'))->getAllowedSQL(1));
+        $this->assertSame(array(), $this->departmentWith(array(5), array())->getAllowedSQL(0));
     }
 
     /**
-     * @todo Implement testSetAllowedSQL().
+     * The same conditions added to a query
      */
     public function testSetAllowedSQL()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $q = new w2p_Database_Query();
+            $q->addTable('departments');
+            $q->addQuery('dept_id');
+            $q->addWhere('dept_company = 99851');
+            $q->addOrder('dept_id');
+            $q = $this->departmentWith(array(99852, 99854), array(99854))->setAllowedSQL(1, $q);
+            $this->assertSame(array('99852'), array_map('strval', $q->loadColumn()));
+
+            $q = new w2p_Database_Query();
+            $q->addTable('departments');
+            $q->addQuery('dept_id');
+            $q->addWhere('dept_company = 99851');
+            $q = $this->departmentWith(array(), array())->setAllowedSQL(1, $q);
+            $this->assertSame(array(), $q->loadColumn(), 'nothing allowed: nothing listed');
+        });
     }
 
     /**
-     * @todo Implement testGetDepartmentList().
+     * getDepartmentList() is deprecated: it says so and gives the
+     *   company's top departments
      */
     public function testGetDepartmentList()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $list = array();
+            $notices = $this->captureNotices(function () use (&$list) {
+                $list = CDepartment::getDepartmentList($this->_AppUI, 99851, 0);
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertSame(array(99852, 99854), array_map('intval', array_keys($list)));
+            $this->assertSame('Alpha', $list[99852]['dept_name']);
+        });
     }
 
     /**
-     * @todo Implement testGetContactList().
+     * getContactList() is deprecated: it says so and gives the
+     *   department's contacts
      */
     public function testGetContactList()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-                'This test has not been implemented yet.'
-        );
+        $this->withDepartments(function () {
+            $this->insertRow('contacts', array('contact_id' => 99855, 'contact_first_name' => 'Dana',
+                'contact_last_name' => 'Unit', 'contact_display_name' => 'Dana Unit', 'contact_owner' => 1,
+                'contact_private' => 0, 'contact_company' => 99851, 'contact_department' => 99852));
+            try {
+                $list = array();
+                $notices = $this->captureNotices(function () use (&$list) {
+                    $list = CDepartment::getContactList($this->_AppUI, 99852);
+                });
+
+                $this->assertCount(1, $notices);
+                $this->assertSame(array(99855), array_map('intval', array_keys($list)));
+                $this->assertSame('Dana Unit', $list[99855]['contact_name']);
+            } finally {
+                $this->deleteRows('contacts', 'contact_id = 99855');
+            }
+        });
     }
 
     public function testHook_search() {
@@ -323,5 +385,78 @@ class CDepartmentsTest extends CommonSetup
         $department->dept_url = null;
         $this->assertTrue($department->store());
         $this->assertNull($department->dept_url);
+    }
+
+    /**
+     * Runs $test with company 99851 and its departments Alpha (99852), Beta
+     *   (99853, under Alpha) and Gamma (99854) in the database.
+     */
+    private function withDepartments(callable $test): void
+    {
+        $this->insertRow('companies', array('company_id' => 99851, 'company_name' => 'Department test company'));
+        foreach (array(99852 => array('Alpha', 0), 99853 => array('Beta', 99852), 99854 => array('Gamma', 0)) as $id => $dept) {
+            $this->insertRow('departments', array('dept_id' => $id, 'dept_company' => 99851, 'dept_name' => $dept[0],
+                'dept_parent' => $dept[1], 'dept_owner' => 1));
+        }
+        try {
+            $test();
+        } finally {
+            $this->deleteRows('departments', 'dept_company = 99851');
+            $this->deleteRows('companies', 'company_id = 99851');
+        }
+    }
+
+    /**
+     * A department whose permissions allow and deny these department ids.
+     *
+     * @param list<int|string> $allowed
+     * @param list<int|string> $denied
+     */
+    private function departmentWith(array $allowed, array $denied): CDepartment
+    {
+        $saved = $GLOBALS['acl'];
+        $GLOBALS['acl'] = new CDepartmentsTest_Permissions($allowed, $denied);
+        try {
+            return new CDepartment();
+        } finally {
+            $GLOBALS['acl'] = $saved;
+        }
+    }
+}
+
+/**
+ * Permissions that allow and deny the items they are given.
+ */
+class CDepartmentsTest_Permissions extends w2p_Mocks_Permissions
+{
+    /** @var list<int|string> */
+    private array $allowed;
+    /** @var list<int|string> */
+    private array $denied;
+
+    /**
+     * @param list<int|string> $allowed
+     * @param list<int|string> $denied
+     */
+    public function __construct(array $allowed, array $denied)
+    {
+        $this->allowed = $allowed;
+        $this->denied = $denied;
+    }
+
+    /**
+     * @return list<int|string>
+     */
+    public function &getAllowedItems($module, $uid = null)
+    {
+        return $this->allowed;
+    }
+
+    /**
+     * @return list<int|string>
+     */
+    public function &getDeniedItems($module, $uid = null)
+    {
+        return $this->denied;
     }
 }

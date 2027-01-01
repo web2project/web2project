@@ -35,6 +35,7 @@ $config['permissions_item_label'] = 'resource_name';
  */
 class CSetupResources extends w2p_System_Setup
 {
+    /** {@inheritDoc} */
     public function install() {
         $q = $this->_getQuery();
         $q->createTableIfNotExists('resources');
@@ -70,6 +71,7 @@ class CSetupResources extends w2p_System_Setup
         return parent::install();
     }
 
+    /** {@inheritDoc} */
     public function remove() {
         $q = $this->_getQuery();
         $q->dropTable('resources');
@@ -87,6 +89,7 @@ class CSetupResources extends w2p_System_Setup
         return parent::remove();
     }
 
+    /** {@inheritDoc} */
     public function upgrade($old_version) {
         $result = false;
 
@@ -115,7 +118,7 @@ class CSetupResources extends w2p_System_Setup
                 foreach($resources as $resource) {
                     $q->addTable('resources');
                     $q->addUpdate('resource_description', $resource['resource_note']);
-                    $q->addWhere('resource_id = ' . $resource['resource_id']);
+                    $q->addWhere('resource_id = ' . (int) $resource['resource_id']);
                     $q->exec();
                     $q->clear();
                 }
@@ -137,6 +140,11 @@ class CSetupResources extends w2p_System_Setup
         return $result;
     }
 
+    /**
+     * Adds the default resource types as system values.
+     *
+     * @return bool
+     */
     private function addTypes()
     {
 //TODO: refactor as proper sysvals handling
@@ -157,6 +165,11 @@ class CSetupResources extends w2p_System_Setup
         return true;
     }
 
+    /**
+     * Moves the old resource types into system values.
+     *
+     * @return void
+     */
     private function convertTypes()
     {
         $q = $this->_getQuery();

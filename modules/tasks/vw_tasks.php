@@ -62,7 +62,7 @@ if ($project_id) {
 } else {
     $q->addWhere('project_active = 1');
     if (($template_status = w2PgetConfig('template_projects_status_id')) != '') {
-        $q->addWhere('project_status <> ' . $template_status);
+        $q->addWhere('project_status <> ' . (int) $template_status);
     }
 }
 
@@ -133,15 +133,10 @@ if (!$project_id && !$task_id) {
 
 $tasks = $q->loadList();
 
-// POST PROCESSING TASKS
+// Each project's tasks, so the list below knows which projects have any (it
+// prints the rows from getTaskTree()).
 if (count($tasks) > 0) {
     foreach ($tasks as $row) {
-        //add information about assigned users into the page output
-        $assigned_users = __extract_from_tasks2($row);
-
-        $row['task_assigned_users'] = $assigned_users;
-
-        //pull the final task row into array
         $projects[$row['task_project']]['tasks'][] = $row;
     }
 }
@@ -151,10 +146,6 @@ $showEditCheckbox = ((isset($canEdit) && $canEdit && w2PgetConfig('direct_edit_a
 $durnTypes = w2PgetSysVal('TaskDurationType');
 $tempTask = new CTask();
 $userAlloc = $tempTask->getAllocation('user_id');
-
-global $expanded;
-$expanded = $AppUI->getPref('TASKSEXPANDED');
-$open_link = w2PtoolTip($m, 'click to expand/collapse all the tasks for this project.') . '<a href="javascript: void(0);"><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'collapse\',0,2);" id="task_proj_' . $project_id . '__collapse" src="' . w2PfindImage('up22.png', $m) . '" alt="' . $AppUI->_('Collapse') . '" class="center" ' . (!$expanded ? 'style="display:none"' : '') . ' /><img onclick="expand_collapse(\'task_proj_' . $project_id . '_\', \'tblProjects\',\'expand\',0,2);" id="task_proj_' . $project_id . '__expand" src="' . w2PfindImage('down22.png', $m) . '" alt="' . $AppUI->_('Expand') . '" class="center" ' . ($expanded ? 'style="display:none"' : '') . ' /></a>' . w2PendTip();
 
 $module = new w2p_System_Module();
 $fields = $module->loadSettings($m, 'tasklist');
@@ -227,7 +218,7 @@ if ($task_id) {
                         </a>
                     <span style="color:<?php echo bestColor($p['project_color_identifier']); ?>;text-decoration:none;">
                         <strong>
-                            <?php echo $p['company_name'] . ' :: ' . $p['project_name']; ?>
+                            <?php echo htmlspecialchars((string) $p['company_name'], ENT_QUOTES, 'UTF-8') . ' :: ' . htmlspecialchars((string) $p['project_name'], ENT_QUOTES, 'UTF-8'); ?>
                         </strong>
                         <span style="float: right;">
                             <?php echo (int) $p['project_percent_complete']; ?>%

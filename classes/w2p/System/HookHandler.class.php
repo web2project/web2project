@@ -22,6 +22,12 @@ class w2p_System_HookHandler
      */
     public $links = array();
 
+    /**
+     * Runs the modules' hook_* functions (cron, search, calendar) for the user
+     * given.
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     */
     public function __construct(w2p_Core_CAppUI $AppUI)
     {
         $this->AppUI = $AppUI;
@@ -33,6 +39,8 @@ class w2p_System_HookHandler
      *   useful too.
      *
      * @param string $name 
+     *
+     * @return void
      */
     public function process($name)
     {

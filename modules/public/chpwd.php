@@ -4,7 +4,8 @@ if (!defined('W2P_BASE_DIR')) {
 	die('You should not access this file directly.');
 }
 
-if (!($user_id = w2PgetParam($_REQUEST, 'user_id', 0))) {
+// A user id is a number; it is also written back into the form.
+if (!($user_id = (int) w2PgetParam($_REQUEST, 'user_id', 0))) {
 	$user_id = $AppUI->user_id;
 }
 

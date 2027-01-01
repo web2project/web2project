@@ -62,11 +62,19 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
         return W2P_BASE_DIR . '/files/' . (int) $project_id . '/' . $name;
     }
 
+    /**
+     * Whether the files folder can be written to.
+     */
     public function isWritable()
     {
         return (is_writable(W2P_BASE_DIR.'/files'));
     }
 
+    /**
+     * Moves a file to its project's folder after its project changed.
+     *
+     * @param \CFile $file
+     */
     public function move(CFile $file, $old_project_id, $actual_file_name)
     {
         $file->file_project = (int) $file->file_project;
@@ -119,6 +127,11 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
     }
 
     // move a file from a temporary (uploaded) location to the file system
+    /**
+     * Moves an upload into its project's folder, under a new name.
+     *
+     * @param \CFile $file
+     */
     public function moveTemp(CFile $file, $upload_info, $AppUI)
     {
         $file->file_project = (int) $file->file_project;
@@ -148,6 +161,11 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
         return true;
     }
 
+    /**
+     * Deletes the file from the disk; true when it is already gone.
+     *
+     * @param \CFile $file
+     */
     public function delete(CFile $file)
     {
         $file->file_project = (int) $file->file_project;
@@ -165,6 +183,9 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
         return false;
     }
 
+    /**
+     * Prints the file's contents; false when its path isn't safe.
+     */
     public function read($project_id, $filename)
     {
         $path = self::path($project_id, $filename);
@@ -181,6 +202,9 @@ class w2p_FileSystem_Local implements w2p_Interfaces_FileSystem
         return true;
     }
 
+    /**
+     * Whether the file is on the disk.
+     */
     public function exists($project_id, $filename)
     {
         $path = self::path($project_id, $filename);

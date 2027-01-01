@@ -21,6 +21,10 @@ if (!w2p_System_Preferences::canEditFor($user_id)) {
 // A user without a saved value for a preference (e.g. created outside the
 // user form) sees the system default.
 $prefs = getPreferences($user_id) + ($user_id ? getPreferences(0) : array());
+// A site converted from dotProject may have no default at all for some of
+// them; the form shows those empty.
+$prefs += array_fill_keys(array('CURRENCYFORM', 'EVENTFILTER', 'LOCALE', 'MAILALL', 'SHDATEFORMAT',
+    'TABVIEW', 'TASKASSIGNMAX', 'TASKLOGEMAIL', 'TASKLOGNOTE', 'TASKLOGSUBJ', 'TIMEFORMAT', 'TIMEZONE'), '');
 
 // get the user name
 if ($user_id) {
@@ -53,14 +57,6 @@ function submitIt() {
 		mask += 4;
 	}
 	defs.value = mask;
-	var expanded = document.getElementById('tasks_expanded');
-	var mask = 0;
-	if (form.expanded.checked) {
-		mask += 1;
-	}
-	expanded.value = mask;
-
-	defs.value = mask;
 	form.submit();
 }
 </script>
@@ -77,7 +73,7 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
 
 <div class="std addedit preference">
 <div class="column left w2p-wide">
-    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('User Preferences'); ?>: <?php echo $user_id ? $user : $AppUI->_('Default'); ?></h2>
+    <h2 class="h6 border-bottom pb-1"><?php echo $AppUI->_('User Preferences'); ?>: <?php echo $user_id ? htmlspecialchars((string) $user, ENT_QUOTES, 'UTF-8') : $AppUI->_('Default'); ?></h2>
 
 <div class="d-flex flex-wrap gap-2 mb-2">
 	<label for="pref_name[LOCALE]"><?php echo $AppUI->_('Locale'); ?>:</label>
@@ -271,19 +267,6 @@ echo ' /></p>';
             $record_method['0'] = $AppUI->_('None');
             $record_method['1'] = $AppUI->_('Append to Log');
             echo arraySelect($record_method, 'pref_name[TASKLOGNOTE]', 'class="text" size="1"', $prefs['TASKLOGNOTE'], false);
-        ?>
-	</div>
-</div>
-<div class="d-flex flex-wrap gap-2 mb-2">
-	<label for="expanded"><?php echo $AppUI->_('Show Parent Tasks Expanded by Default'); ?>:</label>
-	<div>
-		<input type="hidden" name="pref_name[TASKSEXPANDED]" id="tasks_expanded" value="<?php echo $prefs['TASKSEXPANDED']; ?>" />
-        <?php
-		echo '<input type="checkbox" name="expanded" id="expanded"';
-		if ($prefs['TASKSEXPANDED']) {
-			echo ' checked="checked"';
-		}
-		echo ' />';
         ?>
 	</div>
 </div>

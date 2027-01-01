@@ -13,9 +13,17 @@ if (!canEdit('system')) {
 ##
 ## Activate or move a module entry
 ##
-$cmd = w2PgetParam($_GET, 'cmd', '0');
-$mod_id = (int) w2PgetParam($_GET, 'mod_id', '0');
-$mod_directory = w2PgetParam($_GET, 'mod_directory', '0');
+// Only from the View Modules page's forms (#677). These were links, so a
+// crawler or prefetcher following them as an admin moved, disabled or
+// removed modules.
+if ('POST' !== strtoupper(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : '')) {
+	$AppUI->setMsg('Your form has expired or did not come from this site. Please try again.', UI_MSG_ERROR);
+	$AppUI->redirect('m=system&u=modules');
+}
+
+$cmd = w2PgetParam($_POST, 'cmd', '0');
+$mod_id = (int) w2PgetParam($_POST, 'mod_id', '0');
+$mod_directory = w2PgetParam($_POST, 'mod_directory', '0');
 
 $obj = new w2p_System_Module();
 if ($mod_id) {

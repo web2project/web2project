@@ -3,6 +3,7 @@
 require_once 'base.php';
 require_once W2P_BASE_DIR . '/includes/config.php';
 require_once W2P_BASE_DIR . '/includes/main_functions.php';
+w2PsendSecurityHeaders();
 require_once W2P_BASE_DIR . '/includes/db_adodb.php';
 
 $loginFromPage = 'fileviewer.php';
@@ -84,13 +85,13 @@ if (!$exists) {
 }
 
 ob_end_clean();
-header('MIME-Version: 1.0');
 header('Pragma: ');
-header('Cache-Control: public');
+// Only the user's own browser may keep the file: a shared proxy or cache
+// mustn't hand it to people who may not open it.
+header('Cache-Control: private');
 header('Content-length: ' . $file->file_size);
 header('Content-type: ' . $file->file_type);
-header('Content-transfer-encoding: 8bit');
-header('Content-disposition: attachment; filename="' . $file->file_name . '"');
+header('Content-disposition: ' . w2PattachmentDisposition((string) $file->file_name));
 
 $file->getFileSystem()->read($file->file_project, $file->file_real_filename);
 

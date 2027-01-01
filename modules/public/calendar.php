@@ -5,8 +5,15 @@ if (!defined('W2P_BASE_DIR')) {
 }
 
 $callback = isset($_GET['callback']) ? w2PgetParam($_GET, 'callback', '') : 0;
+// The callback is written into this page's JavaScript and links, so it must
+// be a plain function name, never code (as in selector.php).
+if (!is_string($callback) || !preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', $callback)) {
+	$callback = '';
+}
 $date = w2PgetParam($_GET, 'date', null);
 $prev_date = w2PgetParam($_GET, 'uts', null);
+// uts is a YYYYMMDD date, and it is written into links.
+$prev_date = (is_string($prev_date) && preg_match('/^\d{8}$/', $prev_date)) ? $prev_date : null;
 
 // if $date is empty, set to null
 $date = $date !== '' ? $date : null;

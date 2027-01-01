@@ -154,19 +154,19 @@ if ($do_report) {
             }
             $str = '<tr>';
             if (count($project_ids) > 1) {
-                $str .= '<td>' . $task['project_name'] . '</td>';
+                $str .= '<td>' . htmlspecialchars((string) $task['project_name'], ENT_QUOTES, 'UTF-8') . '</td>';
             }
             $str .= '<td>';
 
             $indent_count = substr_count($task['task_path_enumeration'], '/') * 3;
             $str .= ($task['task_id'] == $task['task_parent']) ? '' : str_repeat('&nbsp;', $indent_count) . '<img src="' . w2PfindImage('corner-dots.gif') . '" alt="" />';
-            $str .= '&nbsp;<a href="?m=tasks&a=view&task_id=' . $task['task_id'] . '">' . $task['task_name'] . '</a></td>';
-            $str .= '<td>' . nl2br($task['task_description']) . '</td>';
+            $str .= '&nbsp;<a href="?m=tasks&a=view&task_id=' . $task['task_id'] . '">' . htmlspecialchars((string) $task['task_name'], ENT_QUOTES, 'UTF-8') . '</a></td>';
+            $str .= '<td>' . w2p_textarea($task['task_description']) . '</td>';
 
             $users = array();
             $assignees = $obj->assignees($task['task_id']);
             foreach($assignees as $assignee) {
-                $users[] = $assignee['contact_name'];
+                $users[] = htmlspecialchars((string) $assignee['contact_name'], ENT_QUOTES, 'UTF-8');
             }
             $str .= '<td>' . implode(', ', $users) . '</td>';
 

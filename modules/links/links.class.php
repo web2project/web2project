@@ -18,11 +18,19 @@ class CLink extends w2p_Core_BaseObject
     public $link_icon = null;
     public $link_category = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('links', 'link_id');
     }
 
+    /**
+     * The links the user may see, of a project, task or category, matching the
+     * search.
+     *
+     * @param int    $category_id
+     * @param string $search
+     */
     public function getProjectTaskLinksByCategory($notUsed = null, $project_id = 0, $task_id = 0, $category_id = 0, $search = '')
     {
         // load the following classes to retrieved denied records
@@ -31,6 +39,11 @@ class CLink extends w2p_Core_BaseObject
         $project->overrideDatabase($this->_query);
         $task = new CTask();
         $task->overrideDatabase($this->_query);
+
+        // Before the list query: getAccessSQL() runs its own query on the
+        // shared query object, which cleared the list query for every user
+        // but an admin (the Links list was empty, with an error).
+        $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
 
         // SETUP FOR LINK LIST
         $q = $this->_getQuery();
@@ -53,13 +66,12 @@ class CLink extends w2p_Core_BaseObject
             $q->addWhere('link_task = ' . (int) $task_id);
         }
         if ($category_id >= 0) { // Category
-            $q->addWhere('link_category = ' . $category_id);
+            $q->addWhere('link_category = ' . (int) $category_id);
         }
         // Permissions
         $q = $project->setAllowedSQL($this->_AppUI->user_id, $q, 'link_project');
         $q = $task->setAllowedSQL($this->_AppUI->user_id, $q, 'link_task');
         // and leave out the links of tasks hidden by their access setting
-        $accessSQL = $task->getAccessSQL($this->_AppUI->user_id, 'tx');
         if ('' != $accessSQL) {
             $q->addWhere('(link_task IS NULL OR link_task NOT IN (SELECT tx.task_id FROM tasks tx WHERE NOT ' . $accessSQL . '))');
         }
@@ -116,6 +128,7 @@ class CLink extends w2p_Core_BaseObject
         return parent::canDelete($notUsed, $oid, $joins) && $this->canViewStored();
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim((string) $this->link_name)) {
@@ -130,6 +143,7 @@ class CLink extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $q = $this->_getQuery();
@@ -145,8 +159,15 @@ class CLink extends w2p_Core_BaseObject
         $stored = $this->storedValues(array('link_owner'));
         $this->link_owner = (is_null($stored) || !(int) $stored['link_owner'])
             ? (int) $this->_AppUI->user_id : (int) $stored['link_owner'];
+
+        return $this;
     }
 
+    /**
+     * How Smart Search searches links.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'links';

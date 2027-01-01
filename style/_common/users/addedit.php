@@ -1,5 +1,8 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 // The user's own account: let the browser fill in their details (WCAG 1.3.5)
@@ -10,7 +13,7 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
 
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="admin addedit">
-    <input type="hidden" name="user_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="user_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="contact_id" value="<?php echo (int) $object->contact_id; ?>" />
     <input type="hidden" name="dosql" value="do_user_aed" />
     <input type="hidden" name="username_min_len" value="<?php echo w2PgetConfig('username_min_len'); ?>)" />
@@ -38,11 +41,11 @@ $form->setRequired(array('user_username', 'user_role', 'user_password', 'passwor
             <?php if (!$object_id) { ?>
                 <p>
                     <?php $form->showLabel('Password', 'user_password'); ?>
-                    <input id="user_password" type="password" autocomplete="new-password" class="text" name="user_password" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                    <input id="user_password" type="password" autocomplete="new-password" class="text" name="user_password" size="32" onKeyUp="checkPassword(this.value);" />
                 </p>
                 <p>
                     <?php $form->showLabel('Confirm Password', 'password_check'); ?>
-                    <input id="password_check" type="password" autocomplete="new-password" class="text" name="password_check" value="<?php echo $object->user_password; ?>" maxlength="32" size="32" />
+                    <input id="password_check" type="password" autocomplete="new-password" class="text" name="password_check" size="32" />
                 </p>
             <?php } ?>
             <p>

@@ -288,4 +288,47 @@ class MainFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(w2PvalidTimezone(''), $AppUI->getPref('TIMEZONE'));
         $AppUI->user_prefs['TIMEZONE'] = $saved;
     }
+
+    /**
+     * Download names from stored data: a safe quoted ASCII fallback, and
+     *   the full name in filename*.
+     */
+    public function testContentDisposition()
+    {
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="JoSmith.vcf"; filename*=UTF-8\'\'JoSmith.vcf',
+            w2p_content_disposition('JoSmith.vcf'));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="A_B_C_.vcf"; filename*=UTF-8\'\'A%20B%3BC%22.vcf',
+            w2p_content_disposition('A B;C".vcf'));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="Ren_Mu_ller.vcf"; filename*=UTF-8\'\'Ren%C3%A9Mu%CC%88ller.vcf',
+            w2p_content_disposition("Ren\u{e9}Mu\u{308}ller.vcf"));
+        $this->assertSame(
+            'Content-Disposition: attachment; filename="download.vcf"; filename*=UTF-8\'\'.vcf',
+            w2p_content_disposition('.vcf'));
+        $this->assertStringNotContainsString("\n", w2p_content_disposition("a\r\nSet-Cookie: x=1.vcf"));
+    }
+
+    public function testSafeIdentifier(): void
+    {
+        $this->assertSame('task_id', w2PsafeIdentifier('task_id'));
+        $this->assertSame('t.task_id', w2PsafeIdentifier('t.task_id'));
+        foreach (array('task_id = 1', 'task_id;', '1task', 'a.b.c', '', null, 3, array('x'), 'name`') as $bad) {
+            $this->assertSame('', w2PsafeIdentifier($bad));
+        }
+        $this->assertSame('project_name', w2PsafeIdentifier('x OR 1=1', 'project_name'));
+    }
+
+    public function testSqlDateTime(): void
+    {
+        $q = new w2p_Database_Query();
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, '2031-05-01 10:00:00'));
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, "'2031-05-01 10:00:00'"));
+        $this->assertSame("'2031-05-01'", w2PsqlDateTime($q, '2031-05-01'));
+        $this->assertSame("'2031-05-01 10:00:00'", w2PsqlDateTime($q, new w2p_Utilities_Date('2031-05-01 10:00:00')));
+        foreach (array("2031-05-01' OR '1'='1", '2031-02-30', '20310501', '', null, 5, array()) as $bad) {
+            $this->assertSame('', w2PsqlDateTime($q, $bad));
+        }
+    }
 }

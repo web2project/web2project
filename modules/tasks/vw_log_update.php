@@ -60,7 +60,6 @@ $df = $AppUI->getPref('SHDATEFORMAT');
 $log_date = new w2p_Utilities_Date($log->task_log_date);
 
 $tl = (int) $AppUI->getPref('TASKLOGEMAIL');
-error_log($tl);
 $ta = $tl & 1;
 $tt = $tl & 2;
 $tp = $tl & 4;
@@ -217,7 +216,7 @@ $q->clear();
                     $q->addTable('users', 'u');
                     $q->addJoin('contacts', 'c', 'c.contact_id = u.user_contact', 'inner');
                     $q->addQuery("CONCAT_WS(' ', c.contact_first_name, c.contact_last_name)");
-                    $q->addWhere('u.user_id = ' . $logUserId);
+                    $q->addWhere('u.user_id = ' . (int) $logUserId);
                     $logUsers[$logUserId] = (string) $q->loadResult();
                 }
                 ?>

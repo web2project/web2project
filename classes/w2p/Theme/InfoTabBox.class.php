@@ -9,6 +9,7 @@
 
 class w2p_Theme_InfoTabBox extends w2p_Theme_TabBox {
 
+    /** {@inheritDoc} */
     public function show($extra = '', $js_tabs = false, $alignment = 'left') {
         /** @var w2p_Core_CAppUI $AppUI */
         global $AppUI, $currentInfoTabId, $currentInfoTabName, $m;

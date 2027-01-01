@@ -83,9 +83,9 @@ $form = new w2p_Output_HTML_FormHelper($AppUI);
                     <?php } ?>
                 </td>
                 <td align="left">&nbsp;<?php echo (('' != $code['company_name']) ? $code['company_name'] : 'None specified'); ?></td>
-                <td align="left">&nbsp;<?php echo $code['billingcode_name'] . ($code['billingcode_status'] == 1 ? ' (deleted)' : ''); ?></td>
+                <td align="left">&nbsp;<?php echo htmlspecialchars((string) $code['billingcode_name'], ENT_QUOTES, 'UTF-8') . ($code['billingcode_status'] == 1 ? ' (deleted)' : ''); ?></td>
                 <td nowrap="nowrap" align="center"><?php echo $code['billingcode_value']; ?></td>
-                <td nowrap="nowrap"><?php echo $code['billingcode_desc']; ?></td>
+                <td nowrap="nowrap"><?php echo htmlspecialchars((string) $code['billingcode_desc'], ENT_QUOTES, 'UTF-8'); ?></td>
                 <td nowrap="nowrap"><?php echo $billingCategory[$category]; ?></td>
             </tr><?php
         } ?>

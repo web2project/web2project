@@ -1,15 +1,5 @@
 #  The concept for this was taken from the Drupal project by D. Keith Casey Jr.  - caseydk@users.sourceforge.net
 
-# PHP 5, Apache 1 and 2
-<IfModule mod_php5.c>
-	php_value magic_quotes_gpc                0
-	php_value register_globals                0
-	php_value allow_url_fopen                 0
-	php_value session.auto_start              0
-	php_value max_execution_time            120
-	php_value zlib.output_compression		  0
-</IfModule>
-
 # Protect files and directories from prying eyes:
 # - These limitations were put in place specifically to combat further security issues in addition to completely 
 #   close out previous issues.  In order to install some modules - such as the Task Tracker for the Yahoo Widget Engine- 
@@ -44,3 +34,14 @@ Options +FollowSymLinks
 
 # Set the default handler.
 DirectoryIndex index.php
+
+# Let browsers keep web2project's scripts and style sheets for 30 days. The
+# pages ask for them with the release in the URL (?v=5.1.0), so an upgrade
+# gets the new files.
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/css "access plus 30 days"
+	ExpiresByType application/javascript "access plus 30 days"
+	ExpiresByType text/javascript "access plus 30 days"
+	ExpiresByType application/x-javascript "access plus 30 days"
+</IfModule>

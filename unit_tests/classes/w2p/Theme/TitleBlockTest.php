@@ -141,10 +141,12 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
     }
 
     // A core page that adds the button has to write it, or it disappears.
+    //   Only core's modules: an Add On module installed next to them may
+    //   keep addCrumbDelete() as its fallback for 5.0.
     public function testEveryPageThatAddsTheDeleteButtonShowsIt(): void
     {
         $pages = array();
-        foreach (glob(W2P_BASE_DIR . '/modules/*/*.php') as $file) {
+        foreach (self::coreModuleFiles('*.php') as $file) {
             $code = file_get_contents($file);
             if (false !== strpos($code, '->addDeleteButton(')) {
                 $pages[] = basename(dirname($file)) . '/' . basename($file);
@@ -154,5 +156,14 @@ class w2p_Theme_TitleBlockTest extends CommonSetup
             $this->assertStringNotContainsString('->addCrumbDelete(', $code, $file . ' should use addDeleteButton()');
         }
         $this->assertCount(13, $pages);
+    }
+
+    // The list the test above walks matches what ships, so a module that's
+    //   renamed or removed can't drop out of it unnoticed.
+    public function testCoreModulesAreAllPresent(): void
+    {
+        foreach (self::CORE_MODULES as $module) {
+            $this->assertDirectoryExists(W2P_BASE_DIR . '/modules/' . $module, $module);
+        }
     }
 }

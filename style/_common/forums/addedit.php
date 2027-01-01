@@ -1,5 +1,8 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 $form->setRequired(array('forum_name', 'forum_owner'));
@@ -8,7 +11,7 @@ $form->setRequired(array('forum_name', 'forum_owner'));
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit forums">
     <input type="hidden" name="dosql" value="do_forum_aed" />
     <input type="hidden" name="forum_unique_update" value="<?php echo uniqid(''); ?>" />
-    <input type="hidden" name="forum_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="forum_id" value="<?php echo (int) $object->getId(); ?>" />
     <?php echo $form->addNonce(); ?>
 
     <div class="std addedit departments">

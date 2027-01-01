@@ -9,8 +9,12 @@
 
 class w2p_Core_CustomFieldWeblink extends w2p_Core_CustomField
 {
+    /** @var string */
     public $field_htmltype = 'href';
 
+    /**
+     * The field as a text box on the edit form, or a link on the view page.
+     */
     public function getHTML($mode) {
         $html = $this->labelHTML($mode);
         switch ($mode) {

@@ -12,10 +12,12 @@ class CResource extends w2p_Core_BaseObject
     public $resource_max_allocation = null;
     public $resource_description = null;
 
+    /** {@inheritDoc} */
     public function __construct() {
         parent::__construct('resources', 'resource_id');
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         $this->_error = array();
@@ -30,33 +32,42 @@ class CResource extends w2p_Core_BaseObject
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function &loadTypes() {
-        trigger_error("CResource->loadTypes() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->loadTypes() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         return $this->typeSelect();
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function typeSelect() {
-        trigger_error("CResource->typeSelect() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->typeSelect() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         return w2PgetSysVal('ResourceTypes');
     }
 
     /**
+     * Use w2PgetSysVal('ResourceTypes').
+     *
      * @deprecated
      */
     public function getTypeName() {
-        trigger_error("CResource->getTypeName() has been deprecated in v3.0 and will be removed in v4.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
+        trigger_error("CResource->getTypeName() has been deprecated in v3.0 and will be removed in v6.0. Please use w2PgetSysVal('ResourceTypes') instead.", E_USER_NOTICE);
 
         $typelist = $this->typeSelect();
         return $typelist[$this->resource_type];
     }
 
+    /**
+     * The resources on a task, with their allocations, by id.
+     */
     public function getResourcesByTask($task_id)
     {
         $q = $this->_getQuery();
@@ -69,15 +80,19 @@ class CResource extends w2p_Core_BaseObject
         return $q->loadHashList('resource_id');
     }
 
+    /**
+     * How much of each resource the tasks in the period take, resource id =>
+     * percent.
+     */
     public function getTasksByResources($resources, $start_date, $end_date)
     {
         $q = $this->_getQuery();
         $q->addQuery('b.resource_id, sum(b.percent_allocated) as total_allocated');
         $q->addTable('tasks', 'a');
         $q->addJoin('resource_tasks', 'b', 'b.task_id = a.task_id', 'inner');
-        $q->addWhere('b.resource_id IN (' . implode(',', array_keys($resources)) . ')');
-        $q->addWhere("task_start_date <= '$end_date'");
-        $q->addWhere("task_end_date   >= '$start_date'");
+        $q->addWhere('b.resource_id IN (' . implode(',', array_map('intval', array_keys($resources))) . ')');
+        $q->addWhere('task_start_date <= ' . $q->quote((string) $end_date));
+        $q->addWhere('task_end_date >= ' . $q->quote((string) $start_date));
         $q->addGroup('resource_id');
 
         return $q->loadHashList();
@@ -122,7 +137,7 @@ class CResource extends w2p_Core_BaseObject
 
         $q = $this->_getQuery();
         $q->setDelete('resource_tasks');
-        $q->addWhere('task_id = ' . $task_id);
+        $q->addWhere('task_id = ' . (int) $task_id);
         $q->addWhere('resource_id IN (' . implode(',', array_map('intval', array_keys($allowed))) . ')');
         $q->exec();
         $q->clear();
@@ -137,6 +152,11 @@ class CResource extends w2p_Core_BaseObject
         return true;
     }
 
+    /**
+     * How Smart Search searches resources.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'resources';
         $search['table_module'] = 'resources';

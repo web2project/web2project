@@ -140,11 +140,34 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $target_body .= "Finish Date:\t02/Feb/2011 06:45 am CST\n";
         $target_body .= "URL:\t\t" . W2P_BASE_URL . "/index.php?m=tasks&a=view&task_id=-1\n\n";
         $target_body .= "Description: \none two three\n\n";
-        $target_body .= "Owner:\n, ";
+        $target_body .= "Owner:\nAdmin Person, admin@example.com";
 
-        $actual_body  = $this->manager->getTaskNotify($task, array(), 'Project Name');
+        // CTask::notify() always selects these; no creator email leaves out the Creator lines.
+        $user = array('creator_name' => '', 'creator_email' => '', 'owner_name' => 'Admin Person', 'owner_email' => 'admin@example.com');
+        $actual_body  = $this->manager->getTaskNotify($task, $user, 'Project Name');
 
         $this->assertEquals($target_body, $actual_body);
+    }
+
+    /**
+     * The comment from the task form ends the notice. notify() took it but
+     * never passed it on, and getTaskNotify() checked a $comment it never had.
+     */
+    public function testGetTaskNotifyEndsWithTheComment()
+    {
+        $task = new CTask();
+        $task->task_id = -1;
+        $task->task_name = 'My Task';
+        $task->task_start_date = '2010-01-30 12:30:30';
+        $task->task_end_date   = '2011-02-02 12:45:15';
+
+        $user = array('assignee_id' => 0, 'creator_email' => '', 'owner_name' => 'Owner Person', 'owner_email' => 'owner@example.com');
+
+        $body = $this->manager->getTaskNotify($task, $user, 'Project Name', 'Please check the dates.');
+        $this->assertStringEndsWith("Owner Person, owner@example.com\n\nPlease check the dates.", $body);
+
+        $body = $this->manager->getTaskNotify($task, $user, 'Project Name', '');
+        $this->assertStringEndsWith("Owner Person, owner@example.com", $body);
     }
 
     public function testGetTaskNotifyOwner()
@@ -223,6 +246,32 @@ class w2p_Output_EmailManagerTest extends CommonSetup
         $actual_body = $this->manager->getProjectNotify($project, false);
 
         $this->assertEquals($target_body, $actual_body);
+    }
+
+    /**
+     * Project notices are sent when a project is created or updated, never
+     * on delete; the "was deleted" lines read a $_message CProject doesn't
+     * have, with a warning each time.
+     */
+    public function testGetProjectNotifyRaisesNoWarning()
+    {
+        $project = new CProject();
+        $project->project_name = 'Project Name';
+        $project->project_id = -1;
+
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+        try {
+            $body = $this->manager->getProjectNotify($project, true);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+        $this->assertStringContainsString('has been Updated', $body);
     }
 
     public function testGetNotifyNewUser()

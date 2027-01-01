@@ -62,7 +62,7 @@ foreach (array('start' => array($start_date, $object->task_start_date, $start),
 ksort($times, SORT_STRING);
 
 // convert the numeric calendar_working_days config array value to a human readable output format
-$cwd = explode(',', $w2Pconfig['cal_working_days']);
+$cwd = w2p_Utilities_Date::workingDaysOfWeek();
 
 $cwd_conv = array_map('cal_work_day_conv', $cwd);
 $cwd_hr = implode(', ', $cwd_conv);

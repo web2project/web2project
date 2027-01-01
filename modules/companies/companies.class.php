@@ -45,10 +45,12 @@ class CCompany extends w2p_Core_BaseObject {
 	 */
 	public $company_type = null;
 
+	/** {@inheritDoc} */
 	public function __construct() {
 	  parent::__construct('companies', 'company_id');
 	}
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim((string) $this->company_name)) {
@@ -58,6 +60,7 @@ class CCompany extends w2p_Core_BaseObject {
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
 		$tables[] = array('label' => 'Projects', 'name' => 'projects', 'idfield' => 'project_id', 'joinfield' => 'project_company');
@@ -68,6 +71,7 @@ class CCompany extends w2p_Core_BaseObject {
 		return parent::canDelete('', null, $tables);
 	}
 
+    /** {@inheritDoc} */
     protected function hook_preStore() {
         $this->company_id = (int) $this->company_id;
         $this->company_owner = (int) $this->company_owner ? $this->company_owner : $this->_AppUI->user_id;
@@ -77,9 +81,14 @@ class CCompany extends w2p_Core_BaseObject {
             $this->company_primary_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->company_primary_url);
         }
 
-        parent::hook_preStore();
+        return parent::hook_preStore();
     }
 
+    /**
+     * How Smart Search searches companies.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table']            = $this->_tbl;
         $search['table_module']     = $this->_tbl;
@@ -94,6 +103,15 @@ class CCompany extends w2p_Core_BaseObject {
         return $search;
     }
 
+    /**
+     * The companies the user may see, with counts of their active and inactive
+     * projects, by type, name and owner.
+     *
+     * @param string $searchString
+     * @param int    $ownerId
+     * @param string $orderby
+     * @param string $orderdir
+     */
     public function getCompanyList($notUsed = null, $companyType = -1, $searchString = '', $ownerId = 0, $orderby = 'company_name', $orderdir = 'ASC') {
 
         // Count only the projects this user can see; the counts used to
@@ -118,16 +136,17 @@ class CCompany extends w2p_Core_BaseObject {
             $q->addWhere('c.company_name LIKE ' . $q->quoteLike($searchString));
         }
         if ($ownerId > 0) {
-            $q->addWhere('c.company_owner = '.$ownerId);
+            $q->addWhere('c.company_owner = ' . (int) $ownerId);
         }
         $q->addGroup('c.company_id');
         $orderby = (property_exists($this, $orderby) || in_array($orderby, array('countp', 'inactive')))
             ? $orderby : 'company_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
 
+    /** {@inheritDoc} */
     public function loadAll($order = 'company_name', $where = null)
     {
         $filter = $this->getAllowedSQL($this->_AppUI->user_id, 'company_id');
@@ -138,6 +157,8 @@ class CCompany extends w2p_Core_BaseObject {
     }
 
     /**
+     * The company's projects the user may see, active or not.
+     *
      * @param w2p_Core_CAppUI $AppUI
      * @param mixed $companyId
      * @param int             $active
@@ -147,9 +168,11 @@ class CCompany extends w2p_Core_BaseObject {
      */
     public function projects(w2p_Core_CAppUI $AppUI, $companyId, $active = 1, $sort = 'project_name')
     {
+        // project_owner stays the owner's user id (the Owner column's _owner
+        // cell prints and links their name).
         $fields = 'DISTINCT pr.project_id, pr.*, contact_first_name, ' .
             'contact_last_name, contact_display_name as contact_name, ' .
-            'contact_display_name as project_owner, contact_display_name as user_username, user_id';
+            'contact_display_name as user_username, user_id';
 
         $q = $this->_getQuery();
         $q->addTable('projects', 'pr');
@@ -175,6 +198,9 @@ class CCompany extends w2p_Core_BaseObject {
         return $q->loadList();
     }
 
+    /**
+     * The company's contacts the user may see, when Contacts is active.
+     */
     public function contacts($companyId)
     {
         $results = array();
@@ -190,7 +216,7 @@ class CCompany extends w2p_Core_BaseObject {
             $q->addWhere('contact_company = ' . (int) $companyId);
             $q->addWhere('
 				(contact_private=0
-					OR (contact_private=1 AND contact_owner=' . $this->_AppUI->user_id . ')
+					OR (contact_private=1 AND contact_owner=' . (int) $this->_AppUI->user_id . ')
 					OR contact_owner IS NULL OR contact_owner = 0
 				)');
             $department = new CDepartment;
@@ -206,6 +232,9 @@ class CCompany extends w2p_Core_BaseObject {
         return $results;
     }
 
+    /**
+     * The company's users, with their contacts.
+     */
     public function users($companyId)
     {
         $q = $this->_getQuery();
@@ -224,6 +253,10 @@ class CCompany extends w2p_Core_BaseObject {
         return $q->loadHashList('user_id');
     }
 
+    /**
+     * The company's departments, when Departments is active and the user can
+     * view it.
+     */
     public function departments($companyId)
     {
         if ($this->_AppUI->isActiveModule('departments') && canView('departments')) {
@@ -242,47 +275,63 @@ class CCompany extends w2p_Core_BaseObject {
         }
     }
 
-    /** @deprecated */
+    /**
+     * Use loadAll().
+     *
+     * @deprecated
+     */
     public function getCompanies() {
         trigger_error("The CCompany->getCompanies method has been deprecated in 3.2 and will be removed in v5.0. Please use CCompany->loadAll() instead.", E_USER_NOTICE );
 
         return $this->loadAll();
     }
     /**
+     * Use projects().
+     *
      * @deprecated
+     *
+     * @param \w2p_Core_CAppUI $AppUI
+     * @param int $active
+     * @param string $sort
      */
     public static function getProjects(w2p_Core_CAppUI $AppUI, $companyId, $active = 1, $sort = 'project_name')
     {
-        trigger_error("The CCompany::getProjects static method has been deprecated in 3.1 and will be removed in v4.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
+        trigger_error("The CCompany::getProjects static method has been deprecated in 3.1 and will be removed in v6.0. Please use CCompany->projects() instead.", E_USER_NOTICE );
 
         $company = new CCompany();
         return $company->projects($AppUI, $companyId, $active, $sort);
     }
     /**
+     * Use contacts().
+     *
      * @deprecated
      */
     public static function getContacts($notUsed, $companyId)
     {
-        trigger_error("The CCompany::getContacts static method has been deprecated in 3.1 and will be removed in v4.0. Please use CCompany->contacts() instead.", E_USER_NOTICE );
+        trigger_error("The CCompany::getContacts static method has been deprecated in 3.1 and will be removed in v6.0. Please use CCompany->contacts() instead.", E_USER_NOTICE );
 
         $company = new CCompany();
         return $company->contacts($companyId);
     }
     /**
+     * Use users().
+     *
      * @deprecated
      */
     public static function getUsers($notUsed, $companyId) {
-        trigger_error("The CCompany::getUsers static method has been deprecated in 3.1 and will be removed in v4.0. Please use CCompany->users() instead.", E_USER_NOTICE );
+        trigger_error("The CCompany::getUsers static method has been deprecated in 3.1 and will be removed in v6.0. Please use CCompany->users() instead.", E_USER_NOTICE );
 
         $company = new CCompany();
         return $company->users($companyId);
     }
     /**
+     * Use departments().
+     *
      * @deprecated
      */
 	public static function getDepartments($notUsed, $companyId)
     {
-        trigger_error("The CCompany::getDepartments static method has been deprecated in 3.1 and will be removed in v4.0. Please use CCompany->departments() instead.", E_USER_NOTICE );
+        trigger_error("The CCompany::getDepartments static method has been deprecated in 3.1 and will be removed in v6.0. Please use CCompany->departments() instead.", E_USER_NOTICE );
 
         $company = new CCompany();
         return $company->departments($companyId);

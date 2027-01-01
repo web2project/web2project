@@ -268,6 +268,33 @@ class CTask_LogsTest extends CommonSetup
     }
 
     /**
+     * Only a billing code id (or empty or 0 for none) is stored as the
+     *   billing code; any other posted value becomes 0.
+     */
+    public function testStoreKeepsOnlyBillingCodeIds()
+    {
+        $cases = array(
+            '12'         => '12',
+            '0'          => '0',
+            ''           => '',
+            ' 7 '        => '7',
+            'alert(1)'   => '0',
+            '1;alert(1)' => '0',
+            '-1'         => '0',
+            '1.5'        => '0',
+        );
+        foreach ($cases as $posted => $stored) {
+            $this->obj = new CTask_Log();
+            $this->obj->overrideDatabase($this->mockDB);
+            $this->post_data['task_log_costcode'] = $posted;
+            $this->obj->bind($this->post_data);
+
+            $this->assertTrue($this->obj->store(), 'store with ' . var_export($posted, true));
+            $this->assertSame($stored, $this->obj->task_log_costcode, 'posted ' . var_export($posted, true));
+        }
+    }
+
+    /**
      * An edit keeps the stored creator and record creator, whatever is posted.
      */
     public function testStoreUpdateKeepsStoredCreators()

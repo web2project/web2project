@@ -18,6 +18,7 @@ class CForum extends w2p_Core_BaseObject
     public $forum_description = null;
     public $forum_moderated = null;
 
+    /** {@inheritDoc} */
     public function __construct()
     {
         parent::__construct('forums', 'forum_id');
@@ -49,6 +50,7 @@ class CForum extends w2p_Core_BaseObject
         return true;
     }
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if ('' == trim($this->forum_name)) {
@@ -58,6 +60,11 @@ class CForum extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /**
+     * A message and its replies in the forum, oldest or newest first.
+     *
+     * @param string $sortDir
+     */
     public function getMessages($notUsed = null, $forum_id = 0, $message_id = 0, $sortDir = 'asc')
     {
         $q = $this->_getQuery();
@@ -70,11 +77,20 @@ class CForum extends w2p_Core_BaseObject
         $q->addJoin('contacts', 'con', 'contact_id = user_contact', 'inner');
         $q->addWhere('forum_id = message_forum AND (message_id = ' . (int) $message_id . ' OR message_parent = ' . (int) $message_id . ')');
         $q->addWhere('message_forum = ' . (int) $forum_id);
-        $q->addOrder('message_datetime ' . $sortDir);
+        $q->addOrder('message_datetime ' . ('desc' === strtolower((string) $sortDir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
 
+    /**
+     * The forums the user may see, with their latest message cut to
+     * $max_msg_length characters.
+     *
+     * @param int    $filter
+     * @param string $orderby
+     * @param string $orderdir
+     * @param int    $max_msg_length
+     */
     public function getAllowedForums($user_id, $company_id, $filter = -1, $orderby = 'forum_name', $orderdir = 'asc', $max_msg_length = 30)
     {
         $project = new CProject();
@@ -87,7 +103,7 @@ class CForum extends w2p_Core_BaseObject
         $q->addQuery('forum_moderated, forum_created, forum_updated');
         $q->addQuery('sum(if(c.message_parent=-1,1,0)) as forum_topics, sum(if(c.message_parent>0,1,0)) as forum_replies');
         $q->addQuery('user_username, project_name, project_color_identifier, contact_display_name as owner_name, user_id');
-        $q->addQuery('SUBSTRING(l.message_body,1,' . $max_msg_length . ') message_body');
+        $q->addQuery('SUBSTRING(l.message_body,1,' . (int) $max_msg_length . ') message_body');
         $q->addQuery('LENGTH(l.message_body) message_length, watch_user, l.message_parent, l.message_id');
         $q->addQuery('count(distinct v.visit_message) as visit_count, count(distinct c.message_id) as message_count');
 
@@ -95,8 +111,8 @@ class CForum extends w2p_Core_BaseObject
         $q->addJoin('projects', 'pr', 'pr.project_id = forum_project');
         $q->addJoin('forum_messages', 'l', 'l.message_id = forum_last_id');
         $q->addJoin('forum_messages', 'c', 'c.message_forum = forum_id');
-        $q->addJoin('forum_watch', 'w', 'watch_user = ' . $user_id . ' AND watch_forum = forum_id');
-        $q->addJoin('forum_visits', 'v', 'visit_user = ' . $user_id . ' AND visit_forum = forum_id and visit_message = c.message_id');
+        $q->addJoin('forum_watch', 'w', 'watch_user = ' . (int) $user_id . ' AND watch_forum = forum_id');
+        $q->addJoin('forum_visits', 'v', 'visit_user = ' . (int) $user_id . ' AND visit_forum = forum_id and visit_message = c.message_id');
         $q->addJoin('contacts', 'cts', 'contact_id = u.user_contact');
 
         $q = $project->setAllowedSQL($user_id, $q, null, 'pr');
@@ -104,16 +120,16 @@ class CForum extends w2p_Core_BaseObject
 
         switch ($filter) {
             case 1:
-                $q->addWhere('forum_owner = ' . $user_id);
+                $q->addWhere('forum_owner = ' . (int) $user_id);
                 break;
             case 2:
-                $q->addWhere('watch_user = ' . $user_id);
+                $q->addWhere('watch_user = ' . (int) $user_id);
                 break;
             case 3:
-                $q->addWhere('project_owner = ' . $user_id);
+                $q->addWhere('project_owner = ' . (int) $user_id);
                 break;
             case 4:
-                $q->addWhere('project_company = ' . $company_id);
+                $q->addWhere('project_company = ' . (int) $company_id);
                 break;
             case 5:
                 $q->addWhere('(project_active = 0 OR forum_project = 0)');
@@ -125,22 +141,27 @@ class CForum extends w2p_Core_BaseObject
 
         $q->addGroup('forum_id');
         $orderby = (property_exists($this, $orderby)) ? $orderby : 'forum_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preCreate() {
         $this->forum_created = $this->_AppUI->convertToSystemTZ($this->forum_created);
 
-        parent::hook_preCreate();
+        return parent::hook_preCreate();
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->forum_owner = (int) $this->forum_owner ? $this->forum_owner : $this->_AppUI->user_id;
+
+        return $this;
     }
 
+    /** {@inheritDoc} */
     public function delete($unused = null)
     {
         $result = false;
@@ -159,6 +180,7 @@ class CForum extends w2p_Core_BaseObject
         return $result;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preDelete()
     {
         // Records the id that hook_postDelete() uses to remove custom field values.
@@ -168,6 +190,8 @@ class CForum extends w2p_Core_BaseObject
         $q->setDelete('forum_visits');
         $q->addWhere('visit_forum = ' . (int) $this->forum_id);
         $q->exec();
+
+        return $this;
     }
 
     /**
@@ -224,6 +248,7 @@ class CForum extends w2p_Core_BaseObject
         return $topics;
     }
 
+    /** {@inheritDoc} */
     public function getAllowedRecords($uid, $fields = '*', $orderby = '', $index = null, $extra = null, $unused = '')
     {
         $oPrj = new CProject();
@@ -249,6 +274,11 @@ class CForum extends w2p_Core_BaseObject
         return parent::getAllowedRecords($uid, $fields, $orderby, $index, $extra);
     }
 
+    /**
+     * How Smart Search searches forums.
+     *
+     * @return array
+     */
     public function hook_search()
     {
         $search['table'] = 'forums';

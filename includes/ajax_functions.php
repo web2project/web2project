@@ -2,6 +2,10 @@
 $xajax = new xajax();
 $xajax->configure('javascript URI', W2P_BASE_URL.'/lib/xajax/');
 
+/**
+ * Task form (xajax): fills in the finish date and time from the start and the
+ * duration.
+ */
 function calcFinish($start_date, $start_hour, $start_minute, $duration_type, $task_duration)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -33,6 +37,12 @@ function calcFinish($start_date, $start_hour, $start_minute, $duration_type, $ta
     return $response;
 }
 
+/**
+ * Task form (xajax): fills in the duration (hours, or days for type 24) from
+ * the start and finish.
+ *
+ * @param string $duration_output_field
+ */
 function calcDuration($start_date, $start_hour, $start_minute,
         $end_date, $end_hour, $end_minute, $duration_type,
         $duration_output_field = 'task_duration') {
@@ -64,6 +74,9 @@ function calcDuration($start_date, $start_hour, $start_minute,
     return $response;
 }
 
+/**
+ * Form (xajax): fills in the department's name.
+ */
 function getDepartment($department_id, $fieldname)
 {
     $department = new CDepartment();

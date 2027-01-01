@@ -52,14 +52,30 @@ class w2p_FileSystem_LoaderTest extends CommonSetup
     }
 
     /**
-     * @todo Implement testCheckFileName().
+     * A plain name comes back; one with a dot, slash, backslash or
+     *   semicolon, or an array, sends the user to the access-denied page
      */
     public function testCheckFileName()
     {
-        // Remove the following lines when you implement this test.
-        $this->markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        global $AppUI;
+        $saved = $AppUI;
+        $AppUI = new w2p_FileSystem_LoaderTest_AppUI();
+
+        try {
+            $this->assertSame('vw_idx_active', $this->obj->checkFileName('vw_idx_active'));
+            $this->assertSame('', $this->obj->checkFileName(''));
+
+            foreach (array('../index', 'a/b', 'a\\b', 'a;b', 'view.php', array('x')) as $bad) {
+                try {
+                    $this->obj->checkFileName($bad);
+                    $this->fail('accepted ' . var_export($bad, true));
+                } catch (w2p_FileSystem_LoaderTest_Redirect $redirect) {
+                    $this->assertSame(ACCESS_DENIED, $redirect->getMessage());
+                }
+            }
+        } finally {
+            $AppUI = $saved;
+        }
     }
 
     public function testMakeFileNameSafe() {
@@ -67,5 +83,23 @@ class w2p_FileSystem_LoaderTest extends CommonSetup
         $this->assertEquals('.', $this->obj->makeFileNameSafe('.'));
         $this->assertEquals('index.php', $this->obj->makeFileNameSafe('../index.php'));
         $this->assertEquals('index.php', $this->obj->makeFileNameSafe('..\index.php'));
+    }
+}
+
+/**
+ * Thrown in place of a redirect, which would end the test run.
+ */
+class w2p_FileSystem_LoaderTest_Redirect extends RuntimeException
+{
+}
+
+/**
+ * An AppUI whose redirect() throws instead of exiting.
+ */
+class w2p_FileSystem_LoaderTest_AppUI extends w2p_Core_CAppUI
+{
+    public function redirect($params = '', $hist = ''): never
+    {
+        throw new w2p_FileSystem_LoaderTest_Redirect((string) $params);
     }
 }

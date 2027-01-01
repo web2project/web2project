@@ -6,6 +6,9 @@ if (!defined('W2P_BASE_DIR')) {
 
 $project_id = (int) w2PgetParam($_REQUEST, 'project_id', 0);
 $report_type = w2PgetParam($_REQUEST, 'report_type', '');
+// A report's file name (tasklogs, overall...): it is also written into the
+// form's action, so nothing else is accepted.
+$report_type = (is_string($report_type) && preg_match('/^[A-Za-z0-9_ -]+$/', $report_type)) ? $report_type : '';
 
 $canReport = canView('reports');
 $canRead = canView('projects', $project_id);
@@ -22,9 +25,6 @@ $company = new CCompany();
 $companyList = $company->loadAll();
 
 foreach ($projectList as $pr) {
-    if ($pr['project_id'] == $project_id) {
-        $display_project_name = '(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name'];
-    }
     $project_list[$pr['project_id']] = '(' . $companyList[$pr['project_company']]['company_name'] . ') ' . $pr['project_name'];
 }
 
@@ -50,15 +50,12 @@ if (!$suppressHeaders) {
 
 $report_type_var = w2PgetParam($_GET, 'report_type', '');
 if (!empty($report_type_var)) {
-	$report_type_var = '&amp;report_type=' . $report_type;
+	$report_type_var = '&amp;report_type=' . htmlspecialchars(rawurlencode($report_type), ENT_QUOTES, 'UTF-8');
 }
 if (!$suppressHeaders) {
-	if (!isset($display_project_name)) {
-		$display_project_name = $AppUI->_('All');
-	}
+	// The Projects list shows the selected project; no separate label.
 ?>
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3 w2p-report-project">
-	<span><?php echo $AppUI->_('Selected Project') . ': <b>' . $display_project_name . '</b>'; ?></span>
 	<form name="changeMe" action="./index.php?m=reports<?php echo $report_type_var; ?>" method="post" accept-charset="utf-8">
 	<label><?php echo $AppUI->_('Projects') . ': ' . arraySelect($project_list, 'project_id', 'size="1" class="text" data-w2p-autosubmit', $project_id, false); ?></label>
 	</form>

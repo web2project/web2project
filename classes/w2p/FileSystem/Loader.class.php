@@ -62,7 +62,8 @@ class w2p_FileSystem_Loader
      *
      * Prevents from access to relative directories (eg ../../dealyfile.php);
      *
-     * @param string $file The file name.
+     * @param mixed $file The file name, usually from the request: an array or
+     *   object is refused like an unsafe name.
      *
      * @return string The file name (redirects to the access-denied page if it is unsafe).
      */

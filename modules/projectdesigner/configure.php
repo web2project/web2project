@@ -116,19 +116,19 @@ $titleBlock->show();
               <?php
                     break;
                 case 'text': ?>
-              <input type="text" name="<?=$key?>" style="<?php echo $value['style']?>" value="<?php echo $value['value']?>" />
+              <input type="text" name="<?=$key?>" style="<?php echo w2PformSafe($value['style'] ?? ''); ?>" value="<?php echo w2PformSafe($value['value'] ?? ''); ?>" />
               <?php
                     break;
                 case 'longtext': ?>
-              <input type="text" size="70" name="<?=$key?>" style="<?php echo $value['style']?>" value="<?php echo $value['value']?>" />
+              <input type="text" size="70" name="<?=$key?>" style="<?php echo w2PformSafe($value['style'] ?? ''); ?>" value="<?php echo w2PformSafe($value['value'] ?? ''); ?>" />
               <?php
                     break;
                 case 'select':
-                    print arraySelect($value["list"], $key, 'class="text" size="1" id="' . $key . '" ' . $value["events"], $value["value"]);
+                    print arraySelect($value["list"], $key, 'class="text" size="1" id="' . $key . '" ' . ($value['events'] ?? ''), $value['value']);
                     break;
                 case 'radio':
                     foreach ($value['buttons'] as $v => $n) { ?>
-                <label class="form-check-label"><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $v; ?>" <?php echo (($value['value'] == $v) ? 'checked="checked"' : ''); ?> <?php echo $value['events']; ?> /> <?php echo $n; ?></label>
+                <label class="form-check-label"><input type="radio" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $v; ?>" <?php echo (($value['value'] == $v) ? 'checked="checked"' : ''); ?> <?php echo $value['events'] ?? ''; ?> /> <?php echo $n; ?></label>
               <?php }
                     break;
                 default:

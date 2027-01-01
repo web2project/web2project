@@ -17,7 +17,7 @@ class w2p_ScrubbingUpgradeManager extends w2p_System_UpgradeManager
 
 class w2p_System_UpgradeManagerScrubTest extends CommonSetup
 {
-    private $title = 'W2PTestScrubList';
+    private string $title = 'W2PTestScrubList';
 
     protected function tearDown(): void
     {
@@ -31,7 +31,7 @@ class w2p_System_UpgradeManagerScrubTest extends CommonSetup
         $q = new w2p_Database_Query();
         $q->addTable('sysvals');
         $q->addQuery('sysval_value_id, sysval_value');
-        $q->addWhere("sysval_title = '" . $this->title . "'");
+        $q->addWhereEquals('sysval_title', $this->title);
         $q->addOrder('sysval_id');
         return $q->loadHashList();
     }

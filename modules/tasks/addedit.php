@@ -22,11 +22,12 @@ if (!$canAddEdit) {
 $obj = $AppUI->restoreObject($object);
 if ($obj) {
     $object = $obj;
-    $object_id = $object->getId();
+    $object_id = (int) $object->getId();
+    $loaded = true;
 } else {
-    $object->load($object_id);
+    $loaded = $object->load($object_id);
 }
-if (!$object && $object_id > 0) {
+if (!$loaded && $object_id > 0) {
 	$AppUI->setMsg('Task');
 	$AppUI->setMsg('invalidID', UI_MSG_ERROR, true);
     $AppUI->redirect('m=' . $m);
@@ -172,8 +173,8 @@ var task_end_msg = '<?php echo $AppUI->_('taskValidEndDate'); ?>';
 var task_move_msg = '<?php echo $AppUI->_('Move this task and its subtasks to the selected project?', UI_OUTPUT_JS); ?>';
 
 var workHours = <?php echo w2PgetConfig('daily_working_hours'); ?>;
-//working days array from config.php
-var working_days = new Array(<?php echo w2PgetConfig('cal_working_days'); ?>);
+// the working days of the week, 0 (Sunday) to 6 (Saturday)
+var working_days = <?php echo json_encode(w2p_Utilities_Date::workingDaysOfWeek()); ?>;
 var cal_day_start = <?php echo (int) w2PgetConfig('cal_day_start'); ?>;
 var cal_day_end = <?php echo (int) w2PgetConfig('cal_day_end'); ?>;
 var task_time_12h = <?php echo stristr($AppUI->getPref('TIMEFORMAT'), '%p') ? 'true' : 'false'; ?>;
@@ -197,3 +198,12 @@ $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_dates', 'Dates');
 $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_depend', 'Dependencies');
 $tabBox->add(W2P_BASE_DIR . '/modules/tasks/ae_resource', 'Human Resources');
 $tabBox->show('', true);
+
+// Save and Cancel go under the tabs, together, as on the other add/edit
+// forms: Save collects the tabs' fields into the form (submitIt()).
+$actions = new w2p_Output_HTML_FormHelper($AppUI);
+?>
+<div class="addedit tasks d-flex justify-content-between mt-3">
+    <?php $actions->showCancelButton(); ?>
+    <input class="button btn btn-primary save" type="button" name="btnFuseAction" value="<?php echo $AppUI->_('save'); ?>" onclick="submitIt(document.editFrm);" />
+</div>

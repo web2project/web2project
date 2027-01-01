@@ -1,7 +1,12 @@
-<?php /** @var w2p_Core_CAppUI $AppUI */ ?>
+<?php
+/** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
+?>
 <form name="datesFrm" action="?m=tasks&a=addedit&task_project=<?php echo $task_project; ?>" method="post" accept-charset="utf-8">
     <input name="dosql" type="hidden" value="do_task_aed" />
-    <input name="task_id" type="hidden" value="<?php echo $object->getId(); ?>" />
+    <input name="task_id" type="hidden" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="datePicker" value="task" />
 
     <div class="std addedit tasks-dates">
@@ -39,7 +44,7 @@
         <div class="column right">
             <p>
                 <?php $form->showLabel('Expected Duration', 'task_duration'); ?>
-                <input type="text" class="text" name="task_duration" id="task_duration" maxlength="8" size="6" value="<?php echo $object->task_duration; ?>" />
+                <input type="text" class="text" name="task_duration" id="task_duration" maxlength="8" size="6" value="<?php echo htmlspecialchars((string) $object->task_duration, ENT_QUOTES, 'UTF-8'); ?>" />
                 <?php
                 echo arraySelect($durnTypes, 'task_duration_type', 'class="text"', $object->task_duration_type, true);
                 ?>

@@ -12,10 +12,9 @@ $theme = $AppUI->getTheme();
         <meta charset="<?php echo isset($locale_char_set) ? $locale_char_set : 'UTF-8'; ?>" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta http-equiv="Pragma" content="no-cache" />
-        <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
         <title><?php echo $w2Pconfig['company_name']; ?> :: web2Project Login</title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/<?php echo $theme; ?>/main.css" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $theme . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $theme; ?>/favicon.ico" type="image/x-icon" />
     </head>
 
@@ -26,7 +25,7 @@ $theme = $AppUI->getTheme();
                 <h1 class="w2p-auth-title"><?php echo $w2Pconfig['company_name']; ?></h1>
                 <form method="post" action="<?php echo $loginFromPage; ?>" name="loginform" accept-charset="utf-8">
                     <input type="hidden" name="lostpass" value="0" />
-                    <input type="hidden" name="redirect" value="<?php echo $redirect; ?>" />
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars((string) $redirect, ENT_QUOTES, 'UTF-8'); ?>" />
 
                     <div class="mb-3">
                         <label for="username" class="form-label"><?php echo $AppUI->_('Username'); ?></label>
@@ -47,7 +46,6 @@ $theme = $AppUI->getTheme();
                     </div>
                 <?php } ?>
             </div>
-            <div class="w2p-auth-version">web2Project <?php echo $AppUI->getVersion(); ?></div>
 
             <div class="w2p-auth-messages">
                 <?php

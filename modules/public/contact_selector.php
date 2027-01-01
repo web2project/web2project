@@ -61,7 +61,7 @@ if ($contacts_submited == 1) {
 $company_name = '';
 
 // Remove any empty elements
-$contacts_id = array_filter(explode(',', $selected_contacts_id));
+$contacts_id = array_filter(array_map('intval', explode(',', (string) $selected_contacts_id)));
 $selected_contacts_id = implode(',', $contacts_id);
 
 $q = new w2p_Database_Query;
@@ -69,7 +69,7 @@ $q = new w2p_Database_Query;
 if (strlen($selected_contacts_id) > 0 && !$show_all && !$company_id) {
 	$q->addTable('contacts');
 	$q->addQuery('DISTINCT contact_company');
-	$q->addWhere('contact_id IN (' . $selected_contacts_id . ')');
+	$q->addWhereIn('contact_id', $contacts_id);
 	$where = implode(',', $q->loadColumn());
 	$q->clear();
 	if (substr($where, 0, 1) == ',') {

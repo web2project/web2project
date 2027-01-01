@@ -1,11 +1,14 @@
 <?php
 /** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
 $form = new w2p_Output_HTML_FormHelper($AppUI);
 $form->setRequired(array('dept_name'));
 ?>
 <form name="editFrm" action="?m=<?php echo $m; ?>" method="post" accept-charset="utf-8" class="addedit departments">
     <input type="hidden" name="dosql" value="do_dept_aed" />
-    <input type="hidden" name="dept_id" value="<?php echo $object->getId(); ?>" />
+    <input type="hidden" name="dept_id" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="dept_company" value="<?php echo $company_id; ?>" />
     <?php echo $form->addNonce(); ?>
 

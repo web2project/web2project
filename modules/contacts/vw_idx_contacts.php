@@ -27,31 +27,13 @@ $countries = w2PgetSysVal('GlobalCountries');
 
 unset($carr);
 $carrWidth = 4;
-$carrHeight = 4;
 
+// The cards go into up to four columns of the same height (9 contacts
+// make three columns of 3, not 4, 4 and 1).
+$rows = is_array($rows) ? array_values($rows) : array();
 $rn = count($rows);
-$t = ceil($rn / $carrWidth);
-
-if ($rn < ($carrWidth * $carrHeight)) {
-	$i = 0;
-	for ($y = 0; $y < $carrWidth; $y++) {
-		$x = 0;
-		while (($x < $carrHeight) && isset($rows[$i]) && ($row = $rows[$i])) {
-			$carr[$y][] = $row;
-			$x++;
-			$i++;
-		}
-	}
-} else {
-	$i = 0;
-	for ($y = 0; $y <= $carrWidth; $y++) {
-		$x = 0;
-		while (($x < $t) && isset($rows[$i]) && ($row = $rows[$i])) {
-			$carr[$y][] = $row;
-			$x++;
-			$i++;
-		}
-	}
+if ($rn > 0) {
+    $carr = array_chunk($rows, (int) ceil($rn / $carrWidth));
 }
 
 $tdw = floor(100 / $carrWidth);
@@ -69,6 +51,8 @@ $showfields = array('contact_address1' => 'contact_address1',
     'contact_job'=>'contact_job');
 $contactMethods = array('phone_alt', 'phone_mobile', 'phone_fax');
 $methodLabels = w2PgetSysVal('ContactMethods');
+// The contacts with projects get a projects icon: one query for all cards.
+$withProjects = array_flip(CContact::withProjects(is_array($rows) ? array_column($rows, 'contact_id') : array()));
 
 ?>
 <div class="row g-2 contacts">
@@ -89,9 +73,7 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                         <a class="me-auto" href="./index.php?m=contacts&amp;a=view&amp;contact_id=<?php echo $contactid; ?>"><strong><?php echo htmlspecialchars(($carr[$z][$x]['contact_title'] ? $carr[$z][$x]['contact_title'] . ' ' : '') . $carr[$z][$x]['contact_first_name'] . ' ' . $carr[$z][$x]['contact_last_name'], ENT_QUOTES, 'UTF-8'); ?></strong></a>
                         <span class="d-inline-flex gap-1 text-nowrap">
                             <?php
-                            $projectList = CContact::getProjects($contactid);
-
-                            if (count($projectList) > 0) {
+                            if (isset($withProjects[(int) $contactid])) {
                                 echo '<a href="" aria-label="' . $AppUI->_('Projects') . $contactName . ' ' . w2p_new_window_text() . '" onclick="	window.open(\'./index.php?m=public&a=selector&dialog=1&callback=goProject&table=projects&user_id=' . $carr[$z][$x]['contact_id'] . '\', \'selector\', \'left=50,top=50,height=250,width=400,resizable\');return false;">' . w2PshowImage('projects.png', '', '', $m, 'click to view projects associated with this contact') . '</a>';
                             }
                             ?>
@@ -114,7 +96,27 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                         <?php
                             reset($showfields);
                             $s = '';
+                            // City, state and ZIP share a line, as on the contact's page
+                            // ("Noblesville IN, 46060").
+                            $cityLine = trim((string) ($carr[$z][$x]['contact_city'] ?? ''));
+                            $state = trim((string) ($carr[$z][$x]['contact_state'] ?? ''));
+                            $zip = trim((string) ($carr[$z][$x]['contact_zip'] ?? ''));
+                            if ('' !== $state) {
+                                $cityLine .= ('' !== $cityLine ? ' ' : '') . $state;
+                            }
+                            if ('' !== $zip) {
+                                $cityLine .= ('' !== $cityLine ? ', ' : '') . $zip;
+                            }
                             foreach($showfields as $key => $val) {
+                                if ('contact_city' == $val) {
+                                    if ('' !== $cityLine) {
+                                        $s .= '<div class="hilite">' . htmlspecialchars($cityLine, ENT_QUOTES, 'UTF-8') . '</div>';
+                                    }
+                                    continue;
+                                }
+                                if ('contact_state' == $val || 'contact_zip' == $val) {
+                                    continue;
+                                }
                                 if (isset($carr[$z][$x][$key]) && mb_strlen($carr[$z][$x][$key]) > 0) {
                                     // Contact fields are stored as typed: escape them for the page.
                                     $text = htmlspecialchars((string) $carr[$z][$x][$key], ENT_QUOTES, 'UTF-8');
@@ -130,10 +132,10 @@ $methodLabels = w2PgetSysVal('ContactMethods');
                                         $s .= '<div>' . $AppUI->_('Department') . ': <span class="hilite">' . $text . '</span></div>';
                                     } elseif ($val == 'contact_country' && $carr[$z][$x][$key]) {
                                         $s .= '<div class="hilite">' . htmlspecialchars((string) ($countries[$carr[$z][$x][$key]] ?? $carr[$z][$x][$key]), ENT_QUOTES, 'UTF-8') . '</div>';
-                                    } elseif ($val != 'contact_country') {
-                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     } elseif ($val == 'contact_phone') {
                                         $s .= '<div>' . $AppUI->_('Work Phone') . ': <span class="hilite">' . $text . '</span></div>';
+                                    } elseif ($val != 'contact_country') {
+                                        $s .= '<div class="hilite">' . $text . '</div>';
                                     }
                                 }
                             }

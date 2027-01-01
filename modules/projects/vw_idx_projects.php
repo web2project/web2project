@@ -8,7 +8,6 @@ if (!defined('W2P_BASE_DIR')) {
 global $AppUI, $project, $project_statuses, $tab, $company_id, $owner, $project_type, $orderby, $orderdir, $m;
 
 $currentTabId = $tab;
-$is_tabbed = false;
 $project_status_filter = $currentTabId - 1;
 
 switch($tab) {
@@ -78,7 +77,7 @@ $items = $paginator->getItemsOnPage($page);
 
 <form action="./index.php?m=projects" method="post" accept-charset="utf-8">
     <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'top'); ?>
-    <table id="tblProjects-list" class="tbl list">
+    <div class="table-responsive"><table id="tblProjects-list" class="tbl list">
         <thead>
             <tr>
                 <?php
@@ -99,11 +98,25 @@ $items = $paginator->getItemsOnPage($page);
         <tbody>
             <?php
             $none = true;
-            $projectArray = array();
 
             $project_types = w2PgetSysVal('ProjectType');
             $project_status = w2PgetSysVal('ProjectStatus');
             $customLookups = array('project_status' => $project_status, 'project_type' => $project_types);
+
+            // Each project's place in $items, so a project's row is found
+            // without searching the list (the first one wins, as
+            // getProjectIndex() did).
+            $itemKeys = array();
+            foreach ($items as $key => $item) {
+                if (!isset($itemKeys[$item['project_id']])) {
+                    $itemKeys[$item['project_id']] = $key;
+                }
+            }
+
+            // The Departments column: every listed project's departments in
+            // one query (getDepartmentList() for each, by department id).
+            $departmentLists = in_array('project_departments', $fieldList, true)
+                ? (new CProject())->departmentListsOf(array_map('intval', array_column($items, 'project_id'))) : null;
 
             foreach ($items as $row) {
                 $tmpProject = new CProject();
@@ -132,11 +145,7 @@ $items = $paginator->getItemsOnPage($page);
                     $level = $st_project[1];
 
                     if ($project_id) {
-                        if ($is_tabbed) {
-                            $row = $all_projects[getProjectIndex($all_projects, $project_id)];
-                        } else {
-                            $row = $items[getProjectIndex($items, $project_id)];
-                        }
+                        $row = $items[$itemKeys[$project_id] ?? false];
                     }
                     $none = false;
                     $end_date = intval($row['project_end_date']) ? new w2p_Utilities_Date($row['project_end_date']) : null;
@@ -152,10 +161,11 @@ $items = $paginator->getItemsOnPage($page);
 
                     $htmlHelper->stageRowData($row);
                     foreach ($fieldList as $field) {
-                        $count_projects = $tmpProject->hasChildProjects($row['project_id']);
-
                         switch ($field) {
                             case 'project_name':
+                                // Only this column needs it: one query per
+                                // row instead of one per column.
+                                $count_projects = $tmpProject->hasChildProjects($row['project_id']);
                                 $s .= '<td width="40%" class="data _name">';
                                 if ($level) {
                                     $s .= str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', ($level - 1));
@@ -179,13 +189,17 @@ $items = $paginator->getItemsOnPage($page);
                                 $s .= '</td>';
                                 break;
                             case 'project_departments':
+                                // hasChildProjects() in a later Name column
+                                // reads this project_id (row 262), so it is
+                                // still set here.
                                 $tmpProject->project_id = $row['project_id'];
-                                $dept_array = $tmpProject->getDepartmentList();
+                                $dept_array = (null !== $departmentLists)
+                                    ? ($departmentLists[(int) $row['project_id']] ?? array()) : null;
                                 $s .= '<td class="data _list">';
                                 if (is_array($dept_array)) {
                                     foreach ($dept_array as $dept) {
                                         $s .= '<a href="?m=departments&a=view&dept_id='.$dept['dept_id'].'">';
-                                        $s .= $dept['dept_name'];
+                                        $s .= htmlspecialchars((string) $dept['dept_name'], ENT_QUOTES, 'UTF-8');
                                         $s .= '</a>';
                                         $s .= '<br />';
                                     }
@@ -204,10 +218,7 @@ $items = $paginator->getItemsOnPage($page);
                     }
                     $s .= '</tr>';
 
-                    if (($project_id > 0 && !isset($projectArray[$project_id]))
-                    || (!$project_id && !isset($projectArray[$row['project_id']]))) {
-                        echo $s;
-                    }
+                    echo $s;
                 }
             }
             $pstatus = w2PgetSysVal('ProjectStatus');
@@ -216,7 +227,7 @@ $items = $paginator->getItemsOnPage($page);
             }
             ?>
         </tbody>
-	</table>
+	</table></div>
 	<?php if (!$none) { ?>
         <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
             <input type="submit" class="btn btn-primary btn-sm" value="<?php echo $AppUI->_('Update projects status'); ?>" />
@@ -228,7 +239,3 @@ $items = $paginator->getItemsOnPage($page);
 	<?php } ?>
     <?php echo $paginator->buildNavigation($AppUI, $m, $tab, array('orderby' => $orderby), 'bottom'); ?>
 </form>
-<?php
-if ($is_tabbed) {
-	echo $pageNav;
-}

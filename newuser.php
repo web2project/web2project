@@ -2,6 +2,7 @@
 require_once 'base.php';
 require_once W2P_BASE_DIR . '/includes/config.php';
 require_once W2P_BASE_DIR . '/includes/main_functions.php';
+w2PsendSecurityHeaders();
 require_once W2P_BASE_DIR . '/includes/db_adodb.php';
 
 $AppUI = new w2p_Core_CAppUI();
@@ -24,8 +25,8 @@ $uistyle = W2P_UISTYLE;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta http-equiv="Pragma" content="no-cache" />
         <title><?php echo $AppUI->_('New User Signup'); ?></title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/<?php echo $uistyle; ?>/main.css" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $uistyle . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $uistyle; ?>/favicon.ico" type="image/x-icon" />
     </head>
 
@@ -33,11 +34,6 @@ $uistyle = W2P_UISTYLE;
         <main class="container py-5">
         <?php include 'createuser.php'; ?>
 
-        <?php if ($AppUI->getVersion()) { ?>
-            <div class="text-center small text-body-secondary">
-                Version <?php echo $AppUI->getVersion(); ?>
-            </div>
-        <?php } ?>
         <div class="mx-auto mt-2" style="max-width: 44rem;">
             <?php
                 echo $AppUI->getMsg();

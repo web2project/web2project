@@ -274,14 +274,35 @@ class CContactsTest extends CommonSetup
         $this->assertEquals('Department 1',         $results['dept_name']);
     }
 
+    /**
+     * The contacts the user may see, by the companies they may see
+     */
     public function testGetAllowedRecords()
     {
-        $this->markTestSkipped('This test has not been implemented yet.');
+        $this->withContacts(function () {
+            $contact = new CContact();
+            $records = $contact->getAllowedRecords(1, 'contact_id, contact_display_name', 'contact_id', 'contact_id',
+                array('where' => 'contact_id BETWEEN 99881 AND 99889'));
+
+            $this->assertSame(array(99881, 99882, 99883), array_map('intval', array_keys($records)));
+            $this->assertSame(array(), $contact->getAllowedRecords(0));
+        });
     }
 
+    /**
+     * searchContacts() is deprecated: it says so and searches like search()
+     */
     public function testSearchContacts()
     {
-        $this->markTestSkipped('This method is static.');
+        $this->withContacts(function () {
+            $found = array();
+            $notices = $this->captureNotices(function () use (&$found) {
+                $found = CContact::searchContacts(null, 'Quillfeather');
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertSame(array(99881), array_map('intval', array_column($found, 'contact_id')));
+        });
     }
 
     /**
@@ -330,64 +351,138 @@ class CContactsTest extends CommonSetup
         $this->assertStringContainsString("contact_first_name LIKE '%'", $sql);
     }
 
+    /**
+     * The first letters of the names the user may see: another user's
+     *   private contact adds none
+     */
     public function testGetFirstLetters()
     {
-        $this->markTestSkipped('This method is static.');
+        $before = CContact::getFirstLetters(1);
+        $this->withContacts(function () use ($before) {
+            $letters = CContact::getFirstLetters(1);
+
+            // Quinn Quillfeather (public) and Zed Zabriskie (another user's
+            // private contact): Q appears, Z only if another contact has it
+            $this->assertStringContainsString('Q', $letters);
+            $this->assertSame(str_contains($before, 'Z'), str_contains($letters, 'Z'));
+            $this->assertSame(strtoupper($letters), $letters);
+            $this->assertStringContainsString('A', CContact::getFirstLetters(1, true), 'Admin Person is a user');
+            $this->assertStringNotContainsString('Q', CContact::getFirstLetters(1, true), 'Quinn is not a user');
+        });
     }
 
+    /**
+     * getContactByUsername() is deprecated (removed in 6.0): it says so,
+     *   and as it always has, finds no one
+     */
     public function testGetContactByUsername()
     {
-        $this->markTestSkipped('This method is static.');
+        $found = '';
+        $notices = $this->captureNotices(function () use (&$found) {
+            $found = CContact::getContactByUsername('admin');
+        });
+
+        $this->assertCount(1, $notices);
+        $this->assertStringContainsString('removed in v6.0', $notices[0]);
+        $this->assertSame('User Not Found', $found);
     }
 
+    /**
+     * The display name of a user's contact
+     */
     public function testGetContactByUserid()
     {
-        $this->markTestSkipped('This method is static.');
+        $this->assertSame('Admin Person', CContact::getContactByUserid(1));
+        $this->assertSame('User Not Found', CContact::getContactByUserid(999999));
     }
 
+    /**
+     * getContactByEmail() is deprecated (removed in 6.0): it says so, and
+     *   as it always has, finds no one
+     */
     public function testGetContactByEmail()
     {
-        $this->markTestSkipped('This method is static.');
+        $this->insertRow('contacts_methods', array('contact_id' => 1, 'method_name' => 'email_primary',
+            'method_value' => 'w2p-unit-admin@example.com'));
+        try {
+            $found = '';
+            $notices = $this->captureNotices(function () use (&$found) {
+                $found = CContact::getContactByEmail('w2p-unit-admin@example.com');
+            });
+
+            $this->assertCount(1, $notices);
+            $this->assertStringContainsString('removed in v6.0', $notices[0]);
+            $this->assertSame('User Not Found', $found, 'as it always has');
+        } finally {
+            $this->deleteRows('contacts_methods', "method_value = 'w2p-unit-admin@example.com'");
+        }
     }
 
-    public function testGetContactByUpdatekey()
-    {
-        $this->markTestSkipped('This method is static.');
-    }
-
+    /**
+     * The projects a contact is on
+     */
     public function testGetProjects()
     {
-        $this->markTestSkipped('This method is static.');
+        $this->withContacts(function () {
+            $this->insertRow('projects', array('project_id' => 99884, 'project_company' => 1, 'project_owner' => 1,
+                'project_name' => 'Contact test project', 'project_active' => 1, 'project_status' => 3));
+            $this->insertRow('project_contacts', array('project_id' => 99884, 'contact_id' => 99881));
+            try {
+                $this->assertSame(array(array('project_id' => '99884', 'project_name' => 'Contact test project')),
+                    array_map(function ($row) { return array('project_id' => (string) $row['project_id'], 'project_name' => $row['project_name']); },
+                        CContact::getProjects(99881)));
+                $this->assertSame(array(), CContact::getProjects(99882));
+            } finally {
+                $this->deleteRows('project_contacts', 'project_id = 99884');
+                $this->deleteRows('projects', 'project_id = 99884');
+            }
+        });
     }
 
-    public function testClearOldUpdatekeys()
-    {
-        $this->markTestSkipped('This test has not been implemented yet.');
-    }
-
+    /**
+     * loadFull() loads the contact by id
+     */
     public function testLoadFull()
     {
-        $this->markTestIncomplete('This test has not been implemented yet.');
+        $this->withContacts(function () {
+            $contact = new CContact();
+            $contact->loadFull(null, 99881);
+
+            $this->assertSame('Quinn', $contact->contact_first_name);
+            $this->assertSame('Quinn Quillfeather', $contact->contact_display_name);
+        });
     }
 
+    /**
+     * A user's contact can't be deleted; another contact can
+     */
     public function testCanDelete()
     {
-        $this->markTestIncomplete('This test has not been implemented yet.');
+        $this->withContacts(function () {
+            $contact = new CContact();
+            $contact->load(99881);
+            $this->assertTrue($contact->canDelete());
+
+            $user = new CContact();
+            $user->load(1);
+            $this->assertFalse($user->canDelete());
+            $this->assertArrayHasKey('noDeleteRecord-Users', $user->getError());
+        });
     }
 
+    /**
+     * getCompanyID() is deprecated: it says so and gives contact_company
+     */
     public function testGetCompanyID()
     {
-        $this->markTestIncomplete('This test has not been implemented yet.');
-    }
+        $this->obj->contact_company = '7';
+        $id = null;
+        $notices = $this->captureNotices(function () use (&$id) {
+            $id = $this->obj->getCompanyID();
+        });
 
-    public function testNotify()
-    {
-        $this->markTestIncomplete('This test has not been implemented yet.');
-    }
-
-    public function testHook_calendar()
-    {
-        $this->markTestIncomplete('This test has not been implemented yet.');
+        $this->assertSame(7, $id);
+        $this->assertCount(1, $notices);
     }
 
     /**
@@ -467,5 +562,26 @@ class CContactsTest extends CommonSetup
         $property = new ReflectionProperty('w2p_Core_BaseObject', '_perms');
         $property->setAccessible(true);
         $property->setValue($object, $perms);
+    }
+
+    /**
+     * Runs $test with three contacts: Quinn Quillfeather (99881, public),
+     *   Rory Reed (99882, admin's private contact) and Zed Zabriskie (99883,
+     *   user 2's private contact, which admin may still list but not see
+     *   in the letters).
+     */
+    private function withContacts(callable $test): void
+    {
+        foreach (array(99881 => array('Quinn', 'Quillfeather', 0, 1), 99882 => array('Rory', 'Reed', 1, 1),
+            99883 => array('Zed', 'Zabriskie', 1, 2)) as $id => $c) {
+            $this->insertRow('contacts', array('contact_id' => $id, 'contact_first_name' => $c[0],
+                'contact_last_name' => $c[1], 'contact_display_name' => $c[0] . ' ' . $c[1],
+                'contact_private' => $c[2], 'contact_owner' => $c[3], 'contact_company' => 0, 'contact_department' => 0));
+        }
+        try {
+            $test();
+        } finally {
+            $this->deleteRows('contacts', 'contact_id IN (99881, 99882, 99883)');
+        }
     }
 }

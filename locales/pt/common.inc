@@ -192,6 +192,7 @@
 'added'=>'adicionado(a)',
 'back'=>'voltar',
 'cancel'=>'cancelar',
+'Cancel'=>'Cancelar',
 'chgpwNoMatch'=>'Senha Incorrecta',
 'chgpwUpdated'=>'A Sua Senha Foi Alterada',
 'chgpwValidNew'=>'Por favor insira uma nova senha válida',

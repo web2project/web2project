@@ -120,23 +120,26 @@ class CSystem_BcodeTest extends CommonSetup
     }
 
     /**
-     * Tests the delete of a bcode
+     * A billing code isn't removed: deleting it marks it deleted
+     *   (billingcode_status 1), so old task logs keep their code.
      */
-    public function testDelete()
+    public function testDeleteMarksTheCodeDeleted()
     {
-        $this->obj->bind($this->post_data);
-        $result = $this->obj->store();
-        $this->assertTrue($result);
-        $original_id = $this->obj->budget_id;
-        $result = $this->obj->delete();
+        $bcode = new CSystem_Bcode();
+        $bcode->bind(array_merge($this->post_data, array('billingcode_name' => 'bc-delete-test', 'billingcode_status' => 0)));
+        $this->assertTrue($bcode->store());
+        $id = (int) $bcode->billingcode_id;
+        $this->assertGreaterThan(0, $id);
 
-        $item = new CSystem_Budget();
-        $item->overrideDatabase($this->mockDB);
-        $this->mockDB->stageHash(array('budget_amount' => null, 'budget_start_date' => null));
-        $item->load($original_id);
+        try {
+            $this->assertTrue((bool) $bcode->delete());
 
-        $this->assertTrue(is_a($item, 'CSystem_Budget'));
-        $this->assertEquals('',              $item->budget_amount);
-        $this->assertEquals('',              $item->budget_start_date);
+            $item = new CSystem_Bcode();
+            $this->assertTrue((bool) $item->load($id));
+            $this->assertEquals(1, $item->billingcode_status);
+            $this->assertEquals('bc-delete-test', $item->billingcode_name);
+        } finally {
+            $this->deleteRows('billingcode', 'billingcode_id = ' . $id);
+        }
     }
 }

@@ -49,16 +49,30 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected $_failure = null;
 
     /**
-     * @var object Query Handler
+     * @var w2p_Database_Query Query Handler
      */
     protected $_query;
+
+    /**
+     * The records each getAllowedRecords() question has given in this
+     *   request. A page asks for the same allowed companies, departments,
+     *   projects and tasks many times (once for each permission check of a
+     *   project or task); any change to the database through
+     *   w2p_Database_Query empties this.
+     *
+     * @var array<string, mixed>
+     */
+    private static array $allowedRecords = array();
     // 'Create' or 'Update' during store(); subclasses read it (CEvent).
     protected $_event;
 
     /**
-     * @var object permissions/preference/translation object
+     * @var w2p_Core_CAppUI permissions/preference/translation object
      */
     protected $_AppUI;
+    /**
+     * @var w2p_Extensions_Permissions the permission checks, from $_AppUI->acl()
+     */
     protected $_perms;
     protected $_w2Pconfig;
 
@@ -147,6 +161,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     /**
      * Creates this object's dispatcher and subscribes the object to its own
      *   store/create/update/delete/load events, which run the hook_* methods.
+     *
+     * @return void
      */
     private function _subscribeToEvents()
     {
@@ -165,6 +181,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   storing a copied task ran the hooks on the source task: the target
      *   project's task count, the copy's parent and its path were never set.
      *   Reported by Klaus Buecher (opto), b32f3f28.
+     *
+     * @return void
      */
     public function __clone()
     {
@@ -177,6 +195,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   save) comes back with the query of the request that stored it, whose
      *   database connection is closed, so every query it ran was a fatal
      *   "mysqli object is already closed" Error.
+     *
+     * @return void
      */
     public function __wakeup()
     {
@@ -188,7 +208,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   calls to the above constructor, this is a way to hijack the current
      *   $this->_query and manipulate it however we want.
      *
-     *   @param object|null $override A database connection (real or mocked)
+     *   @param w2p_Database_Query|null $override A database connection (real or mocked)
+     *
+     * @return void
      */
     public function overrideDatabase($override)
     {
@@ -202,7 +224,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *   calls to the above constructor, this is a way to hijack the current
      *   $this->_AppUI and manipulate it however we want.
      *
-     *   @param object $override A permissions/preferences object (real or mocked)
+     *   @param w2p_Core_CAppUI $override A permissions/preferences object (real or mocked)
+     *
+     * @return void
      */
     public function overrideAppUI($override)
     {
@@ -211,6 +235,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * The error messages from the last load(), store() or delete(), keyed by
+     * field or check name.
+     *
      *     @return array<int|string, string> Returns the error messages
      */
     public function getError()
@@ -250,6 +277,30 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Converts a failed legacy operation into a typed exception.
+     *
+     * @param string $operation
+     *
+     * @return never
+     */
+    private function throwFailure($operation)
+    {
+        switch ($this->_failure) {
+            case self::FAILURE_NOT_FOUND:
+                throw new \Web2project\Exceptions\NotFound('The requested record was not found.');
+            case self::FAILURE_FORBIDDEN:
+                throw new \Web2project\Exceptions\Forbidden('You are not allowed to perform this operation.');
+            case self::FAILURE_INVALID:
+                throw new \Web2project\Exceptions\Validation($this->_error);
+            case self::FAILURE_CONFLICT:
+                throw new \Web2project\Exceptions\Conflict('The operation conflicts with the current state.');
+            default:
+                $failure = null === $this->_failure ? 'unclassified' : $this->_failure;
+                throw new \RuntimeException(sprintf('%s failed (%s).', ucfirst($operation), $failure));
+        }
+    }
+
+    /**
      * Records why a field failed isValid(), for the user. The error is keyed
      *   by the field's name (the column), so a form can find the field to
      *   highlight it or show a hint; the message is translated.
@@ -259,6 +310,8 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      *                        'fieldInvalid', 'fieldInUse', ...
      * @param string $label   a locale key for the field, usually the form's
      *                        label, e.g. 'Name'
+     *
+     * @return void
      */
     protected function fieldError($field, $message = 'fieldRequired', $label = '')
     {
@@ -282,6 +335,12 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $this;
     }
 
+    /**
+     * Forgets the errors and the failure code of the last load(), store() or
+     * delete().
+     *
+     * @return void
+     */
     public function clearErrors()
     {
         $this->_error = array();
@@ -328,7 +387,24 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Binds an array/hash to this object
+     * Loads this object or throws a typed exception on failure.
+     *
+     * @param int|string|null $oid
+     * @param bool            $strip
+     *
+     * @return bool
+     */
+    public function loadOrFail($oid = null, $strip = true)
+    {
+        if (false === $this->load($oid, $strip)) {
+            $this->throwFailure('load');
+        }
+
+        return true;
+    }
+
+    /**
+     * Loads this object from the database.
      *
      * @param int|string|null $oid the id to load. Leave it out (or pass null)
      *                              to reload the object's own id; any other
@@ -340,11 +416,42 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
      */
     public function load($oid = null, $strip = true)
     {
+        return $this->loadStored($oid, $strip, true);
+    }
+
+    /**
+     * load() without its preLoad and postLoad hooks: the row, bound as
+     *   load() binds it, and the same canView() check, for code that only
+     *   reads the row's own fields (a list cell that shows a name). The
+     *   hooks of CTask and CProject read their budgets, which such code
+     *   doesn't use.
+     *
+     * @param int|string|null $oid as for load()
+     * @param bool $strip as for load(); a class whose load() has another
+     *                    default overrides this to keep it (CTask)
+     *
+     * @return bool as load() returns
+     */
+    public function loadWithoutHooks($oid = null, $strip = true)
+    {
+        return $this->loadStored($oid, $strip, false);
+    }
+
+    /**
+     * What load() does, with or without its preLoad and postLoad hooks.
+     *
+     * @param int|string|null $oid
+     * @param bool $strip
+     */
+    private function loadStored($oid, $strip, bool $hooks): bool
+    {
         // A failed load records not_found or forbidden (getFailure()) but no
         // message: pages treat both alike, so they don't reveal whether a
         // record they won't show exists.
         $this->_failure = null;
-        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
+        if ($hooks) {
+            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'preLoadEvent'));
+        }
 
         $k = $this->_tbl_key;
         // No id given: reload the object's own (CProject::company() and
@@ -362,7 +469,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $oid = $id;
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = ' . $oid);
+        $q->addWhereEquals($this->_tbl_key, $oid);
         $hash = $q->loadHash();
         //If no record was found send false because there is no data
         if (!$hash) {
@@ -388,7 +495,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
             $this->$k = $oid;
             return $this->fail(self::FAILURE_FORBIDDEN);
         }
-        $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
+        if ($hooks) {
+            $this->_dispatcher->publish(new w2p_System_Event(get_class($this), 'postLoadEvent'));
+        }
 
         return true;
     }
@@ -523,7 +632,23 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Inserts a new row if id is zero or updates an existing row in the database table
+     * Inserts a new row or updates an existing row, throwing on failure.
+     *
+     * @param bool $updateNulls
+     *
+     * @return bool
+     */
+    public function storeOrFail($updateNulls = false)
+    {
+        if (false === $this->store($updateNulls)) {
+            $this->throwFailure('store');
+        }
+
+        return true;
+    }
+
+    /**
+     * Inserts a new row if id is zero or updates an existing row in the database table.
      *
      * @param bool $updateNulls
      *
@@ -685,6 +810,9 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Whether the user may save this record: edit it when it has an id,
+     * create it when it hasn't.
+     *
      * @return bool
      */
     public function canAddEdit()
@@ -697,24 +825,32 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
+     * Whether the user may use this record's module at all.
+     *
      * @return bool
      */
     public function canAccess() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'access');
     }
     /**
+     * Whether the user may create records in this module.
+     *
      * @return bool
      */
     public function canCreate() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'add');
     }
     /**
+     * Whether the user may edit this record.
+     *
      * @return bool
      */
     public function canEdit() {
         return $this->_perms->checkModuleItem($this->_tbl_module, 'edit', $this->{$this->_tbl_key});
     }
     /**
+     * Whether the user may view this record.
+     *
      * @return bool
      */
     public function canView() {
@@ -811,7 +947,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $q = $this->_getQuery();
         $q->addTable($this->_tbl);
         $q->addQuery(implode(', ', $fields));
-        $q->addWhere($this->_tbl_key . ' = ' . $id);
+        $q->addWhereEquals($this->_tbl_key, $id);
         $row = $q->loadHash();
         $q->clear();
 
@@ -904,7 +1040,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
                 $q = $this->_getQuery();
                 $q->addQuery('COUNT(*)');
                 $q->addTable($table['name']);
-                $q->addWhere($table['joinfield'] . ' = \'' . $this->$k . '\'');
+                $q->addWhereEquals((string) $table['joinfield'], (string) $this->$k);
                 $records = (int) $q->loadResult();
                 if ($records) {
                     $this->fail(self::FAILURE_CONFLICT, 'noDeleteRecord-' . $table['label'],
@@ -917,11 +1053,27 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     }
 
     /**
-     *     Default delete method
+     * Deletes this object or throws a typed exception on failure.
      *
      * @param int|null $oid
      *
-     * @return ADORecordSet|false
+     * @return bool
+     */
+    public function deleteOrFail($oid = null)
+    {
+        if (false === $this->delete($oid)) {
+            $this->throwFailure('delete');
+        }
+
+        return true;
+    }
+
+    /**
+     * Default delete method.
+     *
+     * @param int|null $oid
+     *
+     * @return bool
      */
     public function delete($oid = null)
     {
@@ -960,7 +1112,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
 
         $q = $this->_getQuery();
         $q->setDelete($this->_tbl);
-        $q->addWhere($this->_tbl_key . ' = \'' . $this->$k . '\'');
+        $q->addWhereEquals($this->_tbl_key, (string) $this->$k);
         $result = $q->exec();
 
         if ($result) {
@@ -1005,6 +1157,63 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (!$uid) {
             return array();
         }
+        $question = array($this->_tbl, $uid, $fields, $orderby, $index, $extra, $table_alias);
+
+        return $this->allowedRecordsOnce($question, function () use ($uid, $fields, $orderby, $index, $extra, $table_alias) {
+            return $this->readAllowedRecords($uid, $fields, $orderby, $index, $extra, $table_alias);
+        });
+    }
+
+    /**
+     * Forgets the records getAllowedRecords() has given, so the next call
+     *   reads them again.
+     */
+    public static function forgetAllowedRecords(): void
+    {
+        self::$allowedRecords = array();
+    }
+
+    /**
+     * The answer to a getAllowedRecords() question, read with $read the first
+     *   time it is asked in this request. With a stand-in query or
+     *   permissions object (a test's w2p_Mocks_Query or
+     *   w2p_Mocks_Permissions), it is read every time.
+     *
+     * @param array<mixed> $question the arguments, which decide the answer
+     * @param callable(): array<mixed> $read
+     *
+     * @return array<mixed>
+     */
+    protected function allowedRecordsOnce(array $question, callable $read): array
+    {
+        if (w2p_Database_Query::class !== get_class($this->_query)
+            || w2p_Extensions_Permissions::class !== get_class($this->_perms)) {
+            return $read();
+        }
+        $key = static::class . '|' . serialize($question);
+        if (!array_key_exists($key, self::$allowedRecords)) {
+            self::$allowedRecords[$key] = $read();
+        }
+        /** @var array<mixed> $records */
+        $records = self::$allowedRecords[$key];
+
+        return $records;
+    }
+
+    /**
+     * The records visible to the user, as getAllowedRecords() gives them,
+     *   read from the database.
+     *
+     * @param mixed $fields
+     * @param mixed $orderby
+     * @param mixed $index
+     * @param array<mixed>|null $extra
+     * @param mixed $table_alias
+     *
+     * @return array<mixed>
+     */
+    protected function readAllowedRecords(int $uid, $fields, $orderby, $index, $extra, $table_alias)
+    {
         $deny = $this->_perms->getDeniedItems($this->_tbl_module, $uid);
         $allow = $this->_perms->getAllowedItems($this->_tbl_module, $uid);
 
@@ -1023,13 +1232,13 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         if (count($allow)) {
             if ((array_search('0', $allow)) === false) {
                 //If 0 (All Items of a module) are not permited then just add the allowed items only
-                $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' IN (' . implode(',', $allow) . ')');
+                $q->addWhereIn(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key, array_map('intval', $allow));
             }
             //Denials are only required if we were able to see anything in the first place so now we handle the denials
             if (count($deny)) {
                 if ((array_search('0', $deny)) === false) {
                     //If 0 (All Items of a module) are not on the denial array then just deny the denied items
-                    $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ')');
+                    $q->addWhere(($table_alias ? $table_alias . '.' : '') . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ')');
                 } elseif ((array_search('0', $allow)) === false) {
                     //If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
                 } else {
@@ -1052,6 +1261,13 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $q->loadHashList($index);
     }
 
+    /**
+     * SQL conditions that limit a query on this module's table to the records
+     * user $uid may see: an IN list of allowed ids and a NOT IN list of denied
+     * ones. Empty for no user or no restriction.
+     *
+     * @return array<int, string>
+     */
     public function getAllowedSQL($uid, $index = null)
     {
         $uid = (int) $uid;
@@ -1115,8 +1331,252 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $query;
     }
 
-    /*
+    /**
+     * API filter and sort names mapped to database columns. Subclasses should
+     * expose only fields that are safe and useful to query.
+     *
+     * @return array<string, string>
+     */
+    protected function getListAllowedFieldMap(): array
+    {
+        return array();
+    }
+
+    /**
+     * Lists ACL-visible records using allow-listed filters and a stable cursor.
+     *
+     * @param array<array-key, mixed> $filters
+     * @param string|null          $sort API field, prefixed with "-" for descending
+     * @param int                  $limit
+     * @param string|null          $cursor
+     *
+     * @return array{items: list<array<string, mixed>>, nextCursor: string|null}
+     */
+    public function listAllowed(array $filters, ?string $sort, int $limit, ?string $cursor): array
+    {
+        if ($limit < 1 || $limit > 200) {
+            throw new \Web2project\Exceptions\Validation(array('limit' => 'Must be between 1 and 200.'));
+        }
+
+        $fields = array('id' => $this->_tbl_key) + $this->getListAllowedFieldMap();
+        foreach ($fields as $name => $column) {
+            if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $name)
+                    || !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $column)) {
+                throw new \LogicException('The list field map contains an invalid identifier.');
+            }
+        }
+
+        $normalizedFilters = array();
+        foreach ($filters as $field => $value) {
+            if (!is_string($field) || !array_key_exists($field, $fields)) {
+                throw new \Web2project\Exceptions\Validation(array('filters' => 'A filter field is not allowed.'));
+            }
+            if (null !== $value && !is_scalar($value)) {
+                throw new \Web2project\Exceptions\Validation(array($field => 'A filter value must be scalar or null.'));
+            }
+            $normalizedFilters[$field] = $value;
+        }
+        ksort($normalizedFilters, SORT_STRING);
+
+        $sortField = 'id';
+        $direction = 'ASC';
+        if (null !== $sort) {
+            $descending = '' !== $sort && '-' === $sort[0];
+            $sortField = $descending ? substr($sort, 1) : $sort;
+            if ('' === $sortField || !array_key_exists($sortField, $fields)) {
+                throw new \Web2project\Exceptions\Validation(array('sort' => 'A sort field is not allowed.'));
+            }
+            $direction = $descending ? 'DESC' : 'ASC';
+        }
+
+        $sortColumn = $fields[$sortField];
+        $filterHash = hash('sha256', serialize($normalizedFilters));
+        $cursorState = null === $cursor ? null
+            : $this->decodeListAllowedCursor($cursor, $sortField, $direction, $filterHash);
+        /** @var w2p_Core_CAppUI $appUI */
+        $appUI = $this->_AppUI;
+        $userId = (int) $appUI->user_id;
+        if ($userId < 1) {
+            return array('items' => array(), 'nextCursor' => null);
+        }
+
+        $query = $this->_getQuery();
+        $query->addQuery('DISTINCT pr.*');
+        $query->addTable($this->_tbl, 'pr');
+        $this->setAllowedSQL($userId, $query);
+
+        foreach ($normalizedFilters as $field => $value) {
+            $column = 'pr.' . $fields[$field];
+            $query->addWhere(null === $value ? $column . ' IS NULL'
+                : $column . ' = ' . $this->quoteListAllowedValue($query, $value));
+        }
+
+        $idColumn = 'pr.' . $this->_tbl_key;
+        $sortExpression = 'pr.' . $sortColumn;
+        if (null !== $cursorState) {
+            $idOperator = 'ASC' === $direction ? '>' : '<';
+            $cursorId = $this->quoteListAllowedValue($query, $cursorState['id']);
+            if ($sortColumn === $this->_tbl_key) {
+                $query->addWhere($idColumn . ' ' . $idOperator . ' ' . $cursorId);
+            } elseif (null === $cursorState['value']) {
+                $query->addWhere('(' . $sortExpression . ' IS NULL AND ' . $idColumn . ' '
+                    . $idOperator . ' ' . $cursorId . ')');
+            } else {
+                $value = $this->quoteListAllowedValue($query, $cursorState['value']);
+                $query->addWhere('(' . $sortExpression . ' IS NULL OR ' . $sortExpression . ' '
+                    . $idOperator . ' ' . $value . ' OR (' . $sortExpression . ' = ' . $value . ' AND '
+                    . $idColumn . ' ' . $idOperator . ' ' . $cursorId . '))');
+            }
+        }
+
+        if ($sortColumn !== $this->_tbl_key) {
+            $query->addOrder('(' . $sortExpression . ' IS NULL) ASC');
+        }
+        $query->addOrder($sortExpression . ' ' . $direction);
+        if ($sortColumn !== $this->_tbl_key) {
+            $query->addOrder($idColumn . ' ' . $direction);
+        }
+        $query->setLimit($limit + 1);
+
+        /** @var list<array<string, mixed>> $items */
+        $items = array();
+        try {
+            if (!$query->exec(ADODB_FETCH_ASSOC)) {
+                error_log(get_class($this) . '::listAllowed failed.');
+                throw new \RuntimeException('The list query failed.');
+            }
+            while (false !== ($row = $query->fetchRow())) {
+                if (!is_array($row)) {
+                    throw new \RuntimeException('The list query returned an invalid row.');
+                }
+                $associativeRow = array();
+                foreach ($row as $column => $value) {
+                    if (!is_string($column)) {
+                        throw new \RuntimeException('The list query returned a non-associative row.');
+                    }
+                    $associativeRow[$column] = $value;
+                }
+                $items[] = $associativeRow;
+            }
+        } finally {
+            $query->clear();
+        }
+
+        $hasMore = count($items) > $limit;
+        if ($hasMore) {
+            array_pop($items);
+        }
+        $nextCursor = null;
+        if ($hasMore) {
+            $last = $items[count($items) - 1];
+            $nextCursor = $this->encodeListAllowedCursor(
+                $sortField,
+                $direction,
+                $filterHash,
+                $last[$sortColumn],
+                $last[$this->_tbl_key]
+            );
+        }
+
+        return array('items' => $items, 'nextCursor' => $nextCursor);
+    }
+
+    /**
+     * A list value quoted for SQL; throws when the query can't quote it.
+     *
+     * @param w2p_Database_Query $query
+     * @param mixed              $value
+     *
+     * @return string
+     */
+    private function quoteListAllowedValue(w2p_Database_Query $query, $value): string
+    {
+        $quoted = $query->quote($value);
+        if (!is_string($quoted) && !is_int($quoted)) {
+            throw new \RuntimeException('The query could not quote a list value.');
+        }
+
+        return (string) $quoted;
+    }
+
+    /**
+     * The opaque cursor listAllowed() hands back for the next page: the sort,
+     * the filters and the last row's sort value and id, as URL-safe base64
+     * JSON.
+     *
+     * @param string $sortField
+     * @param string $direction
+     * @param string $filterHash
+     * @param mixed  $value
+     * @param mixed  $id
+     *
+     * @return string
+     */
+    private function encodeListAllowedCursor($sortField, $direction, $filterHash, $value, $id): string
+    {
+        $json = json_encode(array(
+            'sort' => $sortField,
+            'direction' => $direction,
+            'filters' => $filterHash,
+            'value' => $value,
+            'id' => $id,
+        ), JSON_THROW_ON_ERROR);
+
+        return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+    }
+
+    /**
+     * Reads a cursor made by encodeListAllowedCursor(), checking that it
+     * belongs to the same sort and filters; throws a Validation exception
+     * otherwise.
+     *
+     * @param string $cursor
+     * @param string $sortField
+     * @param string $direction
+     * @param string $filterHash
+     *
+     * @return array{value: mixed, id: int|string}
+     */
+    private function decodeListAllowedCursor($cursor, $sortField, $direction, $filterHash): array
+    {
+        $invalid = static function () {
+            throw new \Web2project\Exceptions\Validation(array('cursor' => 'The cursor is invalid.'));
+        };
+        if ('' === $cursor || strlen($cursor) > 4096) {
+            $invalid();
+        }
+
+        $encoded = strtr($cursor, '-_', '+/');
+        $encoded .= str_repeat('=', (4 - strlen($encoded) % 4) % 4);
+        $json = base64_decode($encoded, true);
+        if (false === $json) {
+            $invalid();
+        }
+
+        try {
+            $state = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            $invalid();
+        }
+        if (!is_array($state)
+                || ($state['sort'] ?? null) !== $sortField
+                || ($state['direction'] ?? null) !== $direction
+                || ($state['filters'] ?? null) !== $filterHash
+                || !array_key_exists('value', $state)
+                || (null !== $state['value'] && !is_scalar($state['value']))
+                || !isset($state['id'])
+                || !(is_int($state['id']) || (is_string($state['id']) && ctype_digit($state['id'])))
+                || (int) $state['id'] < 1) {
+            $invalid();
+        }
+
+        return array('value' => $state['value'], 'id' => $state['id']);
+    }
+
+    /**
      * Decode HTML entities in object vars
+     *
+     * @return void
      */
     public function htmlDecode()
     {
@@ -1192,6 +1652,12 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $this;
 
     }
+    /**
+     * Runs before load() reads the record; subclasses can prepare the object
+     * here.
+     *
+     * @return $this
+     */
     protected function hook_preLoad()       {   return $this;   }
 
     /**
@@ -1259,9 +1725,16 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
          *   needed to delete the custom field values from the object we just
          *   deleted.
          */
-        $custom_field = new w2p_Core_CustomField('notUsed', 'notUsed2',
-            'notUsed3', 'notUsed4', 'notUsed5', 'notUsed6');
-        $custom_field->deleteByObject($this->_old_key, $this->_tbl_module);
+        // Custom fields belong to a module's own records (a task, a project).
+        // A class with another table in the module (task logs, forum
+        // messages, file folders) shares ids with nothing there, so it has
+        // no values to remove: removing them by id would hit the module
+        // record with the same number.
+        if ($this->_tbl === $this->_tbl_module) {
+            $custom_field = new w2p_Core_CustomField('notUsed', 'notUsed2',
+                'notUsed3', 'notUsed4', 'notUsed5', 'notUsed6');
+            $custom_field->deleteByObject($this->_old_key, $this->_tbl_module);
+        }
 
         addHistory($this->_tbl, $this->{$this->_tbl_key}, 'delete', '', $this->_old_project);
         return $this;
@@ -1275,6 +1748,7 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
     protected function hook_postLoad()      {   return $this;   }
 
 
+    /** {@inheritDoc} */
     public function publish(w2p_System_Event $event)
     {
         $hook = substr($event->getEventName(), 0, -5);
@@ -1341,12 +1815,18 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         $q = new w2p_Database_Query();
         $q->addTable($this->_tbl);
         $q->addQuery($column);
-        $q->addWhere($this->_tbl_key . ' = ' . $id);
+        $q->addWhereEquals($this->_tbl_key, $id);
 
         return (int) $q->loadResult();
     }
 
     // TODO: create a proper "unpluralize" from this?
+    /**
+     * The column prefix for a table name: "projects" gives "project",
+     * "companies" "company".
+     *
+     * @return string
+     */
     protected function _getColumnPrefixFromTableName($tableName)
     {
         $prefix = substr($tableName, 0, -1);
@@ -1358,11 +1838,19 @@ abstract class w2p_Core_BaseObject extends w2p_System_Event implements w2p_Inter
         return $prefix;
     }
 
+    /**
+     * Sets the record's id (its primary key property).
+     *
+     * @return void
+     */
     public function setId($key)
     {
         $this->{$this->_tbl_key} = $key;
     }
 
+    /**
+     * The record's id (its primary key property).
+     */
     public function getId()
     {
         return $this->{$this->_tbl_key};

@@ -99,19 +99,12 @@ if ($contact_id) {
 
 	//send http-output with this vCard
 
-	// BEGIN extra headers to resolve IE caching bug (JRP 9 Feb 2003)
-	// [http://bugs.php.net/bug.php?id=16173]
-	header('Pragma: ');
-	header('Cache-Control: ');
-	header('Expires: Mon, 26 Jul 1997 05:00:00 GMT');
-	header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
-	header('Cache-Control: no-store, no-cache, must-revalidate'); //HTTP/1.1
-	header('Cache-Control: post-check=0, pre-check=0', false);
-	// END extra headers to resolve IE caching bug
+	// The file is personal data: no browser or proxy may keep it.
+	header('Cache-Control: no-store, no-cache, must-revalidate');
 
 	header('MIME-Version: 1.0');
 	header('Content-Type: text/x-vcard');
-	header('Content-Disposition: attachment; filename=' . $contact->contact_first_name . $contact->contact_last_name . '.vcf');
+	header(w2p_content_disposition($contact->contact_first_name . $contact->contact_last_name . '.vcf'));
 	print_r($text);
 } else {
 	$AppUI->setMsg('contactIdError', UI_MSG_ERROR);

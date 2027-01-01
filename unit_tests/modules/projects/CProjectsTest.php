@@ -87,14 +87,6 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Tests that the proper error message is returned when no ID is passed.
-     */
-    public function testCreateProjectNoID()
-    {
-        $this->markTestSkipped('This test has been deprecated by casting the project_id via intval().');
-    }
-
-    /**
      * Tests that the proper error message is returned when no name is passed.
      */
     public function testCreateProjectNoName()
@@ -368,14 +360,6 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Tests the canDelete function of a project
-     */
-    public function testCanDelete()
-    {
-        $this->markTestSkipped('This test has been skipped because it simply returns parent::canDelete, new functionality has been disabled.');
-    }
-
-    /**
      * Tests deletion of a project.
      */
     public function testDelete()
@@ -403,69 +387,34 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Tests importing tasks from one project to another, when tasks are
-     * invalid and causes failure. So the project should be removed and
-     * tasks cleaned up.
+     * Importing from a project that doesn't exist is refused, and nothing
+     *   is copied
      */
     public function testImportTasksFail()
     {
-        $this->markTestIncomplete("This test is failing miserably.. not sure of the best way to solve it yet.");
-        $this->obj->load(2);
-        $response = $this->obj->importTasks(1);
+        $this->withProjects(function () {
+            $project = new CProject();
+            $project->load(99902);
 
-        $this->assertEquals(2, count($response));
-        $this->assertEquals('Task: BadDep_CircularDep', $response[0]);
-        $this->assertEquals('Task: (5)', $response[1]);
-
+            $this->assertSame(array('importTasks' => 'You may not import the tasks of that project'), $project->importTasks(999999));
+            $this->assertSame(array('importTasks' => 'You may not import the tasks of that project'), $project->importTasks(0));
+            $this->assertSame(array(), $this->taskNames(99902));
+        });
     }
 
     /**
-     * Tests importing tasks from one project to another
+     * Importing copies the other project's tasks into this one
      */
     public function testImportTasks()
     {
-        $this->markTestIncomplete("This test is failing miserably.. not sure of the best way to solve it yet.");
-        $this->obj->load(4);
-        $response = $this->obj->importTasks(3);
+        $this->withProjects(function () {
+            $project = new CProject();
+            $project->load(99902);
 
-        $this->assertEquals(array(), $response);
-
-
-        $now_secs = time();
-        $min_time = $now_secs - 10;
-
-        /**
-         * Get created dates to test against
-         */
-        $q = new w2p_Database_Query;
-        $q->addTable('tasks');
-        $q->addQuery('task_created');
-        $q->addWhere('task_project = 4');
-        $results = $q->loadColumn();
-
-        global $AppUI;
-        foreach ($results as $created) {
-            $created = strtotime($AppUI->formatTZAwareTime($created, '%Y-%m-%d %T'));
-            $this->assertGreaterThanOrEqual($created, $now_secs);
-            $this->assertLessThanOrEqual($created, $min_time);
-        }
-
-        /**
-         * Get updated dates to test against
-         */
-        $q = new w2p_Database_Query;
-        $q->addTable('tasks');
-        $q->addQuery('task_updated');
-        $q->addWhere('task_project = 4');
-        $results = $q->loadColumn();
-
-        foreach ($results as $updated) {
-            $updated = strtotime($AppUI->formatTZAwareTime($updated, '%Y-%m-%d %T'));
-            $this->assertGreaterThanOrEqual($min_time, $updated);
-            $this->assertLessThanOrEqual($now_secs, $updated);
-        }
-
-
+            $this->assertSame(array(), $project->importTasks(99901));
+            $this->assertSame(array('Imported task one', 'Imported task two'), $this->taskNames(99902));
+            $this->assertSame(array('Imported task one', 'Imported task two'), $this->taskNames(99901), 'the source keeps its tasks');
+        });
     }
     /**
      * Tests checking allowed records with no permissions
@@ -492,27 +441,79 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Tests the custom getAllowedSQL function
+     * The WHERE conditions for allowed companies, departments and projects
      */
     public function testGetAllowedSQL()
     {
-        $this->markTestSkipped('Not sure how to test this, everything I have tried has not results.');
+        $project = $this->projectWith(array('companies' => array(array(1, 2), array()), 'departments' => array(array('0'), array()),
+            'projects' => array(array('0'), array(7))));
+        $this->assertSame(array('project_company IN (1,2)', 'pr.project_id NOT IN (7)'), $project->getAllowedSQL(1));
+
+        $project = $this->projectWith(array('companies' => array(array('0'), array()), 'departments' => array(array('0'), array()),
+            'projects' => array(array('0'), array())));
+        $this->assertSame(array(), $project->getAllowedSQL(1), 'everything allowed: no conditions');
+
+        $project = $this->projectWith(array('companies' => array(array(1), array()), 'departments' => array(array(3), array()),
+            'projects' => array(array('0'), array())));
+        $this->assertSame(array('project_company IN (1)', '(dept_id IN (3) OR dept_id IS NULL)'), $project->getAllowedSQL(1));
     }
 
     /**
-     * Tests the custom setAllowedSQL function
+     * The same rules added to a query: only allowed projects, of allowed
+     *   companies, are listed
      */
     public function testSetAllowedSQL()
     {
-        $this->markTestSkipped('Not sure hot to test this.');
+        $this->withProjects(function () {
+            $listed = function (CProject $project): array {
+                $q = new w2p_Database_Query();
+                $q->addTable('projects', 'pr');
+                $q->addQuery('DISTINCT pr.project_id');
+                $q->addWhere('pr.project_id IN (99901, 99902, 99903)');
+                $q->addOrder('pr.project_id');
+                $q = $project->setAllowedSQL(1, $q);
+
+                return array_map('intval', $q->loadColumn());
+            };
+
+            $this->assertSame(array(99901, 99902, 99903), $listed($this->projectWith(array('companies' => array(array('0'), array()),
+                'departments' => array(array('0'), array()), 'projects' => array(array('0'), array())))));
+            $this->assertSame(array(99901, 99903), $listed($this->projectWith(array('companies' => array(array('0'), array()),
+                'departments' => array(array('0'), array()), 'projects' => array(array('0'), array(99902))))));
+            $this->assertSame(array(99901, 99902), $listed($this->projectWith(array('companies' => array(array(99900), array()),
+                'departments' => array(array('0'), array()), 'projects' => array(array('0'), array())))));
+        });
     }
 
     /**
-     * Tests the custom getDeniedRecords function
+     * Denied projects, and the projects of companies the user may not see
      */
     public function testGetDeniedRecords()
     {
-        $this->markTestSkipped('Not sure how to test this, everything I have tried has not results.');
+        $this->withProjects(function () {
+            $project = $this->projectWith(array('companies' => array(array(99900), array()),
+                'departments' => array(array('0'), array()), 'projects' => array(array('0'), array(99901))));
+            $denied = array_map('intval', $project->getDeniedRecords(1));
+
+            $this->assertContains(99901, $denied, 'denied itself');
+            $this->assertNotContains(99902, $denied);
+            $this->assertContains(99903, $denied, 'of another company');
+
+            // A department the user may not see denies its projects too,
+            // even when their company is allowed.
+            $this->insertRow('departments', array('dept_id' => 99909, 'dept_company' => 99900, 'dept_name' => 'Hidden', 'dept_parent' => 0, 'dept_owner' => 1));
+            $this->insertRow('project_departments', array('project_id' => 99902, 'department_id' => 99909));
+            try {
+                $project = $this->projectWith(array('companies' => array(array('0'), array()),
+                    'departments' => array(array('0'), array(99909)), 'projects' => array(array('0'), array())));
+                $denied = array_map('intval', $project->getDeniedRecords(1));
+                $this->assertContains(99902, $denied, 'in a denied department');
+                $this->assertNotContains(99901, $denied, 'no department: the company decides');
+            } finally {
+                $this->deleteRows('project_departments', 'project_id = 99902');
+                $this->deleteRows('departments', 'dept_id = 99909');
+            }
+        });
     }
 
     /**
@@ -624,19 +625,49 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Test that owner is notified on change of project.
+     * The owner is e-mailed when a project is submitted or updated
      */
     public function testNotifyOwner()
     {
-        $this->markTestSkipped('Not sure how to test emails being sent.');
+        $this->withProjects(function () {
+            $GLOBALS['w2Pconfig']['mail_defer'] = true;
+            $project = new CProject();
+            $project->load(99901);
+
+            $project->notifyOwner(false);
+            $project->notifyOwner(true);
+
+            $mails = $this->queuedMails();
+            $this->assertCount(2, $mails);
+            $this->assertStringEndsWith('Project submitted: Project test source', $mails[0]['Subject']);
+            $this->assertStringEndsWith('Project updated: Project test source', $mails[1]['Subject']);
+            $this->assertSame('w2p-unit-owner@example.com', $mails[0]['queuedRecipients']['to'][0][0]);
+        });
     }
 
     /**
-     * Test that contacs are notified on change of project.
+     * Each of the project's contacts is e-mailed
      */
     public function testNotifyContacts()
     {
-        $this->markTestSkipped('Not sure how to test emails being sent.');
+        $this->withProjects(function () {
+            $GLOBALS['w2Pconfig']['mail_defer'] = true;
+            $this->insertRow('project_contacts', array('project_id' => 99901, 'contact_id' => 99907));
+            $project = new CProject();
+            $project->load(99901);
+
+            $result = null;
+            $notices = $this->captureNotices(function () use ($project, &$result) {
+                $result = $project->notifyContacts(true);
+            });
+            $this->assertSame('', $result);
+            $this->assertSame(array(), $notices, 'no deprecated calls');
+
+            $mails = $this->queuedMails();
+            $this->assertCount(1, $mails);
+            $this->assertStringEndsWith('Project Updated: Project test source', trim($mails[0]['Subject']));
+            $this->assertSame('w2p-unit-owner@example.com', $mails[0]['queuedRecipients']['to'][0][0]);
+        });
     }
 
     /**
@@ -941,19 +972,26 @@ $this->obj->overrideDatabase($this->mockDB);
     }
 
     /**
-     * Tests the projects_list_data function
+     * The project list's data: the projects for the company filter, and the
+     *   company and department picker it leaves in $buffer
      */
     public function testProjectsListData()
     {
-        $this->markTestSkipped('Untestable? Fills a $buffer variable with html and does nothing with it!?');
-    }
+        $this->withProjects(function () {
+            global $buffer, $company_id, $department, $dept_ids, $orderby, $orderdir, $owner, $project_type;
+            $saved = array($buffer, $company_id, $department, $dept_ids, $orderby, $orderdir, $owner, $project_type);
+            list($company_id, $department, $dept_ids, $orderby, $orderdir, $owner, $project_type) =
+                array(99900, null, array(), 'project_name', 'ASC', 0, -1);
+            try {
+                $projects = projects_list_data();
 
-    /**
-     * Tests the shownavbar_links_prj function
-     */
-    public function testShownavbarLinksPrj()
-    {
-        $this->markTestSkipped('Untestable? Echos out some html.');
+                $this->assertSame(array(99901, 99902), array_map('intval', array_column($projects, 'project_id')));
+                $this->assertStringContainsString('Project test company', $buffer);
+                $this->assertStringStartsWith('<select name="department"', $buffer);
+            } finally {
+                list($buffer, $company_id, $department, $dept_ids, $orderby, $orderdir, $owner, $project_type) = $saved;
+            }
+        });
     }
 
     /**
@@ -1155,7 +1193,6 @@ $this->obj->overrideDatabase($this->mockDB);
      */
     public function testGetStructuredProjectsProjectStatus()
     {
-        $this->markTestSkipped('This test is skipped.. if run first, it breaks $this->testGetStructedProjectsActiveOnly() I think because of the globals. :(');
         $this->mockDB->stageList(
                 array('project_id' => 1, 'project_name' => 'Test Project',
                     'project_parent' => 1));
@@ -1286,5 +1323,128 @@ $this->obj->overrideDatabase($this->mockDB);
         $finish = $this->obj->getActualFinish();
         $this->assertNull($finish['actual_end_date']);
         $this->assertSame('', $finish['style']);
+    }
+
+    /**
+     * Runs $test with company 99900 and its projects 99901 (two tasks) and
+     *   99902 (none), project 99903 of company 1, and an owner (user 99908,
+     *   contact 99907, w2p-unit-owner@example.com) for 99901.
+     */
+    private function withProjects(callable $test): void
+    {
+        $this->insertRow('companies', array('company_id' => 99900, 'company_name' => 'Project test company'));
+        $this->insertRow('contacts', array('contact_id' => 99907, 'contact_first_name' => 'Owen', 'contact_last_name' => 'Owner',
+            'contact_display_name' => 'Owen Owner', 'contact_email' => 'w2p-unit-owner@example.com', 'contact_owner' => 1,
+            'contact_private' => 0, 'contact_company' => 99900, 'contact_department' => 0));
+        $this->insertRow('users', array('user_id' => 99908, 'user_contact' => 99907, 'user_username' => 'w2p_unit_owner',
+            'user_password' => '', 'user_type' => 0, 'user_signature' => ''));
+        foreach (array(99901 => array(99900, 'Project test source', 99908), 99902 => array(99900, 'Project test target', 1),
+            99903 => array(1, 'Project test other company', 1)) as $id => $p) {
+            $this->insertRow('projects', array('project_id' => $id, 'project_company' => $p[0], 'project_owner' => $p[2],
+                'project_name' => $p[1], 'project_active' => 1, 'project_status' => 3,
+                'project_start_date' => '2031-06-02 09:00:00', 'project_end_date' => '2031-06-30 17:00:00'));
+        }
+        foreach (array(99911 => 'Imported task one', 99912 => 'Imported task two') as $id => $name) {
+            $this->insertRow('tasks', array('task_id' => $id, 'task_project' => 99901, 'task_parent' => $id, 'task_name' => $name,
+                'task_path_enumeration' => (string) $id, 'task_owner' => 1, 'task_start_date' => '2031-06-02 09:00:00',
+                'task_end_date' => '2031-06-03 17:00:00', 'task_duration' => 1, 'task_duration_type' => 24));
+        }
+        try {
+            $test();
+        } finally {
+            $this->deleteRows('event_queue', "queue_module = 'w2p_Utilities_Mail'");
+            $this->deleteRows('project_contacts', 'project_id IN (99901, 99902, 99903)');
+            $this->deleteRows('tasks', 'task_project IN (99901, 99902, 99903)');
+            $this->deleteRows('projects', 'project_id IN (99901, 99902, 99903)');
+            $this->deleteRows('users', 'user_id = 99908');
+            $this->deleteRows('contacts', 'contact_id = 99907');
+            $this->deleteRows('companies', 'company_id = 99900');
+        }
+    }
+
+    /**
+     * The names of a project's tasks, sorted.
+     *
+     * @return list<string>
+     */
+    private function taskNames(int $projectId): array
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('tasks');
+        $q->addQuery('task_name');
+        $q->addWhere('task_project = ' . $projectId);
+        $q->addOrder('task_name');
+
+        return array_map('strval', $q->loadColumn());
+    }
+
+    /**
+     * The queued mails, oldest first, as the queue stores them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function queuedMails(): array
+    {
+        $q = new w2p_Database_Query();
+        $q->addTable('event_queue');
+        $q->addQuery('queue_data');
+        $q->addWhere("queue_module = 'w2p_Utilities_Mail'");
+        $q->addOrder('queue_id');
+
+        return array_map(function ($data) {
+            return (array) w2p_System_EventQueue::unserializeArgs($data);
+        }, $q->loadColumn());
+    }
+
+    /**
+     * A project, with permissions that allow and deny these items, per
+     *   module: module => array(allowed, denied).
+     *
+     * @param array<string, array{0: list<int|string>, 1: list<int|string>}> $items
+     */
+    private function projectWith(array $items): CProject
+    {
+        // CProject makes its company and department objects as it goes, and
+        // they take the global permissions; CommonSetup puts them back.
+        $GLOBALS['acl'] = new CProjectsTest_Permissions($items);
+
+        return new CProject();
+    }
+}
+
+/**
+ * Permissions that allow and deny the items they are given, per module.
+ */
+class CProjectsTest_Permissions extends w2p_Mocks_Permissions
+{
+    /** @var array<string, array{0: list<int|string>, 1: list<int|string>}> */
+    private array $items;
+
+    /**
+     * @param array<string, array{0: list<int|string>, 1: list<int|string>}> $items
+     */
+    public function __construct(array $items)
+    {
+        $this->items = $items;
+    }
+
+    /**
+     * @return list<int|string>
+     */
+    public function &getAllowedItems($module, $uid = null)
+    {
+        $allowed = isset($this->items[$module]) ? $this->items[$module][0] : array('0');
+
+        return $allowed;
+    }
+
+    /**
+     * @return list<int|string>
+     */
+    public function &getDeniedItems($module, $uid = null)
+    {
+        $denied = isset($this->items[$module]) ? $this->items[$module][1] : array();
+
+        return $denied;
     }
 }

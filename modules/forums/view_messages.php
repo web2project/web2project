@@ -98,6 +98,7 @@ echo $AppUI->getTheme()->styleRenderBoxTop();
 <?php
 $x = false;
 
+// When the new messages were seen (forum_visits, below).
 $date = new w2p_Utilities_Date();
 $df = $AppUI->getPref('SHDATEFORMAT');
 $tf = $AppUI->getPref('TIMEFORMAT');
@@ -120,7 +121,6 @@ foreach ($messages as $row) {
 
     $editor = __extract_from_forums_view_messages($row);
 
-	$date = intval($row['message_datetime']) ? new w2p_Utilities_Date($row['message_datetime']) : null;
 	if ($viewtype != 'single') {
 		$s = '';
 	}

@@ -19,7 +19,7 @@ class w2p_System_SessionTest extends CommonSetup
     protected function setUp(): void
     {
         parent::setUp();
-        $this->deleteRows();
+        $this->deleteTestSessions();
         $q = new w2p_Database_Query();
         $q->addTable('sessions');
         $q->addInsert('session_id', self::ID);
@@ -32,11 +32,11 @@ class w2p_System_SessionTest extends CommonSetup
 
     protected function tearDown(): void
     {
-        $this->deleteRows();
+        $this->deleteTestSessions();
         parent::tearDown();
     }
 
-    private function deleteRows(): void
+    private function deleteTestSessions(): void
     {
         $q = new w2p_Database_Query();
         $q->setDelete('sessions');
@@ -71,5 +71,21 @@ class w2p_System_SessionTest extends CommonSetup
 
         $session->destroy(self::ID);
         $this->assertSame('', $session->read(self::ID));
+    }
+
+    public function testStartEnablesStrictSessionIdMode(): void
+    {
+        $original = ini_get('session.use_strict_mode');
+        $session = new w2p_System_Session();
+        try {
+            $session->start();
+            $this->assertSame('1', ini_get('session.use_strict_mode'));
+        } finally {
+            // Destroying it, rather than closing it, leaves no row behind.
+            if (PHP_SESSION_ACTIVE === session_status()) {
+                session_destroy();
+            }
+            ini_set('session.use_strict_mode', $original);
+        }
     }
 }

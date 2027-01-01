@@ -327,6 +327,46 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
         $this->assertSame($serverMode, $this->conn->sqlMode);
     }
 
+    /**
+     * A 3.x site ran an earlier 056 that left its zero dates in place, so 4.0's
+     * migrations (058 to 062) run in MySQL 5's mode for it; 063 and later, and
+     * every migration on a site that runs today's 056, use the server's mode.
+     */
+    public function testFourOhMigrationsRunWithoutStrictModesAfterOld056()
+    {
+        $serverMode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+        $files = array('058_a.sql' => 'ALTER TABLE a ADD x INT;', '062_b.sql' => 'ALTER TABLE b ADD x INT;',
+            '063_c.sql' => 'ALTER TABLE c ADD x INT;');
+
+        // A 3.4 site (db_version 57)
+        $this->conn->sqlMode = $serverMode;
+        $this->conn->dbVersion = 57;
+        $this->manager->files = $files;
+        $this->assertEquals(array(), $this->manager->run(array_keys($files), 57, $this->conn));
+        $ran = array();
+        foreach ($this->conn->modes as $entry) {
+            $ran[$entry[0]] = $entry[1];
+        }
+        $this->assertSame('NO_ENGINE_SUBSTITUTION', $ran['ALTER TABLE a ADD x INT']);
+        $this->assertSame('NO_ENGINE_SUBSTITUTION', $ran['ALTER TABLE b ADD x INT']);
+        $this->assertSame($serverMode, $ran['ALTER TABLE c ADD x INT']);
+        $this->assertSame($serverMode, $this->conn->sqlMode);
+
+        // A 2.x site runs today's 056 first, so 058 on use the server's mode.
+        $this->conn = new w2p_FakeUpgradeConnection();
+        $this->conn->sqlMode = $serverMode;
+        $this->conn->dbVersion = 40;
+        $files = array('056_z.sql' => 'ALTER TABLE z ADD x INT;') + $files;
+        $this->manager->files = $files;
+        $this->assertEquals(array(), $this->manager->run(array_keys($files), 40, $this->conn));
+        $ran = array();
+        foreach ($this->conn->modes as $entry) {
+            $ran[$entry[0]] = $entry[1];
+        }
+        $this->assertSame($serverMode, $ran['ALTER TABLE a ADD x INT']);
+        $this->assertSame($serverMode, $ran['ALTER TABLE b ADD x INT']);
+    }
+
     public function testServerModeIsRestoredWhenALegacyMigrationFails()
     {
         $serverMode = 'STRICT_TRANS_TABLES,NO_ZERO_DATE';
@@ -430,5 +470,43 @@ class w2p_System_UpgradeManagerMigrationsTest extends \PHPUnit\Framework\TestCas
             }
         }
         $this->assertGreaterThan(20, $checked);
+    }
+
+    public function testMigration075OnlyUpdatesEventLocationWhenColumnExists()
+    {
+        $statements = $this->manager->split(
+            file_get_contents(W2P_BASE_DIR . '/install/sql/075_decode_apostrophes.sql')
+        );
+        $guards = array_values(array_filter($statements, function ($statement) {
+            return preg_match('/^\s*SET\s+@w2p_sql\s*=\s*IF\(/i', $statement)
+                && false !== strpos($statement, "column_name = 'event_location'");
+        }));
+
+        $this->assertCount(1, $guards);
+        $this->assertStringContainsString(
+            "'UPDATE `events` SET `event_location` = REPLACE(`event_location`",
+            $guards[0]
+        );
+        $this->assertStringContainsString("'DO 0'", $guards[0]);
+    }
+
+    public function testMigration077ClearsLegacyBirthdayBeforeAlteringUserIndexes()
+    {
+        $statements = $this->manager->split(
+            file_get_contents(W2P_BASE_DIR . '/install/sql/077_unique_username.sql')
+        );
+        $migration = implode("\n", $statements);
+        $alterIndex = strpos($migration, 'ALTER TABLE `users` DROP INDEX `idx_uid`');
+
+        $this->assertNotFalse(strpos($migration, 'SET SESSION sql_mode = \'\''));
+        $this->assertNotFalse(strpos($migration, 'column_name = \'user_birthday\''));
+        $this->assertNotFalse(strpos($migration, 'column_type'));
+        $this->assertNotFalse(strpos($migration, 'SET SESSION sql_mode = @w2p_saved_sql_mode'));
+        $this->assertNotFalse(strpos($migration, 'CAST(`user_birthday` AS CHAR(20)) LIKE'));
+        $this->assertNotFalse($alterIndex);
+        $this->assertLessThan(
+            $alterIndex,
+            strpos($migration, 'UPDATE `users` SET `user_birthday` = NULL')
+        );
     }
 }

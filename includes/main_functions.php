@@ -12,6 +12,8 @@ spl_autoload_register('w2p_old_autoload');
  * For all intents and purposes, this autoloader should be considered
  *  deprecated. As we move forward, we'll continue to simplify and clean this
  *  up so that it should eventually be nothing except the module autoloader.
+ *
+ * @return void
  */
 function w2p_old_autoload($class_name)
 {
@@ -124,6 +126,71 @@ function arrayMerge($a1, $a2)
 }
 
 /**
+ * The security headers every web2project response carries: no other site
+ *   may frame these pages (clickjacking), the browser keeps to the
+ *   Content-Type sent, links to other sites get only this site's origin (not
+ *   the page's address and ids), and the PHP version isn't announced
+ *   (expose_php). Each entry point (index.php, fileviewer.php, newuser.php,
+ *   ...) sends them before any output.
+ */
+function w2PsendSecurityHeaders(): void
+{
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: frame-ancestors 'self'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header_remove('X-Powered-By');
+}
+
+/**
+ * A Content-Disposition value that downloads a file under its name: an
+ *   ASCII copy of the name in filename="..." (quotes, backslashes, control
+ *   and non-ASCII characters become _), for old clients, and the exact name
+ *   in filename*=UTF-8''..., which browsers prefer (RFC 6266).
+ */
+function w2PattachmentDisposition(string $name): string
+{
+    // One _ for each character; byte by byte if the name isn't UTF-8.
+    $ascii = preg_replace('/[^\x20-\x7E]|["\\\\]/u', '_', $name)
+        ?? preg_replace('/[^\x20-\x7E]|["\\\\]/', '_', $name);
+
+    return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name);
+}
+
+/**
+ * A URL of one of web2project's own scripts or style sheets, with a tag for
+ *   the release in its query string (?v=3f9c2a81d0), so that browsers can
+ *   keep the file and still fetch it again after an upgrade. The tag is a
+ *   hash of the release and this install (its app key, folder and
+ *   database), so the signed-out pages don't tell visitors which release
+ *   runs here. A URL that already has a query string is left alone.
+ */
+function w2PassetUrl(string $url): string
+{
+    static $version = null;
+
+    if (null === $version) {
+        include W2P_BASE_DIR . '/includes/version.php';
+        $release = $w2p_version_major . '.' . $w2p_version_minor;
+        if (isset($w2p_version_patch)) {
+            $release .= '.' . $w2p_version_patch;
+        }
+        if (isset($w2p_version_prepatch)) {
+            $release .= '-' . $w2p_version_prepatch;
+        }
+        $appKey = getenv('W2P_APP_KEY');
+        $install = (false !== $appKey ? $appKey : (string) w2PgetConfig('W2P_APP_KEY', ''))
+            . '|' . W2P_BASE_DIR . '|' . (string) w2PgetConfig('dbname', '');
+        $version = substr(hash_hmac('sha256', $release, $install), 0, 10);
+    }
+    if (false !== strpos($url, '?')) {
+        return $url;
+    }
+
+    return $url . '?v=' . $version;
+}
+
+/**
  * Retrieves a configuration setting.
  *
  * @param string          $key The name of a configuration setting
@@ -143,31 +210,11 @@ function w2PgetConfig($key, $default = null)
 }
 
 /**
- * Utility function to return a value from a named array or a specified
- *  default.
+ * The first of $candidates that PHP knows as a time zone, else the system
+ * time zone (system_timezone), PHP's default or UTC. Empty values and
+ * anything that isn't a string are skipped.
  *
- * A string value has its HTML tags removed (strip_tags()); nothing else is
- *  filtered, and array values are returned as they are. The result is NOT
- *  safe for SQL or HTML: cast it ((int)), quote it (w2p_Database_Query::quote())
- *  or escape it (w2PformSafe()/htmlspecialchars()) where it is used.
- *
- *  Earlier versions also ran preg_replace() with a pattern meant to remove
- *  quotes, brackets and semicolons. It wasn't a character class, so it only
- *  matched that exact sequence and never removed anything.
- *
- * @param array<mixed> $arr  Source array, usually $_GET or $_POST
- * @param string       $name Key to read
- * @param mixed        $def  Default when the key is missing
- *
- * @return mixed
- */
-/**
- * A sort column taken from the request, safe to pass to addOrder(): a
- * column name (optionally table-qualified) with an optional ASC/DESC.
- * Anything else gives $default, since ORDER BY can't be quoted.
- *
- * @param mixed  $value
- * @param string $default
+ * @param mixed ...$candidates time zone names to try, in order
  *
  * @return string
  */
@@ -205,6 +252,16 @@ function w2PvalidTimezone(...$candidates)
     return 'UTC';
 }
 
+/**
+ * A sort column taken from the request, safe to pass to addOrder(): a
+ * column name (optionally table-qualified) with an optional ASC/DESC.
+ * Anything else gives $default, since ORDER BY can't be quoted.
+ *
+ * @param mixed  $value
+ * @param string $default
+ *
+ * @return string
+ */
 function w2PsafeOrderBy($value, $default)
 {
     if (!is_string($value)) {
@@ -215,6 +272,71 @@ function w2PsafeOrderBy($value, $default)
     return preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?( (ASC|DESC))?$/i', $value) ? $value : $default;
 }
 
+/**
+ * A table or column name to put into SQL: $value when it is a plain name
+ *  (letters, digits and _, optionally with a table prefix such as t.task_id),
+ *  otherwise $default. For names read from module setup or other stored rows.
+ *
+ * @param mixed  $value
+ * @param string $default
+ *
+ * @return string
+ */
+function w2PsafeIdentifier($value, $default = '')
+{
+    if (!is_string($value)) {
+        return $default;
+    }
+
+    return preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $value) ? $value : $default;
+}
+
+/**
+ * A date and time to put into SQL, quoted, or '' when $value isn't one.
+ *  Takes a w2p_Utilities_Date or a 'Y-m-d H:i:s' string, which may already
+ *  be in single quotes (as some report pages pass it).
+ *
+ * @param w2p_Database_Query $q
+ * @param mixed              $value
+ *
+ * @return string
+ */
+function w2PsqlDateTime($q, $value)
+{
+    if ($value instanceof w2p_Utilities_Date) {
+        $value = $value->format(FMT_DATETIME_MYSQL);
+    }
+    if (!is_string($value)) {
+        return '';
+    }
+    $value = trim($value, " '");
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})( \d{2}:\d{2}:\d{2})?$/', $value, $parts)
+        || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        return '';
+    }
+
+    return $q->quote($value);
+}
+
+/**
+ * Utility function to return a value from a named array or a specified
+ *  default.
+ *
+ * A string value has its HTML tags removed (strip_tags()); nothing else is
+ *  filtered, and array values are returned as they are. The result is NOT
+ *  safe for SQL or HTML: cast it ((int)), quote it (w2p_Database_Query::quote())
+ *  or escape it (w2PformSafe()/htmlspecialchars()) where it is used.
+ *
+ *  Earlier versions also ran preg_replace() with a pattern meant to remove
+ *  quotes, brackets and semicolons. It wasn't a character class, so it only
+ *  matched that exact sequence and never removed anything.
+ *
+ * @param array<mixed> $arr  Source array, usually $_GET or $_POST
+ * @param string       $name Key to read
+ * @param mixed        $def  Default when the key is missing
+ *
+ * @return mixed
+ */
 function w2PgetParam(&$arr, $name, $def = null)
 {
     $key = preg_replace("/[^A-Za-z0-9_]/", "", $name);
@@ -299,6 +421,10 @@ function w2p_add_form_tokens($buffer)
     return $result;
 }
 
+/**
+ * A duration in days: hours (units 0 or 1) divided by the working day, days
+ * (units 24) as they are.
+ */
 function convert2days($durn, $units)
 {
     switch ($units) {
@@ -310,6 +436,10 @@ function convert2days($durn, $units)
     }
 }
 
+/**
+ * A money amount as a numeric string, whether written "1.234,56" or
+ * "1,234.56".
+ */
 function filterCurrency($number)
 {
     $number = (string) $number;
@@ -326,6 +456,10 @@ function filterCurrency($number)
     return $number;
 }
 
+/**
+ * The task's state for its row's colour: done, late, active, notstarted, or
+ * empty when it hasn't started yet.
+ */
 function w2pFindTaskComplete($start_date, $end_date, $percent)
 {
     $start = strtotime((string) $start_date);
@@ -452,6 +586,13 @@ function w2p_new_window_text($AppUI = null)
     return is_object($AppUI) ? $AppUI->_('(opens in a new window)') : '(opens in a new window)';
 }
 
+/**
+ * A link that opens in a new window, for a safe URL; empty otherwise.
+ *
+ * @param string $text
+ *
+ * @return string
+ */
 function w2p_url($link, $text = '')
 {
     $result = '';
@@ -467,6 +608,13 @@ function w2p_url($link, $text = '')
     return $result;
 }
 
+/**
+ * A mailto: link; empty without an address.
+ *
+ * @param string $name
+ *
+ * @return string
+ */
 function w2p_email($email, $name = '')
 {
     $result = '';
@@ -479,11 +627,39 @@ function w2p_email($email, $name = '')
     return $result;
 }
 
+/**
+ * The Content-Disposition header for a download whose name comes from
+ * stored data (a contact's or the company's name). The quoted filename is
+ * an ASCII fallback with anything else replaced by _; filename* (RFC 6266,
+ * RFC 5987) carries the full UTF-8 name for browsers that read it.
+ *
+ * @param string $filename the name the download should have
+ *
+ * @return string the whole header line
+ */
+function w2p_content_disposition($filename)
+{
+    $filename = str_replace(array("\r", "\n", "\0"), '', (string) $filename);
+    $fallback = trim(preg_replace('/[^A-Za-z0-9._-]+/', '_', $filename), '_');
+    if ('' === $fallback || '.' === $fallback[0]) {
+        $fallback = 'download' . $fallback;
+    }
+
+    return 'Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($filename);
+}
+
+/**
+ * The address when it is a valid e-mail address, otherwise false.
+ */
 function w2p_check_email($email)
 {
     return filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
+/**
+ * Text for display: escaped, with its links made clickable and its line breaks
+ * kept as <br />.
+ */
 function w2p_textarea($content)
 {
     $result = '';
@@ -506,6 +682,10 @@ function w2p_textarea($content)
     return $result;
 }
 
+/**
+ * E-mails someone who signed up that their account awaits approval; returns
+ * whether it was sent.
+ */
 function notifyNewExternalUser($emailAddress, $username, $logname, $logpwd, $emailUtility = null)
 {
     /** @var w2p_Core_CAppUI $AppUI */
@@ -520,6 +700,10 @@ function notifyNewExternalUser($emailAddress, $username, $logname, $logpwd, $ema
     return $mail->Send();
 }
 
+/**
+ * E-mails a user that their account is now active; returns whether it was
+ * sent.
+ */
 function notifyNewUser($emailAddress, $username, $emailUtility = null)
 {
     /** @var w2p_Core_CAppUI $AppUI */

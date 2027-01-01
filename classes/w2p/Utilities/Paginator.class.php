@@ -10,11 +10,20 @@
 
 class w2p_Utilities_Paginator
 {
+    /** @var array */
     protected $_itemList    = array();
+    /** @var int */
     protected $_itemCount   = 0;
+    /** @var int */
     protected $_pagesize    = 25;
+    /** @var int */
     protected $_currentPage = 1;
 
+    /**
+     * Pages through the items, page_size at a time.
+     *
+     * @param array $items
+     */
     public function __construct(array $items)
     {
         $this->_itemList = $items;

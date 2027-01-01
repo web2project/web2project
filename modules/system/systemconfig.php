@@ -48,12 +48,22 @@ foreach ($rs as $c) {
             if ($c['config_name'] == 'system_timezone') {
                 $timezones = w2PgetSysVal('Timezones');
                 $entry = arraySelect($timezones, 'w2Pcfg[system_timezone]', 'class=text size=1', w2PgetConfig('system_timezone'), true);
+            } elseif ($c['config_name'] == 'ldap_default_role') {
+                // The roles, by their id name; Administrator is not offered.
+                $acl = &$AppUI->acl();
+                $roleOptions = array('' => $AppUI->_('None (an administrator adds one)'));
+                foreach ((array) $acl->getChildren($acl->get_group_id('role')) as $role) {
+                    if ('admin' != $role['value']) {
+                        $roleOptions[$role['value']] = $role['name'];
+                    }
+                }
+                $entry = arraySelect($roleOptions, 'w2Pcfg[ldap_default_role]', 'class="text" size="1" id="w2Pcfg[ldap_default_role]"', (string) $c['config_value'], false);
             } else {
                 $entry = '<select class="text" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']">';
                 // Find the detail relating to this entry.
                 $children = $w2Pcfg->getChildren($c['config_id']);
                 foreach ($children as $child) {
-                    $entry .= '<option value="' . $child['config_list_name'] . '"';
+                    $entry .= '<option value="' . htmlspecialchars((string) $child['config_list_name'], ENT_QUOTES, 'UTF-8') . '"';
                     if ($child['config_list_name'] == $c['config_value']) {
                         $entry .= ' selected="selected"';
                     }
@@ -79,7 +89,7 @@ foreach ($rs as $c) {
                 $entry = '<input class="text" type="password" autocomplete="new-password" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="" placeholder="' . w2PformSafe($placeholder) . '" ' . $extra . ' onChange="document.getElementById(\''.$c['config_name'].'_mod\').value=\'1\';" />';
                 $entry .= '<input type="hidden" name="'.$c['config_name'].'_mod" id="'.$c['config_name'].'_mod" value="" />';
             } else {
-                $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . $value . '" ' . $extra . '/>';
+                $entry = '<input class="text" type="' . $c['config_type'] . '" name="w2Pcfg[' . $c['config_name'] . ']" id="w2Pcfg[' . $c['config_name'] . ']" value="' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '" ' . $extra . '/>';
             }
 			break;
 	}

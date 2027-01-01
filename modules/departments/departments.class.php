@@ -28,6 +28,7 @@ class CDepartment extends w2p_Core_BaseObject
 	public $dept_email = null;
 	public $dept_type = null;
 
+	/** {@inheritDoc} */
 	public function __construct() {
         parent::__construct('departments', 'dept_id');
 	}
@@ -62,6 +63,13 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadList();
     }
 
+	/**
+	 * The company's departments other than $removeDeptId, with their parents.
+	 *
+	 * @param int $removeDeptId
+	 *
+	 * @return array
+	 */
 	public function loadOtherDepts($notUsed, $company_id, $removeDeptId = 0) {
         $results = array();
         $q = $this->_getQuery();
@@ -69,7 +77,7 @@ class CDepartment extends w2p_Core_BaseObject
 		$q->addQuery('dept_id, dept_name, dept_parent');
 		$q->addWhere('dep.dept_company = ' . (int) $company_id);
 		if ($removeDeptId > 0) {
-			$q->addWhere('dep.dept_id <> ' . $removeDeptId);
+			$q->addWhere('dep.dept_id <> ' . (int) $removeDeptId);
 		}
 		$q = $this->setAllowedSQL($this->_AppUI->user_id, $q);
         $q->addOrder('dept_name');
@@ -81,6 +89,13 @@ class CDepartment extends w2p_Core_BaseObject
         return $results;
 	}
 
+	/**
+	 * The departments the user may see, by type, name and owner.
+	 *
+	 * @param string $searchString
+	 * @param string $orderby
+	 * @param string $orderdir
+	 */
 	public function getFilteredDepartmentList($notUsed = null, $deptType = -1, $searchString = '', $ownerId = 0, $orderby = 'dept_name', $orderdir = 'ASC') {
 
         $q = $this->_getQuery();
@@ -111,11 +126,12 @@ class CDepartment extends w2p_Core_BaseObject
         $q->addGroup('dept_id');
         $orderby = (property_exists($this, $orderby) || in_array($orderby, array('countp', 'inactive')))
             ? $orderby : 'dept_name';
-        $q->addOrder($orderby . ' ' . $orderdir);
+        $q->addOrder($orderby . ' ' . ('desc' === strtolower((string) $orderdir) ? 'DESC' : 'ASC'));
 
         return $q->loadList();
 	}
 
+    /** {@inheritDoc} */
     public function isValid()
     {
         if (0 == (int) $this->dept_company) {
@@ -131,6 +147,7 @@ class CDepartment extends w2p_Core_BaseObject
         return (count($this->_error)) ? false : true;
     }
 
+    /** {@inheritDoc} */
     public function canDelete($notUsed = null, $notUsed2 = null, $notUsed3 = null)
     {
         $rows = $this->loadAll('dept_id', 'dept_parent = '. (int)$this->dept_id);
@@ -171,32 +188,51 @@ class CDepartment extends w2p_Core_BaseObject
         if (!$uid) {
             return array();
         }
+        $question = array($this->_tbl, $uid, $fields, $orderby, $index, $extra);
+
+        return $this->allowedRecordsOnce($question, function () use ($uid, $fields, $orderby, $index, $extra) {
+            return $this->readAllowedDepartments($uid, $fields, $orderby, $index, $extra);
+        });
+    }
+
+    /**
+     * The departments visible to the user, as getAllowedRecords() gives them,
+     *   read from the database.
+     *
+     * @param mixed $fields
+     * @param mixed $orderby
+     * @param mixed $index
+     * @param array<mixed>|null $extra
+     *
+     * @return array<mixed>
+     */
+    private function readAllowedDepartments(int $uid, $fields, $orderby, $index, $extra)
+    {
 		$deny = $this->_perms->getDeniedItems($this->_tbl, $uid);
 		$allow = $this->_perms->getAllowedItems($this->_tbl, $uid);
 
 		$q = $this->_getQuery();
 		$q->addQuery($fields);
 		$q->addTable($this->_tbl);
-		if(is_array($extra)) {
-			if ($extra['from']) {
-				$q->addTable($extra['from']);
-			}
-
-			if ($extra['join'] && $extra['on']) {
-				$q->addJoin($extra['join'], $extra['join'], $extra['on']);
-			}
+		// Any of from, join and on may be left out, as in
+		// BaseObject::getAllowedRecords(); an empty one adds nothing.
+		if (!empty($extra['from'])) {
+			$q->addTable($extra['from']);
+		}
+		if (!empty($extra['join']) && !empty($extra['on'])) {
+			$q->addJoin($extra['join'], $extra['join'], $extra['on']);
 		}
 
 		if (count($allow)) {
 			if ((array_search('0', $allow)) === false) {
 				//If 0 (All Items of a module) are not permited then just add the allowed items only
-				$q->addWhere('(' . $this->_tbl_key . ' IN (' . implode(',', $allow) . ') OR ' . $this->_tbl_key . ' IS NULL)');
+				$q->addWhere('(' . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ') OR ' . $this->_tbl_key . ' IS NULL)');
 			}
 			//Denials are only required if we were able to see anything in the first place so now we handle the denials
 			if (count($deny)) {
 				if ((array_search('0', $deny)) === false) {
 					//If 0 (All Items of a module) are not on the denial array then just deny the denied items
-					$q->addWhere('(' . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ') OR ' . $this->_tbl_key . ' IS NULL)');
+					$q->addWhere('(' . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ') OR ' . $this->_tbl_key . ' IS NULL)');
 				} elseif ((array_search('0', $allow)) === false) {
 					//If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
 				} else {
@@ -216,6 +252,7 @@ class CDepartment extends w2p_Core_BaseObject
 		return $q->loadHashList($index);
 	}
 
+	/** {@inheritDoc} */
 	public function getAllowedSQL($uid, $index = null) {
         $uid = (int) $uid;
         if (!$uid) {
@@ -254,6 +291,7 @@ class CDepartment extends w2p_Core_BaseObject
 		return $where;
 	}
 
+	/** {@inheritDoc} */
 	public function setAllowedSQL($uid, $query, $index = null, $key = null)
     {
         $uid = (int) $uid;
@@ -273,7 +311,7 @@ class CDepartment extends w2p_Core_BaseObject
 		if (count($allow)) {
 			if ((array_search('0', $allow)) === false) {
 				//If 0 (All Items of a module) is not permited then just add the allowed items only
-				$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IN (' . implode(',', $allow) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
+				$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IN (' . implode(',', array_map('intval', $allow)) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
 			} else {
 				//If 0 (All Items of a module) is permited then don't add a where clause so the user is permitted to see all
 			}
@@ -281,7 +319,7 @@ class CDepartment extends w2p_Core_BaseObject
 			if (count($deny)) {
 				if ((array_search('0', $deny)) === false) {
 					//If 0 (All Items of a module) are not on the denial array then just deny the denied items
-					$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' NOT IN (' . implode(',', $deny) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
+					$query->addWhere('(' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' NOT IN (' . implode(',', array_map('intval', $deny)) . ') OR ' . ((!$key) ? '' : $key . '.') . $this->_tbl_key . ' IS NULL)');
 				} elseif ((array_search('0', $allow)) === false) {
 					//If 0 (All Items of a module) are denied and we have granted some then implicit denial to everything else is already in place
 				} else {
@@ -299,6 +337,8 @@ class CDepartment extends w2p_Core_BaseObject
 	}
 
     /**
+     * The company's departments, or the subdepartments of one, id => name.
+     *
      * @param mixed $companyId
      * @param int $departmentId
      *
@@ -320,6 +360,9 @@ class CDepartment extends w2p_Core_BaseObject
         return $q->loadHashList('dept_id');
     }
 
+    /**
+     * The department's contacts the user may see, when Contacts is active.
+     */
     public function contacts($departmentId)
     {
         $results = array();
@@ -338,6 +381,7 @@ class CDepartment extends w2p_Core_BaseObject
         return $results;
     }
 
+    /** {@inheritDoc} */
     protected function hook_preStore()
     {
         $this->dept_owner = (int) $this->dept_owner ? $this->dept_owner : $this->_AppUI->user_id;
@@ -346,8 +390,15 @@ class CDepartment extends w2p_Core_BaseObject
         if (null !== $this->dept_url) {
             $this->dept_url = str_replace(array('"', "'", '<', '>'), '', (string) $this->dept_url);
         }
+
+        return $this;
     }
 
+    /**
+     * How Smart Search searches departments.
+     *
+     * @return array
+     */
     public function hook_search() {
         $search['table'] = 'departments';
         $search['table_module'] = 'departments';
@@ -363,22 +414,28 @@ class CDepartment extends w2p_Core_BaseObject
     }
 
     /**
+     * Use contacts().
+     *
      * @deprecated
      */
     public static function getContactList($AppUI, $deptId)
     {
-        trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
+        trigger_error("The CDepartment::getContactList static method has been deprecated in 3.1 and will be removed in v6.0. Please use CDepartment->contacts() instead.", E_USER_NOTICE );
 
         $department = new CDepartment();
         return $department->contacts($deptId);
     }
 
     /**
+     * Use departments().
+     *
      * @deprecated
+     *
+     * @param int|null $departmentId
      */
     public static function getDepartmentList($AppUI, $companyId, $departmentId = 0)
     {
-        trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v4.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
+        trigger_error("The CDepartment::getDepartmentList static method has been deprecated in 3.1 and will be removed in v6.0. Please use CDepartment->departments() instead.", E_USER_NOTICE );
 
         $department = new CDepartment();
         return $department->departments($companyId, $departmentId);

@@ -50,6 +50,8 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
     }
 
     /**
+     * Whether the field is marked required on this form.
+     *
      * @param string $fieldName
      *
      * @return bool
@@ -59,6 +61,7 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         return isset($this->requiredFields[(string) $fieldName]);
     }
 
+    /** {@inheritDoc} */
     public function addLabel($label, $fieldName = '')
     {
         $output = parent::addLabel($label, $fieldName);
@@ -84,11 +87,23 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         return '<p class="w2p-required-legend"><span class="w2p-required">*</span> ' . $this->AppUI->_('Required field') . '</p>';
     }
 
+    /**
+     * Prints addRequiredLegend().
+     *
+     * @return void
+     */
     public function showRequiredLegend()
     {
         echo $this->addRequiredLegend();
     }
 
+    /**
+     * The form control for a field, chosen by its name's suffix (_date,
+     * _description, _company and so on).
+     *
+     * @param array $options
+     * @param array $values
+     */
     public function addField($fieldName, $fieldValue, $options = array(), $values = array())
     {
         $pieces = explode('_', $fieldName);
@@ -225,32 +240,66 @@ class w2p_Output_HTML_FormHelper extends w2p_Output_HTML_Base
         return (string) $fieldName;
     }
 
+    /**
+     * Prints addField().
+     *
+     * @param array $options
+     * @param array $values
+     *
+     * @return void
+     */
     public function showField($fieldName, $fieldValue, $options = array(), $values = array())
     {
         echo $this->addField($fieldName, $fieldValue, $options, $values);
     }
 
+    /**
+     * The form's Cancel button: it leaves the form without saving, back to
+     *   the page before. It is grey, not red, as red is for deleting.
+     *
+     * @return string
+     */
     public function addCancelButton()
     {
-        $output = '<input type="button" value="' . $this->AppUI->_('back') . '" class="cancel button btn btn-danger" onclick="javascript:history.back(-1);" />';
+        $output = '<input type="button" value="' . $this->AppUI->_('Cancel') . '" class="cancel button btn btn-outline-secondary" onclick="history.back();" />';
 
         return $output;
     }
+    /**
+     * Prints addCancelButton().
+     *
+     * @return void
+     */
     public function showCancelButton()
     {
         echo $this->addCancelButton();
     }
+    /**
+     * The form's "save" button, which calls submitIt().
+     *
+     * @return string
+     */
     public function addSaveButton()
     {
         $output = '<input type="button" value="' . $this->AppUI->_('save') . '" class="save button btn btn-primary" onclick="submitIt()" />';
 
         return $output;
     }
+    /**
+     * Prints addSaveButton().
+     *
+     * @return void
+     */
     public function showSaveButton()
     {
         echo $this->addSaveButton();
     }
 
+    /**
+     * The hidden field with the form's token.
+     *
+     * @return string
+     */
     public function addNonce()
     {
         $output = '<input type="hidden" name="__nonce" value="' . $this->AppUI->getFormToken() . '" />';

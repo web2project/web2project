@@ -11,14 +11,15 @@ class w2p_OptionalParametersTest extends \PHPUnit\Framework\TestCase
     /*
      * PHP reports it when it compiles the file, and treats the parameter as
      * required, so reflection can't see it. Each class and include file is
-     * linted with every error reported instead.
+     * linted with every error reported instead. Only core's modules: an
+     *   Add On module installed next to them isn't core's to check.
      */
     public function testNoOptionalParameterComesBeforeARequiredOne()
     {
         $files = array_merge(
             glob(W2P_BASE_DIR . '/classes/w2p/*/*.class.php'),
             glob(W2P_BASE_DIR . '/classes/w2p/*/*/*.class.php'),
-            glob(W2P_BASE_DIR . '/modules/*/*.class.php'),
+            CommonSetup::coreModuleFiles('*.class.php'),
             glob(W2P_BASE_DIR . '/includes/*.php')
         );
         $this->assertGreaterThan(100, count($files));

@@ -16,10 +16,12 @@ if (!$user->load($user_id)) {
 $user->loadFull($user_id);
 $canEdit   = $user->canEdit();
 $canDelete = $user->canDelete();
+$userStatus = $user->getStatus($user_id);
+$canChangeStatus = $canEdit && $user_id !== (int) $AppUI->user_id && null !== $userStatus;
 
 global $addPwT, $company_id, $dept_ids, $department, $min_view, $m, $a;
 
-if ($user_id != $AppUI->user_id && (!$perms->checkModuleItem('users', 'view', $user_id) || !$perms->checkModuleItem('users', 'view', $user_id))) {
+if ($user_id != $AppUI->user_id && !$perms->checkModuleItem('users', 'view', $user_id)) {
     $AppUI->redirect(ACCESS_DENIED);
 }
 
@@ -54,7 +56,11 @@ $titleBlock = new w2p_Theme_TitleBlock('View User', 'icon.png', $m);
 $titleBlock->setObjectName((string) ($user->contact_display_name ?? ''));
 $titleBlock->addCrumb('?m=' . $m, $m . ' list');
 if ($canEdit || $user_id == $AppUI->user_id) {
-    $titleBlock->addCell('<div class="crumb"><ul><li><a href="javascript: void(0);" onclick="popChgPwd();return false"><span>' . $AppUI->_('change password') . '</span>' . w2p_new_window_note() . '</a></li></ul></div>');
+    // A button like the title block's others; it opens the change password
+    // window. The translations are lower case: capitalise the first letter.
+    $changePassword = $AppUI->_('change password');
+    $changePassword = mb_strtoupper(mb_substr($changePassword, 0, 1)) . mb_substr($changePassword, 1);
+    $titleBlock->addCell('<button type="button" class="button btn btn-primary btn-sm" onclick="popChgPwd();return false">' . $changePassword . w2p_new_window_note() . '</button>');
     $titleBlock->addCrumb('?m=users&a=addedit&user_id='.$user_id, 'edit this user');
     $titleBlock->addCrumb('?m=contacts&a=addedit&contact_id='.$user->contact_id, 'edit this contact');
     if (w2p_System_Preferences::canEditFor($user_id)) {
@@ -97,6 +103,24 @@ $titleBlock->show();
 $utypes = w2PgetSysVal('UserType');
 
 include $AppUI->getTheme()->resolveTemplate('users/view');
+if (null !== $userStatus) {
+    echo '<div class="std view users"><p><strong>' . $AppUI->_('Status') . ':</strong> '
+        . $AppUI->_('disabled' === $userStatus ? 'Disabled' : 'Active') . '</p>';
+    if ($canChangeStatus) {
+        echo '<form name="userStatus" action="./index.php?m=users" method="post" accept-charset="utf-8">';
+        echo '<input type="hidden" name="user_id" value="' . $user_id . '" />';
+        echo '<input type="hidden" name="dosql" value="do_user_status" />';
+        if ('disabled' === $userStatus) {
+            echo '<input type="hidden" name="status_action" value="enable" />';
+            echo '<input type="submit" value="' . $AppUI->_('Enable') . '" class="button btn btn-primary btn-mini" />';
+        } else {
+            echo '<input type="hidden" name="status_action" value="disable" />';
+            echo '<input type="submit" value="' . $AppUI->_('Disable') . '" class="button btn btn-primary btn-mini" />';
+        }
+        echo '</form>';
+    }
+    echo '</div>';
+}
 $titleBlock->showDeleteButton();
 
 // tabbed information boxes

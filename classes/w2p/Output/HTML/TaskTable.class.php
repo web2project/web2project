@@ -10,9 +10,27 @@
 class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
 {
     protected $task = null;
+    /** @var string */
     protected $filter = 'all';
     protected $user_id = null;
+    /**
+     * The user ids assigned to each task of the rows being built, read once
+     *   for the list by buildRows() when the filter needs them.
+     *
+     * @var array<int, array<int, true>>|null
+     */
+    private ?array $assigneeIds = null;
+    /**
+     * The assignees of each task of the rows being built, for the Assignees
+     *   column, read once for the list by buildRows().
+     *
+     * @var array<int, list<array{user_id: int, contact_name: mixed}>>|null
+     */
+    private ?array $assigneeNames = null;
 
+    /**
+     * A task list for a task (its subtasks) or for all tasks.
+     */
     public function __construct($AppUI, $task = null)
     {
         $this->task = (is_null($task)) ? new CTask() : $task;
@@ -20,12 +38,21 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         parent::__construct($AppUI);
     }
 
+    /**
+     * Sets which tasks the list shows ("deepchildren" by default) and whose
+     * they are.
+     *
+     * @return void
+     */
     public function setFilters($filters, $user_id)
     {
         $this->filter = ('' == $filters) ? 'deepchildren' : $filters;
         $this->user_id = $user_id;
     }
 
+    /**
+     * The header row; in the project designer it starts with a select-all box.
+     */
     public function buildHeader($fields = array(), $sortable = false, $m = '')
     {
         $header = parent::buildHeader($fields, $sortable, $m);
@@ -38,6 +65,10 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
         return $header;
     }
 
+    /**
+     * Whether the task passes the list's filter (mine, unfinished, unassigned
+     * and so on).
+     */
     protected function showRow($rowData)
     {
         switch($this->filter) {
@@ -55,13 +86,13 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             case 'taskowned':
                 return ($rowData['task_owner'] == $this->user_id);
             case 'my':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (array_key_exists($this->user_id, $assignees));
             case 'myunfinished':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (array_key_exists($this->user_id, $assignees) && $rowData['task_percent_complete'] < 100);
             case 'unassigned':
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = $this->assigneeIdsOf($rowData['task_id']);
                 return (count($assignees)) ? false : true;
         }
 
@@ -69,9 +100,54 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
     }
 
     /**
-     * The row colour's meaning as text, so it doesn't rest on colour alone.
-     * The states that need attention are shown; the rest are for screen
-     * readers only, since the dates and % complete already show them.
+     * The rows, as ListTable builds them. For the filters that look at who a
+     *   task is assigned to, and for the Assignees column, the assignees of
+     *   all the rows' tasks are read in one query first, not one for each
+     *   row.
+     */
+    public function buildRows($allRows, $customLookups = array())
+    {
+        $this->assigneeIds = null;
+        $this->assigneeNames = null;
+        if (is_array($allRows) && count($allRows) > 0) {
+            $taskIds = array();
+            foreach ($allRows as $row) {
+                $taskIds[] = (int) $row['task_id'];
+            }
+            if (in_array($this->filter, array('my', 'myunfinished', 'unassigned'), true)) {
+                $this->assigneeIds = $this->task->assigneeIdsOf($taskIds);
+            }
+            if (in_array('task_assignees', $this->_fieldKeys, true)) {
+                $this->assigneeNames = $this->task->assigneeNamesOf($taskIds);
+            }
+        }
+        try {
+            return parent::buildRows($allRows, $customLookups);
+        } finally {
+            $this->assigneeIds = null;
+            $this->assigneeNames = null;
+        }
+    }
+
+    /**
+     * The users assigned to the task, as the keys of an array, as assignees()
+     *   gives them; from the list read by buildRows() when there is one.
+     *
+     * @return array<int|string, mixed>
+     */
+    protected function assigneeIdsOf($taskId): array
+    {
+        if (null !== $this->assigneeIds) {
+            return $this->assigneeIds[(int) $taskId] ?? array();
+        }
+
+        return $this->task->assignees($taskId);
+    }
+
+    /**
+     * The row colour's meaning as a visible badge, so it doesn't rest on
+     * colour alone. Forced colours drop the row fill; the badge still names
+     * the state.
      *
      * @param string $class the row class from w2pFindTaskComplete()
      *
@@ -80,19 +156,22 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
     protected function statusText($class)
     {
         $states = array(
-            ''           => array('Future Task', false),
-            'active'     => array('Started and on time', false),
-            'done'       => array('Done', false),
-            'notstarted' => array('Should have started', true),
-            'late'       => array('Overdue', true),
-            'inactive'   => array('Inactive', true),
+            ''           => 'Future Task',
+            'active'     => 'Started and on time',
+            'done'       => 'Done',
+            'notstarted' => 'Should have started',
+            'late'       => 'Overdue',
+            'inactive'   => 'Inactive',
         );
-        list($label, $visible) = $states[(string) $class] ?? $states[''];
-        $cssClass = $visible ? 'badge rounded-pill text-bg-light border ms-1 w2p-task-status' : 'visually-hidden';
+        $label = $states[(string) $class] ?? $states[''];
 
-        return ' <span class="' . $cssClass . '">' . $this->_AppUI->_($label) . '</span>';
+        return ' <span class="badge rounded-pill text-bg-light border ms-1 w2p-task-status">' . $this->_AppUI->_($label) . '</span>';
     }
 
+    /**
+     * A task's row, or an empty string when the filter or the user's
+     * permissions leave it out.
+     */
     public function buildRow($rowData, $customLookups = array())
     {
         if (!$this->showRow($rowData)) {
@@ -149,7 +228,9 @@ class w2p_Output_HTML_TaskTable extends w2p_Output_ListTable
             }
             if ('task_assignees' == $column) {
                 $parsed = array();
-                $assignees = $this->task->assignees($rowData['task_id']);
+                $assignees = (null !== $this->assigneeNames)
+                    ? ($this->assigneeNames[(int) $rowData['task_id']] ?? array())
+                    : CTask::byAssigneeName($this->task->assignees($rowData['task_id']));
                 foreach ($assignees as $assignee) {
                     $parsed[] = '<a href="?m=users&a=view&user_id=' . (int) $assignee['user_id'] . '">' . $this->escape($assignee['contact_name']) . '</a>';
                 }

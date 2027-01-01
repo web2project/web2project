@@ -25,6 +25,7 @@
 'Bug URL'=>'URL bugreportu',
 'Calendar'=>'Kalendář',
 'cancel'=>'zrušit',
+'Cancel'=>'Zrušit',
 'Change User Password'=>'Změnit uživatelské heslo',
 'Checkout Reason'=>'',
 'chgpwNoMatch'=>'Nové heslo nesouhlasí',

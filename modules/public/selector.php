@@ -5,7 +5,6 @@ if (!defined('W2P_BASE_DIR')) {
 }
 // @todo    remove database query
 
-$debug = false;
 $callback = w2PgetParam($_GET, 'callback', 0);
 // The callback is written into this page's JavaScript, so it must be a plain
 // function name (setTask, setPermItem...), never code.
@@ -44,7 +43,7 @@ switch ($table) {
 		$company = new CCompany();
 		$allowed = $company->getAllowedRecords($AppUI->user_id, 'company_id, company_name');
 		if (count($allowed)) {
-			$q->addWhere('company_id IN (' . implode(',', array_keys($allowed)) . ') ');
+			$q->addWhere('company_id IN (' . implode(',', array_map('intval', array_keys($allowed))) . ') ');
 		}
 
 		$hide_company = w2PgetParam($_GET, 'hide_company', 0);
@@ -133,11 +132,6 @@ switch ($table) {
 
 if (!$ok) {
 	echo 'Incorrect parameters passed' . "\n";
-	if ($debug) {
-		echo '<br />callback = ' . $callback . "\n";
-		echo '<br />table = ' . $table . "\n";
-		echo '<br />ok = ' . $ok . "\n";
-	}
 } else {
 	$list = arrayMerge(array(0 => $AppUI->_('[none]')), $query_result ? $query_result : $resultList);
 	echo w2PformSafe((new w2p_Database_Connection($GLOBALS['db']))->failureDescription($table));

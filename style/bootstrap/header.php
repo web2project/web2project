@@ -8,6 +8,12 @@ if (!defined('W2P_BASE_DIR')) {
 require W2P_BASE_DIR . '/includes/ajax_functions.php';
 
 $theme = $AppUI->getTheme();
+// The Help button opens the docs page for the module and action shown, in a
+// new tab (#614).
+$helpUrl = \Web2project\Help\HelpTopic::docsUrl(
+    (isset($m) && is_string($m)) ? $m : '',
+    (isset($a) && is_string($a)) ? $a : ''
+);
 $charset = isset($locale_char_set) ? $locale_char_set : 'UTF-8';
 // popup windows (selectors, help, calendars) only get the page content
 $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
@@ -18,9 +24,9 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
         <meta charset="<?php echo $charset; ?>" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="Version" content="<?php echo $AppUI->getVersion(); ?>" />
-        <title><?php echo @w2PgetConfig('page_title') . ' :: ' . $AppUI->_($m) . ' ' . $AppUI->_($a); ?></title>
-        <link rel="stylesheet" type="text/css" href="./style/bootstrap/css/bootstrap.min.css" media="all" />
-        <link rel="stylesheet" type="text/css" href="./style/<?php echo $theme; ?>/main.css" media="all" />
+        <title><?php echo w2PgetConfig('page_title') . ' :: ' . $AppUI->_($m) . ' ' . $AppUI->_($a); ?></title>
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/bootstrap/css/bootstrap.min.css'); ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="<?php echo w2PassetUrl('./style/' . $theme . '/main.css'); ?>" media="all" />
         <link rel="icon" href="./style/<?php echo $theme; ?>/favicon.ico" type="image/x-icon" />
         <?php
             if (isset($xajax) && is_object($xajax)) {
@@ -97,7 +103,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                             <i class="bi bi-check2-square" aria-hidden="true"></i>
                         </a>
                     <?php } ?>
-                    <a class="w2p-header-action" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')" aria-label="<?php echo $AppUI->_('Help') . ' ' . w2p_new_window_text(); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
+                    <a class="w2p-header-action" href="<?php echo htmlspecialchars($helpUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" aria-label="<?php echo $AppUI->_('Help') . ' ' . w2p_new_window_text(); ?>" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="<?php echo $AppUI->_('Help'); ?>">
                         <i class="bi bi-question-circle" aria-hidden="true"></i>
                     </a>
                     <?php
@@ -125,7 +131,7 @@ $w2pDialog = (1 == (int) w2PgetParam($_GET, 'dialog', 0));
                             <?php if (canAccess('events')) { ?>
                                 <li class="w2p-narrow-only"><a class="dropdown-item" href="./index.php?m=events&amp;a=day_view&amp;date=<?php echo $now->format(FMT_TIMESTAMP_DATE); ?>"><i class="bi bi-calendar-event" aria-hidden="true"></i> <?php echo $AppUI->_('Today\'s Calendar'); ?></a></li>
                             <?php } ?>
-                            <li class="w2p-narrow-only"><a class="dropdown-item" href="javascript: void(0);" onclick="javascript:window.open('?m=help&amp;dialog=1&amp;hid=', 'contexthelp', 'width=800, height=300, left=50, top=50, scrollbars=yes, resizable=yes')"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?><?php echo w2p_new_window_note(); ?></a></li>
+                            <li class="w2p-narrow-only"><a class="dropdown-item" href="<?php echo htmlspecialchars($helpUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo $AppUI->_('Help'); ?><?php echo w2p_new_window_note(); ?></a></li>
                             <li><hr class="dropdown-divider" /></li>
                             <li><form method="post" action="./index.php" class="m-0" accept-charset="utf-8"><button type="submit" name="logout" value="-1" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <?php echo $AppUI->_('Logout'); ?></button></form></li>
                         </ul>

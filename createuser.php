@@ -49,8 +49,8 @@ $AppUI->setMsg($msg, UI_MSG_ERROR);
 // Can not load the passwordstrength.js file via AppUI->addJavascriptFile()
 // because AppUI->loadFooterJS() is never called...
 ?>
-<script type="text/javascript" src="<?php echo W2P_BASE_URL; ?>/js/passwordstrength.js"></script>
-<script type="text/javascript" src="<?php echo W2P_BASE_URL; ?>/js/signupcheck.js"></script>
+<script type="text/javascript" src="<?php echo w2PassetUrl(W2P_BASE_URL . '/js/passwordstrength.js'); ?>"></script>
+<script type="text/javascript" src="<?php echo w2PassetUrl(W2P_BASE_URL . '/js/signupcheck.js'); ?>"></script>
 <script language="javascript">
 function submitIt(){
     var form = document.editFrm;
@@ -112,11 +112,11 @@ function submitIt(){
             </p>
             <p>
                 <label>* <?php echo $AppUI->_('Password'); ?>:</label>
-                <input type="password" class="text" name="user_password" value="" maxlength="32" size="32" onKeyUp="checkPassword(this.value);" />
+                <input type="password" class="text" name="user_password" value="" size="32" onKeyUp="checkPassword(this.value);" />
             </p>
             <p>
                 <label>* <?php echo $AppUI->_('Confirm Password'); ?>:</label>
-                <input type="password" class="text" name="password_check" value="" maxlength="32" size="32" />
+                <input type="password" class="text" name="password_check" value="" size="32" />
             </p>
             <p>
                 <label><?php echo $AppUI->_('Password Strength'); ?></label>

@@ -30,7 +30,7 @@ $i = 0;
 foreach ($tasks as $task) {
 	++$i;
 ?>
-  sel.options[<?php echo $i; ?>] = new Option("<?php echo $task['task_name']; ?>", <?php echo $task['task_id']; ?>);
+  sel.options[<?php echo $i; ?>] = new Option(<?php echo json_encode((string) $task['task_name'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>, <?php echo (int) $task['task_id']; ?>);
     <?php
 }
 ?>

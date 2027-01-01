@@ -212,4 +212,102 @@ class CleanupFunctionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('Re: &lt;b&gt; &amp; &quot;co&quot;', w2PforumText('Re: <b> & "co"'));
         $this->assertSame('Re: &lt;b&gt; &amp; &quot;co&quot;', w2PforumText('Re: &lt;b&gt; &amp; &quot;co&quot;'));
     }
+
+    /**
+     * NULL, empty and zero task dates are missing (RC2 test pass: a task with
+     *  a NULL end date, as migrations 056 and 070 leave them, hung the Gantt).
+     */
+    public function testGanttDateMissing()
+    {
+        foreach (array(null, '', '  ', '0000-00-00', '0000-00-00 00:00:00') as $date) {
+            $this->assertTrue(__gantt_date_missing($date), var_export($date, true));
+        }
+        $this->assertFalse(__gantt_date_missing('2012-05-01 09:00:00'));
+    }
+
+    public function testGanttTaskDatesFilledWhenMissing()
+    {
+        $row = array('task_start_date' => '2012-05-01 09:00:00', 'task_end_date' => null,
+            'task_duration' => 3, 'task_duration_type' => 24);
+        $this->assertSame('20120504', __extract_from_projects_gantt4($row));
+
+        $row['task_end_date'] = '';
+        $this->assertSame('20120504', __extract_from_projects_gantt4($row));
+
+        $row = array('task_start_date' => null, 'task_end_date' => '2012-06-01 17:00:00',
+            'task_duration' => 0, 'task_duration_type' => 1);
+        $this->assertSame('2012-06-01 17:00:00', __extract_from_projects_gantt3($row));
+
+        $row = array('task_start_date' => null, 'task_end_date' => null,
+            'task_duration' => 5, 'task_duration_type' => 24);
+        // FMT_TIMESTAMP_DATE (Ymd), as for zero dates
+        $today = date('Ymd');
+        $this->assertSame($today, __extract_from_projects_gantt3($row));
+        $this->assertSame($today, __extract_from_projects_gantt4($row));
+
+        $row = array('task_start_date' => '2012-05-01 09:00:00', 'task_end_date' => '2012-05-09 17:00:00');
+        $this->assertSame('2012-05-01 09:00:00', __extract_from_projects_gantt3($row));
+        $this->assertSame('2012-05-09 17:00:00', __extract_from_projects_gantt4($row));
+    }
+
+    public static function durations(): array
+    {
+        return array(
+            'an hour and a half'  => array('1:30', 5400),
+            'padded'              => array('01:30', 5400),
+            'more than a day'     => array('25:00', 90000),
+            'negative'            => array('-1:30', -5400),
+            'negative minutes'    => array('-0:15', -900),
+            'hours only'          => array('8', 28800),
+            'spaces'              => array(' 2:05 ', 7500),
+        );
+    }
+
+    /**
+     * HM2seconds() reads what seconds2HM() writes. Its range checks
+     *   (> 23 && < 0) could never be true and are gone; "-1:30" gave -1800
+     *   and "8" an "Undefined array key" warning.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('durations')]
+    public function testHM2seconds($HM, $seconds)
+    {
+        $this->assertSame($seconds, HM2seconds($HM));
+    }
+
+    public function testHM2secondsReadsWhatSeconds2HMWrites()
+    {
+        foreach (array(0, 60, 5400, 90000, -900, -5400) as $seconds) {
+            $this->assertSame($seconds, HM2seconds(seconds2HM($seconds)), seconds2HM($seconds));
+        }
+    }
+
+    /**
+     * A System Lookup Value whose key no longer exists shows an empty key
+     *   cell. "(string) $keys[$key] ?? ''" cast before the "??", so the
+     *   fallback never applied and the row raised "Undefined array key".
+     */
+    public function testShowRowWithAKeyThatIsGone(): void
+    {
+        global $canEdit, $sysval_id, $keys, $fixedSysVals;
+        $canEdit = true;
+        $sysval_id = '';
+        $keys = array(1 => 'SelectList');
+        $fixedSysVals = array();
+
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+        try {
+            $known = showRow('1', 1, 'ProjectStatus', '0|Not Defined');
+            $gone = showRow('2', 99, 'OldList', '0|None');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+        $this->assertStringContainsString('<td valign="top">SelectList</td>', $known);
+        $this->assertStringContainsString('<td valign="top"></td><td valign="top">OldList</td>', $gone);
+    }
 }

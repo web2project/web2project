@@ -1,7 +1,12 @@
-<?php /** @var w2p_Core_CAppUI $AppUI */ ?>
+<?php
+/** @var w2p_Core_CAppUI $AppUI */
+if (!defined('W2P_BASE_DIR')) {
+    die('You should not access this file directly.');
+}
+?>
 <form name="dependFrm" action="?m=tasks&a=addedit&task_project=<?php echo $task_project; ?>" method="post" accept-charset="utf-8">
     <input name="dosql" type="hidden" value="do_task_aed" />
-    <input name="task_id" type="hidden" value="<?php echo $object->getId(); ?>" />
+    <input name="task_id" type="hidden" value="<?php echo (int) $object->getId(); ?>" />
     <input type="hidden" name="hdependencies" />
 
     <div class="std addedit tasks-depends">

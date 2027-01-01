@@ -11,6 +11,10 @@
 
 class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
 {
+    /**
+     * Reads whether to fall back to the database when the PostNuke sign-in is
+     * missing.
+     */
     public function __construct()
     {
         parent::__construct();
@@ -18,9 +22,13 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         $this->fallback = isset($w2Pconfig['postnuke_allow_login']) ?
             $w2Pconfig['postnuke_allow_login'] : false;
 
-        trigger_error("w2p_Authenticators_PostNuke has been deprecated in v3.0 and will be removed by v4.0. There is no replacement as PostNuke is a dead project.", E_USER_NOTICE );
+        trigger_error("w2p_Authenticators_PostNuke has been deprecated in v3.0 and will be removed in v6.0. There is no replacement as PostNuke is a dead project.", E_USER_NOTICE );
     }
 
+    /**
+     * Signs in the user PostNuke sends (adding them if they are new), or falls
+     * back to the database.
+     */
     public function authenticate($username, $password)
     {
         global $db;
@@ -44,7 +52,9 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         if (!$_REQUEST['check'] = $this->hashPassword($userdata)) {
             die($this->AppUI->_('The credentials supplied were issing or corrupted') . ' (3)');
         }
-        $user_data = unserialize($userdata);
+        // The user data is arrays and strings: an object in it can only be an
+        // attack, so none is created.
+        $user_data = unserialize($userdata, array('allowed_classes' => false));
 
         // Now we need to check if the user already exists, if so we just
         // update.  If not we need to create a new user and add a default
@@ -76,7 +86,11 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
             $q->clear();
             $q->addTable('users');
             $q->addUpdate('user_password', $passwd);
-            $q->addWhere('user_id = ' . $this->user_id);
+            if (!hash_equals((string) $row['user_password'], (string) $passwd)
+                    && (new CUser())->isAuthenticationStateSchemaAvailable()) {
+                $q->addUpdate('user_auth_epoch', 'user_auth_epoch + 1', false, true);
+            }
+            $q->addWhere('user_id = ' . (int) $this->user_id);
             if (!$q->exec()) {
                 die($this->AppUI->_('Could not update user credentials'));
             }
@@ -85,7 +99,7 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
             $q->addUpdate('contact_first_name', $first_name);
             $q->addUpdate('contact_last_name', $last_name);
             $q->addUpdate('contact_email', $email);
-            $q->addWhere('contact_id = ' . $row['user_contact']);
+            $q->addWhere('contact_id = ' . (int) $row['user_contact']);
             if (!$q->exec()) {
                 die($this->AppUI->_('Could not update user details'));
             }
@@ -93,6 +107,11 @@ class w2p_Authenticators_PostNuke extends w2p_Authenticators_Base
         return true;
     }
 
+    /**
+     * Adds a web2project user and contact for a PostNuke user.
+     *
+     * @return void
+     */
     public function createsqluser($username, $password, $email, $first, $last)
     {
         $hash_pass = $this->hashPassword($password);
